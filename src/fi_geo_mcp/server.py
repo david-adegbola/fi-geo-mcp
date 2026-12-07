@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
-from collections.abc import AsyncIterator
+import inspect
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from typing import Annotated, Any
 
 import httpx
 from mcp.server.auth.settings import AuthSettings
@@ -13,6 +15,7 @@ from mcp.server.fastmcp import Context, FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
+from pydantic import BaseModel, Field
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
@@ -31,16 +34,25 @@ from fi_geo_mcp.resources import (
     render_sources_json,
 )
 from fi_geo_mcp.schemas.common import BBoxInput, SupportedCRS, WGS84Point
-from fi_geo_mcp.schemas.crs import TransformCoordinatesOutput, TransformPointInput
-from fi_geo_mcp.schemas.environment import QueryProtectedAreasOutput
-from fi_geo_mcp.schemas.forestry import QueryForestStandsOutput
+from fi_geo_mcp.schemas.crs import (
+    TransformCoordinatesInput,
+    TransformCoordinatesOutput,
+    TransformPointInput,
+)
+from fi_geo_mcp.schemas.environment import QueryProtectedAreasInput, QueryProtectedAreasOutput
+from fi_geo_mcp.schemas.forestry import QueryForestStandsInput, QueryForestStandsOutput
 from fi_geo_mcp.schemas.geocoding import (
+    GeocodePlaceInput,
     GeocodePlaceOutput,
     GeocodeSource,
+    ReverseGeocodeInput,
     ReverseGeocodeOutput,
     SupportedLang,
 )
-from fi_geo_mcp.schemas.geographic_names import QueryGeographicNamesOutput
+from fi_geo_mcp.schemas.geographic_names import (
+    QueryGeographicNamesInput,
+    QueryGeographicNamesOutput,
+)
 from fi_geo_mcp.tools.crs import handle_transform_coordinates
 from fi_geo_mcp.tools.environment import handle_query_protected_areas_fi
 from fi_geo_mcp.tools.forestry import handle_query_forest_stands_fi
@@ -69,6 +81,32 @@ _OPEN_WORLD_READONLY_ANNOTATIONS = ToolAnnotations(
     idempotentHint=True,
     openWorldHint=True,
 )
+
+
+def _input_schema_from[F: Callable[..., Any]](model: type[BaseModel]) -> Callable[[F], F]:
+    """Advertise a tool's parameters with the bounds and descriptions of its input model.
+
+    FastMCP derives the published input schema from the function signature, while the
+    handlers validate against `model`. Copying each matching field's type, constraints, and
+    description into the signature keeps the schema clients see identical to what is enforced.
+    """
+
+    def apply(func: F) -> F:
+        signature = inspect.signature(func, eval_str=True)
+        parameters = []
+        for param in signature.parameters.values():
+            field = model.model_fields.get(param.name)
+            if field is not None:
+                param = param.replace(
+                    annotation=Annotated[
+                        (field.annotation, *field.metadata, Field(description=field.description))
+                    ]
+                )
+            parameters.append(param)
+        func.__signature__ = signature.replace(parameters=parameters)  # type: ignore[attr-defined]
+        return func
+
+    return apply
 
 
 def _unwrap_or_raise[T](result: T | ToolErrorResponse) -> T:
@@ -180,6 +218,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         annotations=_OFFLINE_READONLY_ANNOTATIONS,
         structured_output=True,
     )
+    @_input_schema_from(TransformCoordinatesInput)
     def transform_coordinates(
         source_crs: SupportedCRS,
         target_crs: SupportedCRS,
@@ -204,6 +243,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
         structured_output=True,
     )
+    @_input_schema_from(GeocodePlaceInput)
     async def geocode_place_fi(
         query: str,
         ctx: Context,
@@ -245,6 +285,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
         structured_output=True,
     )
+    @_input_schema_from(ReverseGeocodeInput)
     async def reverse_geocode_fi(
         x: float,
         y: float,
@@ -283,6 +324,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
         structured_output=True,
     )
+    @_input_schema_from(QueryGeographicNamesInput)
     async def query_geographic_names_fi(
         ctx: Context,
         name: str | None = None,
@@ -318,6 +360,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
         structured_output=True,
     )
+    @_input_schema_from(QueryForestStandsInput)
     async def query_forest_stands_fi(
         bbox: BBoxInput,
         ctx: Context,
@@ -340,6 +383,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
         structured_output=True,
     )
+    @_input_schema_from(QueryProtectedAreasInput)
     async def query_protected_areas_fi(
         bbox: BBoxInput,
         ctx: Context,
