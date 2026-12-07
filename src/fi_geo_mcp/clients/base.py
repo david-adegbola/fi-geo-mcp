@@ -166,6 +166,9 @@ def _parse_retry_after(header_value: str | None) -> int | None:
     return None
 
 
+_DEFAULT_AUTH_HINT = "Verify that NLS_API_KEY is valid and active in NLS OmaTili."
+
+
 class BaseSpatialClient:
     """Reusable base class for NLS, Metsakeskus, and SYKE spatial API clients."""
 
@@ -221,17 +224,77 @@ class BaseSpatialClient:
         secret_value_override: str | None = None,
     ) -> tuple[bytes, int]:
         """GET a 2xx upstream body (size-capped) and return it with the HTTP status."""
-        url = f"{self._base_url}{path}"
+        return await self._request_bytes(
+            "GET",
+            f"{self._base_url}{path}",
+            params=params,
+            auth=auth,
+            operation=operation,
+            secret_value_override=secret_value_override,
+        )
+
+    async def _post_json(
+        self,
+        url: str,
+        *,
+        json_body: dict[str, Any] | None = None,
+        form: dict[str, str] | None = None,
+        headers: dict[str, str] | None = None,
+        operation: str = "upstream_post",
+        secret_value_override: str | None = None,
+        auth_hint: str = _DEFAULT_AUTH_HINT,
+    ) -> dict[str, Any]:
+        """POST JSON or form data to an absolute URL and return the JSON object response."""
+        body, status = await self._request_bytes(
+            "POST",
+            url,
+            json_body=json_body,
+            form=form,
+            headers=headers,
+            operation=operation,
+            secret_value_override=secret_value_override,
+            auth_hint=auth_hint,
+        )
+        try:
+            payload = json.loads(body)
+        except ValueError as exc:
+            raise UpstreamParseError(
+                f"Upstream API returned invalid JSON during {operation}.",
+                details={"upstream_status": status, "operation": operation},
+            ) from exc
+        if not isinstance(payload, dict):
+            raise UpstreamParseError(
+                f"Upstream API returned unexpected JSON root type during {operation}.",
+                details={"upstream_status": status, "operation": operation},
+            )
+        return payload
+
+    async def _request_bytes(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: dict[str, Any] | None = None,
+        json_body: dict[str, Any] | None = None,
+        form: dict[str, str] | None = None,
+        headers: dict[str, str] | None = None,
+        auth: httpx.Auth | None = None,
+        operation: str = "upstream_get",
+        secret_value_override: str | None = None,
+        auth_hint: str = _DEFAULT_AUTH_HINT,
+    ) -> tuple[bytes, int]:
+        """Send a request and return a 2xx body (size-capped) with the HTTP status."""
         active_secret = secret_value_override or self._secret_value
         start = time.monotonic()
         try:
-            async with self._http.stream("GET", url, params=params, auth=auth) as response:
+            async with self._http.stream(
+                method, url, params=params, json=json_body, data=form, headers=headers, auth=auth
+            ) as response:
                 status = response.status_code
 
                 if status in (401, 403):
                     raise UpstreamAuthError(
-                        "Upstream API rejected authentication (HTTP 401/403). "
-                        "Verify that NLS_API_KEY is valid and active in NLS OmaTili.",
+                        f"Upstream API rejected authentication (HTTP 401/403). {auth_hint}",
                         details={"upstream_status": status},
                     )
 
