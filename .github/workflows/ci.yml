@@ -17,11 +17,16 @@ jobs:
       - name: Build Docker dev image
         run: docker compose build fi-geo-mcp
 
+      # The checkout is owned by the runner user, not the image's appuser (UID 1000);
+      # run tool containers as the runner user so ruff/pytest can write their caches.
+      - name: Set container user to runner UID/GID
+        run: echo "CI_USER=$(id -u):$(id -g)" >> "$GITHUB_ENV"
+
       - name: Run ruff lint
-        run: docker compose run --rm --no-deps fi-geo-mcp ruff check src tests
+        run: docker compose run --rm --no-deps --user "$CI_USER" fi-geo-mcp ruff check src tests
 
       - name: Run ruff format check
-        run: docker compose run --rm --no-deps fi-geo-mcp ruff format --check src tests
+        run: docker compose run --rm --no-deps --user "$CI_USER" fi-geo-mcp ruff format --check src tests
 
       - name: Run pytest (offline + respx mocked suite)
-        run: docker compose run --rm --no-deps fi-geo-mcp pytest -m "not integration"
+        run: docker compose run --rm --no-deps --user "$CI_USER" fi-geo-mcp pytest -m "not integration"
