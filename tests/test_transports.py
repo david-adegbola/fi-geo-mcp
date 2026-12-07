@@ -56,6 +56,8 @@ async def test_stdio_zero_stdout_pollution_and_tool_invocation() -> None:
         stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
+        # tools/list is a single JSON-RPC line larger than asyncio's 64 KiB default.
+        limit=4 * 1024 * 1024,
     )
     assert proc.stdin is not None and proc.stdout is not None and proc.stderr is not None
 
