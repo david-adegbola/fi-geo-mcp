@@ -208,6 +208,46 @@ def get_sources_data() -> dict[str, Any]:
                 "tools": ["query_soil_fi"],
             },
             {
+                "id": "nls_cadastral_parcels_v3",
+                "name": "NLS Cadastral Register open parcels (kiinteisto-avoin OGC API - Features)",
+                "provider": "National Land Survey of Finland (Maanmittauslaitos)",
+                "base_url": (
+                    "https://avoin-paikkatieto.maanmittauslaitos.fi/kiinteisto-avoin/"
+                    "simple-features/v3/"
+                ),
+                "collection": "PalstanSijaintitiedot",
+                "requires_api_key": True,
+                "env_var": "NLS_API_KEY",
+                "auth_method": "HTTP Basic Auth (username=NLS_API_KEY, empty password)",
+                "license": "CC BY 4.0",
+                "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": (
+                    "Contains data from the National Land Survey of Finland "
+                    "(Maanmittauslaitos) Cadastral Register, CC BY 4.0."
+                ),
+                "tools": ["lookup_property_fi"],
+            },
+            {
+                "id": "nls_elevation_model_2m_wcs",
+                "name": "NLS Elevation model 2 m, WCS 2.0.1 (korkeusmalli_2m)",
+                "provider": "National Land Survey of Finland (Maanmittauslaitos)",
+                "base_url": (
+                    "https://avoin-karttakuva.maanmittauslaitos.fi/ortokuvat-ja-korkeusmallit/"
+                    "wcs/v2"
+                ),
+                "collection": "korkeusmalli_2m",
+                "requires_api_key": True,
+                "env_var": "NLS_API_KEY",
+                "auth_method": "HTTP Basic Auth (username=NLS_API_KEY, empty password)",
+                "license": "CC BY 4.0",
+                "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": (
+                    "Contains data from the National Land Survey of Finland "
+                    "(Maanmittauslaitos) Elevation model 2 m, CC BY 4.0."
+                ),
+                "tools": ["get_terrain_fi"],
+            },
+            {
                 "id": "luke_mvmi_2023_geotiff",
                 "name": "Luke Multi-source National Forest Inventory 2023 raster maps (MS-NFI)",
                 "provider": "Natural Resources Institute Finland (Luke)",

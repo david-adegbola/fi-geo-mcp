@@ -99,7 +99,9 @@ from fi_geo_mcp.schemas.output import (
     RenderMapInput,
     RenderMapOutput,
 )
+from fi_geo_mcp.schemas.property import LookupPropertyInput, LookupPropertyOutput
 from fi_geo_mcp.schemas.soil import QuerySoilInput, QuerySoilOutput, SoilScale
+from fi_geo_mcp.schemas.terrain import GetTerrainInput, GetTerrainOutput
 from fi_geo_mcp.schemas.vegetation import GetVegetationIndexInput, GetVegetationIndexOutput
 from fi_geo_mcp.schemas.weather import GetGroundConditionsInput, GetGroundConditionsOutput
 from fi_geo_mcp.tools.constraints import handle_get_site_constraints_fi
@@ -118,7 +120,9 @@ from fi_geo_mcp.tools.geoprocessing import handle_run_geo_operation_fi
 from fi_geo_mcp.tools.heritage import handle_query_heritage_sites_fi
 from fi_geo_mcp.tools.hydrology import handle_query_groundwater_flood_fi
 from fi_geo_mcp.tools.output import handle_export_fi, handle_render_map_fi
+from fi_geo_mcp.tools.property import handle_lookup_property_fi
 from fi_geo_mcp.tools.soil import handle_query_soil_fi
+from fi_geo_mcp.tools.terrain import handle_get_terrain_fi
 from fi_geo_mcp.tools.vegetation import handle_get_vegetation_index_fi
 from fi_geo_mcp.tools.weather import handle_get_ground_conditions_fi
 
@@ -780,6 +784,81 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         result = await handle_query_groundwater_flood_fi(
             {"bbox": bbox, "include": include, "limit": limit},
             client=app_ctx.syke_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Look Up a Finnish Property (NLS Cadastral Register)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(LookupPropertyInput)
+    async def lookup_property_fi(
+        ctx: Context,
+        property_id: str | None = None,
+        x: float | None = None,
+        y: float | None = None,
+        crs: SupportedCRS = "EPSG:4326",
+        include_geometry: bool = False,
+        limit: int = 20,
+    ) -> LookupPropertyOutput:
+        """Look up a Finnish real-estate property (kiinteistö) in the National Land Survey
+        (NLS) open cadastral data, by property ID (e.g. 49-452-2-1321) or by a point.
+        Returns the 14-digit and hyphenated property ID, municipality code, its parcels
+        (palstat) with area in hectares and centroid, total area, and optional boundaries.
+        No owner data. Requires your own free NLS API key (X-NLS-API-Key header over HTTP).
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        header_key, allow_fallback = _resolve_nls_credentials(ctx, app_ctx)
+        result = await handle_lookup_property_fi(
+            {
+                "property_id": property_id,
+                "x": x,
+                "y": y,
+                "crs": crs,
+                "include_geometry": include_geometry,
+                "limit": limit,
+            },
+            client=app_ctx.nls_client,
+            secret_value=app_ctx.settings.get_nls_api_key_value(),
+            api_key_override=header_key,
+            allow_env_fallback=allow_fallback,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Get Terrain Elevation, Slope and Aspect in Finland (NLS)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(GetTerrainInput)
+    async def get_terrain_fi(
+        ctx: Context,
+        x: float | None = None,
+        y: float | None = None,
+        crs: SupportedCRS = "EPSG:4326",
+        bbox: BBoxInput | None = None,
+    ) -> GetTerrainOutput:
+        """Terrain summary from the NLS 2 m laser-scanned elevation model. For a point:
+        elevation (N2000), slope and aspect over 40 m, and local min/max. For a bbox (each
+        side up to 10 km): min/mean/max elevation, relief, lowest and highest points, slope
+        statistics and classes, and aspect shares. Use for drainage, building sites,
+        harvesting terrain and frost hollows. No raw raster is returned. Requires your own
+        free NLS API key (X-NLS-API-Key header over HTTP).
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        header_key, allow_fallback = _resolve_nls_credentials(ctx, app_ctx)
+        result = await handle_get_terrain_fi(
+            {
+                "x": x,
+                "y": y,
+                "crs": crs,
+                "bbox": bbox.model_dump() if bbox is not None else None,
+            },
+            client=app_ctx.nls_client,
+            secret_value=app_ctx.settings.get_nls_api_key_value(),
+            api_key_override=header_key,
+            allow_env_fallback=allow_fallback,
         )
         return _unwrap_or_raise(result)
 
