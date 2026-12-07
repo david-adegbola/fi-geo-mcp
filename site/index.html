@@ -55,6 +55,11 @@
         "softwareVersion": "1.0.0",
         "programmingLanguage": "Python",
         "license": "https://opensource.org/licenses/MIT",
+        "author": {
+          "@type": "Person",
+          "name": "David Adegbola",
+          "url": "https://dmadegbola.me"
+        },
         "url": "https://fi-geo-mcp.github.io/",
         "codeRepository": "https://github.com/fi-geo-mcp/fi-geo-mcp",
         "description": "Model Context Protocol server with Finnish CRS conversion (EPSG:3067 and EPSG:4326), NLS geocoding and Geographic Names, Metsäkeskus forest stands and SYKE protected areas."
@@ -302,26 +307,44 @@
 
           <article class="connect-card" aria-labelledby="remote-title">
             <h3 id="remote-title">Remote, over streamable HTTP</h3>
-            <p>Best for teams. Each person sends their own NLS key in a header, so nobody uses up the host's quota.</p>
+            <p>Best for teams. Each person sends their own NLS key in a header, so nobody uses up the host's quota. Public hosted URL is TBD; self-host with <code>make run-http</code> and substitute your host below.</p>
 
             <div class="code-panel">
               <div class="code-head">
                 <span class="code-label" id="cc-remote-label">Claude Code</span>
                 <button class="copy-btn" type="button" data-copy="cc-remote-code" hidden>Copy</button>
               </div>
-              <pre class="code-block" aria-labelledby="cc-remote-label"><code id="cc-remote-code">claude mcp add --transport http fi-geo-mcp https://mcp.dmadegbola.me/mcp \
+              <pre class="code-block" aria-labelledby="cc-remote-label"><code id="cc-remote-code">claude mcp add --transport http fi-geo-mcp https://your-mcp-host/mcp \
   --header "X-NLS-API-Key: your-nls-key"</code></pre>
             </div>
 
             <div class="code-panel">
               <div class="code-head">
-                <span class="code-label" id="json-remote-label">Cursor, Windsurf</span>
+                <span class="code-label" id="npx-remote-label">npx (Claude Desktop, Cursor, Windsurf)</span>
+                <button class="copy-btn" type="button" data-copy="npx-remote-code" hidden>Copy</button>
+              </div>
+              <pre class="code-block" aria-labelledby="npx-remote-label"><code id="npx-remote-code">{
+  "mcpServers": {
+    "fi-geo-mcp": {
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote", "https://your-mcp-host/mcp",
+        "--header", "X-NLS-API-Key:your-nls-key"
+      ]
+    }
+  }
+}</code></pre>
+            </div>
+
+            <div class="code-panel">
+              <div class="code-head">
+                <span class="code-label" id="json-remote-label">Direct HTTP (Cursor, Windsurf)</span>
                 <button class="copy-btn" type="button" data-copy="json-remote-code" hidden>Copy</button>
               </div>
               <pre class="code-block" aria-labelledby="json-remote-label"><code id="json-remote-code">{
   "mcpServers": {
     "fi-geo-mcp": {
-      "url": "https://mcp.dmadegbola.me/mcp",
+      "url": "https://your-mcp-host/mcp",
       "headers": { "X-NLS-API-Key": "your-nls-key" }
     }
   }
@@ -348,7 +371,10 @@
         the Finnish Forest Centre (Suomen metsäkeskus) and the Finnish Environment Institute (SYKE),
         licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.
       </p>
-      <p class="muted">fi-geo-mcp is open-source software under the MIT License. Version 1.0.0.</p>
+      <p class="muted">
+        Developed by <a href="https://dmadegbola.me" rel="noopener">David Adegbola</a>.
+        Open-source software under the MIT License. Version 1.0.0.
+      </p>
     </div>
   </footer>
 

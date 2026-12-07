@@ -110,20 +110,38 @@ claude mcp add fi-geo-mcp -- docker run -i --rm -e NLS_API_KEY=your-nls-key fi-g
 
 ### Option B — Remote (`streamable-http`)
 
-Connect directly to a hosted `streamable-http` endpoint (e.g. `https://mcp.dmadegbola.me/mcp`). Pass your personal NLS key via the **`X-NLS-API-Key`** HTTP header so each remote user uses their own free quota without touching the host's key.
+Connect to a self-hosted or remote `streamable-http` endpoint (hosted URL TBD; run `make run-http` to self-host on port `8000` and replace `https://your-mcp-host/mcp` below). Pass your personal NLS key via the **`X-NLS-API-Key`** HTTP header so each remote user uses their own free quota without touching the host's key.
 
 #### Claude Code (`claude mcp add`)
 ```bash
-claude mcp add --transport http fi-geo-mcp https://mcp.dmadegbola.me/mcp \
+claude mcp add --transport http fi-geo-mcp https://your-mcp-host/mcp \
   --header "X-NLS-API-Key: your-nls-key"
 ```
 
-#### Cursor (`.cursor/mcp.json`) & Windsurf
+#### Via `npx` (`mcp-remote` — Claude Desktop, Cursor, Windsurf)
 ```json
 {
   "mcpServers": {
     "fi-geo-mcp": {
-      "url": "https://mcp.dmadegbola.me/mcp",
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://your-mcp-host/mcp",
+        "--header",
+        "X-NLS-API-Key:your-nls-key"
+      ]
+    }
+  }
+}
+```
+
+#### Direct HTTP — Cursor (`.cursor/mcp.json`) & Windsurf
+```json
+{
+  "mcpServers": {
+    "fi-geo-mcp": {
+      "url": "https://your-mcp-host/mcp",
       "headers": {
         "X-NLS-API-Key": "your-nls-key"
       }
@@ -138,7 +156,7 @@ claude mcp add --transport http fi-geo-mcp https://mcp.dmadegbola.me/mcp \
   "servers": {
     "fi-geo-mcp": {
       "type": "http",
-      "url": "https://mcp.dmadegbola.me/mcp",
+      "url": "https://your-mcp-host/mcp",
       "headers": {
         "X-NLS-API-Key": "${input:nlsApiKey}"
       }
@@ -185,8 +203,9 @@ curl -sf http://localhost:8000/health
 
 ---
 
-## Licensing & Attribution
+## Author, Licensing & Attribution
 
+- **Author:** Developed by [David Adegbola](https://dmadegbola.me)
 - **Software:** [MIT License](./LICENSE)
 - **Data Attribution:**
   - National Land Survey of Finland (**Maanmittauslaitos**), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
