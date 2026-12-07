@@ -39,8 +39,8 @@ jobs:
         run: |
           BASE_URL="${SITE_URL%/}"
           for file in site/index.html site/robots.txt site/sitemap.xml; do
-            sed -i "s|https://github.com/fi-geo-mcp/fi-geo-mcp|${REPO_URL}|g" "$file"
-            sed -i "s|https://fi-geo-mcp.github.io|${BASE_URL}|g" "$file"
+            sed -i "s|https://github.com/david-adegbola/fi-geo-mcp|${REPO_URL}|g" "$file"
+            sed -i "s|https://david-adegbola.github.io/fi-geo-mcp|${BASE_URL}|g" "$file"
           done
 
       - name: Upload static site artifact

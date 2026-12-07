@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fi-geo-mcp.github.io/sitemap.xml
+Sitemap: https://david-adegbola.github.io/fi-geo-mcp/sitemap.xml
