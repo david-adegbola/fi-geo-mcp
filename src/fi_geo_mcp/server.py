@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
 import httpx
+from mcp.server.auth.settings import AuthSettings
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
@@ -16,6 +17,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from fi_geo_mcp import __version__
+from fi_geo_mcp.auth import Auth0TokenVerifier
 from fi_geo_mcp.clients.base import build_async_http_client
 from fi_geo_mcp.clients.metsakeskus import MetsakeskusClient
 from fi_geo_mcp.clients.nls import NLSClient
@@ -106,22 +108,52 @@ def create_server(settings: Settings | None = None) -> FastMCP:
     """Create and wire the FastMCP server with typed tools, annotations, resources, and prompts."""
     cfg = settings or Settings()
     logger = configure_logging(cfg)
+    auth0_verifier: Auth0TokenVerifier | None = None
+    auth_settings: AuthSettings | None = None
+    if cfg.mcp_auth_required:
+        if cfg.mcp_transport != "streamable-http":
+            raise ValueError("MCP bearer authentication is only supported for streamable HTTP.")
+        if not cfg.auth0_issuer_url or not cfg.auth0_audience:
+            raise ValueError(
+                "AUTH0_ISSUER_URL and AUTH0_AUDIENCE are required when "
+                "MCP_AUTH_REQUIRED is enabled."
+            )
+        if cfg.auth0_audience.rstrip("/") != cfg.mcp_resource_url.rstrip("/"):
+            raise ValueError(
+                "AUTH0_AUDIENCE must equal MCP_RESOURCE_URL: MCP clients request tokens for "
+                "the advertised resource URL (RFC 8707)."
+            )
+        auth0_verifier = Auth0TokenVerifier(
+            issuer_url=cfg.auth0_issuer_url,
+            audience=cfg.auth0_audience,
+        )
+        auth_settings = AuthSettings(
+            issuer_url=cfg.auth0_issuer_url,
+            resource_server_url=cfg.mcp_resource_url,
+            validate_token_resource=True,
+        )
 
     @asynccontextmanager
     async def lifespan(_server: FastMCP) -> AsyncIterator[AppContext]:
         logger.info("Starting fi-geo-mcp server (transport=%s)", cfg.mcp_transport)
-        async with build_async_http_client(timeout_seconds=cfg.nls_timeout_seconds) as http_client:
-            nls_client = NLSClient(settings=cfg, http_client=http_client)
-            metsakeskus_client = MetsakeskusClient(settings=cfg, http_client=http_client)
-            syke_client = SykeClient(settings=cfg, http_client=http_client)
-            yield AppContext(
-                settings=cfg,
-                http_client=http_client,
-                nls_client=nls_client,
-                metsakeskus_client=metsakeskus_client,
-                syke_client=syke_client,
-            )
-        logger.info("Stopped fi-geo-mcp server")
+        try:
+            async with build_async_http_client(
+                timeout_seconds=cfg.nls_timeout_seconds
+            ) as http_client:
+                nls_client = NLSClient(settings=cfg, http_client=http_client)
+                metsakeskus_client = MetsakeskusClient(settings=cfg, http_client=http_client)
+                syke_client = SykeClient(settings=cfg, http_client=http_client)
+                yield AppContext(
+                    settings=cfg,
+                    http_client=http_client,
+                    nls_client=nls_client,
+                    metsakeskus_client=metsakeskus_client,
+                    syke_client=syke_client,
+                )
+        finally:
+            if auth0_verifier is not None:
+                await auth0_verifier.aclose()
+            logger.info("Stopped fi-geo-mcp server")
 
     mcp = FastMCP(
         name="fi-geo-mcp",
@@ -136,6 +168,8 @@ def create_server(settings: Settings | None = None) -> FastMCP:
             allowed_hosts=cfg.mcp_allowed_hosts,
             allowed_origins=cfg.mcp_allowed_origins,
         ),
+        token_verifier=auth0_verifier,
+        auth=auth_settings,
         lifespan=lifespan,
     )
     # FastMCP doesn't expose the low-level server's version in its constructor.

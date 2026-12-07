@@ -83,6 +83,15 @@ class ToolErrorResponse(BaseModel):
 | Unexpected/malformed JSON from upstream | `UPSTREAM_PARSE_ERROR` | Report upstream schema mismatch. |
 | Upstream JSON response exceeds 8 MiB | `UPSTREAM_RESPONSE_TOO_LARGE` | Narrow the bounding box or reduce the result limit. |
 
+## 1.4 Streamable HTTP Authentication
+
+When `MCP_AUTH_REQUIRED=true`, Streamable HTTP requires an Auth0 RS256 access token:
+- The token issuer must match `AUTH0_ISSUER_URL`, and its audience must include `AUTH0_AUDIENCE`.
+- The MCP protected resource URL is advertised using `MCP_RESOURCE_URL`. `AUTH0_AUDIENCE` must equal it, because MCP clients send it as the RFC 8707 `resource` parameter; the server refuses to start otherwise and rejects tokens issued for any other resource.
+- Requests without a valid bearer token receive HTTP `401`; local `stdio` mode does not use HTTP bearer authentication.
+- Auth0 authentication is separate from the optional per-request `X-NLS-API-Key`, which remains the caller's NLS credential.
+- For VS Code Copilot, use a pre-registered Auth0 Native application and provide its public client ID via Copilot's `oauthClientId` field. Register the documented VS Code redirect URI in Auth0. Browser-hosted clients (for example vscode.dev) are not supported: `/mcp` serves no CORS headers.
+
 ---
 
 ## 2. MCP Tools (v1)

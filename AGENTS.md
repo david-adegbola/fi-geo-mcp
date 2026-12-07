@@ -16,7 +16,7 @@ Lean operational index for AI coding agents (Claude Code, Cursor, Windsurf). Rea
 ## 2. Locked Tech Stack
 - **Runtime:** Python `3.12-slim` inside Docker (non-root `appuser`).
 - **MCP SDK:** Official `mcp>=1.30.0,<2.0.0` (`FastMCP`), transports: `stdio` (default) & `streamable-http`.
-- **HTTP / Validation / CRS:** `httpx`, `pydantic` v2, `pydantic-settings`, `pyproj` (`always_xy=True`).
+- **HTTP / Validation / Auth / CRS:** `httpx`, `pydantic` v2, `pydantic-settings`, `PyJWT` RS256 validation, `pyproj` (`always_xy=True`).
 - **Testing & Linting:** `pytest`, `pytest-asyncio`, `respx`, `ruff` (line length 100).
 - **Upstream APIs (v1):** NLS Geocoding API v2 (`/geocoding/v2/pelias/`), NLS Geographic Names OGC API Features v1 (`/geographic-names/features/v1/collections/places/items`), Metsäkeskus Forest Stands WFS v1 (`/rajapinnat/v1/stand/ows`), SYKE Protected Sites WFS (`/geoserver/inspire_ps/wfs`).
 

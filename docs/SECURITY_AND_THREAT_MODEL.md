@@ -40,4 +40,7 @@
 
 ## 4. Public `streamable-http` Deployment Guidance (MCP `2026-07-28` Alignment)
 - `fi-geo-mcp` runs with `stateless_http=True` and `json_response=True` so any container replica can serve requests behind a standard HTTPS load balancer with zero sticky session state.
-- When exposed beyond `localhost` / private networks, place `fi-geo-mcp` behind an OAuth 2.1 resource-server gateway (RFC 9728 Protected Resource Metadata + RFC 8707 audience binding) or authenticated reverse proxy; never expose an unauthenticated container holding a shared personal `NLS_API_KEY` on the public internet.
+- Production Streamable HTTP requires `MCP_AUTH_REQUIRED=true`; its Auth0 verifier accepts only RS256 tokens with the configured issuer and API audience, using the Auth0 JWKS endpoint with bounded caching and response size.
+- Set `AUTH0_ISSUER_URL`, `AUTH0_AUDIENCE`, and `MCP_RESOURCE_URL` in the deployment environment. The Auth0 API identifier, `AUTH0_AUDIENCE`, and `MCP_RESOURCE_URL` must be the same URL (including `/mcp`), and the Auth0 tenant must map the RFC 8707 `resource` parameter to the audience (Resource Parameter Compatibility Profile, or that API as the tenant Default Audience). Do not copy the Auth0 web application's client secret into the MCP server; JWT verification uses public signing keys.
+- The MCP SDK publishes protected-resource metadata and returns `401` for requests without a valid bearer token. Clients must be configured to obtain an Auth0 access token for the API audience; the NLS key remains a separate optional per-request header.
+- Continue to place the service behind HTTPS termination and network/IP rate limiting. Never expose an unauthenticated container holding a shared personal `NLS_API_KEY` on the public internet.
