@@ -52,7 +52,7 @@
         "name": "fi-geo-mcp",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Linux, macOS, Windows (Docker)",
-        "softwareVersion": "1.0.0",
+        "softwareVersion": "1.1.0",
         "programmingLanguage": "Python",
         "license": "https://opensource.org/licenses/MIT",
         "author": {
@@ -364,7 +364,7 @@
         <div class="connect-grid">
           <article class="connect-card" aria-labelledby="local-title">
             <h3 id="local-title">Local, over stdio</h3>
-            <p>Best for one person in Claude Code, Cursor, VS Code, Windsurf or Claude Desktop.</p>
+            <p>Best for one person in Claude Code, Cursor, VS Code, Windsurf or Claude Desktop. Needs <a href="https://docs.astral.sh/uv/" rel="noopener">uv</a> for <code>uvx</code>, or Docker for the JSON example.</p>
 
             <div class="code-panel">
               <div class="code-head">
@@ -383,7 +383,7 @@
   "mcpServers": {
     "fi-geo-mcp": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "-e", "NLS_API_KEY", "fi-geo-mcp:runtime"],
+      "args": ["run", "-i", "--rm", "-e", "NLS_API_KEY", "ghcr.io/david-adegbola/fi-geo-mcp:latest"],
       "env": { "NLS_API_KEY": "your-nls-key" }
     }
   }
@@ -393,7 +393,7 @@
 
           <article class="connect-card" aria-labelledby="remote-title">
             <h3 id="remote-title">Remote, over streamable HTTP</h3>
-            <p>Best for teams. Each person sends their own NLS key in a header, so nobody uses up the host's quota. Public hosted URL is TBD; self-host with <code>make run-http</code> and substitute your host below.</p>
+            <p>Best for teams. Each person sends their own NLS key in a header, so nobody uses up the host's quota. <strong>There is no public hosted endpoint yet.</strong> Self-host with <code>docker run -p 8000:8000 ghcr.io/david-adegbola/fi-geo-mcp:latest --transport streamable-http</code> and replace <code>your-mcp-host</code> below with your own host.</p>
 
             <div class="code-panel">
               <div class="code-head">
@@ -474,7 +474,7 @@ make build &amp;&amp; make check</code></pre>
       </p>
       <p class="muted">
         Developed by <a href="https://dmadegbola.me" rel="noopener">David Adegbola</a>.
-        Open-source software under the MIT License. Version 1.0.0.
+        Open-source software under the MIT License. Version 1.1.0.
       </p>
     </div>
   </footer>

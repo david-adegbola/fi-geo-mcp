@@ -1,6 +1,6 @@
 # `fi-geo-mcp` — Finland Open-Data Spatial MCP Server
 
-An open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server in Python that gives AI agents structured, license-compliant access to Finnish open spatial data—covering the **National Land Survey of Finland (Maanmittauslaitos / NLS)**, **Finnish Forest Centre (Metsäkeskus)**, **Finnish Environment Institute (SYKE)**, and deterministic Finnish CRS transformations (`EPSG:3067` <-> `EPSG:4326`).
+An open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server in Python that gives AI agents structured, license-compliant access to Finnish open spatial data—covering the **National Land Survey of Finland (NLS)**, **Finnish Forest Centre (Metsäkeskus)**, **Natural Resources Institute Finland (Luke)**, **Finnish Environment Institute (SYKE)**, **Finnish Heritage Agency (Museovirasto)**, **Geological Survey of Finland (GTK)**, **Finnish Meteorological Institute (FMI)**, the national open data catalogue **avoindata.suomi.fi** and **Copernicus Sentinel-2**, plus offline Finnish CRS transformations (`EPSG:3067` <-> `EPSG:4326`), geometry operations, SVG maps and export.
 
 Supports **both** standard MCP transports (`stdio` and stateless `streamable-http`), typed `outputSchema` / `structuredContent`, `ToolAnnotations`, per-request `X-NLS-API-Key` header passthrough, and a `/health` endpoint for Docker/OCI deployments.
 
@@ -56,15 +56,15 @@ Obtain a free personal NLS API key at [omatili.maanmittauslaitos.fi](https://oma
 
 ### Option A — Local (`stdio`)
 
-Run locally via **`uvx fi-geo-mcp`** (once published to PyPI) or **Docker** (`docker run -i --rm`). Logs go strictly to `stderr`; `stdout` carries only JSON-RPC frames.
+Run locally with **`uvx fi-geo-mcp`** (from PyPI; needs [uv](https://docs.astral.sh/uv/)) or with **Docker** using the published image `ghcr.io/david-adegbola/fi-geo-mcp:latest`. Logs go strictly to `stderr`; `stdout` carries only JSON-RPC frames.
 
 #### Claude Code (`claude mcp add`)
 ```bash
 # Via uvx
 claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- uvx fi-geo-mcp
 
-# Via Docker (100% zero host Python dependencies)
-claude mcp add fi-geo-mcp -- docker run -i --rm -e NLS_API_KEY=your-nls-key fi-geo-mcp:runtime
+# Via Docker (no Python needed on your machine)
+claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- docker run -i --rm -e NLS_API_KEY ghcr.io/david-adegbola/fi-geo-mcp:latest
 ```
 
 #### Cursor (`.cursor/mcp.json`)
@@ -79,7 +79,7 @@ claude mcp add fi-geo-mcp -- docker run -i --rm -e NLS_API_KEY=your-nls-key fi-g
         "--rm",
         "-e",
         "NLS_API_KEY",
-        "fi-geo-mcp:runtime"
+        "ghcr.io/david-adegbola/fi-geo-mcp:latest"
       ],
       "env": {
         "NLS_API_KEY": "your-nls-key"
@@ -124,10 +124,13 @@ claude mcp add fi-geo-mcp -- docker run -i --rm -e NLS_API_KEY=your-nls-key fi-g
         "run",
         "-i",
         "--rm",
-        "--env-file",
-        "/absolute/path/to/fi-geo-mcp/.env.local",
-        "fi-geo-mcp:runtime"
-      ]
+        "-e",
+        "NLS_API_KEY",
+        "ghcr.io/david-adegbola/fi-geo-mcp:latest"
+      ],
+      "env": {
+        "NLS_API_KEY": "your-nls-key"
+      }
     }
   }
 }
@@ -137,7 +140,9 @@ claude mcp add fi-geo-mcp -- docker run -i --rm -e NLS_API_KEY=your-nls-key fi-g
 
 ### Option B — Remote (`streamable-http`)
 
-Connect to the public `streamable-http` endpoint at `https://fi-geo.dmadegbola.me/mcp` once deployed, or run `make run-http` to self-host on port `8000`. Public HTTP requires Auth0 bearer authentication; your NLS key is a separate optional **`X-NLS-API-Key`** header so each caller can use their own quota. The VS Code Copilot example below is configured for the pre-registered Auth0 OAuth client; other clients must support pre-registered OAuth clients or be separately configured for this Auth0 tenant.
+> **Not live yet.** The hosted endpoint `https://fi-geo.dmadegbola.me/mcp` is not deployed, so the examples below do not work against it today. To use HTTP now, self-host (`make run-http`, or `docker run -p 8000:8000 ghcr.io/david-adegbola/fi-geo-mcp:latest --transport streamable-http`) and replace the URL with your own host. That command answers on `http://localhost:8000/mcp`; to serve another host name, add `-e MCP_ALLOWED_HOSTS='["your-host:8000"]'` (DNS-rebinding protection rejects unknown `Host` headers with 421).
+
+Once the hosted endpoint is live: Public HTTP requires Auth0 bearer authentication; your NLS key is a separate optional **`X-NLS-API-Key`** header so each caller can use their own quota. The VS Code Copilot example below is configured for the pre-registered Auth0 OAuth client; other clients must support pre-registered OAuth clients or be separately configured for this Auth0 tenant.
 
 #### Claude Code (`claude mcp add`)
 ```bash
@@ -200,7 +205,7 @@ make run-stdio               # run MCP server over stdio inside Docker
 make run-http                # run stateless streamable-http on :8000 (/mcp + /health)
 ```
 
-CLI flags (also supported inside `fi-geo-mcp:runtime`):
+CLI flags (the same flags work as arguments to the Docker image):
 ```bash
 fi-geo-mcp --transport stdio
 fi-geo-mcp --transport streamable-http --host 0.0.0.0 --port 8000
@@ -210,7 +215,7 @@ fi-geo-mcp --transport streamable-http --host 0.0.0.0 --port 8000
 Health check in HTTP mode:
 ```bash
 curl -sf http://localhost:8000/health
-# {"status":"ok","service":"fi-geo-mcp","version":"1.0.0"}
+# {"status":"ok","service":"fi-geo-mcp","version":"1.1.0"}
 ```
 
 ---
