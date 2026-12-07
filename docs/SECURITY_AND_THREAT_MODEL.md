@@ -35,6 +35,7 @@
 - `httpx.AsyncClient` enforces explicit timeouts (`connect=5s`, `read=15s`, `write=5s`, `pool=5s`) and `follow_redirects=False` (preventing redirect-based SSRF or auth-header leakage to third-party hosts).
 - Upstream JSON responses are streamed and capped at 8 MiB before parsing to bound per-response memory use.
 - FMI XML responses use the same 8 MiB cap and are rejected if they contain a DTD or entity declaration before `xml.etree` parsing.
+- `run_geo_operation_fi` accepts only a fixed `operation` enum and plain GeoJSON geometry types (no GeometryCollection, no expressions, no code); coordinates must be finite, lie in Finland, and total at most 5000 vertices across both geometries; `buffer_m` is capped at 5000 m. It never makes network calls.
 - Streamable HTTP enforces a 4 MiB request-body cap and validates `Host` and non-empty `Origin` headers against configured allowlists. Missing `Origin` is allowed for native clients.
 
 ---

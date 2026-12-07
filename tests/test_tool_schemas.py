@@ -20,6 +20,7 @@ from fi_geo_mcp.schemas.forestry import (
 )
 from fi_geo_mcp.schemas.geocoding import GeocodePlaceInput, ReverseGeocodeInput
 from fi_geo_mcp.schemas.geographic_names import QueryGeographicNamesInput
+from fi_geo_mcp.schemas.geoprocessing import RunGeoOperationInput
 from fi_geo_mcp.schemas.heritage import QueryHeritageSitesInput
 from fi_geo_mcp.schemas.hydrology import QueryGroundwaterFloodInput
 from fi_geo_mcp.schemas.soil import QuerySoilInput
@@ -42,11 +43,17 @@ TOOL_INPUT_MODELS: dict[str, type[BaseModel]] = {
     "query_soil_fi": QuerySoilInput,
     "query_groundwater_flood_fi": QueryGroundwaterFloodInput,
     "get_site_constraints_fi": GetSiteConstraintsInput,
+    "run_geo_operation_fi": RunGeoOperationInput,
     "get_data_sources_fi": NoInput,
 }
 
 # Tools that never call an upstream API (openWorldHint=False).
-OFFLINE_TOOLS = {"transform_coordinates", "get_crs_reference_fi", "get_data_sources_fi"}
+OFFLINE_TOOLS = {
+    "transform_coordinates",
+    "get_crs_reference_fi",
+    "get_data_sources_fi",
+    "run_geo_operation_fi",
+}
 
 
 def _without_titles(value: Any) -> Any:

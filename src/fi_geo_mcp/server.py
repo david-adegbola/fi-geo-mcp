@@ -68,6 +68,12 @@ from fi_geo_mcp.schemas.geographic_names import (
     QueryGeographicNamesInput,
     QueryGeographicNamesOutput,
 )
+from fi_geo_mcp.schemas.geoprocessing import (
+    GeoJSONGeometry,
+    GeoOperation,
+    RunGeoOperationInput,
+    RunGeoOperationOutput,
+)
 from fi_geo_mcp.schemas.heritage import (
     HeritageCategory,
     QueryHeritageSitesInput,
@@ -91,6 +97,7 @@ from fi_geo_mcp.tools.forestry import (
 )
 from fi_geo_mcp.tools.geocoding import handle_geocode_place_fi, handle_reverse_geocode_fi
 from fi_geo_mcp.tools.geographic_names import handle_query_geographic_names_fi
+from fi_geo_mcp.tools.geoprocessing import handle_run_geo_operation_fi
 from fi_geo_mcp.tools.heritage import handle_query_heritage_sites_fi
 from fi_geo_mcp.tools.hydrology import handle_query_groundwater_flood_fi
 from fi_geo_mcp.tools.soil import handle_query_soil_fi
@@ -544,6 +551,37 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         result = await handle_query_soil_fi(
             {"bbox": bbox, "scale": scale, "limit": limit},
             client=app_ctx.gtk_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Run a Geometry Operation (area, length, distance, buffer, intersection)",
+        annotations=_OFFLINE_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(RunGeoOperationInput)
+    async def run_geo_operation_fi(
+        operation: GeoOperation,
+        geometry: GeoJSONGeometry,
+        geometry_b: GeoJSONGeometry | None = None,
+        crs: SupportedCRS = "EPSG:4326",
+        buffer_m: float | None = None,
+    ) -> RunGeoOperationOutput:
+        """Run one fixed geometry operation on GeoJSON geometries in Finland, offline:
+        area (m2 and ha), length or perimeter (m), distance between two geometries (m),
+        buffer by buffer_m metres, or intersection of two geometries (with overlap area).
+        Measurements are planar in ETRS-TM35FIN. Inputs in EPSG:4326 or EPSG:3067, up to
+        5000 vertices in total; invalid polygons are repaired and noted. Use it on results
+        from other tools, e.g. the overlap of a stand with a protected area.
+        """
+        result = await handle_run_geo_operation_fi(
+            {
+                "operation": operation,
+                "geometry": geometry,
+                "geometry_b": geometry_b,
+                "crs": crs,
+                "buffer_m": buffer_m,
+            }
         )
         return _unwrap_or_raise(result)
 
