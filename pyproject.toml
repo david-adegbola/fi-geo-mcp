@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fi-geo-mcp"
+version = "0.1.0"
+description = "Open-source Model Context Protocol (MCP) server for Finnish open spatial data (NLS / Maanmittauslaitos) and Finnish CRS utilities."
+readme = "docs/ARCHITECTURE.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+    "mcp>=1.6.0,<2.0.0",
+    "httpx>=0.28.0,<1.0.0",
+    "pydantic>=2.10.0,<3.0.0",
+    "pydantic-settings>=2.7.0,<3.0.0",
+    "pyproj>=3.7.0,<4.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0,<9.0.0",
+    "pytest-asyncio>=0.25.0,<1.0.0",
+    "respx>=0.22.0,<1.0.0",
+    "ruff>=0.9.0,<1.0.0",
+]
+
+[project.scripts]
+fi-geo-mcp = "fi_geo_mcp.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fi_geo_mcp"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "SIM", # flake8-simplify
+    "ASYNC", # flake8-async
+    "S",   # flake8-bandit (basic security checks)
+]
+ignore = [
+    "S101", # allow assert in tests (also overridden per-file)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S105", "S106"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-ra -q"
+markers = [
+    "integration: marks tests that call live NLS APIs (requires NLS_API_KEY; excluded by default)",
+]

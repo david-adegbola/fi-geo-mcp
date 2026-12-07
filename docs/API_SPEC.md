@@ -1,0 +1,370 @@
+# API Specification — `fi-geo-mcp` (v1)
+
+This document defines the exact MCP tools, read-only MCP resources, Pydantic v2 input/output schemas, upstream NLS endpoint mappings, and structured error contracts for `fi-geo-mcp` v1.
+
+---
+
+## 1. Conventions & Shared Schemas (`schemas/common.py`)
+
+### 1.1 Supported CRS Identifiers
+```python
+from typing import Literal
+
+SupportedCRS = Literal["EPSG:4326", "EPSG:3067"]
+```
+- `EPSG:4326` — WGS 84 geographic coordinates (`lon` in decimal degrees east, `lat` in decimal degrees north).
+- `EPSG:3067` — ETRS89 / TM35FIN projected coordinates (`easting` in meters, `northing` in meters).
+
+### 1.2 Shared Models
+```python
+from pydantic import BaseModel, Field
+
+
+class WGS84Point(BaseModel):
+    lon: float = Field(..., description="Longitude in decimal degrees (WGS84, EPSG:4326).")
+    lat: float = Field(..., description="Latitude in decimal degrees (WGS84, EPSG:4326).")
+
+
+class TM35FINPoint(BaseModel):
+    easting: float = Field(..., description="Easting (E) in meters (ETRS-TM35FIN, EPSG:3067).")
+    northing: float = Field(..., description="Northing (N) in meters (ETRS-TM35FIN, EPSG:3067).")
+
+
+class DualCoordinate(BaseModel):
+    wgs84: WGS84Point
+    etrs_tm35fin: TM35FINPoint
+
+
+class BBoxInput(BaseModel):
+    min_x: float = Field(..., description="Minimum X (lon for EPSG:4326, easting for EPSG:3067).")
+    min_y: float = Field(..., description="Minimum Y (lat for EPSG:4326, northing for EPSG:3067).")
+    max_x: float = Field(..., description="Maximum X (lon for EPSG:4326, easting for EPSG:3067).")
+    max_y: float = Field(..., description="Maximum Y (lat for EPSG:4326, northing for EPSG:3067).")
+    crs: SupportedCRS = Field(default="EPSG:4326", description="CRS of the bounding box.")
+```
+
+### 1.3 Structured Error Contract (`errors.py`)
+All MCP tools catch known validation, configuration, and upstream HTTP errors and return a consistent structured JSON error response (with MCP `isError=True` via FastMCP tool error handling or structured error payload) so agents can recover or prompt the user cleanly without stack traces or secret leakage.
+
+```python
+ErrorCode = Literal[
+    "INVALID_INPUT",
+    "INVALID_COORDINATES",
+    "OUT_OF_FINLAND_BOUNDS",
+    "MISSING_API_KEY",
+    "UPSTREAM_AUTH_ERROR",
+    "UPSTREAM_RATE_LIMITED",
+    "UPSTREAM_TIMEOUT",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_PARSE_ERROR",
+]
+
+
+class ToolErrorResponse(BaseModel):
+    error: ErrorCode = Field(..., description="Machine-readable error code.")
+    message: str = Field(..., description="Concise, actionable error message (never contains secrets).")
+    details: dict[str, str | int | float | None] | None = Field(
+        default=None,
+        description="Optional structured context (e.g., retry_after_seconds, upstream_status).",
+    )
+```
+
+| Upstream / Internal Condition | `error` Code | Actionable Agent Guidance |
+| :--- | :--- | :--- |
+| Pydantic validation failure (e.g. `min_x >= max_x`, empty query) | `INVALID_INPUT` | Fix parameter values and retry. |
+| Impossible coordinates (`\|lat\| > 90`, `\|lon\| > 180`, NaN) | `INVALID_COORDINATES` | Check axis order (`lon` vs `lat`) and numeric values. |
+| Coordinates outside Finland envelope on FI-only NLS queries | `OUT_OF_FINLAND_BOUNDS` | Verify coordinates are in Finland (hint if lat/lon appear swapped). |
+| `NLS_API_KEY` not configured in environment | `MISSING_API_KEY` | Inform user to set `NLS_API_KEY` in `.env` (obtainable free via NLS OmaTili). |
+| Upstream HTTP `401` or `403` | `UPSTREAM_AUTH_ERROR` | Inform user their `NLS_API_KEY` is invalid, expired, or lacks permissions. |
+| Upstream HTTP `429` | `UPSTREAM_RATE_LIMITED` | Back off; include `retry_after_seconds` in `details` when provided. |
+| `httpx.TimeoutException` | `UPSTREAM_TIMEOUT` | Retry or narrow bounding box / limit. |
+| Upstream HTTP `5xx` or other non-2xx | `UPSTREAM_HTTP_ERROR` | Report upstream NLS service unavailability (`upstream_status` in `details`). |
+| Unexpected/malformed JSON from upstream | `UPSTREAM_PARSE_ERROR` | Report upstream schema mismatch. |
+
+---
+
+## 2. MCP Tools (v1)
+
+### Tool 1: `transform_coordinates`
+
+**Docstring (exposed to LLM):**
+> Transform a single coordinate point or a bounding box between WGS84 (`EPSG:4326`) and Finland's national projected system ETRS-TM35FIN (`EPSG:3067`). Offline, deterministic, and does not require an NLS API key. Provide either `point` or `bbox` (not both).
+
+**Input Schema (`TransformCoordinatesInput`):**
+```python
+class TransformPointInput(BaseModel):
+    x: float = Field(..., description="Longitude (EPSG:4326) or Easting in meters (EPSG:3067).")
+    y: float = Field(..., description="Latitude (EPSG:4326) or Northing in meters (EPSG:3067).")
+
+
+class TransformCoordinatesInput(BaseModel):
+    source_crs: SupportedCRS = Field(..., description="Input CRS: 'EPSG:4326' or 'EPSG:3067'.")
+    target_crs: SupportedCRS = Field(..., description="Output CRS: 'EPSG:4326' or 'EPSG:3067'.")
+    point: TransformPointInput | None = Field(
+        default=None,
+        description="Single point to transform. Mutually exclusive with 'bbox'.",
+    )
+    bbox: BBoxInput | None = Field(
+        default=None,
+        description="Bounding box to transform (its 'crs' field is ignored in favor of 'source_crs'). Mutually exclusive with 'point'.",
+    )
+```
+*Validation rules:*
+- Exactly one of `point` or `bbox` must be provided.
+- If `bbox` is provided, `min_x < max_x` and `min_y < max_y`.
+- When transforming a bounding box between geographic and projected CRS, `pyproj.Transformer.transform_bounds(..., densify_pts=21)` is used so curved meridians/parallels are accurately enclosed.
+- Rounding: WGS84 values rounded to 6 decimal places (~0.11 m precision); ETRS-TM35FIN values rounded to 3 decimal places (1 mm precision).
+
+**Output Schema (`TransformCoordinatesOutput`):**
+```python
+class TransformedBBox(BaseModel):
+    min_x: float
+    min_y: float
+    max_x: float
+    max_y: float
+
+
+class TransformCoordinatesOutput(BaseModel):
+    source_crs: SupportedCRS
+    target_crs: SupportedCRS
+    point: TransformPointInput | None = None
+    bbox: TransformedBBox | None = None
+    within_finland_bounds: bool = Field(
+        ..., description="True if the input falls inside the Finland spatial envelope."
+    )
+    warnings: list[str] = Field(
+        default_factory=list,
+        description="Non-fatal warnings (e.g., coordinates outside Finland envelope, or identical source/target CRS).",
+    )
+```
+
+---
+
+### Tool 2: `geocode_place_fi`
+
+**Docstring (exposed to LLM):**
+> Search Finnish place names, street addresses, or cadastral identifiers using the National Land Survey of Finland (NLS) Geocoding API v2. Returns normalized results with both WGS84 (`EPSG:4326`) and ETRS-TM35FIN (`EPSG:3067`) coordinates, municipality, source layer, and match confidence.
+
+**Upstream NLS Endpoint:**
+- `GET {NLS_BASE_URL}/geocoding/v2/pelias/search`
+- Query parameters:
+  - `text`: search query string
+  - `size`: capped `1..25` (default `5`)
+  - `lang`: `"fi"` | `"sv"` | `"en"` (default `"fi"`)
+  - `sources`: comma-joined optional filter (`geographic-names`, `addresses`, `interpolated-road-addresses`, `cadastral-units`, `mapsheets-tm35`)
+  - `crs`: `http://www.opengis.net/def/crs/OGC/1.3/CRS84` (WGS84 lon/lat; local `pyproj` derives `EPSG:3067` so both CRS are always returned without extra HTTP calls)
+- Auth: HTTP Basic Auth with `username=NLS_API_KEY`, `password=""`.
+
+**Input Schema (`GeocodePlaceInput`):**
+```python
+GeocodeSource = Literal[
+    "geographic-names",
+    "addresses",
+    "interpolated-road-addresses",
+    "cadastral-units",
+    "mapsheets-tm35",
+]
+SupportedLang = Literal["fi", "sv", "en"]
+
+
+class GeocodePlaceInput(BaseModel):
+    query: str = Field(
+        ...,
+        min_length=2,
+        max_length=200,
+        description="Finnish place name, street address, or cadastral ID (e.g. 'Joensuu', 'Mannerheimintie 1, Helsinki').",
+    )
+    sources: list[GeocodeSource] | None = Field(
+        default=None,
+        description="Optional NLS data sources to restrict search. Defaults to all NLS geocoding sources.",
+    )
+    lang: SupportedLang = Field(
+        default="fi",
+        description="Preferred language for place labels ('fi', 'sv', or 'en').",
+    )
+    limit: int = Field(
+        default=5,
+        ge=1,
+        le=25,
+        description="Maximum number of results to return (1–25, default 5).",
+    )
+```
+
+**Output Schema (`GeocodePlaceOutput`):**
+```python
+class GeocodeMatch(BaseModel):
+    label: str = Field(..., description="Human-readable formatted label from NLS.")
+    name: str = Field(..., description="Primary place or street name.")
+    municipality: str | None = Field(default=None, description="Municipality (kunta) name, if available.")
+    region: str | None = Field(default=None, description="Region (maakunta) name, if available.")
+    source: str = Field(..., description="NLS source dataset (e.g. 'addresses', 'geographic-names').")
+    layer: str | None = Field(default=None, description="Pelias layer/feature type.")
+    confidence: float | None = Field(default=None, description="Match confidence score (0.0–1.0) if provided.")
+    coordinates: DualCoordinate
+
+
+class GeocodePlaceOutput(BaseModel):
+    query: str
+    count: int
+    results: list[GeocodeMatch]
+    attribution: str = Field(
+        default="Contains data from the National Land Survey of Finland (Maanmittauslaitos), CC BY 4.0."
+    )
+```
+
+---
+
+### Tool 3: `reverse_geocode_fi`
+
+**Docstring (exposed to LLM):**
+> Look up the nearest Finnish address or named place for a given coordinate pair using the NLS Geocoding API v2. Accepts either WGS84 (`EPSG:4326`, `x=lon, y=lat`) or ETRS-TM35FIN (`EPSG:3067`, `x=easting, y=northing`) coordinates within Finland.
+
+**Upstream NLS Endpoint:**
+- `GET {NLS_BASE_URL}/geocoding/v2/pelias/reverse`
+- If input `crs == "EPSG:3067"`, coordinates are first converted locally via `crs.py` to WGS84 (`point.lon`, `point.lat`).
+- Input coordinates are validated against the Finland envelope before making any network request.
+- Query parameters:
+  - `point.lat`, `point.lon`
+  - `size`: capped `1..10` (default `3`)
+  - `lang`: `"fi"` | `"sv"` | `"en"` (default `"fi"`)
+  - `sources`: optional comma-joined filter
+  - `boundary.circle.radius`: optional search radius in kilometers (`0.05..20.0`, default `1.0`)
+
+**Input Schema (`ReverseGeocodeInput`):**
+```python
+class ReverseGeocodeInput(BaseModel):
+    x: float = Field(..., description="Longitude (EPSG:4326) or Easting in meters (EPSG:3067).")
+    y: float = Field(..., description="Latitude (EPSG:4326) or Northing in meters (EPSG:3067).")
+    crs: SupportedCRS = Field(default="EPSG:4326", description="CRS of input coordinates.")
+    radius_km: float = Field(
+        default=1.0,
+        ge=0.05,
+        le=20.0,
+        description="Search radius in kilometers (0.05–20.0, default 1.0).",
+    )
+    sources: list[GeocodeSource] | None = Field(
+        default=None,
+        description="Optional NLS sources to search (e.g. ['addresses', 'geographic-names']).",
+    )
+    lang: SupportedLang = Field(default="fi", description="Preferred label language ('fi', 'sv', 'en').")
+    limit: int = Field(default=3, ge=1, le=10, description="Maximum number of nearest results (1–10, default 3).")
+```
+
+**Output Schema (`ReverseGeocodeOutput`):**
+```python
+class ReverseGeocodeMatch(GeocodeMatch):
+    distance_m: float | None = Field(
+        default=None,
+        description="Distance from query point to matched feature in meters, if returned by NLS.",
+    )
+
+
+class ReverseGeocodeOutput(BaseModel):
+    query_coordinates: DualCoordinate
+    count: int
+    results: list[ReverseGeocodeMatch]
+    attribution: str = Field(
+        default="Contains data from the National Land Survey of Finland (Maanmittauslaitos), CC BY 4.0."
+    )
+```
+
+---
+
+### Tool 4: `query_geographic_names_fi`
+
+**Docstring (exposed to LLM):**
+> Query the National Land Survey of Finland (NLS) Geographic Names Register (`Nimistörekisteri`, ~800,000 named places) via OGC API – Features v1. Filter by exact/spelling place name, bounding box (WGS84 or ETRS-TM35FIN), and/or NLS place type code. Returns concise, agent-friendly summaries capped to prevent context-window bloat.
+
+**Upstream NLS Endpoint:**
+- `GET {NLS_BASE_URL}/geographic-names/features/v1/collections/places/items`
+- Query parameters:
+  - `f=json` (GeoJSON output)
+  - `limit`: capped `1..25` (default `10`)
+  - `name.spelling`: mapped from `name` (when provided)
+  - `bbox`: `min_lon,min_lat,max_lon,max_lat` in WGS84 (if input `bbox.crs == "EPSG:3067"`, transformed locally via `crs.py` first; validated against Finland envelope)
+  - `placeType`: mapped from `place_type` (optional NLS numeric/URI place-type code, e.g. `3020110` for lake / järvi)
+  - `municipality`: optional municipality code if supported/requested
+
+**Input Schema (`QueryGeographicNamesInput`):**
+```python
+class QueryGeographicNamesInput(BaseModel):
+    name: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=150,
+        description="Place name spelling to filter by (e.g. 'Pielinen', 'Koli', 'Saimaa').",
+    )
+    bbox: BBoxInput | None = Field(
+        default=None,
+        description="Optional spatial bounding box (EPSG:4326 or EPSG:3067) within Finland.",
+    )
+    place_type: str | None = Field(
+        default=None,
+        description="Optional NLS placeType code (e.g. '3020110' for lake/järvi, '4020110' for town/city).",
+    )
+    limit: int = Field(
+        default=10,
+        ge=1,
+        le=25,
+        description="Maximum number of features to return (1–25, default 10).",
+    )
+    include_geojson: bool = Field(
+        default=False,
+        description="If True, also include a compact GeoJSON FeatureCollection with minimal properties.",
+    )
+```
+*Validation rules:*
+- At least one of `name`, `bbox`, or `place_type` must be provided (prevents unbounded full-table scans of 800k features).
+- If `bbox` is provided, `min_x < max_x`, `min_y < max_y`, and it must intersect/fall within the Finland envelope.
+
+**Output Schema (`QueryGeographicNamesOutput`):**
+```python
+class PlaceNameVariant(BaseModel):
+    spelling: str
+    language: str | None = Field(default=None, description="ISO 639-3 / NLS language code (e.g. 'fin', 'swe', 'sme').")
+
+
+class GeographicNameFeature(BaseModel):
+    place_id: str = Field(..., description="NLS persistent place identifier.")
+    names: list[PlaceNameVariant] = Field(..., description="Official spellings across languages (FI, SV, Saami).")
+    place_type: str | None = Field(default=None, description="NLS placeType classification.")
+    place_type_group: str | None = Field(default=None, description="NLS placeTypeGroup classification.")
+    municipality: str | None = Field(default=None, description="Municipality code or name.")
+    elevation_m: float | None = Field(default=None, description="Elevation above sea level in meters, if present.")
+    coordinates: DualCoordinate
+
+
+class QueryGeographicNamesOutput(BaseModel):
+    count: int = Field(..., description="Number of features returned in this response.")
+    truncated: bool = Field(
+        ..., description="True if upstream indicated additional matching features beyond 'limit'."
+    )
+    features: list[GeographicNameFeature]
+    geojson: dict | None = Field(
+        default=None,
+        description="Compact GeoJSON FeatureCollection, populated only when include_geojson=True.",
+    )
+    attribution: str = Field(
+        default="Contains data from the National Land Survey of Finland (Maanmittauslaitos) Geographic Names Register, CC BY 4.0."
+    )
+```
+
+---
+
+## 3. MCP Resources (Read-Only)
+
+### Resource 1: `fi-geo://crs/reference`
+- **MIME Type:** `application/json`
+- **Purpose:** Static, offline reference for AI agents working with Finnish spatial data.
+- **Contents:**
+  - `EPSG:3067` (ETRS-TM35FIN): axis order (`Easting, Northing`), units (meters), valid Finland bounds, usage notes (standard for NLS, Metsäkeskus, SYKE).
+  - `EPSG:4326` / `OGC:CRS84` (WGS84): axis order nuances (`lon, lat` in GeoJSON vs `lat, lon` in ISO/EPSG), valid Finland bounds.
+  - Mention of `EPSG:3873`–`EPSG:3885` (ETRS-GK19..31FIN municipal zones) for awareness in future versions.
+
+### Resource 2: `fi-geo://sources`
+- **MIME Type:** `application/json`
+- **Purpose:** Machine-readable catalog of supported data sources, API versions, base URLs, authentication requirements, and license/attribution requirements.
+- **Contents:**
+  - `nls_geocoding_v2`: `https://avoin-paikkatieto.maanmittauslaitos.fi/geocoding/v2/pelias/`, requires `NLS_API_KEY`, license `CC BY 4.0`.
+  - `nls_geographic_names_v1`: `https://avoin-paikkatieto.maanmittauslaitos.fi/geographic-names/features/v1/`, requires `NLS_API_KEY`, license `CC BY 4.0`.
+  - `planned_v2`: placeholders for Metsäkeskus (Open Forest Data) and SYKE (Open Environmental Data).

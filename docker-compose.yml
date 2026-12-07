@@ -1,0 +1,22 @@
+services:
+  fi-geo-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    image: fi-geo-mcp:dev
+    working_dir: /app
+    volumes:
+      - .:/app
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MCP_TRANSPORT: ${MCP_TRANSPORT:-stdio}
+      MCP_HOST: ${MCP_HOST:-0.0.0.0}
+      MCP_PORT: ${MCP_PORT:-8000}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "${MCP_PORT:-8000}:8000"
+    stdin_open: true
+    tty: false

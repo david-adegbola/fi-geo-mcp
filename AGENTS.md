@@ -1,0 +1,64 @@
+# AGENTS.md — `fi-geo-mcp` Rulebook
+
+Lean operational index for AI coding agents (Claude Code, Cursor, Windsurf). Read only the `docs/` files needed for your current task.
+
+---
+
+## 1. Hard Bans (Non-Negotiable)
+- **100% Docker-Only:** NEVER install or run `python`, `pip`, `uv`, `pytest`, `ruff`, or `mypy` directly on the host machine. Always execute via `Makefile` / `docker compose`.
+- **Zero Secret Leakage:** NEVER hardcode, commit, log, or return `NLS_API_KEY`. Always use `pydantic.SecretStr` and HTTP Basic Auth headers (never URL query strings).
+- **Zero `stdout` Pollution:** In `stdio` MCP mode, `stdout` is strictly reserved for JSON-RPC frames. NEVER use `print()` in `src/`; route all logging to `sys.stderr`.
+- **No Unbounded Queries:** Every list tool MUST enforce `limit` caps (`<= 25` search/places, `<= 10` reverse) and reject unfiltered full-register scans.
+- **No Git Shortcuts:** NEVER use `--no-verify` or force-push `main`. One atomic Conventional Commit per `docs/TASKS.md` item with `make check` green.
+
+---
+
+## 2. Locked Tech Stack
+- **Runtime:** Python `3.12-slim` inside Docker (non-root `appuser`).
+- **MCP SDK:** Official `mcp>=1.6.0,<2.0.0` (`FastMCP`), transports: `stdio` (default) & `streamable-http`.
+- **HTTP / Validation / CRS:** `httpx`, `pydantic` v2, `pydantic-settings`, `pyproj` (`always_xy=True`).
+- **Testing & Linting:** `pytest`, `pytest-asyncio`, `respx`, `ruff` (line length 100).
+- **Upstream APIs (v1):** NLS Geocoding API v2 (`/geocoding/v2/pelias/`), NLS Geographic Names OGC API Features v1 (`/geographic-names/features/v1/collections/places/items`).
+
+---
+
+## 3. Verbatim `Makefile` Commands (Inside Docker)
+```bash
+make build             # Build Docker dev image
+make lint              # ruff check + ruff format --check
+make format            # ruff auto-fix + format
+make test              # Offline unit + respx mocked tests
+make test-integration  # Live NLS API tests (requires NLS_API_KEY in .env)
+make check             # Full quality gate (lint + test)
+make run               # Run MCP server over stdio (default)
+make run-http          # Run MCP server over streamable-http (:8000)
+make shell             # Interactive bash shell inside container
+```
+
+---
+
+## 4. Conflict-Resolution Rules (Single Source of Truth)
+If two documents ever disagree, the higher-authority spec wins:
+1. **Tool Contracts, Pydantic Schemas & Error Codes:** `docs/API_SPEC.md` wins.
+2. **Licensing, Attribution (`CC BY 4.0`) & Privacy:** `docs/COMPLIANCE_LEGAL.md` wins.
+3. **CRS Codes, Bounds, Axis Order & NLS Slugs:** `docs/DOMAIN_TAXONOMY.md` wins.
+4. **Security, Secret Redaction & Validation Rules:** `docs/SECURITY_AND_THREAT_MODEL.md` wins.
+5. **Docker, Makefile, Git & CI Rules:** `docs/DEVOPS_AND_GIT.md` wins.
+6. **Docs Landing Page (`site/`), CSS Tokens & SEO:** `docs/DOCS_SITE_AND_SEO.md` wins.
+
+---
+
+## 5. Progressive-Disclosure Routing Index (`docs/`)
+
+| When working on... | Read ONLY these files |
+| :--- | :--- |
+| Product scope, personas, KPIs, non-goals | `docs/PRD.md` |
+| CRS transforms, Finland bounds, NLS slugs, FI/SV/Saami terms | `docs/DOMAIN_TAXONOMY.md` |
+| Attribution (`CC BY 4.0`), NLS API terms, GDPR/logging | `docs/COMPLIANCE_LEGAL.md` |
+| Static docs landing page (`site/`), CSS tokens, SEO, OG, JSON-LD | `docs/DOCS_SITE_AND_SEO.md` |
+| Module boundaries, transport strategy, v2 Metsäkeskus/SYKE | `docs/ARCHITECTURE.md` |
+| MCP tools, resources, Pydantic I/O schemas, error codes | `docs/API_SPEC.md` |
+| Threat model, Basic Auth, secret redaction, `httpx` safety | `docs/SECURITY_AND_THREAT_MODEL.md` |
+| Reference cities, `respx` mocks, integration tests | `docs/TESTING_STRATEGY.md` |
+| Docker, Dev Container, Makefile, Git commits, CI | `docs/DEVOPS_AND_GIT.md` |
+| Next atomic task & phase checklist | `docs/TASKS.md` |

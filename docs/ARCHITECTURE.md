@@ -1,0 +1,203 @@
+# Architecture — `fi-geo-mcp`
+
+## 1. System Overview
+
+`fi-geo-mcp` is a containerized Python Model Context Protocol (MCP) server that gives AI agents structured, reliable access to Finnish open spatial data and Finnish coordinate reference system (CRS) transformations.
+
+**v1 Scope:**
+- Offline, deterministic CRS transformations between `EPSG:3067` (ETRS-TM35FIN) and `EPSG:4326` (WGS84) using `pyproj`.
+- Live open-data spatial queries against the **National Land Survey of Finland (Maanmittauslaitos / NLS)** REST APIs:
+  - **NLS Geocoding API v2** (Pelias-compatible `/search` and `/reverse`).
+  - **NLS Geographic Names OGC API – Features v1** (`/collections/places/items`).
+- Read-only MCP Resources documenting Finnish CRS conventions and data-source attribution/licenses (`CC BY 4.0`).
+
+**v2 Extension Horizon:**
+- Finnish Forest Centre (**Metsäkeskus**) open forest stand & resource WFS/OGC APIs.
+- Finnish Environment Institute (**SYKE**) environmental, hydrology, and protected-area OGC APIs.
+
+---
+
+## 2. High-Level Architecture
+
+```
++-------------------------------------------------------------+
+|  MCP Client (Claude Desktop / Cursor / Windsurf / Agent)    |
++---------------------------+---------------------------------+
+                            |  MCP over stdio (default)
+                            |  OR streamable-http (Docker port)
+                            v
++-------------------------------------------------------------+
+|                 fi-geo-mcp (Docker Container)               |
+|                                                             |
+|  server.py (FastMCP entrypoint, tool & resource registry)   |
+|     |                                                       |
+|     +---> tools/         (MCP tool handlers, response caps) |
+|     |       |                                               |
+|     |       +---> schemas/ (Pydantic v2 I/O & error models) |
+|     |       +---> crs.py   (pyproj transforms & FI bounds)  |
+|     |       +---> clients/ (async httpx clients + retries)  |
+|     |               |                                       |
+|     +---> resources.py   (fi-geo://crs/reference, sources)  |
+|     +---> config.py      (Pydantic Settings from env)       |
++---------------------------+---------------------------------+
+                            | HTTPS (httpx.AsyncClient)
+                            v
++-------------------------------------------------------------+
+|         External Finnish Open Spatial Data APIs             |
+|  [v1] NLS Geocoding API v2 (avoin-paikkatieto.mml.fi)       |
+|  [v1] NLS Geographic Names OGC API Features v1              |
+|  [v2] Metsäkeskus Open Forest Data APIs                     |
+|  [v2] SYKE Open Environmental OGC APIs                      |
++-------------------------------------------------------------+
+```
+
+---
+
+## 3. Repository & Module Boundaries
+
+Planned repository layout (Phase 2 will populate `src/` and `tests/`):
+
+```text
+fi-geo-mcp/
+├── AGENTS.md                     # Lean (<150 lines) AI rulebook, stack locks, Makefile & /docs/ routing
+├── CLAUDE.md                     # 3-line pointer to AGENTS.md
+├── .devcontainer/
+│   └── devcontainer.json         # Cursor / VS Code / Claude Code Docker Dev Container
+├── docs/
+│   ├── PRD.md                    # Vision, personas, MVP scope, non-goals, KPIs
+│   ├── COMPLIANCE_LEGAL.md       # CC BY 4.0 attribution, NLS terms, GDPR/zero-PII rules
+│   ├── DOMAIN_TAXONOMY.md        # Finnish CRS codes, NLS sources, placeType codes, FI/SV/Saami glossary
+│   ├── DOCS_SITE_AND_SEO.md      # Static technical docs landing page (`site/`) + SEO/OG/JSON-LD spec
+│   ├── ARCHITECTURE.md           # This file
+│   ├── API_SPEC.md               # MCP tools, resources, Pydantic schemas, error contracts
+│   ├── SECURITY_AND_THREAT_MODEL.md # Threat table, secret redaction, bounds validation, container hardening
+│   ├── TESTING_STRATEGY.md       # Unit, mocked HTTP (respx), and live integration test plan
+│   ├── DEVOPS_AND_GIT.md         # 100% Docker-only spec, Dev Container, Makefile, Git/CI rules
+│   └── TASKS.md                  # Phased atomic checklist synced across all specs
+├── site/                         # Static technical docs landing page (HTML/CSS, SEO, sitemap, OG assets)
+├── Dockerfile                    # Multi-stage Python 3.12-slim + pyproj container
+├── docker-compose.yml            # Local dev, test, lint, and streamable-http services
+├── Makefile                      # 100% Docker-wrapped workflow commands
+├── pyproject.toml                # PEP 621 metadata, dependencies, ruff & pytest config
+├── .env.example                  # Committed template (no secrets)
+├── .gitignore                    # Ignores .env, caches, build artifacts
+├── .dockerignore                 # Keeps Docker build context clean
+├── .github/
+│   └── workflows/
+│       └── ci.yml                # Docker-based ruff + pytest CI pipeline
+├── src/
+│   └── fi_geo_mcp/
+│       ├── __init__.py           # Package version
+│       ├── config.py             # Environment settings (NLS_API_KEY, timeouts, transport)
+│       ├── crs.py                # pyproj Transformer cache, FI bbox checks, point/bbox math
+│       ├── errors.py             # Structured ToolError hierarchy & safe error sanitization
+│       ├── server.py             # FastMCP server wiring, lifespan (httpx client), CLI entry
+│       ├── resources.py          # Read-only MCP resources (fi-geo://crs/reference, sources)
+│       ├── schemas/
+│       │   ├── __init__.py
+│       │   ├── common.py         # Shared Coordinate, BBox, CRS enum, ErrorResponse, Warnings
+│       │   ├── crs.py            # Input/output models for transform_coordinates
+│       │   ├── geocoding.py      # Input/output models for geocode_place_fi & reverse_geocode_fi
+│       │   └── geographic_names.py # Input/output models for query_geographic_names_fi
+│       ├── clients/
+│       │   ├── __init__.py
+│       │   ├── base.py           # BaseSpatialClient (httpx.AsyncClient, timeouts, error map)
+│       │   └── nls.py            # NLSClient (Geocoding v2 + Geographic Names OGC API v1)
+│       └── tools/
+│           ├── __init__.py
+│           ├── crs.py            # transform_coordinates handler
+│           ├── geocoding.py      # geocode_place_fi & reverse_geocode_fi handlers
+│           └── geographic_names.py # query_geographic_names_fi handler
+└── tests/
+    ├── conftest.py               # Shared fixtures, mock settings, respx helpers
+    ├── test_crs.py               # Known Finnish reference points & bbox validation
+    ├── test_nls_client.py        # Low-level HTTP client, auth header, error mapping
+    ├── test_tools_geocoding.py   # Mocked geocode_place_fi & reverse_geocode_fi
+    ├── test_tools_geographic_names.py # Mocked query_geographic_names_fi & capping
+    ├── test_resources.py         # MCP resource content & schema checks
+    └── test_integration_nls.py   # @pytest.mark.integration live NLS smoke tests
+```
+
+### Module Responsibilities & Rules
+
+| Module | Owns | Must NOT Do |
+| :--- | :--- | :--- |
+| `config.py` | Reading env vars via `pydantic-settings` (`SecretStr` for `NLS_API_KEY`), defaults for timeouts, base URLs, transport host/port. | Perform network I/O or log raw secret values. |
+| `crs.py` | Cached `pyproj.Transformer` instances (`always_xy=True`), Finland bounding-box validation, single-point & bbox conversion. | Make HTTP calls or depend on MCP SDK types. |
+| `errors.py` | Typed domain exceptions (`MissingApiKeyError`, `UpstreamAuthError`, `UpstreamRateLimitError`, `UpstreamTimeoutError`, `InvalidCoordinateError`) and conversion to structured MCP error dicts with secret redaction. | Expose raw `NLS_API_KEY` or raw stack traces to clients. |
+| `schemas/` | Strict Pydantic v2 input/output models, field validators, JSON Schema descriptions for LLM tool-calling clarity. | Contain HTTP client logic or side effects. |
+| `clients/base.py` | Shared async HTTP transport (`httpx.AsyncClient`), timeouts, User-Agent header, HTTP status-to-domain-error mapping, safe URL logging (redacting `api-key` if ever present). | Parse MCP tool arguments or format agent prose. |
+| `clients/nls.py` | NLS-specific URL construction, HTTP Basic Auth (`api-key` as username, empty password), and response normalization from NLS Pelias GeoJSON and OGC API Features GeoJSON. | Register MCP tools directly. |
+| `tools/` | Thin MCP tool orchestration: validate input -> check bounds -> invoke `crs.py` / `clients/` -> cap result count -> return structured Pydantic output (or structured error payload). | Construct raw URLs or manage global `httpx.AsyncClient` lifecycle. |
+| `server.py` | `FastMCP("fi-geo-mcp")` initialization, lifespan context managing shared `httpx.AsyncClient` and `NLSClient`, tool/resource registration, and transport startup (`stdio` or `streamable-http`). | Hold business logic or coordinate math. |
+
+---
+
+## 4. Coordinate Reference System (CRS) Strategy
+
+Finnish spatial data overwhelmingly uses **ETRS-TM35FIN (`EPSG:3067`)**, whereas global AI agents and GeoJSON defaults use **WGS84 (`EPSG:4326` / `OGC:CRS84`)**.
+
+1. **Explicit Axis Order (`always_xy=True`):**
+   - `pyproj.Transformer.from_crs(..., always_xy=True)` is enforced everywhere to eliminate classic `(lat, lon)` vs `(lon, lat)` inversions.
+   - Public tool schemas use explicit named fields (`lon`, `lat` for WGS84; `easting`, `northing` for ETRS-TM35FIN) rather than ambiguous positional tuples wherever possible.
+2. **Cached Transformers:**
+   - `EPSG:4326 -> EPSG:3067` and `EPSG:3067 -> EPSG:4326` transformers are instantiated once via `functools.lru_cache` for sub-millisecond performance and thread safety.
+3. **Finland Bounding-Box Sanity Checks:**
+   - **WGS84 (ETRS89) Finland Envelope (with coastal/border buffer):**
+     - `lon`: `19.0` to `32.0` °E
+     - `lat`: `59.0` to `70.5` °N
+   - **ETRS-TM35FIN (`EPSG:3067`) Finland Envelope (with buffer):**
+     - `easting (E)`: `50_000` to `760_000` m
+     - `northing (N)`: `6_580_000` to `7_800_000` m
+   - **Behavior:**
+     - `transform_coordinates`: Hard-rejects physically impossible coordinates (e.g., `|lat| > 90`, `|lon| > 180`, NaN/Inf). If valid globally but outside the Finland envelope, still computes the transform and attaches a clear `warnings` message explaining reduced accuracy outside Finland.
+     - `reverse_geocode_fi` and `query_geographic_names_fi` (when `bbox` is provided): Hard-rejects coordinates outside the Finland envelope with a structured `INVALID_COORDINATES` error (preventing wasted upstream NLS API calls and catching swapped lat/lon inputs early).
+
+---
+
+## 5. Transport Strategy (`stdio` vs `streamable-http`)
+
+`fi-geo-mcp` uses the official `mcp` Python SDK (`mcp.server.fastmcp.FastMCP`), supporting two transports controlled by `MCP_TRANSPORT`:
+
+| Mode | `MCP_TRANSPORT` | Use Case | Docker Invocation |
+| :--- | :--- | :--- | :--- |
+| **Stdio (Default)** | `stdio` | Local MCP clients (Claude Desktop, Cursor, Windsurf) spawning the server as a subprocess via `docker run -i --rm`. | `docker compose run --rm -T fi-geo-mcp` (or `docker run -i --rm --env-file .env fi-geo-mcp:dev`) |
+| **Streamable HTTP** | `streamable-http` | Long-running containerized service, multi-agent / network clients, or Kubernetes/cloud deployment. | `make run-http` -> listens on `0.0.0.0:8000` (`/mcp` endpoint) |
+
+**Critical `stdio` Discipline:**
+- When running in `stdio` mode, **nothing** except JSON-RPC MCP frames may be written to `stdout`.
+- All application logging is configured strictly to `stderr` using Python's `logging` module with a secret-redacting filter.
+
+---
+
+## 6. Security, Secrets & Reliability
+
+1. **API Key Handling:**
+   - `NLS_API_KEY` is loaded via `pydantic.SecretStr` from the environment (`.env` locally, injected secrets in CI/prod).
+   - Authentication to NLS Open APIs uses **HTTP Basic Auth** (`Authorization: Basic base64("<NLS_API_KEY>:")`) by default so the API key never appears in request URLs, proxy logs, or `httpx` exception strings.
+   - A defensive log/error sanitizer strips any accidental `api-key=...` query parameter or `Authorization` header before emitting logs or returning tool errors.
+   - Pure offline tools (`transform_coordinates`) and static resources (`fi-geo://crs/reference`, `fi-geo://sources`) work **without** `NLS_API_KEY` set; NLS tools return a clear, actionable `MISSING_API_KEY` error if the key is unset.
+2. **Upstream Resilience:**
+   - Strict `httpx.Timeout` defaults: `connect=5.0s`, `read=15.0s`, `write=5.0s`, `pool=5.0s` (configurable via `NLS_TIMEOUT_SECONDS`).
+   - Transient network/5xx errors are surfaced cleanly; `401`/`403`, `429` (preserving `Retry-After` if present), and `5xx` map to deterministic structured error codes (see `docs/API_SPEC.md`).
+3. **Context-Window Protection:**
+   - List-returning tools (`geocode_place_fi`, `reverse_geocode_fi`, `query_geographic_names_fi`) enforce hard upper caps (`limit`/`size` default `5`–`10`, max `25`) and strip verbose/redundant raw GML/GeoJSON properties before returning to the LLM.
+4. **100% Docker-Only Execution:**
+   - The container runs as a non-root user (`appuser`) in `Dockerfile`.
+   - Zero Python packages or virtualenvs are installed on the host machine; all commands execute via `Makefile` + Docker Compose.
+
+---
+
+## 7. v2 Extension Points (Forestry & Environmental Data)
+
+The architecture is intentionally modular so adding Metsäkeskus and SYKE in v2 requires zero breaking changes to v1 tools:
+
+1. **Client Layer (`src/fi_geo_mcp/clients/`):**
+   - `BaseSpatialClient` encapsulates `httpx.AsyncClient`, OGC API Features pagination/bbox helpers, timeouts, and error mapping.
+   - v2 adds `metsakeskus.py` (`MetsakeskusClient`, e.g., forest stand data / `stand` OGC/WFS endpoints) and `syke.py` (`SykeClient`, e.g., Natura 2000, protected areas, watersheds) inheriting from `BaseSpatialClient`.
+2. **Schema & Tool Layer (`schemas/`, `tools/`):**
+   - Each data provider gets its own schema and tool module (e.g., `tools/forestry.py`, `tools/environment.py`), reusing `schemas/common.py` (`DualCoordinate`, `BBox`, `ToolErrorPayload`) and `crs.py` so every dataset consistently returns both WGS84 and ETRS-TM35FIN coordinates.
+3. **Server Lifespan (`server.py`):**
+   - Shared `httpx.AsyncClient` connection pool is injected into all provider clients via the FastMCP lifespan context.
+4. **Resources (`resources.py`):**
+   - `fi-geo://sources` is data-driven from a registry of enabled providers, automatically reflecting v2 sources, endpoints, and CC BY 4.0 attributions.

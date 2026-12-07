@@ -1,0 +1,57 @@
+# DevOps, Docker & Git Workflow — `fi-geo-mcp`
+
+## 1. 100% Docker-Only Execution Mandate
+- **Zero Host Dependencies:** The host machine requires **only** Git and Docker Engine / Docker Desktop (Compose v2).
+- **Hard Ban:** Never install or execute `python`, `pip`, `uv`, `pytest`, `ruff`, `mypy`, or virtualenvs directly on the host machine.
+- Every development, lint, format, test, and server-run action MUST run inside the `fi-geo-mcp` Docker container via `Makefile` targets.
+
+---
+
+## 2. Container Architecture
+
+| File | Purpose |
+| :--- | :--- |
+| `Dockerfile` | Multi-stage `python:3.12-slim` image with `dev` target (includes `pytest`, `respx`, `ruff`) and lean `runtime` target. Runs as non-root `appuser` (UID 1000). Installs dependencies from `pyproject.toml` via Python 3.12 `tomllib` for optimal layer caching. |
+| `docker-compose.yml` | Defines `fi-geo-mcp` service (`target: dev`), mounts repo at `/app`, loads optional `.env`, exposes port `8000` for `streamable-http`, and sets `stdin_open: true` for `stdio`. |
+| `.devcontainer/devcontainer.json` | Allows Cursor, VS Code, and Claude Code to attach directly to the `fi-geo-mcp` Compose service with Python & Ruff extensions preconfigured. |
+
+---
+
+## 3. Verbatim `Makefile` Commands
+
+| Command | Action (Inside Docker) |
+| :--- | :--- |
+| `make build` | Build the `fi-geo-mcp:dev` Docker image. |
+| `make lint` | Run `ruff check src tests` and `ruff format --check src tests`. |
+| `make format` | Auto-fix lint issues and format code with `ruff`. |
+| `make test` | Run offline unit + `respx` mocked tests (`pytest -m "not integration"`). |
+| `make test-integration` | Run live NLS API smoke tests (`pytest -m integration -v`; requires `NLS_API_KEY` in `.env`). |
+| `make check` | Full quality gate: runs `make lint` + `make test`. |
+| `make run` | Run MCP server over `stdio` transport (default). |
+| `make run-http` | Run MCP server over `streamable-http` on `http://localhost:8000/mcp`. |
+| `make shell` | Open an interactive `/bin/bash` shell inside the container. |
+| `make clean` | Stop/remove containers and local `.pytest_cache` / `.ruff_cache`. |
+
+---
+
+## 4. Git Workflow & Commit Standards
+- **Branch Naming:** `<type>/task-<id>-<slug>` (e.g., `feat/task-1.1-crs-engine`, `chore/phase-0-init-repo`).
+- **Commit Messages:** Strictly follow **Conventional Commits**:
+  - `feat(crs): add ETRS-TM35FIN point and bbox transformations`
+  - `test(geocoding): add respx fixtures for NLS search and reverse`
+  - `docs(spec): align architecture with progressive disclosure layout`
+  - `chore(docker): configure multi-stage python 3.12 dev image`
+- **Atomic Commits:** One atomic commit per `docs/TASKS.md` item, updating the corresponding `[x]` checkbox in the same commit once `make check` passes.
+- **Hard Bans:**
+  - Never use `--no-verify` to bypass hooks/checks.
+  - Never force-push `main`.
+  - Never commit `.env` or any real `NLS_API_KEY`.
+
+---
+
+## 5. CI/CD Pipeline (`.github/workflows/ci.yml`)
+Triggered on every push to `main` and every pull request:
+1. `docker compose build fi-geo-mcp`
+2. `docker compose run --rm --no-deps fi-geo-mcp ruff check src tests`
+3. `docker compose run --rm --no-deps fi-geo-mcp ruff format --check src tests`
+4. `docker compose run --rm --no-deps fi-geo-mcp pytest -m "not integration"`

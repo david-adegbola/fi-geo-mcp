@@ -1,0 +1,35 @@
+# Security & Threat Model — `fi-geo-mcp`
+
+`fi-geo-mcp` is a stateless MCP server that bridges untrusted LLM tool arguments to external Finnish government APIs (`avoin-paikkatieto.maanmittauslaitos.fi`) using a user's personal `NLS_API_KEY`.
+
+---
+
+## 1. Prioritized Threat Table
+
+| ID | Threat | Attack Vector / Failure Mode | Severity | Mitigation (Mandatory) |
+| :--- | :--- | :--- | :--- | :--- |
+| **T1** | **API Key Leakage** | `NLS_API_KEY` leaked in `httpx` exception strings, URL query logs, `stderr` tracebacks, or MCP tool error responses. | **Critical** | Store key in `pydantic.SecretStr`. Transmit via HTTP Basic Auth header (never URL query param). Attach a regex/token redaction filter to both logging and `errors.py` error serialization. Never return raw stack traces. |
+| **T2** | **SSRF / Host Injection** | Malicious prompt tries to redirect upstream requests to internal/metadata IPs or arbitrary domains. | **High** | `NLS_BASE_URL` is configured strictly via environment variable (`config.py`), never from MCP tool arguments. All endpoint paths are hardcoded constants in `clients/nls.py`. |
+| **T3** | **Context-Window DoS / Memory Exhaustion** | Agent requests `limit=10000` or an unbounded scan of 800,000 NLS places, exhausting container RAM or LLM context. | **High** | Pydantic hard-caps `limit` (`<= 25` for search/places, `<= 10` for reverse). `query_geographic_names_fi` requires at least one filter (`name`, `bbox`, or `place_type`). Strip verbose raw upstream fields. |
+| **T4** | **Coordinate Injection / Swapped Axes / NaN** | Agent passes `NaN`, `Inf`, `lat=95`, or swapped `(lat, lon)` causing `pyproj` errors or bogus upstream queries. | **Medium** | Strict Pydantic numeric validation (reject `NaN`/`Inf`, validate `min < max`). Reject out-of-Finland coords locally (`OUT_OF_FINLAND_BOUNDS`) before calling NLS endpoints. |
+| **T5** | **Stdout Protocol Corruption (`stdio` mode)** | Stray `print()` or library logs written to `stdout` break JSON-RPC framing in `stdio` MCP clients. | **Medium** | Configure all Python logging strictly to `sys.stderr`. Ban `print()` in `src/` via review and `ruff` checks. |
+| **T6** | **Upstream Rate-Limit Amplification** | Tight retry loops on HTTP `429` burn the user's NLS quota and risk key suspension. | **Medium** | Zero automatic retries on `429` or `4xx`. Map `429` immediately to `UPSTREAM_RATE_LIMITED` with `Retry-After` seconds. |
+| **T7** | **Container Privilege Escalation** | Running Python process as `root` inside Docker. | **Medium** | `Dockerfile` creates and switches to non-root `appuser` (UID 1000). `.env` is excluded from `.dockerignore` and `.gitignore`. |
+| **T8** | **PII Leakage in Logs** | User-supplied home addresses or coordinates logged at `INFO` level. | **Low** | Default `INFO` logs record only tool name, status code, and elapsed ms—never raw query text or coordinates. |
+
+---
+
+## 2. Secret & Authentication Rules
+1. `NLS_API_KEY` MUST NEVER be committed to Git (`.env` is in `.gitignore` and `.dockerignore`).
+2. `clients/nls.py` constructs `httpx.BasicAuth(username=api_key.get_secret_value(), password="")` per client instance.
+3. `errors.py` sanitizes any string before placing it in `ToolErrorResponse.message` or `details`, redacting:
+   - Exact occurrences of the configured `NLS_API_KEY` value -> `[REDACTED]`
+   - Any `api-key=[^&\s]+` pattern -> `api-key=[REDACTED]`
+   - Any `Authorization:\s*Basic\s+\S+` pattern -> `Authorization: Basic [REDACTED]`
+
+---
+
+## 3. Input Validation & Defense-in-Depth
+- Every MCP tool validates inputs through a strict Pydantic v2 model (`schemas/`).
+- `crs.py` independently validates finite floats (`math.isfinite`), global WGS84 bounds (`-180 <= lon <= 180`, `-90 <= lat <= 90`), and Finland envelope checks before any transformation or network call.
+- `httpx.AsyncClient` enforces explicit timeouts (`connect=5s`, `read=15s`, `write=5s`, `pool=5s`) and `follow_redirects=False` (preventing redirect-based SSRF or auth-header leakage to third-party hosts).

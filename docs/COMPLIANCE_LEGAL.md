@@ -1,0 +1,42 @@
+# Compliance, Licensing & Legal Requirements — `fi-geo-mcp`
+
+Because `fi-geo-mcp` proxies authoritative Finnish public-sector open data, licensing attribution, API terms, and privacy hygiene are non-negotiable requirements baked directly into tool outputs and resources.
+
+---
+
+## 1. Open-Data Licensing & Mandatory Attribution
+
+### 1.1 National Land Survey of Finland (Maanmittauslaitos / NLS)
+- **License:** Creative Commons Attribution 4.0 International (**CC BY 4.0**).
+- **Mandatory Attribution Rule:** Any output derived from NLS Geocoding API v2 or NLS Geographic Names OGC API – Features v1 MUST include clear attribution to the National Land Survey of Finland (Maanmittauslaitos).
+- **Implementation Requirement:**
+  - Every response from `geocode_place_fi`, `reverse_geocode_fi`, and `query_geographic_names_fi` includes a non-removable `attribution` field:
+    `"Contains data from the National Land Survey of Finland (Maanmittauslaitos), CC BY 4.0."`
+  - The MCP resource `fi-geo://sources` publishes the exact dataset name, provider, license (`CC BY 4.0`), and license URL (`https://creativecommons.org/licenses/by/4.0/`).
+
+### 1.2 v2 Providers (Planned)
+- **Finnish Forest Centre (Suomen metsäkeskus):** Open forest data under **CC BY 4.0** (attribution required).
+- **Finnish Environment Institute (SYKE):** Open environmental data under **CC BY 4.0** (attribution required).
+
+### 1.3 `fi-geo-mcp` Software License
+- The `fi-geo-mcp` codebase itself is licensed under the **MIT License** (see `pyproject.toml`).
+
+---
+
+## 2. NLS Open API Terms of Use & Fair Usage
+1. **Personal API Key (`NLS_API_KEY`):**
+   - Users must register their own free personal API key via NLS OmaTili (`https://omatili.maanmittauslaitos.fi/`).
+   - `fi-geo-mcp` MUST NEVER embed, ship, or hardcode a shared API key in source code, Docker images, tests, or documentation.
+2. **Rate Limits & Respectful Client Behavior:**
+   - NLS enforces per-key rate limits and returns HTTP `429 Too Many Requests` when exceeded.
+   - `fi-geo-mcp` MUST NOT aggressively retry `429` responses in tight loops; instead it surfaces `UPSTREAM_RATE_LIMITED` with `retry_after_seconds` so the calling agent backs off.
+   - `fi-geo-mcp` sends an honest `User-Agent` header (`fi-geo-mcp/<version>`).
+3. **No Bulk Scraping:**
+   - `query_geographic_names_fi` requires at least one filter (`name`, `bbox`, or `place_type`) and caps `limit <= 25` to prevent accidental bulk harvesting of the ~800,000-record register.
+
+---
+
+## 3. GDPR & Privacy Hygiene
+- **Stateless / Zero PII Retention:** `fi-geo-mcp` stores no database, no user profiles, and no query history on disk.
+- **No Sensitive Query Logging:** Street addresses or coordinates passed by users could represent personal home addresses (indirect PII under GDPR). Default `INFO` logging MUST NOT log raw user query strings, coordinates, or API keys; only sanitized operational events (tool name, HTTP status, latency) are emitted to `stderr`.
+- **Credential Protection:** `NLS_API_KEY` is held in `pydantic.SecretStr`, transmitted via HTTP Basic Auth header (never URL query strings), and stripped by a log/error redaction filter.

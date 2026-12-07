@@ -1,0 +1,28 @@
+{
+  "name": "fi-geo-mcp (Docker Python 3.12)",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "fi-geo-mcp",
+  "workspaceFolder": "/app",
+  "remoteUser": "appuser",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python",
+        "python.testing.pytestEnabled": true,
+        "python.testing.pytestArgs": [
+          "tests",
+          "-m",
+          "not integration"
+        ],
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.formatOnSave": true
+        }
+      }
+    }
+  }
+}

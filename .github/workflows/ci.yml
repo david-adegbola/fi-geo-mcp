@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  lint-and-test:
+    name: Lint & Test (Docker)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker dev image
+        run: docker compose build fi-geo-mcp
+
+      - name: Run ruff lint
+        run: docker compose run --rm --no-deps fi-geo-mcp ruff check src tests
+
+      - name: Run ruff format check
+        run: docker compose run --rm --no-deps fi-geo-mcp ruff format --check src tests
+
+      - name: Run pytest (offline + respx mocked suite)
+        run: docker compose run --rm --no-deps fi-geo-mcp pytest -m "not integration"
