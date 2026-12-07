@@ -174,3 +174,15 @@ All spatial providers share the same clean extension pattern inside v1:
    - A single shared `httpx.AsyncClient` connection pool is injected into all provider clients via the FastMCP lifespan context, with per-request `X-NLS-API-Key` isolation in `streamable-http` mode.
 4. **Resources (`resources.py`):**
    - `fi-geo://sources` lists all active providers, endpoints, auth methods, and `CC BY 4.0` attributions in one unified `sources` array.
+
+## 8. Decision Record: Luke MVMI Forest Inventory Access (TASKS 6.10)
+
+**Status: blocked (2026-12-08).** No value-returning Luke service tested gives true MVMI values without a new raster dependency.
+
+| Path | Result |
+| --- | --- |
+| WMS `GetFeatureInfo` (`kartta.luke.fi/geoserver/MVMI/ows`) | Rejected: every MVMI layer returns `LayerNotQueryable`. |
+| WCS 2.0.1 `GetCoverage`, `format=text/plain` (e.g. `MVMI__tilavuus_1923`) | Rejected: works and needs no new dependency, but the coverage is an 8-bit display pyramid (`swe:interval 0 255`, nil 255), not the 16-bit source. Values are rescaled per layer: at the same pixels spruce volume (`kuusi`) reads 253 while total volume (`tilavuus`) reads 165-231, and species volumes sum to 58-108 more than the total. The README's reserved codes 32766/32767 never appear. Returning these as m³/ha, dm or years would be wrong. |
+| Original 16-bit GeoTIFFs (opendata.luke.fi, Paituli; CC BY 4.0, 16 m pixels, 32766 = not computed, 32767 = outside forestry land) | Viable but needs a GeoTIFF reader (e.g. `rasterio`, or `tifffile` for windowed COG reads) added to the `AGENTS.md` stack lock, plus checking whether the files allow HTTP range reads (COG) or must be pre-downloaded per map sheet. |
+
+**Decision needed from the maintainer:** approve adding a raster dependency and a hosting approach for the GeoTIFFs (range reads vs. a pre-downloaded cache). Until then `get_forest_inventory_fi` is not implemented; the Metsäkeskus stand data (`query_forest_stands_fi`) remains the source for stand height, age and volume.
