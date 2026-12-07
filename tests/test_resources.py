@@ -12,6 +12,7 @@ from fi_geo_mcp.resources import (
     render_sources_json,
 )
 from fi_geo_mcp.server import create_server
+from tests.test_tool_schemas import OFFLINE_TOOLS, TOOL_INPUT_MODELS
 
 
 def test_crs_reference_resource_valid_json_offline() -> None:
@@ -45,14 +46,7 @@ async def test_fastmcp_server_registers_all_v1_tools_and_resources() -> None:
 
     tools = await server.list_tools()
     tools_by_name = {t.name: t for t in tools}
-    assert set(tools_by_name.keys()) == {
-        "transform_coordinates",
-        "geocode_place_fi",
-        "reverse_geocode_fi",
-        "query_geographic_names_fi",
-        "query_forest_stands_fi",
-        "query_protected_areas_fi",
-    }
+    assert set(tools_by_name.keys()) == set(TOOL_INPUT_MODELS)
 
     for name, tool in tools_by_name.items():
         assert tool.title, f"Tool {name} missing title"
@@ -60,7 +54,7 @@ async def test_fastmcp_server_registers_all_v1_tools_and_resources() -> None:
         assert tool.annotations.readOnlyHint is True
         assert tool.annotations.destructiveHint is False
         assert tool.annotations.idempotentHint is True
-        expected_open_world = name != "transform_coordinates"
+        expected_open_world = name not in OFFLINE_TOOLS
         assert tool.annotations.openWorldHint is expected_open_world
         assert tool.outputSchema is not None, f"Tool {name} missing structured outputSchema"
 
@@ -72,3 +66,16 @@ async def test_fastmcp_server_registers_all_v1_tools_and_resources() -> None:
     prompts = await server.list_prompts()
     prompt_names = {p.name for p in prompts}
     assert "site_spatial_brief_fi" in prompt_names
+
+
+async def test_resource_fallback_tools_return_resource_content() -> None:
+    server = create_server(Settings(nls_api_key=None))
+    for tool_name, render in (
+        ("get_crs_reference_fi", render_crs_reference_json),
+        ("get_data_sources_fi", render_sources_json),
+    ):
+        _, structured = await server.call_tool(tool_name, {})
+        assert structured == json.loads(render())
+
+    _, sources = await server.call_tool("get_data_sources_fi", {})
+    assert all("CC BY 4.0" in s["attribution"] for s in sources["sources"])

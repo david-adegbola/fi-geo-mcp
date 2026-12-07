@@ -8,6 +8,7 @@ import pytest
 from pydantic import BaseModel
 
 from fi_geo_mcp.config import Settings
+from fi_geo_mcp.schemas.common import NoInput
 from fi_geo_mcp.schemas.crs import TransformCoordinatesInput
 from fi_geo_mcp.schemas.environment import QueryProtectedAreasInput
 from fi_geo_mcp.schemas.forestry import QueryForestStandsInput
@@ -22,7 +23,12 @@ TOOL_INPUT_MODELS: dict[str, type[BaseModel]] = {
     "query_geographic_names_fi": QueryGeographicNamesInput,
     "query_forest_stands_fi": QueryForestStandsInput,
     "query_protected_areas_fi": QueryProtectedAreasInput,
+    "get_crs_reference_fi": NoInput,
+    "get_data_sources_fi": NoInput,
 }
+
+# Tools that never call an upstream API (openWorldHint=False).
+OFFLINE_TOOLS = {"transform_coordinates", "get_crs_reference_fi", "get_data_sources_fi"}
 
 
 def _without_titles(value: Any) -> Any:

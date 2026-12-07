@@ -16,6 +16,7 @@ from fi_geo_mcp.clients.nls import GEOCODING_SEARCH_PATH
 from fi_geo_mcp.config import Settings
 from fi_geo_mcp.server import build_cli_parser, create_server
 from tests.conftest import TEST_BASE_URL
+from tests.test_tool_schemas import TOOL_INPUT_MODELS
 
 SEARCH_URL = f"{TEST_BASE_URL}{GEOCODING_SEARCH_PATH}"
 
@@ -157,7 +158,7 @@ async def test_streamable_http_health_tools_list_and_call() -> None:
         )
         assert list_resp.status_code == 200
         tools = {t["name"] for t in list_resp.json()["result"]["tools"]}
-        assert len(tools) == 6
+        assert tools == set(TOOL_INPUT_MODELS)
 
         call_resp = await client.post(
             "/mcp",

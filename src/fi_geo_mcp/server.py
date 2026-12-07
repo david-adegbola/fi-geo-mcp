@@ -30,10 +30,12 @@ from fi_geo_mcp.errors import ToolErrorResponse
 from fi_geo_mcp.resources import (
     CRS_REFERENCE_URI,
     SOURCES_URI,
+    get_crs_reference_data,
+    get_sources_data,
     render_crs_reference_json,
     render_sources_json,
 )
-from fi_geo_mcp.schemas.common import BBoxInput, SupportedCRS, WGS84Point
+from fi_geo_mcp.schemas.common import BBoxInput, NoInput, SupportedCRS, WGS84Point
 from fi_geo_mcp.schemas.crs import (
     TransformCoordinatesInput,
     TransformCoordinatesOutput,
@@ -399,6 +401,32 @@ def create_server(settings: Settings | None = None) -> FastMCP:
             client=app_ctx.syke_client,
         )
         return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Finnish CRS Reference (resource fallback)",
+        annotations=_OFFLINE_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(NoInput)
+    def get_crs_reference_fi() -> dict[str, Any]:
+        """Return the Finnish CRS reference (EPSG:3067 and EPSG:4326 axis order, units, and
+        Finland bounds). Same content as the fi-geo://crs/reference resource, for clients
+        that cannot read MCP resources. Offline; no API key required.
+        """
+        return get_crs_reference_data()
+
+    @mcp.tool(
+        title="Data Sources & Licenses (resource fallback)",
+        annotations=_OFFLINE_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(NoInput)
+    def get_data_sources_fi() -> dict[str, Any]:
+        """Return the catalog of upstream Finnish open data sources, endpoints, API-key
+        requirements, licenses, and required attribution. Same content as the fi-geo://sources
+        resource, for clients that cannot read MCP resources. Offline; no API key required.
+        """
+        return get_sources_data()
 
     @mcp.resource(
         CRS_REFERENCE_URI,

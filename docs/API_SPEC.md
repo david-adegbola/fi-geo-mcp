@@ -402,6 +402,14 @@ Queries the Metsäkeskus `v1:stand` WFS layer using a required Finland bounding 
 
 Queries SYKE's INSPIRE Protected Sites WFS for Natura 2000 SAC/SPA/SCI, wilderness areas, and state/private nature reserves. Each layer is queried separately with the requested Finland bounding box in `EPSG:3067`; WGS84 bounds are transformed locally. `limit` is capped at 25 (default 10); output contains `count`, `truncated`, normalized site summaries, and CC BY 4.0 attribution.
 
+### Tool 7: `get_crs_reference_fi` (resource fallback)
+
+Takes no arguments and returns the same JSON object as the `fi-geo://crs/reference` resource. Offline, read-only, no API key. Exists for clients that cannot read MCP resources.
+
+### Tool 8: `get_data_sources_fi` (resource fallback)
+
+Takes no arguments and returns the same JSON object as the `fi-geo://sources` resource, including every source's license and attribution. Offline, read-only, no API key. Exists for clients that cannot read MCP resources.
+
 ---
 
 ## 3. MCP Resources (Read-Only)
