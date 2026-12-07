@@ -17,7 +17,11 @@ Because `fi-geo-mcp` proxies authoritative Finnish public-sector open data, lice
 - **Finnish Forest Centre (Suomen metsäkeskus):** Open forest stand WFS data under **CC BY 4.0** (attribution included in every `query_forest_stands_fi` response). Open forest-use declaration (harvest notice) WFS data under **CC BY 4.0** (attribution included in every `query_harvest_notices_fi` response). Open valuable-habitat WFS data under **CC BY 4.0** (attribution included in every `query_key_habitats_fi` response).
 - **Finnish Environment Institute (SYKE):** Open INSPIRE Protected Sites / Natura 2000 WFS data under **CC BY 4.0** (attribution included in every `query_protected_areas_fi` response).
 
-### 1.3 `fi-geo-mcp` Software License
+### 1.3 Finnish Heritage Agency (Museovirasto)
+- Protected cultural heritage WFS data (ancient monuments, RKY, protected buildings, World Heritage) under **CC BY 4.0**; attribution included in every `query_heritage_sites_fi` response.
+- Ancient monument locations are public register data; outputs link to the official register entry rather than reproducing full records.
+
+### 1.4 `fi-geo-mcp` Software License
 - The `fi-geo-mcp` codebase itself is licensed under the **MIT License** (see `pyproject.toml`).
 
 ---

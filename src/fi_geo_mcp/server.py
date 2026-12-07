@@ -23,6 +23,7 @@ from fi_geo_mcp import __version__
 from fi_geo_mcp.auth import Auth0TokenVerifier
 from fi_geo_mcp.clients.base import build_async_http_client
 from fi_geo_mcp.clients.metsakeskus import MetsakeskusClient
+from fi_geo_mcp.clients.museovirasto import MuseovirastoClient
 from fi_geo_mcp.clients.nls import NLSClient
 from fi_geo_mcp.clients.syke import SykeClient
 from fi_geo_mcp.config import Settings, configure_logging
@@ -62,6 +63,11 @@ from fi_geo_mcp.schemas.geographic_names import (
     QueryGeographicNamesInput,
     QueryGeographicNamesOutput,
 )
+from fi_geo_mcp.schemas.heritage import (
+    HeritageCategory,
+    QueryHeritageSitesInput,
+    QueryHeritageSitesOutput,
+)
 from fi_geo_mcp.tools.crs import handle_transform_coordinates
 from fi_geo_mcp.tools.environment import handle_query_protected_areas_fi
 from fi_geo_mcp.tools.forestry import (
@@ -71,6 +77,7 @@ from fi_geo_mcp.tools.forestry import (
 )
 from fi_geo_mcp.tools.geocoding import handle_geocode_place_fi, handle_reverse_geocode_fi
 from fi_geo_mcp.tools.geographic_names import handle_query_geographic_names_fi
+from fi_geo_mcp.tools.heritage import handle_query_heritage_sites_fi
 
 SERVER_INSTRUCTIONS = (
     "fi-geo-mcp provides Finnish open spatial data and deterministic CRS utilities. "
@@ -153,6 +160,7 @@ class AppContext:
     nls_client: NLSClient
     metsakeskus_client: MetsakeskusClient
     syke_client: SykeClient
+    museovirasto_client: MuseovirastoClient
 
 
 def create_server(settings: Settings | None = None) -> FastMCP:
@@ -200,6 +208,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
                     nls_client=nls_client,
                     metsakeskus_client=metsakeskus_client,
                     syke_client=syke_client,
+                    museovirasto_client=MuseovirastoClient(settings=cfg, http_client=http_client),
                 )
         finally:
             if auth0_verifier is not None:
@@ -435,6 +444,31 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         result = await handle_query_key_habitats_fi(
             {"bbox": bbox.model_dump(), "limit": limit},
             client=app_ctx.metsakeskus_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Query Finnish Protected Cultural Heritage Sites (Museovirasto)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(QueryHeritageSitesInput)
+    async def query_heritage_sites_fi(
+        bbox: BBoxInput,
+        ctx: Context,
+        categories: list[HeritageCategory] | None = None,
+        limit: int = 10,
+    ) -> QueryHeritageSitesOutput:
+        """Query protected cultural heritage from the Finnish Heritage Agency (Museovirasto)
+        within a Finland bounding box: ancient monuments (protected by the Antiquities Act),
+        other heritage sites, nationally significant built cultural environments (RKY),
+        protected buildings, and World Heritage sites. Returns name, category, type, dating,
+        municipality, official register link, and dual-CRS centroid. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_query_heritage_sites_fi(
+            {"bbox": bbox.model_dump(), "categories": categories, "limit": limit},
+            client=app_ctx.museovirasto_client,
         )
         return _unwrap_or_raise(result)
 

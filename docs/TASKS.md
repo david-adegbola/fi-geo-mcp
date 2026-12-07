@@ -60,7 +60,7 @@ Applies to every task below: specify the tool in `docs/API_SPEC.md` first (input
 
 - [x] **6.1** `query_harvest_notices_fi`: Metsäkeskus forest-use declarations WFS (`/rajapinnat/v1/forestusedeclaration/ows`) within a Finland bbox; return cutting method, declaration/arrival date, area, and dual-CRS centroid.
 - [x] **6.2** `query_key_habitats_fi`: Metsäkeskus habitat WFS (`/rajapinnat/v1/habitat/ows`) for Forest Act key habitats (erityisen tärkeät elinympäristöt) within a bbox.
-- [ ] **6.3** `query_heritage_sites_fi`: Finnish Heritage Agency WFS (`geoserver.museovirasto.fi/geoserver/rajapinta_suojellut/wfs`) for ancient monuments, RKY areas, protected buildings, and World Heritage sites within a bbox.
+- [x] **6.3** `query_heritage_sites_fi`: Finnish Heritage Agency WFS (`geoserver.museovirasto.fi/geoserver/rajapinta_suojellut/wfs`) for ancient monuments, RKY areas, protected buildings, and World Heritage sites within a bbox.
 - [ ] **6.4** `get_ground_conditions_fi`: FMI open data WFS stored queries for nearest-station soil frost (`fmi::observations::soil::hourly::simple`), snow depth and daily weather, plus the HARMONIE point forecast. Report station distance and observation time; no FMI key required.
 - [ ] **6.5** `search_datasets_fi`: avoindata.suomi.fi CKAN `package_search` with capped rows; return title, publisher, licence, formats, and API/landing URLs. Never fetch dataset contents.
 - [ ] **6.6** `get_site_constraints_fi`: one call combining protected areas (SYKE), key habitats (6.2), heritage sites (6.3), and water bodies with optional buffer distance. Query layers concurrently; a failed or slow layer yields a per-layer warning and partial result, not a failed call. Per-layer attribution and caps.

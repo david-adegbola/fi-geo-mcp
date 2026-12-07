@@ -418,6 +418,10 @@ Queries the Metsäkeskus forest-use declaration WFS (`v1:forestusedeclaration`, 
 
 Queries the Metsäkeskus habitat WFS (`v1:habitat`, valuable forest habitats / erityisen tärkeät elinympäristöt) within a required Finland bbox, transformed locally to `EPSG:3067`. `limit` is capped at 25 (default 10). Output: `count`, `truncated`, habitats (`habitat_id`, `habitat_type_code`, `habitat_subtype_code`, `cutting_restriction_code`, `area_ha`, `main_tree_species`, `measurement_date`, dual-CRS `centroid`), and CC BY 4.0 attribution. Codes are returned as published (Metsäkeskus metsätietostandardi); no API key.
 
+### Tool 11: `query_heritage_sites_fi`
+
+Queries the Finnish Heritage Agency (Museovirasto) protected-sites WFS (`rajapinta_suojellut`) within a required Finland bbox, transformed locally to `EPSG:3067`. Area, point, and line layers for the requested `categories` (default all: `ancient_monument`, `other_heritage_site`, `built_heritage_rky`, `protected_building`, `world_heritage`) are queried concurrently and merged; `limit` caps the merged result at 25 (default 10). Output: `count`, `truncated`, sites (`site_id`, `name`, `category`, `site_type`, `dating`, `municipality`, `register_url`, `geometry_kind`, dual-CRS `centroid`), and CC BY 4.0 attribution. No API key.
+
 ---
 
 ## 3. MCP Resources (Read-Only)

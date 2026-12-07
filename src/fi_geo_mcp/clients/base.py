@@ -30,7 +30,10 @@ MAX_UPSTREAM_RESPONSE_BYTES = 8 * 1024 * 1024
 def extract_geometry_centroid(
     geometry: dict[str, Any] | None, *, crs: SupportedCRS = "EPSG:3067"
 ) -> DualCoordinate | None:
-    """Compute a planar centroid from Point/Polygon/MultiPolygon GeoJSON."""
+    """Compute a planar centroid from Point/Polygon/MultiPolygon GeoJSON.
+
+    MultiPoint/LineString/MultiLineString fall back to the mean of their vertices.
+    """
     if not isinstance(geometry, dict):
         return None
     gtype = geometry.get("type")
@@ -45,6 +48,14 @@ def extract_geometry_centroid(
         polygons = [coords]
     elif gtype == "MultiPolygon":
         polygons = coords
+    elif gtype in ("MultiPoint", "LineString", "MultiLineString"):
+        vertices = coords if gtype != "MultiLineString" else [p for line in coords for p in line]
+        points = [_finite_xy(v) for v in vertices if isinstance(v, list)]
+        if not points or any(p is None for p in points):
+            return None
+        xs = [p[0] for p in points if p is not None]
+        ys = [p[1] for p in points if p is not None]
+        return to_dual_coordinate(sum(xs) / len(xs), sum(ys) / len(ys), crs)
     else:
         return None
 

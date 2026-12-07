@@ -40,6 +40,10 @@ class Settings(BaseSettings):
         default="https://avoin.metsakeskus.fi",
         description="Base URL for Finnish Forest Centre (Metsakeskus) open WFS APIs.",
     )
+    museovirasto_base_url: str = Field(
+        default="https://geoserver.museovirasto.fi",
+        description="Base URL for Finnish Heritage Agency (Museovirasto) open WFS APIs.",
+    )
     syke_base_url: str = Field(
         default="https://paikkatiedot.ymparisto.fi",
         description="Base URL for Finnish Environment Institute (SYKE) open WFS APIs.",

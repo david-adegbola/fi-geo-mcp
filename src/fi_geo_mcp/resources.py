@@ -148,6 +148,20 @@ def get_sources_data() -> dict[str, Any]:
                 "tools": ["query_key_habitats_fi"],
             },
             {
+                "id": "museovirasto_protected_sites_wfs",
+                "name": "Museovirasto Protected Cultural Heritage WFS (rajapinta_suojellut)",
+                "provider": "Finnish Heritage Agency (Museovirasto)",
+                "base_url": "https://geoserver.museovirasto.fi/geoserver/rajapinta_suojellut/wfs",
+                "requires_api_key": False,
+                "license": "CC BY 4.0",
+                "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": (
+                    "Contains data from the Finnish Heritage Agency (Museovirasto) cultural "
+                    "environment register, CC BY 4.0."
+                ),
+                "tools": ["query_heritage_sites_fi"],
+            },
+            {
                 "id": "syke_protected_sites_wfs",
                 "name": "SYKE INSPIRE Protected Sites / Natura 2000 WFS",
                 "provider": "Finnish Environment Institute (SYKE)",
