@@ -9,12 +9,37 @@ Supports **both** standard MCP transports (`stdio` and stateless `streamable-htt
 ## Tools, Resources & Prompts
 
 ### MCP Tools (all read-only, idempotent, typed `outputSchema`)
+
+**Locate**
 - **`transform_coordinates`** *(offline, no API key)* — Single-point & densified (`densify_pts=21`) bounding-box transforms between `EPSG:4326` (WGS84) and `EPSG:3067` (ETRS-TM35FIN), with Finland envelope checks and swapped-axis hints.
 - **`geocode_place_fi`** *(NLS Geocoding API v2)* — Search Finnish place names, street addresses (`sources=["interpolated-road-addresses"]`), cadastral IDs, or TM35 map sheets. Returns ranked candidates with dual coordinates (`WGS84` + `ETRS-TM35FIN`), municipality, source, confidence, and an ambiguity flag. Use `region` as context, `bbox` to restrict the area, or `near` to prioritize nearby candidates.
 - **`reverse_geocode_fi`** *(NLS Geocoding API v2)* — Look up the nearest Finnish address/place from `EPSG:4326` or `EPSG:3067` coordinates within Finland.
 - **`query_geographic_names_fi`** *(NLS OGC API Features v1)* — Query the ~800,000-entry Geographic Names Register (`Nimistörekisteri`) by spelling, bounding box, or `placeType`, capped (`<= 25`) with optional compact GeoJSON.
-- **`query_forest_stands_fi`** *(Metsäkeskus WFS 2.0.0, no API key)* — Query open Finnish forest stands by bounding box for area, tree species, fertility/development class, age, height, timber volume, and dual-CRS centroid.
-- **`query_protected_areas_fi`** *(SYKE INSPIRE WFS 2.0.0, no API key)* — Query Finnish Natura 2000 & nature conservation areas by bounding box.
+- **`search_datasets_fi`** *(avoindata.suomi.fi, no API key)* — Search the national open data catalogue for datasets and APIs; metadata only.
+
+**Forest**
+- **`query_forest_stands_fi`** *(Metsäkeskus WFS, no API key)* — Forest stands by bounding box: area, tree species, fertility/development class, age, height, timber volume, dual-CRS centroid.
+- **`query_harvest_notices_fi`** *(Metsäkeskus WFS, no API key)* — Forest-use declarations (harvest notices) with cutting method, dates and area.
+- **`query_key_habitats_fi`** *(Metsäkeskus WFS, no API key)* — Forest Act key habitats and other valuable habitats with cutting restrictions.
+
+**Context**
+- **`query_protected_areas_fi`** *(SYKE WFS, no API key)* — Natura 2000 and nature conservation areas.
+- **`query_heritage_sites_fi`** *(Museovirasto WFS, no API key)* — Ancient monuments, RKY areas, protected buildings and World Heritage sites.
+- **`query_soil_fi`** *(GTK WFS, no API key)* — Soil type polygons (1:200 000 nationwide or 1:20 000), with a peat/mineral class.
+- **`query_groundwater_flood_fi`** *(SYKE WFS, no API key)* — Groundwater areas and river/sea flood hazard zones (1/20, 1/100, 1/1000 years).
+- **`get_site_constraints_fi`** *(SYKE, Metsäkeskus, Museovirasto; no API key)* — One-call screening of protected areas, key habitats, heritage, groundwater, flood zones and watercourses, with per-layer warnings.
+- **`get_ground_conditions_fi`** *(FMI open data, no API key)* — Nearest-station snow depth and daily weather, plus a 48-hour forecast.
+
+**Analyse**
+- **`run_geo_operation_fi`** *(offline)* — Area, length, distance, buffer or intersection on GeoJSON in Finland (planar EPSG:3067).
+- **`get_vegetation_index_fi`** *(Copernicus Data Space; your own OAuth client)* — Sentinel-2 NDVI time series for a polygon up to 25 km², clouds masked. Send `X-Copernicus-Client-Id` / `X-Copernicus-Client-Secret`.
+
+**Output**
+- **`render_map_fi`** *(offline)* — Static SVG map of GeoJSON features with labels, scale bar and attributions.
+- **`export_fi`** *(offline)* — GeoJSON or CSV (with WKT) export of features.
+- **`get_crs_reference_fi`**, **`get_data_sources_fi`** *(offline)* — The two resources below as tools, for clients without resource support.
+
+Not yet available: `lookup_property_fi` and `get_terrain_fi` (need NLS collection IDs) and `get_forest_inventory_fi` (Luke MVMI; see `docs/ARCHITECTURE.md` §8). See `docs/TASKS.md`.
 
 ### MCP Resources & Prompts
 - **`fi-geo://crs/reference`** — Offline Finnish CRS reference (`EPSG:3067`, `EPSG:4326`, bounds, axis order).
