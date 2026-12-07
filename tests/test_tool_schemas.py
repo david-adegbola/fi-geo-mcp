@@ -13,6 +13,7 @@ from fi_geo_mcp.schemas.constraints import GetSiteConstraintsInput
 from fi_geo_mcp.schemas.crs import TransformCoordinatesInput
 from fi_geo_mcp.schemas.datasets import SearchDatasetsInput
 from fi_geo_mcp.schemas.environment import QueryProtectedAreasInput
+from fi_geo_mcp.schemas.forest_inventory import GetForestInventoryInput
 from fi_geo_mcp.schemas.forestry import (
     QueryForestStandsInput,
     QueryHarvestNoticesInput,
@@ -49,6 +50,7 @@ TOOL_INPUT_MODELS: dict[str, type[BaseModel]] = {
     "render_map_fi": RenderMapInput,
     "export_fi": ExportInput,
     "get_vegetation_index_fi": GetVegetationIndexInput,
+    "get_forest_inventory_fi": GetForestInventoryInput,
     "get_data_sources_fi": NoInput,
 }
 

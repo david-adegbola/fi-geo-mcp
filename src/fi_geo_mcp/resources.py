@@ -208,6 +208,20 @@ def get_sources_data() -> dict[str, Any]:
                 "tools": ["query_soil_fi"],
             },
             {
+                "id": "luke_mvmi_2023_geotiff",
+                "name": "Luke Multi-source National Forest Inventory 2023 raster maps (MS-NFI)",
+                "provider": "Natural Resources Institute Finland (Luke)",
+                "base_url": "https://www.nic.funet.fi/index/geodata/luke/vmi/2023/",
+                "requires_api_key": False,
+                "license": "CC BY 4.0",
+                "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": (
+                    "©Natural Resources Institute Finland, 2023. The Multi-source National "
+                    "Forest Inventory Raster Maps of 2023 (MS-NFI), CC BY 4.0."
+                ),
+                "tools": ["get_forest_inventory_fi"],
+            },
+            {
                 "id": "copernicus_statistical_api",
                 "name": "Copernicus Data Space Sentinel Hub Statistical API (Sentinel-2 L2A)",
                 "provider": "European Union Copernicus Data Space Ecosystem",

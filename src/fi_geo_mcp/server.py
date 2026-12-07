@@ -8,7 +8,7 @@ import inspect
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import httpx
 from mcp.server.auth.settings import AuthSettings
@@ -27,6 +27,7 @@ from fi_geo_mcp.clients.base import build_async_http_client
 from fi_geo_mcp.clients.copernicus import CopernicusClient
 from fi_geo_mcp.clients.fmi import FmiClient
 from fi_geo_mcp.clients.gtk import GtkClient
+from fi_geo_mcp.clients.luke import LukeMvmiClient
 from fi_geo_mcp.clients.metsakeskus import MetsakeskusClient
 from fi_geo_mcp.clients.museovirasto import MuseovirastoClient
 from fi_geo_mcp.clients.nls import NLSClient
@@ -50,6 +51,10 @@ from fi_geo_mcp.schemas.crs import (
 )
 from fi_geo_mcp.schemas.datasets import SearchDatasetsInput, SearchDatasetsOutput
 from fi_geo_mcp.schemas.environment import QueryProtectedAreasInput, QueryProtectedAreasOutput
+from fi_geo_mcp.schemas.forest_inventory import (
+    GetForestInventoryInput,
+    GetForestInventoryOutput,
+)
 from fi_geo_mcp.schemas.forestry import (
     QueryForestStandsInput,
     QueryForestStandsOutput,
@@ -101,6 +106,7 @@ from fi_geo_mcp.tools.constraints import handle_get_site_constraints_fi
 from fi_geo_mcp.tools.crs import handle_transform_coordinates
 from fi_geo_mcp.tools.datasets import handle_search_datasets_fi
 from fi_geo_mcp.tools.environment import handle_query_protected_areas_fi
+from fi_geo_mcp.tools.forest_inventory import handle_get_forest_inventory_fi
 from fi_geo_mcp.tools.forestry import (
     handle_query_forest_stands_fi,
     handle_query_harvest_notices_fi,
@@ -262,6 +268,7 @@ class AppContext:
     avoindata_client: AvoindataClient
     gtk_client: GtkClient
     copernicus_client: CopernicusClient
+    luke_client: LukeMvmiClient
 
 
 def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
@@ -314,6 +321,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
                     avoindata_client=AvoindataClient(settings=cfg, http_client=http_client),
                     gtk_client=GtkClient(settings=cfg, http_client=http_client),
                     copernicus_client=CopernicusClient(settings=cfg, http_client=http_client),
+                    luke_client=LukeMvmiClient(settings=cfg, http_client=http_client),
                 )
         finally:
             if auth0_verifier is not None:
@@ -772,6 +780,34 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         result = await handle_query_groundwater_flood_fi(
             {"bbox": bbox, "include": include, "limit": limit},
             client=app_ctx.syke_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Get Forest Inventory Estimates at a Finnish Point (Luke MS-NFI)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(GetForestInventoryInput)
+    async def get_forest_inventory_fi(
+        x: float,
+        y: float,
+        ctx: Context,
+        crs: SupportedCRS = "EPSG:4326",
+        window_pixels: Literal[1, 3, 5, 7, 9] = 3,
+    ) -> GetForestInventoryOutput:
+        """Forest estimates for any point in Finland from the Luke Multi-source National
+        Forest Inventory 2023 rasters (16 m pixels), averaged over a small window: land
+        class, site main class (mineral soil or mire type), site fertility class, stand age,
+        mean height and diameter, basal area, canopy cover, and growing stock volume in total
+        and by pine, spruce, birch and other broad-leaved trees, with the dominant species.
+        Covers all forestry land, including private forests without stand data. Estimates
+        are satellite-based with large per-pixel errors. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_get_forest_inventory_fi(
+            {"x": x, "y": y, "crs": crs, "window_pixels": window_pixels},
+            client=app_ctx.luke_client,
         )
         return _unwrap_or_raise(result)
 

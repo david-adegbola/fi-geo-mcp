@@ -69,6 +69,13 @@ class Settings(BaseSettings):
         default="https://gtkdata.gtk.fi",
         description="Base URL for Geological Survey of Finland (GTK) open WFS services.",
     )
+    luke_mvmi_base_url: str = Field(
+        default="https://www.nic.funet.fi/index/geodata/luke/vmi/2023",
+        description=(
+            "Directory of the Luke Multi-source NFI 2023 GeoTIFFs ({theme}_vmi1x_1923.tif), "
+            "read with HTTP Range requests."
+        ),
+    )
     fmi_base_url: str = Field(
         default="https://opendata.fmi.fi",
         description="Base URL for Finnish Meteorological Institute (FMI) open data WFS.",
