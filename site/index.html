@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>fi-geo-mcp — Finland Open-Data Spatial MCP Server</title>
-  <meta name="description" content="Open-source Python MCP server for Finnish open spatial data: NLS Geocoding v2, Geographic Names OGC API Features, and EPSG:3067 / WGS84 CRS tools in Docker.">
-  <meta name="theme-color" content="#0b2545">
+  <title>fi-geo-mcp: Finnish open spatial data for AI agents over MCP</title>
+  <meta name="description" content="Open-source MCP server for Finnish spatial data: NLS geocoding and place names, Metsäkeskus forest stands, SYKE Natura 2000 areas and offline EPSG:3067 math.">
+  <meta name="theme-color" content="#0B1F33">
   <link rel="canonical" href="https://fi-geo-mcp.github.io/">
 
   <!-- Icons -->
@@ -18,19 +18,19 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="fi-geo-mcp">
   <meta property="og:locale" content="en_US">
-  <meta property="og:title" content="fi-geo-mcp — Finland Open-Data Spatial MCP Server">
-  <meta property="og:description" content="Structured, CC BY 4.0-compliant access to Finnish NLS spatial APIs and EPSG:3067 <-> WGS84 CRS utilities for AI agents via Model Context Protocol.">
+  <meta property="og:title" content="fi-geo-mcp: Finnish open spatial data for AI agents">
+  <meta property="og:description" content="Six MCP tools for Finnish geocoding, place names, forest stands, Natura 2000 areas and EPSG:3067 conversion. Three work without an API key.">
   <meta property="og:url" content="https://fi-geo-mcp.github.io/">
   <meta property="og:image" content="https://fi-geo-mcp.github.io/assets/og-image.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="fi-geo-mcp technical documentation card showing Finnish spatial MCP tools and EPSG:3067 CRS support">
+  <meta property="og:image:alt" content="fi-geo-mcp documentation card for the Finnish spatial data MCP server">
 
   <!-- X / Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="fi-geo-mcp — Finland Open-Data Spatial MCP Server">
-  <meta name="twitter:description" content="Open-source Dockerized Python MCP server for Finnish NLS Geocoding, Geographic Names OGC API Features, and EPSG:3067 CRS math.">
+  <meta name="twitter:title" content="fi-geo-mcp: Finnish open spatial data for AI agents">
+  <meta name="twitter:description" content="Six MCP tools for Finnish geocoding, place names, forest stands, Natura 2000 areas and EPSG:3067 conversion, over stdio or HTTP.">
   <meta name="twitter:image" content="https://fi-geo-mcp.github.io/assets/og-image.png">
 
   <link rel="stylesheet" href="./styles.css">
@@ -57,112 +57,187 @@
         "license": "https://opensource.org/licenses/MIT",
         "url": "https://fi-geo-mcp.github.io/",
         "codeRepository": "https://github.com/fi-geo-mcp/fi-geo-mcp",
-        "description": "Model Context Protocol (MCP) server providing Finnish CRS transformations (EPSG:3067 <-> EPSG:4326) and National Land Survey of Finland (NLS) Geocoding and Geographic Names OGC API access."
+        "description": "Model Context Protocol server with Finnish CRS conversion (EPSG:3067 and EPSG:4326), NLS geocoding and Geographic Names, Metsäkeskus forest stands and SYKE protected areas."
       }
     ]
   }
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="fi-geo-mcp home">
-        <span class="brand-mark" aria-hidden="true">FI</span>
+      <a class="brand" href="#main">
+        <span class="brand-mark" aria-hidden="true"></span>
         <span>fi-geo-mcp</span>
       </a>
-      <nav aria-label="Primary documentation navigation">
+      <nav aria-label="Primary">
         <ul class="nav-list">
           <li><a href="#tools">Tools</a></li>
-          <li><a href="#crs">Finnish CRS</a></li>
-          <li><a href="#quickstart">Quickstart</a></li>
+          <li><a href="#crs">Coordinate systems</a></li>
+          <li><a href="#connect">Connect</a></li>
+          <li><a href="https://github.com/fi-geo-mcp/fi-geo-mcp" rel="noopener">GitHub</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <main id="top">
-    <section class="hero">
-      <div class="container">
-        <p class="eyebrow">Model Context Protocol &middot; Python 3.12 &middot; 100% Docker-Only</p>
-        <h1>Finland Open-Data Spatial MCP Server</h1>
-        <p class="lead">
-          Give AI agents structured, reliable access to National Land Survey of Finland (Maanmittauslaitos / NLS)
-          OGC APIs and deterministic <code>EPSG:3067</code> &harr; <code>EPSG:4326</code> coordinate transformations—with
-          strict bounds checks, secret redaction, and mandatory <code>CC BY 4.0</code> attribution built in.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#quickstart">Docker Quickstart</a>
-          <a class="btn btn-secondary" href="#tools">Explore v1 Tools</a>
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Open-source MCP server · Python · Docker</p>
+          <h1 id="hero-title">Finnish open spatial data for AI agents</h1>
+          <p class="lead">
+            Six read-only tools that let Claude, Cursor or any MCP client geocode Finnish addresses,
+            look up official place names, check forest stands and Natura 2000 areas, and convert
+            between <code>EPSG:4326</code> and <code>EPSG:3067</code>.
+          </p>
+          <p class="lead">
+            Swapped latitude and longitude are caught before any request is sent. Every answer
+            carries both coordinate systems and its <abbr title="Creative Commons Attribution 4.0">CC BY 4.0</abbr> source.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#connect">Connect an MCP client</a>
+            <a class="btn btn-secondary" href="https://github.com/fi-geo-mcp/fi-geo-mcp" rel="noopener">View source on GitHub</a>
+          </div>
+          <p class="hero-note">Three tools need no API key. The NLS tools use a free personal key from OmaTili.</p>
         </div>
-        <pre class="code-block" aria-label="Quickstart commands"><code>cp .env.example .env   # add your free NLS_API_KEY from OmaTili
-make build             # build Python 3.12-slim + pyproj container
-make check             # run ruff + offline &amp; respx mocked pytest suite
-make run               # start MCP server over stdio (or make run-http for :8000)</code></pre>
+
+        <figure class="stamp" aria-labelledby="stamp-caption">
+          <figcaption id="stamp-caption" class="stamp-title">Senaatintori, Helsinki</figcaption>
+          <dl class="stamp-rows">
+            <div>
+              <dt>WGS84 · EPSG:4326</dt>
+              <dd>60.169520° N, 24.952548° E</dd>
+            </div>
+            <div>
+              <dt>ETRS-TM35FIN · EPSG:3067</dt>
+              <dd>N 6 672 051.648, E 386 394.843</dd>
+            </div>
+          </dl>
+          <p class="stamp-foot">Output of <code>transform_coordinates</code>, computed offline</p>
+        </figure>
       </div>
     </section>
 
-    <section id="tools" class="section">
+    <section id="example" class="section" aria-labelledby="example-title">
       <div class="container">
-        <h2>v1 MCP Tools &amp; Resources</h2>
+        <h2 id="example-title">One call, both coordinate systems</h2>
         <p class="section-intro">
-          Every list tool enforces strict result caps (<code>&le; 25</code>) to protect LLM context windows and returns
-          both WGS84 and ETRS-TM35FIN coordinates.
+          The agent sends plain arguments and gets typed, structured content back. Results are capped
+          at 25 items so a single answer never floods the context window.
         </p>
-        <div class="card-grid">
-          <article class="card">
-            <span class="badge badge-offline">Offline &middot; No API Key</span>
-            <h3><code>transform_coordinates</code></h3>
-            <p>Transform single points or densified bounding boxes between <code>EPSG:4326</code> and <code>EPSG:3067</code> with Finland envelope checks and axis-swap warnings.</p>
-          </article>
-          <article class="card">
-            <span class="badge">NLS Geocoding v2</span>
-            <h3><code>geocode_place_fi</code></h3>
-            <p>Search Finnish place names, street addresses, cadastral IDs, and TM35 map sheets. Returns dual coordinates, municipality, source, confidence, and attribution.</p>
-          </article>
-          <article class="card">
-            <span class="badge">NLS Geocoding v2</span>
-            <h3><code>reverse_geocode_fi</code></h3>
-            <p>Look up the nearest Finnish address or named place from either <code>EPSG:4326</code> or <code>EPSG:3067</code> coordinates within Finland.</p>
-          </article>
-          <article class="card">
-            <span class="badge">OGC API Features v1</span>
-            <h3><code>query_geographic_names_fi</code></h3>
-            <p>Filter the ~800,000-entry NLS Geographic Names Register by spelling, bounding box, or <code>placeType</code>, with optional compact GeoJSON.</p>
-          </article>
-          <article class="card">
-            <span class="badge badge-offline">Mets&auml;keskus WFS &middot; Open</span>
-            <h3><code>query_forest_stands_fi</code></h3>
-            <p>Query Finnish Forest Centre open forest stand polygons by bounding box for area, species, fertility class, age, height, and timber volume.</p>
-          </article>
-          <article class="card">
-            <span class="badge badge-offline">SYKE WFS &middot; Open</span>
-            <h3><code>query_protected_areas_fi</code></h3>
-            <p>Query Finnish Environment Institute INSPIRE Protected Sites and Natura 2000 conservation areas by bounding box.</p>
-          </article>
-        </div>
-
-        <div class="resource-strip">
-          <h3>Read-Only MCP Resources</h3>
-          <ul>
-            <li><code>fi-geo://crs/reference</code> — Authoritative Finnish CRS codes, axis order (<code>always_xy=True</code>), and bounding envelopes.</li>
-            <li><code>fi-geo://sources</code> — Supported NLS, Mets&auml;keskus, and SYKE endpoints, auth methods, and <code>CC BY 4.0</code> licenses.</li>
-          </ul>
+        <div class="example-grid">
+          <div class="code-panel">
+            <div class="code-head">
+              <span class="code-label" id="call-label">Tool call</span>
+              <button class="copy-btn" type="button" data-copy="call-code" hidden>Copy</button>
+            </div>
+            <pre class="code-block" aria-labelledby="call-label"><code id="call-code">geocode_place_fi(
+  query="Kirkkokatu 1 Helsinki",
+  sources=["interpolated-road-addresses"],
+  limit=1
+)</code></pre>
+          </div>
+          <div class="code-panel">
+            <div class="code-head">
+              <span class="code-label" id="result-label">Structured result (trimmed)</span>
+            </div>
+            <pre class="code-block" aria-labelledby="result-label"><code>{
+  "count": 1,
+  "results": [{
+    "name": "Kirkkokatu 1",
+    "municipality": "Helsinki",
+    "coordinates": {
+      "wgs84": { "lon": 24.95…, "lat": 60.17… },
+      "etrs_tm35fin": { "easting": 3864…, "northing": 66722… }
+    }
+  }],
+  "attribution": "Contains data from the National Land Survey of Finland (Maanmittauslaitos), CC BY 4.0."
+}</code></pre>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="crs" class="section section-alt">
+    <section id="tools" class="section section-sheet" aria-labelledby="tools-title">
       <div class="container">
-        <h2>Finnish CRS Quick Reference</h2>
+        <h2 id="tools-title">Tools, resources and prompt</h2>
+        <p class="section-intro">
+          All six tools are read-only and idempotent, and publish a typed output schema.
+          Bounding boxes outside Finland are rejected before any network request.
+        </p>
+        <ul class="tool-list">
+          <li class="tool">
+            <span class="badge badge-open">No API key · offline</span>
+            <h3><code>transform_coordinates</code></h3>
+            <p>Converts points and bounding boxes between <code>EPSG:4326</code> and <code>EPSG:3067</code>, and warns when an input looks like swapped latitude and longitude.</p>
+          </li>
+          <li class="tool">
+            <span class="badge">NLS · API key</span>
+            <h3><code>geocode_place_fi</code></h3>
+            <p>Finds Finnish addresses, place names, property IDs and map sheets, with municipality, match confidence and both coordinate systems.</p>
+          </li>
+          <li class="tool">
+            <span class="badge">NLS · API key</span>
+            <h3><code>reverse_geocode_fi</code></h3>
+            <p>Returns the nearest address or named place for a point in either coordinate system, with distance in meters.</p>
+          </li>
+          <li class="tool">
+            <span class="badge">NLS · API key</span>
+            <h3><code>query_geographic_names_fi</code></h3>
+            <p>Searches about 800,000 official place names in Finnish, Swedish and Sámi by spelling, area or place type.</p>
+          </li>
+          <li class="tool">
+            <span class="badge badge-open">No API key · Metsäkeskus</span>
+            <h3><code>query_forest_stands_fi</code></h3>
+            <p>Lists forest stands in an area with size, main tree species, site fertility, age, height and timber volume.</p>
+          </li>
+          <li class="tool">
+            <span class="badge badge-open">No API key · SYKE</span>
+            <h3><code>query_protected_areas_fi</code></h3>
+            <p>Lists Natura 2000 sites and nature conservation areas that fall inside a bounding box.</p>
+          </li>
+        </ul>
+
+        <div class="resource-list">
+          <h3>Resources and prompt</h3>
+          <dl>
+            <div>
+              <dt><code>fi-geo://crs/reference</code></dt>
+              <dd>Finnish coordinate system codes, axis order and Finland bounds.</dd>
+            </div>
+            <div>
+              <dt><code>fi-geo://sources</code></dt>
+              <dd>Every upstream API, its authentication method and its CC BY 4.0 attribution.</dd>
+            </div>
+            <div>
+              <dt><code>site_spatial_brief_fi</code></dt>
+              <dd>A prompt that walks the agent through a full site brief: location, place names, forest stands and protected areas.</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="crs" class="section" aria-labelledby="crs-title">
+      <div class="container">
+        <h2 id="crs-title">Coordinate systems at a glance</h2>
+        <p class="section-intro">
+          Axis order is always <code>x</code> first: longitude or easting. The server enforces this on every tool.
+        </p>
         <div class="table-wrap">
           <table>
+            <caption class="sr-only">Supported Finnish coordinate reference systems</caption>
             <thead>
               <tr>
-                <th>Code</th>
-                <th>Name</th>
-                <th>Axis Order</th>
-                <th>Units</th>
-                <th>Finland Envelope</th>
+                <th scope="col">Code</th>
+                <th scope="col">Name</th>
+                <th scope="col">Axis order</th>
+                <th scope="col">Units</th>
+                <th scope="col">Finland bounds</th>
               </tr>
             </thead>
             <tbody>
@@ -171,14 +246,14 @@ make run               # start MCP server over stdio (or make run-http for :8000
                 <td>ETRS89 / TM35FIN</td>
                 <td><code>(easting, northing)</code></td>
                 <td>Meters</td>
-                <td>E: 50,000&ndash;760,000 &middot; N: 6,580,000&ndash;7,800,000</td>
+                <td class="num">E 50,000–760,000 · N 6,580,000–7,800,000</td>
               </tr>
               <tr>
                 <td><code>EPSG:4326</code></td>
                 <td>WGS 84 (<code>OGC:CRS84</code>)</td>
                 <td><code>(lon, lat)</code></td>
                 <td>Degrees</td>
-                <td>Lon: 19.0&ndash;32.0&deg;E &middot; Lat: 59.0&ndash;70.5&deg;N</td>
+                <td class="num">Lon 19.0–32.0° E · Lat 59.0–70.5° N</td>
               </tr>
             </tbody>
           </table>
@@ -186,21 +261,82 @@ make run               # start MCP server over stdio (or make run-http for :8000
       </div>
     </section>
 
-    <section id="quickstart" class="section">
+    <section id="connect" class="section section-sheet" aria-labelledby="connect-title">
       <div class="container">
-        <h2>Connect an MCP Client</h2>
+        <h2 id="connect-title">Connect an MCP client</h2>
         <p class="section-intro">
-          <code>fi-geo-mcp</code> runs over <code>stdio</code> by default (zero stdout log pollution; logs go strictly to <code>stderr</code>)
-          or <code>streamable-http</code> on port <code>8000</code>.
+          Run it on your machine over <code>stdio</code>, or point your client at a hosted
+          <code>streamable-http</code> endpoint. Logs go to <code>stderr</code>, so the
+          <code>stdio</code> stream stays clean.
         </p>
-        <pre class="code-block"><code>{
+
+        <div class="connect-grid">
+          <article class="connect-card" aria-labelledby="local-title">
+            <h3 id="local-title">Local, over stdio</h3>
+            <p>Best for one person in Claude Code, Cursor, VS Code, Windsurf or Claude Desktop.</p>
+
+            <div class="code-panel">
+              <div class="code-head">
+                <span class="code-label" id="cc-label">Claude Code</span>
+                <button class="copy-btn" type="button" data-copy="cc-code" hidden>Copy</button>
+              </div>
+              <pre class="code-block" aria-labelledby="cc-label"><code id="cc-code">claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- uvx fi-geo-mcp</code></pre>
+            </div>
+
+            <div class="code-panel">
+              <div class="code-head">
+                <span class="code-label" id="json-local-label">Cursor, Windsurf, Claude Desktop</span>
+                <button class="copy-btn" type="button" data-copy="json-local-code" hidden>Copy</button>
+              </div>
+              <pre class="code-block" aria-labelledby="json-local-label"><code id="json-local-code">{
   "mcpServers": {
     "fi-geo-mcp": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "--env-file", "/path/to/fi-geo-mcp/.env", "fi-geo-mcp:dev"]
+      "args": ["run", "-i", "--rm", "-e", "NLS_API_KEY", "fi-geo-mcp:runtime"],
+      "env": { "NLS_API_KEY": "your-nls-key" }
     }
   }
 }</code></pre>
+            </div>
+          </article>
+
+          <article class="connect-card" aria-labelledby="remote-title">
+            <h3 id="remote-title">Remote, over streamable HTTP</h3>
+            <p>Best for teams. Each person sends their own NLS key in a header, so nobody uses up the host's quota.</p>
+
+            <div class="code-panel">
+              <div class="code-head">
+                <span class="code-label" id="cc-remote-label">Claude Code</span>
+                <button class="copy-btn" type="button" data-copy="cc-remote-code" hidden>Copy</button>
+              </div>
+              <pre class="code-block" aria-labelledby="cc-remote-label"><code id="cc-remote-code">claude mcp add --transport http fi-geo-mcp https://mcp.dmadegbola.me/mcp \
+  --header "X-NLS-API-Key: your-nls-key"</code></pre>
+            </div>
+
+            <div class="code-panel">
+              <div class="code-head">
+                <span class="code-label" id="json-remote-label">Cursor, Windsurf</span>
+                <button class="copy-btn" type="button" data-copy="json-remote-code" hidden>Copy</button>
+              </div>
+              <pre class="code-block" aria-labelledby="json-remote-label"><code id="json-remote-code">{
+  "mcpServers": {
+    "fi-geo-mcp": {
+      "url": "https://mcp.dmadegbola.me/mcp",
+      "headers": { "X-NLS-API-Key": "your-nls-key" }
+    }
+  }
+}</code></pre>
+            </div>
+          </article>
+        </div>
+
+        <p class="connect-note">
+          Need a key? Create one for free at
+          <a href="https://omatili.maanmittauslaitos.fi/" rel="noopener">NLS OmaTili</a>.
+          VS Code snippets and self-hosting steps are in the
+          <a href="https://github.com/fi-geo-mcp/fi-geo-mcp#connecting-your-mcp-client" rel="noopener">README on GitHub</a>.
+        </p>
+        <p class="sr-only" role="status" id="copy-status"></p>
       </div>
     </section>
   </main>
@@ -208,12 +344,37 @@ make run               # start MCP server over stdio (or make run-http for :8000
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>
-        <strong>Attribution:</strong> Contains open spatial data from the National Land Survey of Finland (Maanmittauslaitos),
-        Finnish Forest Centre (Suomen mets&auml;keskus), and Finnish Environment Institute (SYKE),
-        licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>.
+        <strong>Data attribution:</strong> Contains open spatial data from the National Land Survey of Finland (Maanmittauslaitos),
+        the Finnish Forest Centre (Suomen metsäkeskus) and the Finnish Environment Institute (SYKE),
+        licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.
       </p>
-      <p class="muted">fi-geo-mcp is open-source software released under the MIT License.</p>
+      <p class="muted">fi-geo-mcp is open-source software under the MIT License. Version 1.0.0.</p>
     </div>
   </footer>
+
+  <script>
+    (() => {
+      if (!navigator.clipboard) return;
+      const status = document.getElementById("copy-status");
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        const target = document.getElementById(btn.dataset.copy);
+        if (!target) return;
+        const label = btn.closest(".code-panel")?.querySelector(".code-label")?.textContent ?? "code";
+        btn.setAttribute("aria-label", `Copy ${label} snippet`);
+        btn.hidden = false;
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(target.textContent);
+            btn.textContent = "Copied";
+            status.textContent = `${label} snippet copied to clipboard`;
+          } catch {
+            btn.textContent = "Copy failed";
+            status.textContent = "Unable to copy. Select the text and copy it manually.";
+          }
+          setTimeout(() => { btn.textContent = "Copy"; }, 2000);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

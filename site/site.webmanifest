@@ -3,8 +3,8 @@
   "short_name": "fi-geo-mcp",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f8fb",
-  "theme_color": "#0b2545",
+  "background_color": "#F7F8F5",
+  "theme_color": "#0B1F33",
   "icons": [
     {
       "src": "./assets/favicon-32x32.png",
