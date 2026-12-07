@@ -14,10 +14,10 @@ Check off each task `[x]` in the same atomic Conventional Commit once `make chec
 
 ## Phase 1: Core Package, Config, Errors, Schemas & CRS Engine (Offline)
 *Prerequisite: Phase 0 approved. Branch: `feat/phase-1-core-crs`*
-- [ ] **1.1** Scaffold `src/fi_geo_mcp/__init__.py`, `config.py` (`pydantic-settings`, `SecretStr` for `NLS_API_KEY`, `stderr` logging setup), and `errors.py` (`ToolErrorResponse`, domain exceptions, secret redaction filter).
-- [ ] **1.2** Implement `src/fi_geo_mcp/schemas/common.py`, `schemas/crs.py`, `schemas/geocoding.py`, and `schemas/geographic_names.py` matching `docs/API_SPEC.md` 1:1.
-- [ ] **1.3** Implement `src/fi_geo_mcp/crs.py` (cached `pyproj.Transformer(..., always_xy=True)`, Finland bounds checks, axis-swap hint, single-point & `densify_pts=21` bbox transforms).
-- [ ] **1.4** Implement `src/fi_geo_mcp/tools/crs.py` (`transform_coordinates`) and full unit test suite in `tests/test_crs.py` (Helsinki, Joensuu, Turku, Vaasa, Rovaniemi + edge cases). Verify `make check` green.
+- [x] **1.1** Scaffold `src/fi_geo_mcp/__init__.py`, `config.py` (`pydantic-settings`, `SecretStr` for `NLS_API_KEY`, `stderr` logging setup), and `errors.py` (`ToolErrorResponse`, domain exceptions, secret redaction filter).
+- [x] **1.2** Implement `src/fi_geo_mcp/schemas/common.py`, `schemas/crs.py`, `schemas/geocoding.py`, and `schemas/geographic_names.py` matching `docs/API_SPEC.md` 1:1.
+- [x] **1.3** Implement `src/fi_geo_mcp/crs.py` (cached `pyproj.Transformer(..., always_xy=True)`, Finland bounds checks, axis-swap hint, single-point & `densify_pts=21` bbox transforms).
+- [x] **1.4** Implement `src/fi_geo_mcp/tools/crs.py` (`transform_coordinates`) and full unit test suite in `tests/test_crs.py` (Helsinki, Joensuu, Turku, Vaasa, Rovaniemi + edge cases). Verify `make check` green.
 
 ---
 

@@ -1,0 +1,103 @@
+"""Configuration and stderr-only logging setup for fi-geo-mcp."""
+
+from __future__ import annotations
+
+import logging
+import sys
+from typing import Literal
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from fi_geo_mcp.errors import redact_secrets
+
+
+class Settings(BaseSettings):
+    """Runtime settings loaded from environment variables (and optional .env)."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    nls_api_key: SecretStr | None = Field(
+        default=None,
+        description="Personal NLS Open Data API key (OmaTili). Optional for offline CRS tools.",
+    )
+    nls_base_url: str = Field(
+        default="https://avoin-paikkatieto.maanmittauslaitos.fi",
+        description="Base URL for National Land Survey of Finland open APIs.",
+    )
+    nls_timeout_seconds: float = Field(
+        default=15.0,
+        gt=0.0,
+        le=120.0,
+        description="Read timeout in seconds for upstream NLS HTTP requests.",
+    )
+    mcp_transport: Literal["stdio", "streamable-http"] = Field(
+        default="stdio",
+        description="MCP transport mode.",
+    )
+    mcp_host: str = Field(
+        default="0.0.0.0",  # noqa: S104
+        description="Bind host for streamable-http.",
+    )
+    mcp_port: int = Field(
+        default=8000, ge=1, le=65535, description="Bind port for streamable-http."
+    )
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = Field(
+        default="INFO",
+        description="Log level routed strictly to sys.stderr.",
+    )
+
+    def get_nls_api_key_value(self) -> str | None:
+        """Return the raw API key string if non-empty, else None."""
+        if self.nls_api_key is None:
+            return None
+        val = self.nls_api_key.get_secret_value().strip()
+        return val if val else None
+
+
+class SecretRedactingFilter(logging.Filter):
+    """Logging filter that redacts API keys and Basic Auth headers before emission."""
+
+    def __init__(self, secret_value: str | None = None) -> None:
+        super().__init__()
+        self._secret_value = secret_value
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.msg, str):
+            record.msg = redact_secrets(record.msg, self._secret_value)
+        if record.args:
+            if isinstance(record.args, dict):
+                record.args = {
+                    k: redact_secrets(v, self._secret_value) if isinstance(v, str) else v
+                    for k, v in record.args.items()
+                }
+            elif isinstance(record.args, tuple):
+                record.args = tuple(
+                    redact_secrets(a, self._secret_value) if isinstance(a, str) else a
+                    for a in record.args
+                )
+        return True
+
+
+def configure_logging(settings: Settings) -> logging.Logger:
+    """Configure root/package logging strictly to sys.stderr with secret redaction."""
+    logger = logging.getLogger("fi_geo_mcp")
+    logger.setLevel(getattr(logging, settings.log_level))
+    logger.propagate = False
+
+    for handler in list(logger.handlers):
+        logger.removeHandler(handler)
+
+    handler = logging.StreamHandler(stream=sys.stderr)
+    formatter = logging.Formatter(
+        fmt="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+        datefmt="%Y-%m-%dT%H:%M:%S",
+    )
+    handler.setFormatter(formatter)
+    handler.addFilter(SecretRedactingFilter(settings.get_nls_api_key_value()))
+    logger.addHandler(handler)
+    return logger
