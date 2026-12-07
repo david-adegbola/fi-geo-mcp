@@ -57,6 +57,10 @@ class Settings(BaseSettings):
         default="https://avoin-paikkatieto.maanmittauslaitos.fi",
         description="Base URL for National Land Survey of Finland open APIs.",
     )
+    nls_karttakuva_base_url: str = Field(
+        default="https://avoin-karttakuva.maanmittauslaitos.fi",
+        description="Base URL for NLS open raster services (elevation model WCS).",
+    )
     metsakeskus_base_url: str = Field(
         default="https://avoin.metsakeskus.fi",
         description="Base URL for Finnish Forest Centre (Metsakeskus) open WFS APIs.",

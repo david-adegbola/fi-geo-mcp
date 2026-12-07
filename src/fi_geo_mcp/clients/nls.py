@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+from dataclasses import dataclass
 from typing import Any
 
 import httpx
@@ -22,10 +24,30 @@ GEOCODING_SEARCH_PATH = "/geocoding/v2/pelias/search"
 GEOCODING_REVERSE_PATH = "/geocoding/v2/pelias/reverse"
 GEOGRAPHIC_NAMES_ITEMS_PATH = "/geographic-names/features/v1/collections/places/items"
 CRS84_URI = "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+EPSG3067_URI = "http://www.opengis.net/def/crs/EPSG/0/3067"
+CADASTRAL_PARCELS_ITEMS_PATH = (
+    "/kiinteisto-avoin/simple-features/v3/collections/PalstanSijaintitiedot/items"
+)
+ELEVATION_WCS_PATH = "/ortokuvat-ja-korkeusmallit/wcs/v2"
+ELEVATION_COVERAGE_ID = "korkeusmalli_2m"
+ELEVATION_NATIVE_CELL_M = 2
+ELEVATION_NIL = -9999.0
+
+
+@dataclass(frozen=True)
+class AsciiGrid:
+    """Elevation grid; rows[0] is the northernmost row."""
+
+    ncols: int
+    nrows: int
+    xll: float
+    yll: float
+    cell: float
+    rows: list[list[float | None]]
 
 
 class NLSClient(BaseSpatialClient):
-    """Async client for NLS Geocoding API v2 and Geographic Names OGC API Features v1."""
+    """Async client for NLS geocoding, geographic names, cadastral parcels and elevation."""
 
     def __init__(self, *, settings: Settings, http_client: httpx.AsyncClient) -> None:
         api_key = settings.get_nls_api_key_value()
@@ -35,6 +57,7 @@ class NLSClient(BaseSpatialClient):
             secret_value=api_key,
         )
         self._api_key = api_key
+        self._karttakuva_base_url = settings.nls_karttakuva_base_url.rstrip("/")
 
     def _require_auth(
         self,
@@ -188,6 +211,120 @@ class NLSClient(BaseSpatialClient):
         ) > limit
         truncated = has_next_link or exceeds_limit
         return parsed, truncated
+
+    async def property_parcels(
+        self,
+        *,
+        property_id: str | None = None,
+        bbox_tm35fin: tuple[float, float, float, float] | None = None,
+        limit: int,
+        api_key_override: str | None = None,
+        allow_env_fallback: bool = True,
+    ) -> tuple[list[dict[str, Any]], bool, str | None]:
+        """Cadastral parcels (palstat) by property ID or bbox, geometry in EPSG:3067.
+
+        Returns (features, truncated, register date).
+        """
+        auth, effective_key = self._require_auth(
+            api_key_override=api_key_override,
+            allow_env_fallback=allow_env_fallback,
+        )
+        params: dict[str, Any] = {"f": "json", "limit": limit + 1, "crs": EPSG3067_URI}
+        if property_id is not None:
+            params["kiinteistotunnus"] = property_id
+        if bbox_tm35fin is not None:
+            params["bbox"] = ",".join(f"{v:.3f}" for v in bbox_tm35fin)
+            params["bbox-crs"] = EPSG3067_URI
+        payload = await self._get_json(
+            CADASTRAL_PARCELS_ITEMS_PATH,
+            params=params,
+            auth=auth,
+            operation="nls_cadastral_parcels",
+            secret_value_override=effective_key,
+        )
+        features = _extract_features(payload, "nls_cadastral_parcels")
+        meta = payload.get("meta")
+        register_date = meta.get("rekisteritilannepvm") if isinstance(meta, dict) else None
+        return (
+            features[:limit],
+            len(features) > limit,
+            register_date if isinstance(register_date, str) else None,
+        )
+
+    async def elevation_grid(
+        self,
+        *,
+        bbox_tm35fin: tuple[float, float, float, float],
+        cell_size: int,
+        api_key_override: str | None = None,
+        allow_env_fallback: bool = True,
+    ) -> AsciiGrid:
+        """NLS 2 m elevation model (korkeusmalli_2m) for a bbox, at a power-of-two cell size."""
+        auth, effective_key = self._require_auth(
+            api_key_override=api_key_override,
+            allow_env_fallback=allow_env_fallback,
+        )
+        min_e, min_n, max_e, max_n = bbox_tm35fin
+        params: list[tuple[str, str]] = [
+            ("service", "WCS"),
+            ("request", "GetCoverage"),
+            ("version", "2.0.1"),
+            ("coverageId", ELEVATION_COVERAGE_ID),
+            ("format", "text/plain"),
+            ("subset", f"E({min_e:.0f},{max_e:.0f})"),
+            ("subset", f"N({min_n:.0f},{max_n:.0f})"),
+        ]
+        if cell_size != ELEVATION_NATIVE_CELL_M:
+            params.append(("scaleFactor", f"{ELEVATION_NATIVE_CELL_M / cell_size:g}"))
+        body, _status = await self._request_bytes(
+            "GET",
+            f"{self._karttakuva_base_url}{ELEVATION_WCS_PATH}",
+            params=params,
+            auth=auth,
+            operation="nls_elevation_wcs",
+            secret_value_override=effective_key,
+        )
+        return parse_ascii_grid(body)
+
+
+def parse_ascii_grid(body: bytes) -> AsciiGrid:
+    """Parse an ESRI ASCII grid (rows north to south); nil values become None."""
+    try:
+        text = body.decode("ascii")
+    except UnicodeDecodeError as exc:
+        raise UpstreamParseError("Elevation response is not an ASCII grid.") from exc
+    tokens = text.split()
+    header: dict[str, float] = {}
+    pos = 0
+    while pos + 1 < len(tokens) and tokens[pos][:1].isalpha():
+        try:
+            header[tokens[pos].lower()] = float(tokens[pos + 1])
+        except ValueError as exc:
+            raise UpstreamParseError("Elevation response has an invalid grid header.") from exc
+        pos += 2
+    required = ("ncols", "nrows", "xllcorner", "yllcorner", "cellsize")
+    if not all(k in header for k in required):
+        raise UpstreamParseError("Elevation response is not an ASCII grid.")
+    ncols, nrows = int(header["ncols"]), int(header["nrows"])
+    nodata = header.get("nodata_value", ELEVATION_NIL)
+    raw = tokens[pos:]
+    if ncols <= 0 or nrows <= 0 or len(raw) != ncols * nrows:
+        raise UpstreamParseError("Elevation grid size does not match its header.")
+    values: list[float | None] = []
+    for token in raw:
+        try:
+            v = float(token)
+        except ValueError as exc:
+            raise UpstreamParseError("Elevation grid contains a non-numeric value.") from exc
+        values.append(None if v in (nodata, ELEVATION_NIL) or not math.isfinite(v) else v)
+    return AsciiGrid(
+        ncols=ncols,
+        nrows=nrows,
+        xll=header["xllcorner"],
+        yll=header["yllcorner"],
+        cell=header["cellsize"],
+        rows=[values[r * ncols : (r + 1) * ncols] for r in range(nrows)],
+    )
 
 
 def _extract_features(payload: dict[str, Any], operation: str) -> list[dict[str, Any]]:
