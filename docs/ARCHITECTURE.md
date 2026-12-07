@@ -27,7 +27,7 @@
 +-------------------------------------------------------------+
 |                 fi-geo-mcp (Docker Container)               |
 |                                                             |
-|  server.py (FastMCP entrypoint, tool & resource registry)   |
+|  server.py (MCPServer entrypoint, tool & resource registry) |
 |     |                                                       |
 |     +---> tools/         (MCP tool handlers, response caps) |
 |     |       |                                               |
@@ -102,7 +102,7 @@ fi-geo-mcp/
 | `clients/base.py` | Shared async HTTP transport (`httpx.AsyncClient`), timeouts, User-Agent header, HTTP status-to-domain-error mapping, safe URL logging (redacting `api-key` if ever present). | Parse MCP tool arguments or format agent prose. |
 | `clients/nls.py` | NLS-specific URL construction, HTTP Basic Auth (`api-key` as username, empty password), and response normalization from NLS Pelias GeoJSON and OGC API Features GeoJSON. | Register MCP tools directly. |
 | `tools/` | Thin MCP tool orchestration: validate input -> check bounds -> invoke `crs.py` / `clients/` -> cap result count -> return structured Pydantic output (or structured error payload). | Construct raw URLs or manage global `httpx.AsyncClient` lifecycle. |
-| `server.py` | `FastMCP("fi-geo-mcp")` initialization, lifespan context managing shared `httpx.AsyncClient` and `NLSClient`, tool/resource registration, and transport startup (`stdio` or `streamable-http`). | Hold business logic or coordinate math. |
+| `server.py` | `FiGeoMCPServer` (an SDK `MCPServer` subclass that pins the HTTP transport policy) initialization, lifespan context managing shared `httpx.AsyncClient` and `NLSClient`, tool/resource registration, and transport startup (`stdio` or `streamable-http`). | Hold business logic or coordinate math. |
 
 ---
 
@@ -130,7 +130,7 @@ Finnish spatial data overwhelmingly uses **ETRS-TM35FIN (`EPSG:3067`)**, whereas
 
 ## 5. Transport Strategy (`stdio` vs `streamable-http`)
 
-`fi-geo-mcp` uses the official `mcp` Python SDK (`mcp.server.fastmcp.FastMCP`), supporting two transports controlled by `MCP_TRANSPORT`:
+`fi-geo-mcp` uses the official `mcp` Python SDK 2.x (`mcp.server.mcpserver.MCPServer`). SDK 2.x takes transport options in `run()` / `streamable_http_app()` rather than the constructor, so `FiGeoMCPServer` stores them once (`HttpOptions`: stateless, JSON responses, 4 MiB body cap, host/origin allow-lists) and applies them on both paths. Over HTTP it serves the `initialize` handshake for protocol `2024-11-05` … `2025-11-25` and the stateless single-exchange `2026-07-28` protocol (no handshake, no `Mcp-Session-Id`; clients send `MCP-Protocol-Version`, `Mcp-Method` and, for `tools/call`, `Mcp-Name`). Two transports are controlled by `MCP_TRANSPORT`:
 
 | Mode | `MCP_TRANSPORT` | Use Case | Docker Invocation |
 | :--- | :--- | :--- | :--- |
@@ -171,7 +171,7 @@ All spatial providers share the same clean extension pattern inside v1:
 2. **Schema & Tool Layer (`schemas/`, `tools/`):**
    - Each provider has its own schema and tool module (`tools/geocoding.py`, `tools/geographic_names.py`, `tools/forestry.py`, `tools/environment.py`), reusing `schemas/common.py` (`DualCoordinate`, `BBoxInput`) and `crs.py`.
 3. **Server Lifespan (`server.py`):**
-   - A single shared `httpx.AsyncClient` connection pool is injected into all provider clients via the FastMCP lifespan context, with per-request `X-NLS-API-Key` isolation in `streamable-http` mode.
+   - A single shared `httpx.AsyncClient` connection pool is injected into all provider clients via the server lifespan context, with per-request `X-NLS-API-Key` isolation in `streamable-http` mode.
 4. **Resources (`resources.py`):**
    - `fi-geo://sources` lists all active providers, endpoints, auth methods, and `CC BY 4.0` attributions in one unified `sources` array.
 

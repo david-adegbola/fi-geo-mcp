@@ -49,7 +49,7 @@ Check off each task `[x]` in the same atomic Conventional Commit once `make chec
 
 ## Phase 5: Protocol Currency & Client Compatibility
 
-- [ ] **5.1** Upgrade the MCP SDK to `mcp>=2.x` for MCP `2026-07-28` (stateless core: no `initialize` handshake or `Mcp-Session-Id`). Update the stack lock in `AGENTS.md` and `pyproject.toml`, migrate `FastMCP`/auth imports in `server.py` and `auth.py`, keep `stdio` working, re-verify protected-resource metadata, `WWW-Authenticate`, and RFC 8707 resource validation in `tests/test_auth.py` and `tests/test_transports.py`, and confirm older-protocol clients still connect. Verify `make check` green.
+- [x] **5.1** Upgrade the MCP SDK to `mcp>=2.x` for MCP `2026-07-28` (stateless core: no `initialize` handshake or `Mcp-Session-Id`). Update the stack lock in `AGENTS.md` and `pyproject.toml`, migrate `FastMCP`/auth imports in `server.py` and `auth.py`, keep `stdio` working, re-verify protected-resource metadata, `WWW-Authenticate`, and RFC 8707 resource validation in `tests/test_auth.py` and `tests/test_transports.py`, and confirm older-protocol clients still connect. Verify `make check` green.
 - [x] **5.2** Add resource fallback tools for clients without MCP resource support: read-only, offline tools returning the same JSON as `fi-geo://crs/reference` and `fi-geo://sources` (reuse `render_crs_reference_json` / `render_sources_json`). Specify them in `docs/API_SPEC.md` first, add tests confirming parity with the resources and CC BY 4.0 attribution, and update the expected tool count in `tests/test_auth.py`. Verify `make check` green.
 
 ---

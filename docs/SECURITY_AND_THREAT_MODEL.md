@@ -44,7 +44,7 @@
 
 ## 4. Public `streamable-http` Deployment Guidance
 
-The pinned SDK (`mcp>=1.30.0,<2.0.0`) negotiates MCP protocol versions up to `2025-11-25`. MCP `2026-07-28` support requires the SDK 2.x upgrade tracked in `docs/TASKS.md` (5.1).
+The pinned SDK (`mcp>=2.3.0,<3.0.0`) serves MCP `2024-11-05` … `2025-11-25` (with `initialize`) and the stateless `2026-07-28` protocol; `tests/test_transports.py` covers both, and `tests/test_auth.py` re-verifies protected-resource metadata, `WWW-Authenticate` and RFC 8707 resource validation (`validate_token_resource=True`).
 
 - `fi-geo-mcp` runs with `stateless_http=True` and `json_response=True` so any container replica can serve requests behind a standard HTTPS load balancer with zero sticky session state.
 - Production Streamable HTTP requires `MCP_AUTH_REQUIRED=true`; its Auth0 verifier accepts only RS256 tokens with the configured issuer and API audience, using the Auth0 JWKS endpoint with bounded caching and response size.

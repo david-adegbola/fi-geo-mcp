@@ -44,7 +44,7 @@ class BBoxInput(BaseModel):
 ```
 
 ### 1.3 Structured Error Contract (`errors.py`)
-All MCP tools catch known validation, configuration, and upstream HTTP errors and return a consistent structured JSON error response (with MCP `isError=True` via FastMCP tool error handling or structured error payload) so agents can recover or prompt the user cleanly without stack traces or secret leakage.
+All MCP tools catch known validation, configuration, and upstream HTTP errors and return a consistent structured JSON error response (with MCP `isError=True` via the SDK's `ToolError` handling or structured error payload) so agents can recover or prompt the user cleanly without stack traces or secret leakage.
 
 ```python
 ErrorCode = Literal[

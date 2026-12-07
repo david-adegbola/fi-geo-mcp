@@ -74,7 +74,7 @@ def _without_titles(value: Any) -> Any:
 @pytest.fixture(scope="module")
 async def published_tools() -> dict[str, dict[str, Any]]:
     server = create_server(Settings(_env_file=None))
-    return {tool.name: tool.inputSchema for tool in await server.list_tools()}
+    return {tool.name: tool.input_schema for tool in await server.list_tools()}
 
 
 async def test_every_tool_has_a_registered_input_model(

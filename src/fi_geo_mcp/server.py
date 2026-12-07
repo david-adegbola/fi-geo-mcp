@@ -1,4 +1,4 @@
-"""FastMCP server entrypoint for fi-geo-mcp (stdio and stateless streamable-http)."""
+"""MCP server entrypoint for fi-geo-mcp (stdio and stateless streamable-http)."""
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ from typing import Annotated, Any
 
 import httpx
 from mcp.server.auth.settings import AuthSettings
-from mcp.server.fastmcp import Context, FastMCP
-from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.mcpserver import Context, MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
@@ -143,7 +143,7 @@ _OPEN_WORLD_READONLY_ANNOTATIONS = ToolAnnotations(
 def _input_schema_from[F: Callable[..., Any]](model: type[BaseModel]) -> Callable[[F], F]:
     """Advertise a tool's parameters with the bounds and descriptions of its input model.
 
-    FastMCP derives the published input schema from the function signature, while the
+    MCPServer derives the published input schema from the function signature, while the
     handlers validate against `model`. Copying each matching field's type, constraints, and
     description into the signature keeps the schema clients see identical to what is enforced.
     """
@@ -206,6 +206,48 @@ def _resolve_copernicus_credentials(
     return (cfg.copernicus_client_id or "").strip() or None, secret or None
 
 
+@dataclass(frozen=True)
+class HttpOptions:
+    """Fixed streamable-http policy: stateless, JSON responses, capped request bodies."""
+
+    host: str
+    port: int
+    transport_security: TransportSecuritySettings
+    stateless_http: bool = True
+    json_response: bool = True
+    max_request_body_size: int = 4 * 1024 * 1024
+
+    def app_kwargs(self) -> dict[str, Any]:
+        return {
+            "host": self.host,
+            "stateless_http": self.stateless_http,
+            "json_response": self.json_response,
+            "max_request_body_size": self.max_request_body_size,
+            "transport_security": self.transport_security,
+        }
+
+
+class FiGeoMCPServer(MCPServer):
+    """MCPServer that always applies fi-geo-mcp's HTTP transport policy.
+
+    MCP SDK 2.x moved transport settings from the constructor to `run()` /
+    `streamable_http_app()`; this keeps them in one place so tests and production share them.
+    """
+
+    def __init__(self, *, http_options: HttpOptions, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.http_options = http_options
+
+    def streamable_http_app(self, **overrides: Any) -> Any:
+        # The fixed policy wins over caller (or SDK runner) defaults.
+        return super().streamable_http_app(**{**overrides, **self.http_options.app_kwargs()})
+
+    def run(self, transport: Any = "stdio", **kwargs: Any) -> None:
+        if transport == "streamable-http":
+            kwargs = {**kwargs, **self.http_options.app_kwargs(), "port": self.http_options.port}
+        super().run(transport, **kwargs)
+
+
 @dataclass
 class AppContext:
     """Lifespan-scoped shared resources injected into MCP tool handlers."""
@@ -222,8 +264,8 @@ class AppContext:
     copernicus_client: CopernicusClient
 
 
-def create_server(settings: Settings | None = None) -> FastMCP:
-    """Create and wire the FastMCP server with typed tools, annotations, resources, and prompts."""
+def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
+    """Create and wire the MCP server with typed tools, annotations, resources, and prompts."""
     cfg = settings or Settings()
     logger = configure_logging(cfg)
     auth0_verifier: Auth0TokenVerifier | None = None
@@ -252,7 +294,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         )
 
     @asynccontextmanager
-    async def lifespan(_server: FastMCP) -> AsyncIterator[AppContext]:
+    async def lifespan(_server: MCPServer) -> AsyncIterator[AppContext]:
         logger.info("Starting fi-geo-mcp server (transport=%s)", cfg.mcp_transport)
         try:
             async with build_async_http_client(
@@ -278,25 +320,23 @@ def create_server(settings: Settings | None = None) -> FastMCP:
                 await auth0_verifier.aclose()
             logger.info("Stopped fi-geo-mcp server")
 
-    mcp = FastMCP(
+    mcp = FiGeoMCPServer(
         name="fi-geo-mcp",
         instructions=SERVER_INSTRUCTIONS,
         website_url="https://david-adegbola.github.io/fi-geo-mcp/",
-        host=cfg.mcp_host,
-        port=cfg.mcp_port,
-        stateless_http=True,
-        json_response=True,
-        max_request_body_size=4 * 1024 * 1024,
-        transport_security=TransportSecuritySettings(
-            allowed_hosts=cfg.mcp_allowed_hosts,
-            allowed_origins=cfg.mcp_allowed_origins,
-        ),
+        version=__version__,
         token_verifier=auth0_verifier,
         auth=auth_settings,
         lifespan=lifespan,
+        http_options=HttpOptions(
+            host=cfg.mcp_host,
+            port=cfg.mcp_port,
+            transport_security=TransportSecuritySettings(
+                allowed_hosts=cfg.mcp_allowed_hosts,
+                allowed_origins=cfg.mcp_allowed_origins,
+            ),
+        ),
     )
-    # FastMCP doesn't expose the low-level server's version in its constructor.
-    mcp._mcp_server.version = __version__
 
     @mcp.tool(
         title="Transform Finnish Coordinates (EPSG:4326 <-> EPSG:3067)",
