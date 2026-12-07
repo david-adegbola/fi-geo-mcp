@@ -15,6 +15,7 @@ Supports **both** standard MCP transports (`stdio` and stateless `streamable-htt
 - **`geocode_place_fi`** *(NLS Geocoding API v2)* — Search Finnish place names, street addresses (`sources=["interpolated-road-addresses"]`), cadastral IDs, or TM35 map sheets. Returns ranked candidates with dual coordinates (`WGS84` + `ETRS-TM35FIN`), municipality, source, confidence, and an ambiguity flag. Use `region` as context, `bbox` to restrict the area, or `near` to prioritize nearby candidates.
 - **`reverse_geocode_fi`** *(NLS Geocoding API v2)* — Look up the nearest Finnish address/place from `EPSG:4326` or `EPSG:3067` coordinates within Finland.
 - **`query_geographic_names_fi`** *(NLS OGC API Features v1)* — Query the ~800,000-entry Geographic Names Register (`Nimistörekisteri`) by spelling, bounding box, or `placeType`, capped (`<= 25`) with optional compact GeoJSON.
+- **`lookup_property_fi`** *(NLS cadastral register; your NLS API key)* — A property by ID (`49-452-2-1321`) or by point: its parcels with area and centroid, optional boundaries. No owner data.
 - **`search_datasets_fi`** *(avoindata.suomi.fi, no API key)* — Search the national open data catalogue for datasets and APIs; metadata only.
 
 **Forest**
@@ -33,6 +34,7 @@ Supports **both** standard MCP transports (`stdio` and stateless `streamable-htt
 
 **Analyse**
 - **`run_geo_operation_fi`** *(offline)* — Area, length, distance, buffer or intersection on GeoJSON in Finland (planar EPSG:3067).
+- **`get_terrain_fi`** *(NLS 2 m elevation model; your NLS API key)* — Elevation, slope and aspect at a point, or relief, slope classes and aspect shares over a bbox up to 10 km a side. No raw raster.
 - **`get_vegetation_index_fi`** *(Copernicus Data Space; your own OAuth client)* — Sentinel-2 NDVI time series for a polygon up to 25 km², clouds masked. Send `X-Copernicus-Client-Id` / `X-Copernicus-Client-Secret`.
 
 **Output**
@@ -40,7 +42,6 @@ Supports **both** standard MCP transports (`stdio` and stateless `streamable-htt
 - **`export_fi`** *(offline)* — GeoJSON or CSV (with WKT) export of features.
 - **`get_crs_reference_fi`**, **`get_data_sources_fi`** *(offline)* — The two resources below as tools, for clients without resource support.
 
-Not yet available: `lookup_property_fi` and `get_terrain_fi` (need NLS collection IDs; both will need your own NLS API key). See `docs/TASKS.md`.
 
 ### MCP Resources & Prompts
 - **`fi-geo://crs/reference`** — Offline Finnish CRS reference (`EPSG:3067`, `EPSG:4326`, bounds, axis order).
@@ -51,7 +52,7 @@ Not yet available: `lookup_property_fi` and `get_terrain_fi` (need NLS collectio
 
 ## Connecting Your MCP Client
 
-Obtain a free personal NLS API key at [omatili.maanmittauslaitos.fi](https://omatili.maanmittauslaitos.fi/) (needed only for the 3 NLS tools; CRS, Metsäkeskus, and SYKE tools work without a key).
+Obtain a free personal NLS API key at [omatili.maanmittauslaitos.fi](https://omatili.maanmittauslaitos.fi/) (needed only for the 5 NLS tools: geocoding, reverse geocoding, geographic names, property lookup and terrain; all other tools except NDVI work without a key).
 
 ### Option A — Local (`stdio`)
 

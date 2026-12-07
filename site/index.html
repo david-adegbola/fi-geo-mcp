@@ -19,7 +19,7 @@
   <meta property="og:site_name" content="fi-geo-mcp">
   <meta property="og:locale" content="en_US">
   <meta property="og:title" content="fi-geo-mcp: Finnish open spatial data for AI agents">
-  <meta property="og:description" content="Twenty-one MCP tools for Finnish geocoding, forests, protected areas, heritage, soil, flood and groundwater, maps and EPSG:3067 conversion. Seventeen work without an API key.">
+  <meta property="og:description" content="Twenty-three MCP tools for Finnish geocoding, property, terrain, forests, protected areas, heritage, soil, flood and groundwater, maps and EPSG:3067 conversion. Seventeen work without an API key.">
   <meta property="og:url" content="https://david-adegbola.github.io/fi-geo-mcp/">
   <meta property="og:image" content="https://david-adegbola.github.io/fi-geo-mcp/assets/og-image.png">
   <meta property="og:image:type" content="image/png">
@@ -30,7 +30,7 @@
   <!-- X / Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="fi-geo-mcp: Finnish open spatial data for AI agents">
-  <meta name="twitter:description" content="Twenty-one MCP tools for Finnish geocoding, forests, protected areas, heritage, soil, flood and groundwater, maps and EPSG:3067 conversion, over stdio or HTTP.">
+  <meta name="twitter:description" content="Twenty-three MCP tools for Finnish geocoding, property, terrain, forests, protected areas, heritage, soil, flood and groundwater, maps and EPSG:3067 conversion, over stdio or HTTP.">
   <meta name="twitter:image" content="https://david-adegbola.github.io/fi-geo-mcp/assets/og-image.png">
 
   <link rel="stylesheet" href="./styles.css">
@@ -62,7 +62,7 @@
         },
         "url": "https://david-adegbola.github.io/fi-geo-mcp/",
         "codeRepository": "https://github.com/david-adegbola/fi-geo-mcp",
-        "description": "Model Context Protocol server for Finnish open spatial data: CRS conversion (EPSG:3067 and EPSG:4326), NLS geocoding and place names, Metsäkeskus forest data, Luke forest inventory, SYKE protected areas, groundwater and flood zones, Museovirasto heritage, GTK soil, FMI weather, Sentinel-2 NDVI, maps and export."
+        "description": "Model Context Protocol server for Finnish open spatial data: CRS conversion (EPSG:3067 and EPSG:4326), NLS geocoding, place names, property parcels and elevation, Metsäkeskus forest data, Luke forest inventory, SYKE protected areas, groundwater and flood zones, Museovirasto heritage, GTK soil, FMI weather, Sentinel-2 NDVI, maps and export."
       }
     ]
   }
@@ -96,7 +96,7 @@
           <p class="eyebrow">Open-source MCP server · Python · Docker</p>
           <h1 id="hero-title">Finnish open spatial data for AI agents</h1>
           <p class="lead">
-            Twenty-one read-only tools that let Claude, Cursor or any MCP client geocode Finnish addresses,
+            Twenty-three read-only tools that let Claude, Cursor or any MCP client geocode Finnish addresses, look up properties and terrain,
             check forest stands and inventory estimates, harvest notices, protected areas, heritage sites, soil, groundwater and
             flood zones, draw maps, and convert between <code>EPSG:4326</code> and <code>EPSG:3067</code>.
           </p>
@@ -108,7 +108,7 @@
             <a class="btn btn-primary" href="#connect">Connect an MCP client</a>
             <a class="btn btn-secondary" href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">View source on GitHub</a>
           </div>
-          <p class="hero-note">Seventeen tools need no API key. The three NLS tools use a free personal key from OmaTili; the NDVI tool uses your own Copernicus account.</p>
+          <p class="hero-note">Seventeen tools need no API key. The five NLS tools use a free personal key from OmaTili; the NDVI tool uses your own Copernicus account.</p>
         </div>
 
         <figure class="stamp" aria-labelledby="stamp-caption">
@@ -172,7 +172,7 @@
       <div class="container">
         <h2 id="tools-title">Tools, resources and prompt</h2>
         <p class="section-intro">
-          All twenty-one tools are read-only and idempotent, and publish a typed output schema.
+          All twenty-three tools are read-only and idempotent, and publish a typed output schema.
           Bounding boxes outside Finland are rejected before any network request.
         </p>
         <ul class="tool-list">
@@ -195,6 +195,11 @@
             <span class="badge">NLS · API key</span>
             <h3><code>query_geographic_names_fi</code></h3>
             <p>Searches about 800,000 official place names in Finnish, Swedish and Sámi by spelling, area or place type.</p>
+          </li>
+          <li class="tool">
+            <span class="badge">NLS · API key</span>
+            <h3><code>lookup_property_fi</code></h3>
+            <p>Finds a property by ID or by point and returns its parcels, areas and boundaries. No owner data.</p>
           </li>
           <li class="tool">
             <span class="badge badge-open">No API key · avoindata.suomi.fi</span>
@@ -255,6 +260,11 @@
             <span class="badge badge-open">No API key · offline</span>
             <h3><code>run_geo_operation_fi</code></h3>
             <p>Measures area, length or distance, or builds a buffer or intersection, for GeoJSON in Finland.</p>
+          </li>
+          <li class="tool">
+            <span class="badge">NLS · API key</span>
+            <h3><code>get_terrain_fi</code></h3>
+            <p>Summarises elevation, slope and aspect at a point or across an area, from the 2 m laser-scanned model.</p>
           </li>
           <li class="tool">
             <span class="badge">Copernicus · your own account</span>
