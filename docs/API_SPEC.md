@@ -442,6 +442,10 @@ Takes a Finland `bbox`, `include` (`groundwater`, `flood`; default both) and `li
 
 A failed layer is listed in `warnings` (`<layer>: <code> - <message>`) and the other results are still returned; only if every layer fails does the tool return that error. CC BY 4.0 attribution. No API key.
 
+### Tool 16: `get_site_constraints_fi`
+
+Takes a Finland `bbox`, `buffer_m` (0-2000, default 0; widens the TM35FIN bbox on every side) and `limit` (1-10, default 5, per layer). Runs seven queries concurrently, reusing the single-layer clients: SYKE protected areas (as `query_protected_areas_fi`), Metsäkeskus key habitats (as `query_key_habitats_fi`), Museovirasto heritage (as `query_heritage_sites_fi`), SYKE groundwater areas and 1/100-year river and sea flood zones (as `query_groundwater_flood_fi`), and SYKE watercourses (`inspire_hy:HY.Network.WatercourseLink`, attributes only: `watercourse_id`, `length_m`, `wider_than_5m_length_m`, `main_basin_no`). Output: `searched_bbox_tm35fin`, `buffer_m`, `flags` (`protected_area`, `key_habitat`, `heritage_site`, `groundwater_area`, `flood_zone_1_100a`, `watercourse`: true/false, or null when the layer failed), the per-layer item lists, `truncated` (layers with more items), `warnings` (`<layer>: <code> - <message>`), and `attributions` (SYKE, Metsäkeskus, Museovirasto; CC BY 4.0). Fails only if every layer fails. Deviation from TASKS 6.6: "water bodies" uses the SYKE watercourse network (streams/rivers), because the NLS topographic lakes need an API key; the buffer widens the bbox rather than buffering geometry. Screening aid, not a legal determination.
+
 ---
 
 ## 3. MCP Resources (Read-Only)

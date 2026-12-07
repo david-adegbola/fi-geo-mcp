@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import Awaitable
 from typing import Any
 
@@ -13,31 +12,14 @@ from fi_geo_mcp.schemas.hydrology import (
     QueryGroundwaterFloodInput,
     QueryGroundwaterFloodOutput,
 )
-from fi_geo_mcp.tools._common import bbox_to_tm35fin, parse_input
+from fi_geo_mcp.tools._common import (
+    bbox_to_tm35fin,
+    gather_layers,
+    layer_warnings,
+    parse_input,
+)
 
 FLOOD_TYPES: tuple[FloodType, ...] = ("river", "sea")
-
-
-async def gather_layers(
-    jobs: dict[str, Awaitable[Any]],
-) -> tuple[dict[str, Any], dict[str, FiGeoError]]:
-    """Run named layer queries concurrently; a failed layer is returned, not raised."""
-    names = list(jobs)
-    results = await asyncio.gather(*jobs.values(), return_exceptions=True)
-    ok: dict[str, Any] = {}
-    failed: dict[str, FiGeoError] = {}
-    for name, result in zip(names, results, strict=True):
-        if isinstance(result, FiGeoError):
-            failed[name] = result
-        elif isinstance(result, BaseException):
-            raise result
-        else:
-            ok[name] = result
-    return ok, failed
-
-
-def layer_warnings(failed: dict[str, FiGeoError]) -> list[str]:
-    return [f"{name}: {exc.code} - {exc.message}" for name, exc in failed.items()]
 
 
 async def handle_query_groundwater_flood_fi(

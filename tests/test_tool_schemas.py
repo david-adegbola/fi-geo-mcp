@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from fi_geo_mcp.config import Settings
 from fi_geo_mcp.schemas.common import NoInput
+from fi_geo_mcp.schemas.constraints import GetSiteConstraintsInput
 from fi_geo_mcp.schemas.crs import TransformCoordinatesInput
 from fi_geo_mcp.schemas.datasets import SearchDatasetsInput
 from fi_geo_mcp.schemas.environment import QueryProtectedAreasInput
@@ -40,6 +41,7 @@ TOOL_INPUT_MODELS: dict[str, type[BaseModel]] = {
     "search_datasets_fi": SearchDatasetsInput,
     "query_soil_fi": QuerySoilInput,
     "query_groundwater_flood_fi": QueryGroundwaterFloodInput,
+    "get_site_constraints_fi": GetSiteConstraintsInput,
     "get_data_sources_fi": NoInput,
 }
 
@@ -92,6 +94,7 @@ async def test_published_parameters_match_input_model(
         ("search_datasets_fi", 25),
         ("query_soil_fi", 25),
         ("query_groundwater_flood_fi", 25),
+        ("get_site_constraints_fi", 10),
     ],
 )
 async def test_limit_caps_are_advertised(

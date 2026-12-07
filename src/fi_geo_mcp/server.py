@@ -40,6 +40,7 @@ from fi_geo_mcp.resources import (
     render_sources_json,
 )
 from fi_geo_mcp.schemas.common import BBoxInput, NoInput, SupportedCRS, WGS84Point
+from fi_geo_mcp.schemas.constraints import GetSiteConstraintsInput, GetSiteConstraintsOutput
 from fi_geo_mcp.schemas.crs import (
     TransformCoordinatesInput,
     TransformCoordinatesOutput,
@@ -79,6 +80,7 @@ from fi_geo_mcp.schemas.hydrology import (
 )
 from fi_geo_mcp.schemas.soil import QuerySoilInput, QuerySoilOutput, SoilScale
 from fi_geo_mcp.schemas.weather import GetGroundConditionsInput, GetGroundConditionsOutput
+from fi_geo_mcp.tools.constraints import handle_get_site_constraints_fi
 from fi_geo_mcp.tools.crs import handle_transform_coordinates
 from fi_geo_mcp.tools.datasets import handle_search_datasets_fi
 from fi_geo_mcp.tools.environment import handle_query_protected_areas_fi
@@ -542,6 +544,35 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         result = await handle_query_soil_fi(
             {"bbox": bbox, "scale": scale, "limit": limit},
             client=app_ctx.gtk_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Check Finnish Site Constraints (protected, habitat, heritage, water)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(GetSiteConstraintsInput)
+    async def get_site_constraints_fi(
+        bbox: BBoxInput,
+        ctx: Context,
+        buffer_m: int = 0,
+        limit: int = 5,
+    ) -> GetSiteConstraintsOutput:
+        """One-call screening of a Finnish site (e.g. before harvesting, drainage or
+        building) for constraints: SYKE protected areas and Natura 2000, Metsäkeskus key
+        habitats, Museovirasto protected heritage, SYKE groundwater areas, 1/100-year river
+        and sea flood zones, and watercourses. Optional buffer_m widens the search. Returns
+        true/false flags per layer plus up to `limit` items each; a failed layer gives a
+        warning and a null flag instead of failing the call. Screening only, not a legal
+        determination. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_get_site_constraints_fi(
+            {"bbox": bbox, "buffer_m": buffer_m, "limit": limit},
+            syke=app_ctx.syke_client,
+            metsakeskus=app_ctx.metsakeskus_client,
+            museovirasto=app_ctx.museovirasto_client,
         )
         return _unwrap_or_raise(result)
 

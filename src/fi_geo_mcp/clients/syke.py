@@ -24,6 +24,7 @@ from fi_geo_mcp.schemas.hydrology import (
     FloodType,
     FloodZoneExposure,
     GroundwaterArea,
+    Watercourse,
 )
 
 SYKE_PROTECTED_SITES_WFS_PATH = "/geoserver/inspire_ps/wfs"
@@ -159,6 +160,8 @@ def _parse_protected_area_feature(feature: dict[str, Any]) -> ProtectedAreaSumma
 SYKE_GROUNDWATER_WFS_PATH = "/geoserver/inspire_ge/wfs"
 SYKE_GROUNDWATER_LAYER = "inspire_ge:GE.Groundwaterbody"
 SYKE_FLOOD_WFS_PATH = "/geoserver/inspire_nz/wfs"
+SYKE_HYDRO_WFS_PATH = "/geoserver/inspire_hy/wfs"
+SYKE_WATERCOURSE_LAYER = "inspire_hy:HY.Network.WatercourseLink"
 SYKE_FLOOD_RISK_LAYER = "inspire_nz:NZ.Merkittavat_tulvariskialueet"
 _FLOOD_TYPE_LAYER_NAME: dict[FloodType, str] = {"river": "Vesistotulva", "sea": "Meritulva"}
 FLOOD_RETURN_PERIODS: tuple[FloodReturnPeriod, ...] = (20, 100, 1000)
@@ -258,6 +261,32 @@ class SykeWaterQueries:
             },
         )
         return features
+
+    async def watercourses(
+        self, *, bbox_tm35fin: BBoxTM35FIN, limit: int
+    ) -> tuple[list[Watercourse], bool]:
+        features, truncated = await fetch_wfs_features(
+            self._client,
+            path=SYKE_HYDRO_WFS_PATH,
+            layer=SYKE_WATERCOURSE_LAYER,
+            bbox_tm35fin=bbox_tm35fin,
+            limit=limit,
+            operation="syke_watercourses",
+            extra_params={"propertyName": "uomanro,pituus_m,pituusyli5mlev_m,paavesistoaluenro"},
+        )
+        courses = []
+        for feature in features:
+            props = lower_props(feature)
+            basin = props.get("paavesistoaluenro")
+            courses.append(
+                Watercourse(
+                    watercourse_id=prop_str(props, "uomanro") or str(feature.get("id")),
+                    length_m=prop_float(props, "pituus_m", ndigits=1),
+                    wider_than_5m_length_m=prop_float(props, "pituusyli5mlev_m", ndigits=1),
+                    main_basin_no=basin if isinstance(basin, int) else None,
+                )
+            )
+        return courses, truncated
 
     async def flood_risk_areas(self, *, bbox_tm35fin: BBoxTM35FIN) -> list[FloodRiskArea]:
         features, _ = await fetch_wfs_features(

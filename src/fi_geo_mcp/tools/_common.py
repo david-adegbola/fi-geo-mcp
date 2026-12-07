@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
+from collections.abc import Awaitable
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
 from fi_geo_mcp.crs import assert_within_finland_bbox, transform_bbox
-from fi_geo_mcp.errors import ToolErrorResponse
+from fi_geo_mcp.errors import FiGeoError, ToolErrorResponse
 from fi_geo_mcp.schemas.common import BBoxInput
 
 
@@ -39,3 +41,25 @@ def bbox_to_wgs84(bbox: BBoxInput) -> tuple[float, float, float, float]:
             bbox.min_x, bbox.min_y, bbox.max_x, bbox.max_y, "EPSG:3067", "EPSG:4326"
         )
     return (bbox.min_x, bbox.min_y, bbox.max_x, bbox.max_y)
+
+
+async def gather_layers(
+    jobs: dict[str, Awaitable[Any]],
+) -> tuple[dict[str, Any], dict[str, FiGeoError]]:
+    """Run named layer queries concurrently; a failed layer is returned, not raised."""
+    names = list(jobs)
+    results = await asyncio.gather(*jobs.values(), return_exceptions=True)
+    ok: dict[str, Any] = {}
+    failed: dict[str, FiGeoError] = {}
+    for name, result in zip(names, results, strict=True):
+        if isinstance(result, FiGeoError):
+            failed[name] = result
+        elif isinstance(result, BaseException):
+            raise result
+        else:
+            ok[name] = result
+    return ok, failed
+
+
+def layer_warnings(failed: dict[str, FiGeoError]) -> list[str]:
+    return [f"{name}: {exc.code} - {exc.message}" for name, exc in failed.items()]

@@ -77,6 +77,17 @@ class FloodZoneExposure(BaseModel):
     )
 
 
+class Watercourse(BaseModel):
+    watercourse_id: str = Field(..., description="SYKE watercourse link number (uomanro).")
+    length_m: float | None = Field(default=None, description="Link length in metres.")
+    wider_than_5m_length_m: float | None = Field(
+        default=None, description="Length of the sections wider than 5 m."
+    )
+    main_basin_no: int | None = Field(
+        default=None, description="Main river basin number (päävesistöalue)."
+    )
+
+
 class FloodRiskArea(BaseModel):
     name: str
     significance: str | None = Field(default=None, description="E.g. Merkittävä tulvariskialue.")

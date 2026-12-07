@@ -219,13 +219,13 @@ def get_sources_data() -> dict[str, Any]:
                     "Contains open environmental data from the Finnish Environment Institute "
                     "(SYKE), CC BY 4.0."
                 ),
-                "tools": ["query_protected_areas_fi"],
+                "tools": ["query_protected_areas_fi", "get_site_constraints_fi"],
             },
             {
                 "id": "syke_groundwater_flood_wfs",
-                "name": "SYKE INSPIRE Groundwater Areas (GE) and Flood Hazard (NZ) WFS",
+                "name": "SYKE INSPIRE Groundwater (GE), Flood Hazard (NZ) and Hydrography (HY) WFS",
                 "provider": "Finnish Environment Institute (SYKE)",
-                "base_url": "https://paikkatiedot.ymparisto.fi/geoserver/inspire_ge/wfs",
+                "base_url": "https://paikkatiedot.ymparisto.fi/geoserver/",
                 "requires_api_key": False,
                 "license": "CC BY 4.0",
                 "license_url": "https://creativecommons.org/licenses/by/4.0/",
@@ -233,7 +233,7 @@ def get_sources_data() -> dict[str, Any]:
                     "Contains open environmental data from the Finnish Environment Institute "
                     "(SYKE), CC BY 4.0."
                 ),
-                "tools": ["query_groundwater_flood_fi"],
+                "tools": ["query_groundwater_flood_fi", "get_site_constraints_fi"],
             },
         ],
     }
