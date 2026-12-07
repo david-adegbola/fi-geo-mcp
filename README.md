@@ -110,17 +110,17 @@ claude mcp add fi-geo-mcp -- docker run -i --rm -e NLS_API_KEY=your-nls-key fi-g
 
 ### Option B — Remote (`streamable-http`)
 
-Connect to a self-hosted or remote `streamable-http` endpoint (hosted URL TBD; run `make run-http` to self-host on port `8000` and replace `https://your-mcp-host/mcp` below). Pass your personal NLS key via the **`X-NLS-API-Key`** HTTP header so each remote user uses their own free quota without touching the host's key.
+Connect to the public `streamable-http` endpoint at `https://fi-geo.dmadegbola.me/mcp` once deployed, or run `make run-http` to self-host on port `8000`. Public HTTP requires Auth0 bearer authentication; your NLS key is a separate optional **`X-NLS-API-Key`** header so each caller can use their own quota. The VS Code Copilot example below is configured for the pre-registered Auth0 OAuth client; other clients must support pre-registered OAuth clients or be separately configured for this Auth0 tenant.
 
 #### Claude Code (`claude mcp add`)
 ```bash
-claude mcp add --transport http fi-geo-mcp https://your-mcp-host/mcp \
+claude mcp add --transport http fi-geo-mcp https://fi-geo.dmadegbola.me/mcp \
   --header "X-NLS-API-Key: your-nls-key"
 ```
 
 #### CLI via `npx` (`mcp-remote`)
 ```bash
-npx -y mcp-remote https://your-mcp-host/mcp --header "X-NLS-API-Key:your-nls-key"
+npx -y mcp-remote https://fi-geo.dmadegbola.me/mcp --header "X-NLS-API-Key:your-nls-key"
 ```
 
 #### Direct HTTP — Cursor (`.cursor/mcp.json`) & Windsurf
@@ -128,7 +128,7 @@ npx -y mcp-remote https://your-mcp-host/mcp --header "X-NLS-API-Key:your-nls-key
 {
   "mcpServers": {
     "fi-geo-mcp": {
-      "url": "https://your-mcp-host/mcp",
+      "url": "https://fi-geo.dmadegbola.me/mcp",
       "headers": {
         "X-NLS-API-Key": "your-nls-key"
       }
@@ -137,28 +137,26 @@ npx -y mcp-remote https://your-mcp-host/mcp --header "X-NLS-API-Key:your-nls-key
 }
 ```
 
-#### VS Code (`.vscode/mcp.json`)
+#### VS Code Copilot (remote HTTP)
+
+In **Chat: Open Customizations → MCP Servers**, add an HTTP server for `https://fi-geo.dmadegbola.me/mcp`. For manual Copilot Global configuration, use the portable `mcpServers` format and the Auth0 Native application's public client ID:
+
 ```json
 {
-  "servers": {
-    "fi-geo-mcp": {
+  "mcpServers": {
+    "fiGeo": {
       "type": "http",
-      "url": "https://your-mcp-host/mcp",
+      "url": "https://fi-geo.dmadegbola.me/mcp",
+      "oauthClientId": "<Auth0 VS Code Native client ID>",
       "headers": {
-        "X-NLS-API-Key": "${input:nlsApiKey}"
+        "X-NLS-API-Key": "${NLS_API_KEY}"
       }
     }
-  },
-  "inputs": [
-    {
-      "id": "nlsApiKey",
-      "type": "promptString",
-      "description": "National Land Survey of Finland (NLS) Open Data API Key",
-      "password": true
-    }
-  ]
+  }
 }
 ```
+
+The Native application must allow the VS Code desktop redirect URI `http://127.0.0.1:33418/`. VS Code in the browser (vscode.dev) is not supported. Set `NLS_API_KEY` in the environment of the Copilot host; the header is optional and only needed for NLS tools. Do not put the key directly in the config or commit a populated configuration file.
 
 ---
 

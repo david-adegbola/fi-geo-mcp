@@ -61,6 +61,30 @@ class Settings(BaseSettings):
     mcp_port: int = Field(
         default=8000, ge=1, le=65535, description="Bind port for streamable-http."
     )
+    mcp_allowed_hosts: list[str] = Field(
+        default_factory=lambda: ["localhost:8000", "127.0.0.1:8000"],
+        description="Allowed HTTP Host header values for DNS-rebinding protection.",
+    )
+    mcp_allowed_origins: list[str] = Field(
+        default_factory=list,
+        description="Allowed HTTP Origin header values for streamable-http.",
+    )
+    mcp_auth_required: bool = Field(
+        default=False,
+        description="Require an Auth0 bearer token for Streamable HTTP requests.",
+    )
+    auth0_issuer_url: str | None = Field(
+        default=None,
+        description="Auth0 tenant issuer URL, including https:// and trailing slash.",
+    )
+    auth0_audience: str | None = Field(
+        default=None,
+        description="Auth0 API identifier expected in access-token audience claims.",
+    )
+    mcp_resource_url: str = Field(
+        default="https://fi-geo.dmadegbola.me/mcp",
+        description="Public URL advertised for the MCP protected resource.",
+    )
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = Field(
         default="INFO",
         description="Log level routed strictly to sys.stderr.",

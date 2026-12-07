@@ -1,0 +1,75 @@
+"""Published MCP tool input schemas must match the Pydantic models the handlers enforce."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+from pydantic import BaseModel
+
+from fi_geo_mcp.config import Settings
+from fi_geo_mcp.schemas.crs import TransformCoordinatesInput
+from fi_geo_mcp.schemas.environment import QueryProtectedAreasInput
+from fi_geo_mcp.schemas.forestry import QueryForestStandsInput
+from fi_geo_mcp.schemas.geocoding import GeocodePlaceInput, ReverseGeocodeInput
+from fi_geo_mcp.schemas.geographic_names import QueryGeographicNamesInput
+from fi_geo_mcp.server import create_server
+
+TOOL_INPUT_MODELS: dict[str, type[BaseModel]] = {
+    "transform_coordinates": TransformCoordinatesInput,
+    "geocode_place_fi": GeocodePlaceInput,
+    "reverse_geocode_fi": ReverseGeocodeInput,
+    "query_geographic_names_fi": QueryGeographicNamesInput,
+    "query_forest_stands_fi": QueryForestStandsInput,
+    "query_protected_areas_fi": QueryProtectedAreasInput,
+}
+
+
+def _without_titles(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {k: _without_titles(v) for k, v in value.items() if k != "title"}
+    if isinstance(value, list):
+        return [_without_titles(v) for v in value]
+    return value
+
+
+@pytest.fixture(scope="module")
+async def published_tools() -> dict[str, dict[str, Any]]:
+    server = create_server(Settings(_env_file=None))
+    return {tool.name: tool.inputSchema for tool in await server.list_tools()}
+
+
+async def test_every_tool_has_a_registered_input_model(
+    published_tools: dict[str, dict[str, Any]],
+) -> None:
+    assert set(published_tools) == set(TOOL_INPUT_MODELS)
+
+
+@pytest.mark.parametrize("tool_name", sorted(TOOL_INPUT_MODELS))
+async def test_published_parameters_match_input_model(
+    tool_name: str, published_tools: dict[str, dict[str, Any]]
+) -> None:
+    published = published_tools[tool_name]
+    expected = TOOL_INPUT_MODELS[tool_name].model_json_schema()
+
+    assert _without_titles(published["properties"]) == _without_titles(expected["properties"])
+    assert sorted(published.get("required", [])) == sorted(expected.get("required", []))
+
+
+@pytest.mark.parametrize(
+    ("tool_name", "maximum"),
+    [
+        ("geocode_place_fi", 25),
+        ("reverse_geocode_fi", 10),
+        ("query_geographic_names_fi", 25),
+        ("query_forest_stands_fi", 25),
+        ("query_protected_areas_fi", 25),
+    ],
+)
+async def test_limit_caps_are_advertised(
+    tool_name: str, maximum: int, published_tools: dict[str, dict[str, Any]]
+) -> None:
+    limit = published_tools[tool_name]["properties"]["limit"]
+    assert limit["minimum"] == 1
+    assert limit["maximum"] == maximum
+    assert limit["description"]

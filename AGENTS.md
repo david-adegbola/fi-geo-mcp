@@ -15,8 +15,8 @@ Lean operational index for AI coding agents (Claude Code, Cursor, Windsurf). Rea
 
 ## 2. Locked Tech Stack
 - **Runtime:** Python `3.12-slim` inside Docker (non-root `appuser`).
-- **MCP SDK:** Official `mcp>=1.6.0,<2.0.0` (`FastMCP`), transports: `stdio` (default) & `streamable-http`.
-- **HTTP / Validation / CRS:** `httpx`, `pydantic` v2, `pydantic-settings`, `pyproj` (`always_xy=True`).
+- **MCP SDK:** Official `mcp>=1.30.0,<2.0.0` (`FastMCP`), transports: `stdio` (default) & `streamable-http`.
+- **HTTP / Validation / Auth / CRS:** `httpx`, `pydantic` v2, `pydantic-settings`, `PyJWT` RS256 validation, `pyproj` (`always_xy=True`).
 - **Testing & Linting:** `pytest`, `pytest-asyncio`, `respx`, `ruff` (line length 100).
 - **Upstream APIs (v1):** NLS Geocoding API v2 (`/geocoding/v2/pelias/`), NLS Geographic Names OGC API Features v1 (`/geographic-names/features/v1/collections/places/items`), Metsäkeskus Forest Stands WFS v1 (`/rajapinnat/v1/stand/ows`), SYKE Protected Sites WFS (`/geoserver/inspire_ps/wfs`).
 
@@ -25,6 +25,7 @@ Lean operational index for AI coding agents (Claude Code, Cursor, Windsurf). Rea
 ## 3. Verbatim `Makefile` Commands (Inside Docker)
 ```bash
 make build             # Build Docker dev image
+make build-runtime     # Build hardened production runtime image
 make lint              # ruff check + ruff format --check
 make format            # ruff auto-fix + format
 make test              # Offline unit + respx mocked tests
@@ -32,6 +33,8 @@ make test-integration  # Live NLS API tests (requires NLS_API_KEY in .env)
 make check             # Full quality gate (lint + test)
 make run               # Run MCP server over stdio (default)
 make run-http          # Run MCP server over streamable-http (:8000)
+make run-prod          # Run Auth0-protected production runtime on localhost:8000 (private; reverse proxy supplies TLS/rate limits)
+make stop-prod         # Stop the private production runtime
 make shell             # Interactive bash shell inside container
 ```
 

@@ -51,6 +51,7 @@ All HTTP tests use `respx.mock(assert_all_called=True)` so no real network calls
   - `500 Internal Server Error` / `503 Service Unavailable` -> `UPSTREAM_HTTP_ERROR` with `upstream_status`
   - `httpx.ReadTimeout` / `httpx.ConnectTimeout` -> `UPSTREAM_TIMEOUT`
   - Invalid / non-JSON body (`200 OK` with HTML error page) -> `UPSTREAM_PARSE_ERROR`
+  - Upstream JSON responses larger than 8 MiB -> `UPSTREAM_RESPONSE_TOO_LARGE`, rejected before JSON parsing.
 - **Secret Redaction Test:** Force an `httpx` exception containing a fake key (`super-secret-nls-key-123`) in headers or URL; assert the secret string NEVER appears in the returned `ToolErrorResponse` or captured log records (`caplog`).
 
 ### 3.2 `tests/test_tools_geocoding.py`
@@ -85,7 +86,8 @@ All HTTP tests use `respx.mock(assert_all_called=True)` so no real network calls
 
 ### 3.6 `tests/test_geometry.py`, `tests/test_transports.py`, and `tests/test_docs_site.py`
 - Verify polygon and multipolygon centroids account for area and holes, plus malformed geometries are rejected.
-- Verify supported MCP transports and required static documentation-site contracts.
+- Verify supported MCP transports, allowed and rejected HTTP hosts/origins, and required static documentation-site contracts.
+- `tests/test_tool_schemas.py`: every tool's published `inputSchema` must equal its Pydantic input model's JSON schema (types, bounds such as `limit` caps, defaults, descriptions, required fields).
 
 ---
 

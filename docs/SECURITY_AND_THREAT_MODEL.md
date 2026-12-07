@@ -10,7 +10,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **T1** | **API Key Leakage** | `NLS_API_KEY` leaked in `httpx` exception strings, URL query logs, `stderr` tracebacks, or MCP tool error responses. | **Critical** | Store key in `pydantic.SecretStr`. Transmit via HTTP Basic Auth header (never URL query param). Attach a regex/token redaction filter to both logging and `errors.py` error serialization. Never return raw stack traces. |
 | **T2** | **SSRF / Host Injection** | Malicious prompt tries to redirect upstream requests to internal/metadata IPs or arbitrary domains. | **High** | `NLS_BASE_URL` is configured strictly via environment variable (`config.py`), never from MCP tool arguments. All endpoint paths are hardcoded constants in `clients/nls.py`. |
-| **T3** | **Context-Window DoS / Memory Exhaustion** | Agent requests `limit=10000` or an unbounded scan of 800,000 NLS places, exhausting container RAM or LLM context. | **High** | Pydantic hard-caps `limit` (`<= 25` for search/places, `<= 10` for reverse). `query_geographic_names_fi` requires at least one filter (`name`, `bbox`, or `place_type`). Strip verbose raw upstream fields. |
+| **T3** | **Context-Window DoS / Memory Exhaustion** | Agent requests `limit=10000`, an unbounded scan, or a very large upstream response, exhausting container RAM or LLM context. | **High** | Pydantic hard-caps `limit` (`<= 25` for search/places, `<= 10` for reverse). `query_geographic_names_fi` requires at least one filter (`name`, `bbox`, or `place_type`). Upstream JSON is streamed and capped at 8 MiB before parsing. |
 | **T4** | **Coordinate Injection / Swapped Axes / NaN** | Agent passes `NaN`, `Inf`, `lat=95`, or swapped `(lat, lon)` causing `pyproj` errors or bogus upstream queries. | **Medium** | Strict Pydantic numeric validation (reject `NaN`/`Inf`, validate `min < max`). Reject out-of-Finland coords locally (`OUT_OF_FINLAND_BOUNDS`) before calling NLS endpoints. |
 | **T5** | **Stdout Protocol Corruption (`stdio` mode)** | Stray `print()` or library logs written to `stdout` break JSON-RPC framing in `stdio` MCP clients. | **Medium** | Configure all Python logging strictly to `sys.stderr`. Ban `print()` in `src/` via review and `ruff` checks. |
 | **T6** | **Upstream Rate-Limit Amplification** | Tight retry loops on HTTP `429` burn the user's NLS quota and risk key suspension. | **Medium** | Zero automatic retries on `429` or `4xx`. Map `429` immediately to `UPSTREAM_RATE_LIMITED` with `Retry-After` seconds. |
@@ -33,9 +33,17 @@
 - Every MCP tool validates inputs through a strict Pydantic v2 model (`schemas/`).
 - `crs.py` independently validates finite floats (`math.isfinite`), global WGS84 bounds (`-180 <= lon <= 180`, `-90 <= lat <= 90`), and Finland envelope checks before any transformation or network call.
 - `httpx.AsyncClient` enforces explicit timeouts (`connect=5s`, `read=15s`, `write=5s`, `pool=5s`) and `follow_redirects=False` (preventing redirect-based SSRF or auth-header leakage to third-party hosts).
+- Upstream JSON responses are streamed and capped at 8 MiB before parsing to bound per-response memory use.
+- Streamable HTTP enforces a 4 MiB request-body cap and validates `Host` and non-empty `Origin` headers against configured allowlists. Missing `Origin` is allowed for native clients.
 
 ---
 
-## 4. Public `streamable-http` Deployment Guidance (MCP `2026-07-28` Alignment)
+## 4. Public `streamable-http` Deployment Guidance
+
+The pinned SDK (`mcp>=1.30.0,<2.0.0`) negotiates MCP protocol versions up to `2025-11-25`. MCP `2026-07-28` support requires the SDK 2.x upgrade tracked in `docs/TASKS.md` (5.1).
+
 - `fi-geo-mcp` runs with `stateless_http=True` and `json_response=True` so any container replica can serve requests behind a standard HTTPS load balancer with zero sticky session state.
-- When exposed beyond `localhost` / private networks, place `fi-geo-mcp` behind an OAuth 2.1 resource-server gateway (RFC 9728 Protected Resource Metadata + RFC 8707 audience binding) or authenticated reverse proxy; never expose an unauthenticated container holding a shared personal `NLS_API_KEY` on the public internet.
+- Production Streamable HTTP requires `MCP_AUTH_REQUIRED=true`; its Auth0 verifier accepts only RS256 tokens with the configured issuer and API audience, using the Auth0 JWKS endpoint with bounded caching and response size.
+- Set `AUTH0_ISSUER_URL`, `AUTH0_AUDIENCE`, and `MCP_RESOURCE_URL` in the deployment environment. The Auth0 API identifier, `AUTH0_AUDIENCE`, and `MCP_RESOURCE_URL` must be the same URL (including `/mcp`), and the Auth0 tenant must map the RFC 8707 `resource` parameter to the audience (Resource Parameter Compatibility Profile, or that API as the tenant Default Audience). Do not copy the Auth0 web application's client secret into the MCP server; JWT verification uses public signing keys.
+- The MCP SDK publishes protected-resource metadata and returns `401` for requests without a valid bearer token. Clients must be configured to obtain an Auth0 access token for the API audience; the NLS key remains a separate optional per-request header.
+- Continue to place the service behind HTTPS termination and network/IP rate limiting. Never expose an unauthenticated container holding a shared personal `NLS_API_KEY` on the public internet.

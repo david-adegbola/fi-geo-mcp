@@ -3,18 +3,24 @@
 from __future__ import annotations
 
 import argparse
-from collections.abc import AsyncIterator
+import inspect
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from typing import Annotated, Any
 
 import httpx
+from mcp.server.auth.settings import AuthSettings
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
+from pydantic import BaseModel, Field
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from fi_geo_mcp import __version__
+from fi_geo_mcp.auth import Auth0TokenVerifier
 from fi_geo_mcp.clients.base import build_async_http_client
 from fi_geo_mcp.clients.metsakeskus import MetsakeskusClient
 from fi_geo_mcp.clients.nls import NLSClient
@@ -28,16 +34,25 @@ from fi_geo_mcp.resources import (
     render_sources_json,
 )
 from fi_geo_mcp.schemas.common import BBoxInput, SupportedCRS, WGS84Point
-from fi_geo_mcp.schemas.crs import TransformCoordinatesOutput, TransformPointInput
-from fi_geo_mcp.schemas.environment import QueryProtectedAreasOutput
-from fi_geo_mcp.schemas.forestry import QueryForestStandsOutput
+from fi_geo_mcp.schemas.crs import (
+    TransformCoordinatesInput,
+    TransformCoordinatesOutput,
+    TransformPointInput,
+)
+from fi_geo_mcp.schemas.environment import QueryProtectedAreasInput, QueryProtectedAreasOutput
+from fi_geo_mcp.schemas.forestry import QueryForestStandsInput, QueryForestStandsOutput
 from fi_geo_mcp.schemas.geocoding import (
+    GeocodePlaceInput,
     GeocodePlaceOutput,
     GeocodeSource,
+    ReverseGeocodeInput,
     ReverseGeocodeOutput,
     SupportedLang,
 )
-from fi_geo_mcp.schemas.geographic_names import QueryGeographicNamesOutput
+from fi_geo_mcp.schemas.geographic_names import (
+    QueryGeographicNamesInput,
+    QueryGeographicNamesOutput,
+)
 from fi_geo_mcp.tools.crs import handle_transform_coordinates
 from fi_geo_mcp.tools.environment import handle_query_protected_areas_fi
 from fi_geo_mcp.tools.forestry import handle_query_forest_stands_fi
@@ -66,6 +81,32 @@ _OPEN_WORLD_READONLY_ANNOTATIONS = ToolAnnotations(
     idempotentHint=True,
     openWorldHint=True,
 )
+
+
+def _input_schema_from[F: Callable[..., Any]](model: type[BaseModel]) -> Callable[[F], F]:
+    """Advertise a tool's parameters with the bounds and descriptions of its input model.
+
+    FastMCP derives the published input schema from the function signature, while the
+    handlers validate against `model`. Copying each matching field's type, constraints, and
+    description into the signature keeps the schema clients see identical to what is enforced.
+    """
+
+    def apply(func: F) -> F:
+        signature = inspect.signature(func, eval_str=True)
+        parameters = []
+        for param in signature.parameters.values():
+            field = model.model_fields.get(param.name)
+            if field is not None:
+                param = param.replace(
+                    annotation=Annotated[
+                        (field.annotation, *field.metadata, Field(description=field.description))
+                    ]
+                )
+            parameters.append(param)
+        func.__signature__ = signature.replace(parameters=parameters)  # type: ignore[attr-defined]
+        return func
+
+    return apply
 
 
 def _unwrap_or_raise[T](result: T | ToolErrorResponse) -> T:
@@ -105,31 +146,68 @@ def create_server(settings: Settings | None = None) -> FastMCP:
     """Create and wire the FastMCP server with typed tools, annotations, resources, and prompts."""
     cfg = settings or Settings()
     logger = configure_logging(cfg)
+    auth0_verifier: Auth0TokenVerifier | None = None
+    auth_settings: AuthSettings | None = None
+    if cfg.mcp_auth_required:
+        if cfg.mcp_transport != "streamable-http":
+            raise ValueError("MCP bearer authentication is only supported for streamable HTTP.")
+        if not cfg.auth0_issuer_url or not cfg.auth0_audience:
+            raise ValueError(
+                "AUTH0_ISSUER_URL and AUTH0_AUDIENCE are required when "
+                "MCP_AUTH_REQUIRED is enabled."
+            )
+        if cfg.auth0_audience.rstrip("/") != cfg.mcp_resource_url.rstrip("/"):
+            raise ValueError(
+                "AUTH0_AUDIENCE must equal MCP_RESOURCE_URL: MCP clients request tokens for "
+                "the advertised resource URL (RFC 8707)."
+            )
+        auth0_verifier = Auth0TokenVerifier(
+            issuer_url=cfg.auth0_issuer_url,
+            audience=cfg.auth0_audience,
+        )
+        auth_settings = AuthSettings(
+            issuer_url=cfg.auth0_issuer_url,
+            resource_server_url=cfg.mcp_resource_url,
+            validate_token_resource=True,
+        )
 
     @asynccontextmanager
     async def lifespan(_server: FastMCP) -> AsyncIterator[AppContext]:
         logger.info("Starting fi-geo-mcp server (transport=%s)", cfg.mcp_transport)
-        async with build_async_http_client(timeout_seconds=cfg.nls_timeout_seconds) as http_client:
-            nls_client = NLSClient(settings=cfg, http_client=http_client)
-            metsakeskus_client = MetsakeskusClient(settings=cfg, http_client=http_client)
-            syke_client = SykeClient(settings=cfg, http_client=http_client)
-            yield AppContext(
-                settings=cfg,
-                http_client=http_client,
-                nls_client=nls_client,
-                metsakeskus_client=metsakeskus_client,
-                syke_client=syke_client,
-            )
-        logger.info("Stopped fi-geo-mcp server")
+        try:
+            async with build_async_http_client(
+                timeout_seconds=cfg.nls_timeout_seconds
+            ) as http_client:
+                nls_client = NLSClient(settings=cfg, http_client=http_client)
+                metsakeskus_client = MetsakeskusClient(settings=cfg, http_client=http_client)
+                syke_client = SykeClient(settings=cfg, http_client=http_client)
+                yield AppContext(
+                    settings=cfg,
+                    http_client=http_client,
+                    nls_client=nls_client,
+                    metsakeskus_client=metsakeskus_client,
+                    syke_client=syke_client,
+                )
+        finally:
+            if auth0_verifier is not None:
+                await auth0_verifier.aclose()
+            logger.info("Stopped fi-geo-mcp server")
 
     mcp = FastMCP(
         name="fi-geo-mcp",
         instructions=SERVER_INSTRUCTIONS,
-        website_url="https://fi-geo-mcp.github.io/",
+        website_url="https://david-adegbola.github.io/fi-geo-mcp/",
         host=cfg.mcp_host,
         port=cfg.mcp_port,
         stateless_http=True,
         json_response=True,
+        max_request_body_size=4 * 1024 * 1024,
+        transport_security=TransportSecuritySettings(
+            allowed_hosts=cfg.mcp_allowed_hosts,
+            allowed_origins=cfg.mcp_allowed_origins,
+        ),
+        token_verifier=auth0_verifier,
+        auth=auth_settings,
         lifespan=lifespan,
     )
     # FastMCP doesn't expose the low-level server's version in its constructor.
@@ -140,6 +218,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         annotations=_OFFLINE_READONLY_ANNOTATIONS,
         structured_output=True,
     )
+    @_input_schema_from(TransformCoordinatesInput)
     def transform_coordinates(
         source_crs: SupportedCRS,
         target_crs: SupportedCRS,
@@ -164,6 +243,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
         structured_output=True,
     )
+    @_input_schema_from(GeocodePlaceInput)
     async def geocode_place_fi(
         query: str,
         ctx: Context,
@@ -205,6 +285,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
         structured_output=True,
     )
+    @_input_schema_from(ReverseGeocodeInput)
     async def reverse_geocode_fi(
         x: float,
         y: float,
@@ -243,6 +324,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
         structured_output=True,
     )
+    @_input_schema_from(QueryGeographicNamesInput)
     async def query_geographic_names_fi(
         ctx: Context,
         name: str | None = None,
@@ -278,6 +360,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
         structured_output=True,
     )
+    @_input_schema_from(QueryForestStandsInput)
     async def query_forest_stands_fi(
         bbox: BBoxInput,
         ctx: Context,
@@ -300,6 +383,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
         structured_output=True,
     )
+    @_input_schema_from(QueryProtectedAreasInput)
     async def query_protected_areas_fi(
         bbox: BBoxInput,
         ctx: Context,
