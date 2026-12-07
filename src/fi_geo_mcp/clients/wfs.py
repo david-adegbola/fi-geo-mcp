@@ -15,37 +15,48 @@ async def fetch_wfs_features(
     *,
     path: str,
     layer: str,
-    bbox_tm35fin: BBoxTM35FIN,
+    bbox_tm35fin: BBoxTM35FIN | None,
     limit: int,
     operation: str,
     extra_params: dict[str, Any] | None = None,
     cql_filter: str | None = None,
     geometry_column: str = "GEOMETRY",
+    bbox_param: str | None = None,
+    output_format: str = "application/json",
+    srs_name: str | None = "EPSG:3067",
 ) -> tuple[list[dict[str, Any]], bool]:
     """Fetch at most `limit` GeoJSON features (EPSG:3067) intersecting a TM35FIN bbox.
 
     Requests one extra feature so truncation is detectable even when the server does not
     report `numberMatched`. Returns (features, truncated). With `cql_filter` (GeoServer), the
     bbox is expressed as a CQL BBOX on `geometry_column` because GeoServer rejects `bbox` and
-    `CQL_FILTER` together.
+    `CQL_FILTER` together. Servers that only filter in another CRS (e.g. ArcGIS WFS, which
+    returns EPSG:4326) take a pre-formatted `bbox_param` instead of `bbox_tm35fin`, with
+    `srs_name=None` and their own `output_format`.
     """
-    min_e, min_n, max_e, max_n = bbox_tm35fin
     params: dict[str, Any] = {
         "service": "WFS",
         "version": "2.0.0",
         "request": "GetFeature",
         "typeNames": layer,
-        "outputFormat": "application/json",
-        "srsName": "EPSG:3067",
+        "outputFormat": output_format,
         "count": limit + 1,
     }
-    bbox_values = f"{min_e:.3f},{min_n:.3f},{max_e:.3f},{max_n:.3f}"
-    if cql_filter:
-        params["CQL_FILTER"] = (
-            f"({cql_filter}) AND BBOX({geometry_column},{bbox_values},'EPSG:3067')"
-        )
+    if srs_name:
+        params["srsName"] = srs_name
+    if bbox_param is not None:
+        params["bbox"] = bbox_param
+    elif bbox_tm35fin is not None:
+        min_e, min_n, max_e, max_n = bbox_tm35fin
+        bbox_values = f"{min_e:.3f},{min_n:.3f},{max_e:.3f},{max_n:.3f}"
+        if cql_filter:
+            params["CQL_FILTER"] = (
+                f"({cql_filter}) AND BBOX({geometry_column},{bbox_values},'EPSG:3067')"
+            )
+        else:
+            params["bbox"] = f"{bbox_values},EPSG:3067"
     else:
-        params["bbox"] = f"{bbox_values},EPSG:3067"
+        raise ValueError("fetch_wfs_features needs bbox_tm35fin or bbox_param")
     if extra_params:
         params.update(extra_params)
     payload = await client._get_json(path, params=params, operation=operation)  # noqa: SLF001
