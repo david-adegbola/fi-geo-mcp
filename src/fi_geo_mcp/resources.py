@@ -162,6 +162,20 @@ def get_sources_data() -> dict[str, Any]:
                 "tools": ["query_heritage_sites_fi"],
             },
             {
+                "id": "fmi_open_data_wfs",
+                "name": "FMI Open Data WFS (daily observations, HARMONIE point forecast)",
+                "provider": "Finnish Meteorological Institute (Ilmatieteen laitos)",
+                "base_url": "https://opendata.fmi.fi/wfs",
+                "requires_api_key": False,
+                "license": "CC BY 4.0",
+                "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": (
+                    "Contains open data from the Finnish Meteorological Institute "
+                    "(Ilmatieteen laitos), CC BY 4.0."
+                ),
+                "tools": ["get_ground_conditions_fi"],
+            },
+            {
                 "id": "syke_protected_sites_wfs",
                 "name": "SYKE INSPIRE Protected Sites / Natura 2000 WFS",
                 "provider": "Finnish Environment Institute (SYKE)",

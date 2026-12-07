@@ -422,6 +422,10 @@ Queries the Metsäkeskus habitat WFS (`v1:habitat`, valuable forest habitats / e
 
 Queries the Finnish Heritage Agency (Museovirasto) protected-sites WFS (`rajapinta_suojellut`) within a required Finland bbox, transformed locally to `EPSG:3067`. Area, point, and line layers for the requested `categories` (default all: `ancient_monument`, `other_heritage_site`, `built_heritage_rky`, `protected_building`, `world_heritage`) are queried concurrently and merged; `limit` caps the merged result at 25 (default 10). Output: `count`, `truncated`, sites (`site_id`, `name`, `category`, `site_type`, `dating`, `municipality`, `register_url`, `geometry_kind`, dual-CRS `centroid`), and CC BY 4.0 attribution. No API key.
 
+### Tool 12: `get_ground_conditions_fi`
+
+Takes a point (`x`, `y`, `crs`; must be in Finland), `days` (1-14, default 7) and `include_forecast` (default true). Queries FMI open data WFS stored queries: `fmi::observations::weather::daily::simple` (`snow,tday,tmin,tmax,rrday`) for stations within ~0.3°×0.6° of the point, widened once to ~1°×2° if empty, and picks the nearest station by great-circle distance; and `fmi::forecast::harmonie::surface::point::simple` (`temperature,precipitation1h,windspeedms`, 6-hour steps, 48 hours). FMI's `-1` values (no snow cover for `snow`, no precipitation for `rrday`) are reported as `0`. Output: `query_coordinates`, `station` (location, `distance_km`) or null, `latest_snow_depth_cm`, `daily_observations`, `forecast`, `notes`, and CC BY 4.0 attribution. FMI returns XML (BsWfs); documents containing a DTD are rejected and the 8 MiB body cap applies. Deviation from TASKS 6.4: FMI open data exposes no soil-frost observations (`fmi::observations::soil::*` returns no features), so frost is not reported; `notes` says so. No API key.
+
 ---
 
 ## 3. MCP Resources (Read-Only)

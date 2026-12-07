@@ -40,6 +40,10 @@ class Settings(BaseSettings):
         default="https://avoin.metsakeskus.fi",
         description="Base URL for Finnish Forest Centre (Metsakeskus) open WFS APIs.",
     )
+    fmi_base_url: str = Field(
+        default="https://opendata.fmi.fi",
+        description="Base URL for Finnish Meteorological Institute (FMI) open data WFS.",
+    )
     museovirasto_base_url: str = Field(
         default="https://geoserver.museovirasto.fi",
         description="Base URL for Finnish Heritage Agency (Museovirasto) open WFS APIs.",

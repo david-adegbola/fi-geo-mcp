@@ -19,6 +19,7 @@ from fi_geo_mcp.schemas.forestry import (
 from fi_geo_mcp.schemas.geocoding import GeocodePlaceInput, ReverseGeocodeInput
 from fi_geo_mcp.schemas.geographic_names import QueryGeographicNamesInput
 from fi_geo_mcp.schemas.heritage import QueryHeritageSitesInput
+from fi_geo_mcp.schemas.weather import GetGroundConditionsInput
 from fi_geo_mcp.server import create_server
 
 TOOL_INPUT_MODELS: dict[str, type[BaseModel]] = {
@@ -32,6 +33,7 @@ TOOL_INPUT_MODELS: dict[str, type[BaseModel]] = {
     "query_harvest_notices_fi": QueryHarvestNoticesInput,
     "query_key_habitats_fi": QueryKeyHabitatsInput,
     "query_heritage_sites_fi": QueryHeritageSitesInput,
+    "get_ground_conditions_fi": GetGroundConditionsInput,
     "get_data_sources_fi": NoInput,
 }
 

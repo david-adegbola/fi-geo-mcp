@@ -21,7 +21,10 @@ Because `fi-geo-mcp` proxies authoritative Finnish public-sector open data, lice
 - Protected cultural heritage WFS data (ancient monuments, RKY, protected buildings, World Heritage) under **CC BY 4.0**; attribution included in every `query_heritage_sites_fi` response.
 - Ancient monument locations are public register data; outputs link to the official register entry rather than reproducing full records.
 
-### 1.4 `fi-geo-mcp` Software License
+### 1.4 Finnish Meteorological Institute (FMI)
+- Open data WFS observations and forecasts under **CC BY 4.0**; attribution included in every `get_ground_conditions_fi` response.
+
+### 1.5 `fi-geo-mcp` Software License
 - The `fi-geo-mcp` codebase itself is licensed under the **MIT License** (see `pyproject.toml`).
 
 ---
