@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from fi_geo_mcp.schemas.common import DualCoordinate, SupportedCRS
+from fi_geo_mcp.schemas.common import BBoxInput, DualCoordinate, SupportedCRS, WGS84Point
 
 GeocodeSource = Literal[
     "geographic-names",
@@ -39,6 +39,28 @@ class GeocodePlaceInput(BaseModel):
             "Optional NLS data sources to restrict search. Defaults to all NLS geocoding sources."
         ),
     )
+    region: str | None = Field(
+        default=None,
+        max_length=100,
+        description=(
+            "Optional region or administrative context appended to the search query "
+            "(e.g. 'Pohjois-Karjala'). This helps rank matches but is not a strict filter."
+        ),
+    )
+    bbox: BBoxInput | None = Field(
+        default=None,
+        description=(
+            "Optional strict search bounds within Finland (EPSG:4326 or EPSG:3067). "
+            "Use this to exclude same-name places outside a region."
+        ),
+    )
+    near: WGS84Point | None = Field(
+        default=None,
+        description=(
+            "Optional approximate WGS84 location to prioritize nearby matches. "
+            "This ranks results but does not exclude farther matches."
+        ),
+    )
     lang: SupportedLang = Field(
         default="fi",
         description="Preferred language for place labels ('fi', 'sv', or 'en').",
@@ -58,14 +80,23 @@ class GeocodePlaceInput(BaseModel):
             raise ValueError("query must contain at least 2 non-whitespace characters.")
         return stripped
 
+    @field_validator("region")
+    @classmethod
+    def strip_region(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return value.strip() or None
+
 
 class GeocodeMatch(BaseModel):
     label: str = Field(..., description="Human-readable formatted label from NLS.")
     name: str = Field(..., description="Primary place or street name.")
     municipality: str | None = Field(
-        default=None, description="Municipality (kunta) name, if available."
+        default=None, description="Municipality identifier or name as provided by NLS."
     )
-    region: str | None = Field(default=None, description="Region (maakunta) name, if available.")
+    region: str | None = Field(
+        default=None, description="Region identifier or name as provided by NLS."
+    )
     source: str = Field(
         ..., description="NLS source dataset (e.g. 'addresses', 'geographic-names')."
     )
@@ -80,6 +111,13 @@ class GeocodePlaceOutput(BaseModel):
     query: str
     count: int
     results: list[GeocodeMatch]
+    ambiguous: bool = Field(
+        ...,
+        description=(
+            "True when multiple exact-name results resolve to different locations. "
+            "Narrow the search with bbox or near before selecting a result."
+        ),
+    )
     attribution: str = Field(default=NLS_ATTRIBUTION)
 
 

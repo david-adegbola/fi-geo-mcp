@@ -27,7 +27,7 @@ from fi_geo_mcp.resources import (
     render_crs_reference_json,
     render_sources_json,
 )
-from fi_geo_mcp.schemas.common import BBoxInput, SupportedCRS
+from fi_geo_mcp.schemas.common import BBoxInput, SupportedCRS, WGS84Point
 from fi_geo_mcp.schemas.crs import TransformCoordinatesOutput, TransformPointInput
 from fi_geo_mcp.schemas.environment import QueryProtectedAreasOutput
 from fi_geo_mcp.schemas.forestry import QueryForestStandsOutput
@@ -132,6 +132,8 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         json_response=True,
         lifespan=lifespan,
     )
+    # FastMCP doesn't expose the low-level server's version in its constructor.
+    mcp._mcp_server.version = __version__
 
     @mcp.tool(
         title="Transform Finnish Coordinates (EPSG:4326 <-> EPSG:3067)",
@@ -166,18 +168,31 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         query: str,
         ctx: Context,
         sources: list[GeocodeSource] | None = None,
+        region: str | None = None,
+        bbox: BBoxInput | None = None,
+        near: WGS84Point | None = None,
         lang: SupportedLang = "fi",
         limit: int = 5,
     ) -> GeocodePlaceOutput:
         """Search Finnish place names, street addresses, or cadastral identifiers using
         the National Land Survey of Finland (NLS) Geocoding API v2. Returns normalized
         results with both WGS84 (EPSG:4326) and ETRS-TM35FIN (EPSG:3067) coordinates,
-        municipality, source layer, and match confidence.
+        municipality, source layer, match confidence, and an ambiguity flag. For ambiguous
+        names, use region as search context, bbox to restrict the area, or near to prioritize
+        nearby candidates.
         """
         app_ctx: AppContext = ctx.request_context.lifespan_context
         header_key, allow_fallback = _resolve_nls_credentials(ctx, app_ctx)
         result = await handle_geocode_place_fi(
-            {"query": query, "sources": sources, "lang": lang, "limit": limit},
+            {
+                "query": query,
+                "sources": sources,
+                "region": region,
+                "bbox": bbox.model_dump() if bbox is not None else None,
+                "near": near.model_dump() if near is not None else None,
+                "lang": lang,
+                "limit": limit,
+            },
             client=app_ctx.nls_client,
             secret_value=app_ctx.settings.get_nls_api_key_value(),
             api_key_override=header_key,

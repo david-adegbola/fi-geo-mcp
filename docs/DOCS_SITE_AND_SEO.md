@@ -24,7 +24,7 @@ site/
 
 ### Page Sections (`site/index.html`)
 1. **Hero:** Project name (`fi-geo-mcp`), concise one-liner, quick copy-paste Docker `stdio` / `streamable-http` snippet, and links to GitHub repository & MCP spec.
-2. **v1 MCP Tools & Resources:** Structured reference cards for `transform_coordinates`, `geocode_place_fi`, `reverse_geocode_fi`, `query_geographic_names_fi`, `fi-geo://crs/reference`, and `fi-geo://sources` (1:1 synced with `docs/API_SPEC.md`).
+2. **v1 MCP Tools, Resources & Prompt:** Structured reference cards for all six tools (`transform_coordinates`, `geocode_place_fi`, `reverse_geocode_fi`, `query_geographic_names_fi`, `query_forest_stands_fi`, `query_protected_areas_fi`), both resources, and `site_spatial_brief_fi` (1:1 synced with `docs/API_SPEC.md`).
 3. **Finnish CRS Quick Reference:** Side-by-side summary of `EPSG:3067` (ETRS-TM35FIN) vs `EPSG:4326` (WGS84) axis order and Finland bounds (synced with `docs/DOMAIN_TAXONOMY.md`).
 4. **Docker-Only Quickstart:** `.env` setup (`NLS_API_KEY` via NLS OmaTili), `make build`, `make check`, and Claude Desktop / Cursor / VS Code MCP config snippets.
 5. **Footer & Mandatory Attribution:** MIT software license + mandatory `CC BY 4.0` attribution to NLS (Maanmittauslaitos), Metsäkeskus, and SYKE per `docs/COMPLIANCE_LEGAL.md`.

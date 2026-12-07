@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import math
 import time
 from typing import Any
 
@@ -26,7 +27,7 @@ logger = logging.getLogger("fi_geo_mcp.clients")
 def extract_geometry_centroid(
     geometry: dict[str, Any] | None, *, crs: SupportedCRS = "EPSG:3067"
 ) -> DualCoordinate | None:
-    """Compute a lightweight representative centroid from Point/Polygon/MultiPolygon GeoJSON."""
+    """Compute a planar centroid from Point/Polygon/MultiPolygon GeoJSON."""
     if not isinstance(geometry, dict):
         return None
     gtype = geometry.get("type")
@@ -34,36 +35,94 @@ def extract_geometry_centroid(
     if not isinstance(coords, list) or not coords:
         return None
 
-    ring: list[Any] | None = None
-    if gtype == "Point" and len(coords) >= 2:
-        if isinstance(coords[0], (int, float)) and isinstance(coords[1], (int, float)):
-            return to_dual_coordinate(float(coords[0]), float(coords[1]), crs)
+    if gtype == "Point":
+        point = _finite_xy(coords)
+        return to_dual_coordinate(point[0], point[1], crs) if point is not None else None
+    if gtype == "Polygon":
+        polygons = [coords]
+    elif gtype == "MultiPolygon":
+        polygons = coords
+    else:
         return None
-    if gtype == "Polygon" and isinstance(coords[0], list):
-        ring = coords[0]
-    elif (
-        gtype == "MultiPolygon"
-        and isinstance(coords[0], list)
-        and coords[0]
-        and isinstance(coords[0][0], list)
-    ):
-        ring = coords[0][0]
 
-    if not ring:
+    weighted_x = 0.0
+    weighted_y = 0.0
+    total_area = 0.0
+    for polygon in polygons:
+        if not isinstance(polygon, list) or not polygon:
+            return None
+        rings = [_ring_centroid(ring) for ring in polygon]
+        if not rings or rings[0] is None:
+            return None
+
+        exterior_x, exterior_y, exterior_area = rings[0]
+        polygon_area = exterior_area
+        polygon_x = exterior_x * exterior_area
+        polygon_y = exterior_y * exterior_area
+        for hole in rings[1:]:
+            if hole is None:
+                return None
+            hole_x, hole_y, hole_area = hole
+            polygon_area -= hole_area
+            polygon_x -= hole_x * hole_area
+            polygon_y -= hole_y * hole_area
+        if polygon_area <= 0:
+            return None
+        weighted_x += polygon_x
+        weighted_y += polygon_y
+        total_area += polygon_area
+
+    if total_area <= 0:
         return None
-    pts = [
-        (float(p[0]), float(p[1]))
-        for p in ring
-        if isinstance(p, list)
-        and len(p) >= 2
-        and isinstance(p[0], (int, float))
-        and isinstance(p[1], (int, float))
-    ]
-    if not pts:
+    return to_dual_coordinate(weighted_x / total_area, weighted_y / total_area, crs)
+
+
+def _ring_centroid(ring: Any) -> tuple[float, float, float] | None:
+    if not isinstance(ring, list):
         return None
-    avg_x = sum(p[0] for p in pts) / len(pts)
-    avg_y = sum(p[1] for p in pts) / len(pts)
-    return to_dual_coordinate(avg_x, avg_y, crs)
+    points = []
+    for point in ring:
+        xy = _finite_xy(point)
+        if xy is None:
+            return None
+        points.append(xy)
+    if len(points) > 1 and points[0] == points[-1]:
+        points.pop()
+    if len(points) < 3:
+        return None
+
+    area_twice = 0.0
+    centroid_x_numerator = 0.0
+    centroid_y_numerator = 0.0
+    for index, (x1, y1) in enumerate(points):
+        x2, y2 = points[(index + 1) % len(points)]
+        cross = x1 * y2 - x2 * y1
+        area_twice += cross
+        centroid_x_numerator += (x1 + x2) * cross
+        centroid_y_numerator += (y1 + y2) * cross
+    if math.isclose(area_twice, 0.0):
+        return None
+
+    centroid_x = centroid_x_numerator / (3.0 * area_twice)
+    centroid_y = centroid_y_numerator / (3.0 * area_twice)
+    return centroid_x, centroid_y, abs(area_twice) / 2.0
+
+
+def _finite_xy(coords: Any) -> tuple[float, float] | None:
+    if (
+        not isinstance(coords, list)
+        or len(coords) < 2
+        or not isinstance(coords[0], (int, float))
+        or isinstance(coords[0], bool)
+        or not isinstance(coords[1], (int, float))
+        or isinstance(coords[1], bool)
+    ):
+        return None
+    try:
+        x, y = float(coords[0]), float(coords[1])
+    except OverflowError:
+        return None
+    return (x, y) if math.isfinite(x) and math.isfinite(y) else None
 
 
 def build_async_http_client(timeout_seconds: float = 15.0) -> httpx.AsyncClient:

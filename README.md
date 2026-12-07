@@ -10,7 +10,7 @@ Supports **both** standard MCP transports (`stdio` and stateless `streamable-htt
 
 ### MCP Tools (all read-only, idempotent, typed `outputSchema`)
 - **`transform_coordinates`** *(offline, no API key)* — Single-point & densified (`densify_pts=21`) bounding-box transforms between `EPSG:4326` (WGS84) and `EPSG:3067` (ETRS-TM35FIN), with Finland envelope checks and swapped-axis hints.
-- **`geocode_place_fi`** *(NLS Geocoding API v2)* — Search Finnish place names, street addresses (`sources=["interpolated-road-addresses"]`), cadastral IDs, or TM35 map sheets. Returns dual coordinates (`WGS84` + `ETRS-TM35FIN`), municipality, source, confidence, and `CC BY 4.0` attribution.
+- **`geocode_place_fi`** *(NLS Geocoding API v2)* — Search Finnish place names, street addresses (`sources=["interpolated-road-addresses"]`), cadastral IDs, or TM35 map sheets. Returns ranked candidates with dual coordinates (`WGS84` + `ETRS-TM35FIN`), municipality, source, confidence, and an ambiguity flag. Use `region` as context, `bbox` to restrict the area, or `near` to prioritize nearby candidates.
 - **`reverse_geocode_fi`** *(NLS Geocoding API v2)* — Look up the nearest Finnish address/place from `EPSG:4326` or `EPSG:3067` coordinates within Finland.
 - **`query_geographic_names_fi`** *(NLS OGC API Features v1)* — Query the ~800,000-entry Geographic Names Register (`Nimistörekisteri`) by spelling, bounding box, or `placeType`, capped (`<= 25`) with optional compact GeoJSON.
 - **`query_forest_stands_fi`** *(Metsäkeskus WFS 2.0.0, no API key)* — Query open Finnish forest stands by bounding box for area, tree species, fertility/development class, age, height, timber volume, and dual-CRS centroid.

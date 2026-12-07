@@ -6,9 +6,9 @@ All tests run strictly inside Docker via `make test`, `make test-integration`, a
 
 ## 1. Test Pyramid & Philosophy
 
-1. **Offline Unit Tests (`test_crs.py`, `test_resources.py`)** — Fast, deterministic, zero network, zero API key required. Verify exact CRS projection math, Finland bounding-box rules, and static MCP resources.
-2. **Mocked HTTP & Tool Contract Tests (`test_nls_client.py`, `test_tools_geocoding.py`, `test_tools_geographic_names.py`)** — Use `pytest-asyncio` and `respx` to mock all upstream NLS HTTP requests. Verify happy paths, edge cases, error mapping, response capping, and secret redaction.
-3. **Optional Live Integration Tests (`test_integration_nls.py`)** — Marked with `@pytest.mark.integration`. Excluded from default `make test` and CI; executed on demand via `make test-integration` when a valid `NLS_API_KEY` is present in `.env`.
+1. **Offline Unit Tests (`test_crs.py`, `test_geometry.py`, `test_resources.py`)** — Fast, deterministic, zero network, zero API key required. Verify projection math, Finland bounds, geometry summaries, and static MCP resources.
+2. **Mocked HTTP & Tool Contract Tests** — Use `pytest-asyncio` and `respx` to mock NLS, Metsäkeskus, and SYKE HTTP requests. Verify provider parsing, tool contracts, edge cases, error mapping, response capping, and secret redaction.
+3. **Optional Live Integration Tests (`test_integration_nls.py`)** — Marked with `@pytest.mark.integration`. Excluded from default `make test` and CI; executed on demand via `make test-integration` when a valid `NLS_API_KEY` is present in `.env` or `.env.local`.
 
 ---
 
@@ -17,15 +17,15 @@ All tests run strictly inside Docker via `make test`, `make test-integration`, a
 ### 2.1 Reference Finnish Cities (WGS84 `EPSG:4326` <-> ETRS-TM35FIN `EPSG:3067`)
 Verify forward (`EPSG:4326 -> EPSG:3067`), inverse (`EPSG:3067 -> EPSG:4326`), and round-trip accuracy across Finland (south, west, east, north):
 
-| City | WGS84 `(lon, lat)` | Expected ETRS-TM35FIN `(easting, northing)` approx. | Tolerance |
+| City | WGS84 `(lon, lat)` | Expected ETRS-TM35FIN `(easting, northing)` | Tolerance |
 | :--- | :--- | :--- | :--- |
-| **Helsinki** (Senate Square) | `(24.952548, 60.169520)` | `(386_393.0, 6_672_320.0)` | ±5 m for approximate check; exact `pyproj` reference locked in Phase 2, round-trip < 0.001 m |
-| **Joensuu** (Market Square) | `(29.763600, 62.601000)` | `(641_828.0, 6_944_393.0)` | Round-trip < 0.001 m (1 mm) |
-| **Turku** (Cathedral) | `(22.278300, 60.452400)` | `(240_497.0, 6_711_557.0)` | Round-trip < 0.001 m (1 mm) |
-| **Vaasa** (City Center) | `(21.616500, 63.095100)` | `(228_304.0, 7_008_058.0)` | Round-trip < 0.001 m (1 mm) |
-| **Rovaniemi** (Arctic Circle) | `(25.729400, 66.503900)` | `(443_421.0, 7_377_064.0)` | Round-trip < 0.001 m (1 mm) |
+| **Helsinki** (Senate Square) | `(24.952548, 60.169520)` | `(386_394.843, 6_672_051.648)` | Reference transform ±0.01 m |
+| **Joensuu** (Market Square) | `(29.763600, 62.601000)` | `(641_858.777, 6_944_173.334)` | Reference transform ±0.01 m |
+| **Turku** (Cathedral) | `(22.278300, 60.452400)` | `(240_389.684, 6_711_109.468)` | Reference transform ±0.01 m |
+| **Vaasa** (City Center) | `(21.616500, 63.095100)` | `(228_435.819, 7_007_573.986)` | Reference transform ±0.01 m |
+| **Rovaniemi** (Arctic Circle) | `(25.729400, 66.503900)` | `(443_475.103, 7_376_652.829)` | Reference transform ±0.01 m |
 
-*Note:* Exact 3-decimal `EPSG:3067` expected values will be verified against `pyproj` inside the Docker container during Phase 2 and asserted to ±0.01 m, plus strict round-trip assertions (`abs(e_out - e_in) < 1e-3` m and `abs(lon_out - lon_in) < 1e-6` deg).
+*Note:* These 3-decimal `EPSG:3067` reference values are computed with `pyproj` inside Docker using `always_xy=True` and asserted to ±0.01 m. The tests also check inverse/forward round trips using the output precision of each CRS.
 
 ### 2.2 Bounding-Box & Validation Edge Cases
 - **BBox Densification:** Transforming a Finland-wide WGS84 bbox `(19.5, 59.5, 31.5, 70.1)` to `EPSG:3067` and back must strictly enclose the original corners (`densify_pts=21`).
@@ -56,6 +56,7 @@ All HTTP tests use `respx.mock(assert_all_called=True)` so no real network calls
 ### 3.2 `tests/test_tools_geocoding.py`
 - **`geocode_place_fi`:**
   - Happy path (`"Joensuu"`): mocks NLS Pelias `/search` GeoJSON fixture; verifies normalized `DualCoordinate` (both `wgs84` and `etrs_tm35fin`), `municipality`, `source`, `confidence`, and CC BY 4.0 `attribution`.
+  - Same-name candidates across locations set `ambiguous=True`, including when the output `limit` is one; `region`, `bbox`, and `near` context are forwarded to NLS, and spatial context outside Finland is rejected locally.
   - Filtered `sources=["addresses"]` and `lang="sv"`: verifies exact upstream query params.
   - Empty results (`{"type": "FeatureCollection", "features": []}`): returns `count=0, results=[]` cleanly (not an error).
   - Malformed input (`query=""`, `limit=100`): rejected with `INVALID_INPUT`.
@@ -78,14 +79,23 @@ All HTTP tests use `respx.mock(assert_all_called=True)` so no real network calls
 - Verify `fi-geo://crs/reference` returns valid JSON containing `EPSG:3067` and `EPSG:4326` entries and works with `NLS_API_KEY` unset.
 - Verify `fi-geo://sources` returns valid JSON listing NLS Geocoding v2, NLS Geographic Names v1, and `CC BY 4.0` license metadata.
 
+### 3.5 `tests/test_tools_forestry.py` and `tests/test_tools_environment.py`
+- Verify Metsäkeskus WFS property names are normalized when upstream sends uppercase fields and that useful stand summaries are returned.
+- Verify SYKE protected-site layers are queried separately, live-style attributes are normalized, and combined results respect the output limit and `truncated` flag.
+
+### 3.6 `tests/test_geometry.py`, `tests/test_transports.py`, and `tests/test_docs_site.py`
+- Verify polygon and multipolygon centroids account for area and holes, plus malformed geometries are rejected.
+- Verify supported MCP transports and required static documentation-site contracts.
+
 ---
 
 ## 4. Live Integration Tests (`tests/test_integration_nls.py`)
 
 Marked with `@pytest.mark.integration` and skipped automatically if `NLS_API_KEY` is unset:
-1. `geocode_place_fi(query="Joensuu", limit=3)` -> returns at least 1 match near `(29.76, 62.60)`.
-2. `reverse_geocode_fi(x=386393, y=6672320, crs="EPSG:3067")` -> returns a Helsinki match.
-3. `query_geographic_names_fi(name="Pielinen", limit=5)` -> returns at least 1 feature with `Pielinen` in `names`.
+1. `geocode_place_fi(query="Kirkkokatu 1 Helsinki", sources=["interpolated-road-addresses"], limit=3)` -> returns a match in Helsinki.
+2. `geocode_place_fi(query="Joensuu", region="Pohjois-Karjala", bbox=..., near=...)` -> resolves the candidate within the Joensuu area rather than same-name places elsewhere.
+3. `reverse_geocode_fi(x=386394.843, y=6672051.648, crs="EPSG:3067")` -> returns a Helsinki match.
+4. `query_geographic_names_fi(name="Pielinen", limit=5)` -> returns at least 1 feature with `Pielinen` in `names`.
 
 Run manually via:
 ```bash

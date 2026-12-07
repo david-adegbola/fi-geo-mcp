@@ -12,7 +12,7 @@
 | File | Purpose |
 | :--- | :--- |
 | `Dockerfile` | Multi-stage `python:3.12-slim` image with `dev` target (includes `pytest`, `respx`, `ruff`) and lean `runtime` target. Runs as non-root `appuser` (UID 1000). Installs dependencies from `pyproject.toml` via Python 3.12 `tomllib` for optimal layer caching. |
-| `docker-compose.yml` | Defines `fi-geo-mcp` service (`target: dev`), mounts repo at `/app`, loads optional `.env`, exposes port `8000` for `streamable-http`, and sets `stdin_open: true` for `stdio`. |
+| `docker-compose.yml` | Defines `fi-geo-mcp` service (`target: dev`), mounts repo at `/app`, loads optional `.env` and `.env.local`, exposes port `8000` for `streamable-http`, and sets `stdin_open: true` for `stdio`. |
 | `.devcontainer/devcontainer.json` | Allows Cursor, VS Code, and Claude Code to attach directly to the `fi-geo-mcp` Compose service with Python & Ruff extensions preconfigured. |
 
 ---
@@ -25,7 +25,7 @@
 | `make lint` | Run `ruff check src tests` and `ruff format --check src tests`. |
 | `make format` | Auto-fix lint issues and format code with `ruff`. |
 | `make test` | Run offline unit + `respx` mocked tests (`pytest -m "not integration"`). |
-| `make test-integration` | Run live NLS API smoke tests (`pytest -m integration -v`; requires `NLS_API_KEY` in `.env`). |
+| `make test-integration` | Run live NLS API smoke tests (`pytest -m integration -v`; requires `NLS_API_KEY` in `.env`, `.env.local`, or the environment). |
 | `make check` | Full quality gate: runs `make lint` + `make test`. |
 | `make run` | Run MCP server over `stdio` transport (default). |
 | `make run-http` | Run MCP server over `streamable-http` on `http://localhost:8000/mcp`. |

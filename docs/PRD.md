@@ -44,7 +44,7 @@ AI agents working on Finnish geography, real estate, forestry, logistics, or env
 ---
 
 ## 5. Success Metrics (v1 KPIs)
-- **CRS Accuracy:** Round-trip `EPSG:4326 <-> EPSG:3067` error `< 1 mm` (`0.001 m`) across all 5 Finnish reference cities (Helsinki, Joensuu, Turku, Vaasa, Rovaniemi).
+- **CRS Accuracy:** Match `pyproj` reference transforms within `0.01 m` and keep forward/inverse/forward drift below `0.15 m` after documented output rounding across all 5 Finnish reference cities.
 - **Zero Host Footprint:** `make build`, `make lint`, `make test`, and `make run` succeed on a host containing only Git and Docker Compose v2.
 - **Zero Secret Leakage:** 100% of error-handling and logging tests confirm `NLS_API_KEY` never appears in tool errors, URLs, or `stderr` logs.
 - **Context Safety:** All list-returning tools enforce hard `limit` caps (max 25) and return concise normalized JSON.

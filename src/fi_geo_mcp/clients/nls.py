@@ -65,6 +65,9 @@ class NLSClient(BaseSpatialClient):
         limit: int = 5,
         lang: SupportedLang = "fi",
         sources: list[GeocodeSource] | None = None,
+        region: str | None = None,
+        bbox_wgs84: tuple[float, float, float, float] | None = None,
+        near_wgs84: tuple[float, float] | None = None,
         api_key_override: str | None = None,
         allow_env_fallback: bool = True,
     ) -> list[GeocodeMatch]:
@@ -73,13 +76,27 @@ class NLSClient(BaseSpatialClient):
             allow_env_fallback=allow_env_fallback,
         )
         params: dict[str, Any] = {
-            "text": query,
+            "text": f"{query}, {region}" if region else query,
             "size": limit,
             "lang": lang,
             "crs": CRS84_URI,
         }
         if sources:
             params["sources"] = ",".join(sources)
+        if bbox_wgs84 is not None:
+            min_lon, min_lat, max_lon, max_lat = bbox_wgs84
+            params.update(
+                {
+                    "boundary.rect.min_lon": min_lon,
+                    "boundary.rect.min_lat": min_lat,
+                    "boundary.rect.max_lon": max_lon,
+                    "boundary.rect.max_lat": max_lat,
+                }
+            )
+        if near_wgs84 is not None:
+            near_lon, near_lat = near_wgs84
+            params["focus.point.lon"] = near_lon
+            params["focus.point.lat"] = near_lat
 
         payload = await self._get_json(
             GEOCODING_SEARCH_PATH,

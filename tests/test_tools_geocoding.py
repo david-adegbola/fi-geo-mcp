@@ -64,10 +64,11 @@ async def test_geocode_place_happy_path(
     assert params["text"] == "Joensuu"
     assert params["sources"] == "geographic-names"
     assert params["lang"] == "sv"
-    assert params["size"] == "3"
+    assert params["size"] == "5"
 
     assert isinstance(result, GeocodePlaceOutput)
     assert result.count == 1
+    assert result.ambiguous is False
     match = result.results[0]
     assert match.name == "Joensuu"
     assert match.municipality == "Joensuu"
@@ -76,6 +77,124 @@ async def test_geocode_place_happy_path(
     assert abs(match.coordinates.wgs84.lon - 29.7636) < 1e-6
     assert match.coordinates.etrs_tm35fin.easting > 600_000
     assert "CC BY 4.0" in result.attribution
+
+
+async def test_geocode_place_flags_same_name_results_when_limit_is_one(
+    nls_client: NLSClient, respx_mock: respx.MockRouter
+) -> None:
+    namesake = {
+        **JOENSUU_FEATURE,
+        "geometry": {"type": "Point", "coordinates": [24.8541268, 61.8477695]},
+        "properties": {
+            **JOENSUU_FEATURE["properties"],
+            "localadmin": "182",
+            "region": "13",
+        },
+    }
+    respx_mock.get(url__startswith=SEARCH_URL).mock(
+        return_value=httpx.Response(
+            200,
+            json={"type": "FeatureCollection", "features": [namesake, JOENSUU_FEATURE]},
+        )
+    )
+
+    result = await handle_geocode_place_fi(
+        {"query": "Joensuu", "limit": 1},
+        client=nls_client,
+        secret_value=TEST_API_KEY,
+    )
+
+    assert isinstance(result, GeocodePlaceOutput)
+    assert result.count == 1
+    assert result.ambiguous is True
+
+
+async def test_geocode_place_context_is_forwarded_to_nls(
+    nls_client: NLSClient, respx_mock: respx.MockRouter
+) -> None:
+    route = respx_mock.get(url__startswith=SEARCH_URL).mock(
+        return_value=httpx.Response(
+            200, json={"type": "FeatureCollection", "features": [JOENSUU_FEATURE]}
+        )
+    )
+
+    result = await handle_geocode_place_fi(
+        {
+            "query": "Joensuu",
+            "region": "Pohjois-Karjala",
+            "bbox": {
+                "min_x": 29.4,
+                "min_y": 62.4,
+                "max_x": 30.1,
+                "max_y": 62.8,
+                "crs": "EPSG:4326",
+            },
+            "near": {"lon": 29.7636, "lat": 62.601},
+        },
+        client=nls_client,
+        secret_value=TEST_API_KEY,
+    )
+
+    assert isinstance(result, GeocodePlaceOutput)
+    assert result.ambiguous is False
+    params = route.calls.last.request.url.params
+    assert params["text"] == "Joensuu, Pohjois-Karjala"
+    assert params["size"] == "25"
+    assert params["boundary.rect.min_lon"] == "29.4"
+    assert params["boundary.rect.min_lat"] == "62.4"
+    assert params["boundary.rect.max_lon"] == "30.1"
+    assert params["boundary.rect.max_lat"] == "62.8"
+    assert params["focus.point.lon"] == "29.7636"
+    assert params["focus.point.lat"] == "62.601"
+
+
+async def test_geocode_place_tm35fin_bbox_is_transformed_to_wgs84(
+    nls_client: NLSClient, respx_mock: respx.MockRouter
+) -> None:
+    route = respx_mock.get(url__startswith=SEARCH_URL).mock(
+        return_value=httpx.Response(200, json={"type": "FeatureCollection", "features": []})
+    )
+
+    await handle_geocode_place_fi(
+        {
+            "query": "Joensuu",
+            "bbox": {
+                "min_x": 640_000,
+                "min_y": 6_943_000,
+                "max_x": 644_000,
+                "max_y": 6_947_000,
+                "crs": "EPSG:3067",
+            },
+        },
+        client=nls_client,
+        secret_value=TEST_API_KEY,
+    )
+
+    params = route.calls.last.request.url.params
+    min_lon = float(params["boundary.rect.min_lon"])
+    min_lat = float(params["boundary.rect.min_lat"])
+    max_lon = float(params["boundary.rect.max_lon"])
+    max_lat = float(params["boundary.rect.max_lat"])
+    assert 29.0 < min_lon < max_lon < 30.0
+    assert 62.0 < min_lat < max_lat < 63.0
+
+
+async def test_geocode_place_rejects_out_of_finland_context_without_http(
+    nls_client: NLSClient, respx_mock: respx.MockRouter
+) -> None:
+    route = respx_mock.get(url__startswith=SEARCH_URL).mock(
+        return_value=httpx.Response(200, json={"type": "FeatureCollection", "features": []})
+    )
+
+    result = await handle_geocode_place_fi(
+        {"query": "Joensuu", "near": {"lon": 18.0, "lat": 60.0}},
+        client=nls_client,
+        secret_value=TEST_API_KEY,
+    )
+
+    assert isinstance(result, ToolErrorResponse)
+    assert result.error == "OUT_OF_FINLAND_BOUNDS"
+    assert not route.called
 
 
 async def test_geocode_place_empty_results(
@@ -152,7 +271,7 @@ async def test_reverse_geocode_tm35fin_converts_locally(
     )
 
     result = await handle_reverse_geocode_fi(
-        {"x": 641828.0, "y": 6944393.0, "crs": "EPSG:3067", "limit": 2},
+        {"x": 641858.777, "y": 6944173.334, "crs": "EPSG:3067", "limit": 2},
         client=nls_client,
         secret_value=TEST_API_KEY,
     )

@@ -12,7 +12,7 @@ build: ## Build the Docker development image
 test: ## Run offline unit and mocked HTTP (respx) tests inside Docker
 	$(COMPOSE) run --rm --no-deps $(SERVICE) pytest -m "not integration"
 
-test-integration: ## Run live NLS API integration tests inside Docker (requires NLS_API_KEY in .env)
+test-integration: ## Run live NLS API integration tests inside Docker (requires NLS_API_KEY in .env or .env.local)
 	$(COMPOSE) run --rm --no-deps $(SERVICE) pytest -m integration -v
 
 lint: ## Run ruff linter and format check inside Docker

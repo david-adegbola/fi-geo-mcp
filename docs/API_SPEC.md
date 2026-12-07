@@ -78,7 +78,7 @@ class ToolErrorResponse(BaseModel):
 | Upstream HTTP `401` or `403` | `UPSTREAM_AUTH_ERROR` | Inform user their `NLS_API_KEY` is invalid, expired, or lacks permissions. |
 | Upstream HTTP `429` | `UPSTREAM_RATE_LIMITED` | Back off; include `retry_after_seconds` in `details` when provided. |
 | `httpx.TimeoutException` | `UPSTREAM_TIMEOUT` | Retry or narrow bounding box / limit. |
-| Upstream HTTP `5xx` or other non-2xx | `UPSTREAM_HTTP_ERROR` | Report upstream NLS service unavailability (`upstream_status` in `details`). |
+| Upstream HTTP `5xx` or other non-2xx | `UPSTREAM_HTTP_ERROR` | Report spatial API unavailability (`upstream_status` in `details`). |
 | Unexpected/malformed JSON from upstream | `UPSTREAM_PARSE_ERROR` | Report upstream schema mismatch. |
 
 ---
@@ -143,15 +143,17 @@ class TransformCoordinatesOutput(BaseModel):
 ### Tool 2: `geocode_place_fi`
 
 **Docstring (exposed to LLM):**
-> Search Finnish place names, street addresses, or cadastral identifiers using the National Land Survey of Finland (NLS) Geocoding API v2. Returns normalized results with both WGS84 (`EPSG:4326`) and ETRS-TM35FIN (`EPSG:3067`) coordinates, municipality, source layer, and match confidence.
+> Search Finnish place names, street addresses, or cadastral identifiers using the National Land Survey of Finland (NLS) Geocoding API v2. Returns ranked candidates with both WGS84 (`EPSG:4326`) and ETRS-TM35FIN (`EPSG:3067`) coordinates, municipality, source layer, match confidence, and an ambiguity flag. Use `region` as textual context, `bbox` to strictly restrict an area, or `near` to prioritize nearby candidates.
 
 **Upstream NLS Endpoint:**
 - `GET {NLS_BASE_URL}/geocoding/v2/pelias/search`
 - Query parameters:
-  - `text`: search query string
+  - `text`: search query string, with optional `region` context appended
   - `size`: capped `1..25` (default `5`)
   - `lang`: `"fi"` | `"sv"` | `"en"` (default `"fi"`)
   - `sources`: comma-joined optional filter (`geographic-names`, `addresses`, `interpolated-road-addresses`, `cadastral-units`, `mapsheets-tm35`)
+  - `boundary.rect.min_lon`, `boundary.rect.min_lat`, `boundary.rect.max_lon`, `boundary.rect.max_lat`: optional strict WGS84 search bounds from `bbox`
+  - `focus.point.lon`, `focus.point.lat`: optional WGS84 ranking hint from `near`
   - `crs`: `http://www.opengis.net/def/crs/OGC/1.3/CRS84` (WGS84 lon/lat; local `pyproj` derives `EPSG:3067` so both CRS are always returned without extra HTTP calls)
 - Auth: HTTP Basic Auth with `username=NLS_API_KEY`, `password=""`.
 
@@ -178,6 +180,19 @@ class GeocodePlaceInput(BaseModel):
         default=None,
         description="Optional NLS data sources to restrict search. Defaults to all NLS geocoding sources.",
     )
+    region: str | None = Field(
+        default=None,
+        max_length=100,
+        description="Optional region/admin context appended to the query; not a strict filter.",
+    )
+    bbox: BBoxInput | None = Field(
+        default=None,
+        description="Optional strict search bounds within Finland (EPSG:4326 or EPSG:3067).",
+    )
+    near: WGS84Point | None = Field(
+        default=None,
+        description="Optional approximate WGS84 location to prioritize; does not exclude farther matches.",
+    )
     lang: SupportedLang = Field(
         default="fi",
         description="Preferred language for place labels ('fi', 'sv', or 'en').",
@@ -195,8 +210,8 @@ class GeocodePlaceInput(BaseModel):
 class GeocodeMatch(BaseModel):
     label: str = Field(..., description="Human-readable formatted label from NLS.")
     name: str = Field(..., description="Primary place or street name.")
-    municipality: str | None = Field(default=None, description="Municipality (kunta) name, if available.")
-    region: str | None = Field(default=None, description="Region (maakunta) name, if available.")
+    municipality: str | None = Field(default=None, description="Municipality identifier or name as provided by NLS.")
+    region: str | None = Field(default=None, description="Region identifier or name as provided by NLS.")
     source: str = Field(..., description="NLS source dataset (e.g. 'addresses', 'geographic-names').")
     layer: str | None = Field(default=None, description="Pelias layer/feature type.")
     confidence: float | None = Field(default=None, description="Match confidence score (0.0–1.0) if provided.")
@@ -207,6 +222,10 @@ class GeocodePlaceOutput(BaseModel):
     query: str
     count: int
     results: list[GeocodeMatch]
+    ambiguous: bool = Field(
+        ...,
+        description="True when multiple exact-name results resolve to different locations.",
+    )
     attribution: str = Field(
         default="Contains data from the National Land Survey of Finland (Maanmittauslaitos), CC BY 4.0."
     )
@@ -283,7 +302,6 @@ class ReverseGeocodeOutput(BaseModel):
   - `name.spelling`: mapped from `name` (when provided)
   - `bbox`: `min_lon,min_lat,max_lon,max_lat` in WGS84 (if input `bbox.crs == "EPSG:3067"`, transformed locally via `crs.py` first; validated against Finland envelope)
   - `placeType`: mapped from `place_type` (optional NLS numeric/URI place-type code, e.g. `3020110` for lake / järvi)
-  - `municipality`: optional municipality code if supported/requested
 
 **Input Schema (`QueryGeographicNamesInput`):**
 ```python
@@ -348,6 +366,16 @@ class QueryGeographicNamesOutput(BaseModel):
         default="Contains data from the National Land Survey of Finland (Maanmittauslaitos) Geographic Names Register, CC BY 4.0."
     )
 ```
+
+---
+
+### Tool 5: `query_forest_stands_fi`
+
+Queries the Metsäkeskus `v1:stand` WFS layer using a required Finland bounding box in `EPSG:4326` or `EPSG:3067`. WGS84 bounds are transformed locally to `EPSG:3067` before the request. `limit` is capped at 25 (default 10); output contains `count`, `truncated`, concise stand summaries, and CC BY 4.0 attribution.
+
+### Tool 6: `query_protected_areas_fi`
+
+Queries SYKE's INSPIRE Protected Sites WFS for Natura 2000 SAC/SPA/SCI, wilderness areas, and state/private nature reserves. Each layer is queried separately with the requested Finland bounding box in `EPSG:3067`; WGS84 bounds are transformed locally. `limit` is capped at 25 (default 10); output contains `count`, `truncated`, normalized site summaries, and CC BY 4.0 attribution.
 
 ---
 

@@ -75,7 +75,12 @@ def _opt_str(props: dict[str, Any], *keys: str) -> str | None:
 
 
 def _parse_stand_feature(feature: dict[str, Any]) -> ForestStandSummary:
-    props = feature.get("properties") if isinstance(feature.get("properties"), dict) else {}
+    raw_props = feature.get("properties")
+    props = (
+        {str(key).lower(): value for key, value in raw_props.items()}
+        if isinstance(raw_props, dict)
+        else {}
+    )
     stand_id = str(props.get("standid") or props.get("standId") or feature.get("id") or "unknown")
     return ForestStandSummary(
         stand_id=stand_id,

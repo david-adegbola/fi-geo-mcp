@@ -63,5 +63,5 @@ Exact slugs accepted by `GET /geocoding/v2/pelias/search` and `/reverse`:
 ---
 
 ## 4. Forestry & Environmental Open WFS Providers (Active in v1)
-- **Metsäkeskus (Finnish Forest Centre):** `stand` (forest stand polygons, tree species volumes, site fertility class, cutting/silviculture proposals), `gridcell` (16m x 16m canopy/biomass grid), `specialfeature` (Forest Act §10 habitats).
-- **SYKE (Finnish Environment Institute):** Natura 2000 sites, protected areas (`luonnonsuojelualueet`), catchment/watershed boundaries (`valuma-alueet`), surface water quality monitoring stations.
+- **Metsäkeskus (Finnish Forest Centre):** The implemented `query_forest_stands_fi` tool queries the `stand` layer for forest stand polygons and summaries. Other available layers such as `gridcell` and `specialfeature` are not currently exposed.
+- **SYKE (Finnish Environment Institute):** The implemented `query_protected_areas_fi` tool queries Natura 2000 and protected nature-area layers from the INSPIRE Protected Sites WFS. Other environmental datasets, including catchments and surface-water monitoring, are not currently exposed.

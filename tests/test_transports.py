@@ -11,6 +11,7 @@ import httpx
 import respx
 from pydantic import SecretStr
 
+from fi_geo_mcp import __version__
 from fi_geo_mcp.clients.nls import GEOCODING_SEARCH_PATH
 from fi_geo_mcp.config import Settings
 from fi_geo_mcp.server import build_cli_parser, create_server
@@ -82,6 +83,7 @@ async def test_stdio_zero_stdout_pollution_and_tool_invocation() -> None:
     init_frame = await recv_json()
     assert init_frame["id"] == 1
     assert init_frame["result"]["serverInfo"]["name"] == "fi-geo-mcp"
+    assert init_frame["result"]["serverInfo"]["version"] == __version__
 
     await send({"jsonrpc": "2.0", "method": "notifications/initialized"})
 
@@ -219,13 +221,29 @@ async def test_streamable_http_per_request_header_key_isolation(
                 "jsonrpc": "2.0",
                 "id": 2,
                 "method": "tools/call",
-                "params": {"name": "geocode_place_fi", "arguments": {"query": "Joensuu"}},
+                "params": {
+                    "name": "geocode_place_fi",
+                    "arguments": {
+                        "query": "Joensuu",
+                        "region": "Pohjois-Karjala",
+                        "bbox": {
+                            "min_x": 29.4,
+                            "min_y": 62.4,
+                            "max_x": 30.1,
+                            "max_y": 62.8,
+                            "crs": "EPSG:4326",
+                        },
+                        "near": {"lon": 29.7636, "lat": 62.601},
+                    },
+                },
             },
         )
         assert resp_a.status_code == 200
         assert resp_a.json()["result"].get("isError") is not True
         expected_a = base64.b64encode(b"client-a-key:").decode()
         assert nls_route.calls.last.request.headers["Authorization"] == f"Basic {expected_a}"
+        assert nls_route.calls.last.request.url.params["text"] == "Joensuu, Pohjois-Karjala"
+        assert nls_route.calls.last.request.url.params["focus.point.lon"] == "29.7636"
 
         # 3. Client B passes its own X-NLS-API-Key (zero cross-request state leakage)
         resp_b = await client.post(

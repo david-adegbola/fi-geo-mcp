@@ -16,26 +16,26 @@ from fi_geo_mcp.errors import InvalidCoordinateError, OutOfFinlandBoundsError, T
 from fi_geo_mcp.schemas.crs import TransformCoordinatesOutput
 from fi_geo_mcp.tools.crs import handle_transform_coordinates
 
-# Known Finnish reference points (WGS84 lon/lat and approximate ETRS-TM35FIN E/N)
+# Finnish reference points (WGS84 lon/lat and ETRS-TM35FIN E/N)
 FINNISH_REFERENCE_CITIES = [
-    ("Helsinki", 24.952548, 60.169520, 386_393.0, 6_672_320.0),
-    ("Joensuu", 29.763600, 62.601000, 641_828.0, 6_944_393.0),
-    ("Turku", 22.278300, 60.452400, 240_497.0, 6_711_557.0),
-    ("Vaasa", 21.616500, 63.095100, 228_304.0, 7_008_058.0),
-    ("Rovaniemi", 25.729400, 66.503900, 443_421.0, 7_377_064.0),
+    ("Helsinki", 24.952548, 60.169520, 386_394.843, 6_672_051.648),
+    ("Joensuu", 29.763600, 62.601000, 641_858.777, 6_944_173.334),
+    ("Turku", 22.278300, 60.452400, 240_389.684, 6_711_109.468),
+    ("Vaasa", 21.616500, 63.095100, 228_435.819, 7_007_573.986),
+    ("Rovaniemi", 25.729400, 66.503900, 443_475.103, 7_376_652.829),
 ]
 
 
 @pytest.mark.parametrize(
-    ("city", "lon", "lat", "approx_e", "approx_n"),
+    ("city", "lon", "lat", "expected_e", "expected_n"),
     FINNISH_REFERENCE_CITIES,
 )
 def test_reference_cities_forward_and_roundtrip(
-    city: str, lon: float, lat: float, approx_e: float, approx_n: float
+    city: str, lon: float, lat: float, expected_e: float, expected_n: float
 ) -> None:
     easting, northing = transform_point(lon, lat, "EPSG:4326", "EPSG:3067")
-    assert abs(easting - approx_e) < 1_000.0, f"{city} easting drifted unexpectedly"
-    assert abs(northing - approx_n) < 1_000.0, f"{city} northing drifted unexpectedly"
+    assert abs(easting - expected_e) < 0.01, f"{city} easting drifted unexpectedly"
+    assert abs(northing - expected_n) < 0.01, f"{city} northing drifted unexpectedly"
 
     lon_back, lat_back = transform_point(easting, northing, "EPSG:3067", "EPSG:4326")
     assert abs(lon_back - lon) < 1e-5, f"{city} lon round-trip error too large"

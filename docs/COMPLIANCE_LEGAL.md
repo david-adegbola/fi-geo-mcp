@@ -10,8 +10,7 @@ Because `fi-geo-mcp` proxies authoritative Finnish public-sector open data, lice
 - **License:** Creative Commons Attribution 4.0 International (**CC BY 4.0**).
 - **Mandatory Attribution Rule:** Any output derived from NLS Geocoding API v2 or NLS Geographic Names OGC API – Features v1 MUST include clear attribution to the National Land Survey of Finland (Maanmittauslaitos).
 - **Implementation Requirement:**
-  - Every response from `geocode_place_fi`, `reverse_geocode_fi`, and `query_geographic_names_fi` includes a non-removable `attribution` field:
-    `"Contains data from the National Land Survey of Finland (Maanmittauslaitos), CC BY 4.0."`
+  - Every response from `geocode_place_fi`, `reverse_geocode_fi`, and `query_geographic_names_fi` includes a non-removable `attribution` field naming NLS and CC BY 4.0. Geographic Names output also identifies the specific register.
   - The MCP resource `fi-geo://sources` publishes the exact dataset name, provider, license (`CC BY 4.0`), and license URL (`https://creativecommons.org/licenses/by/4.0/`).
 
 ### 1.2 Finnish Forest Centre (Metsäkeskus) & SYKE (Active in v1)

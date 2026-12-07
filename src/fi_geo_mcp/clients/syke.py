@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import httpx
@@ -12,7 +13,14 @@ from fi_geo_mcp.errors import UpstreamParseError
 from fi_geo_mcp.schemas.environment import ProtectedAreaSummary
 
 SYKE_PROTECTED_SITES_WFS_PATH = "/geoserver/inspire_ps/wfs"
-SYKE_PROTECTED_SITES_LAYER = "ps:ProtectedSite"
+SYKE_PROTECTED_SITES_LAYERS = (
+    "inspire_ps:PS.ProtectedSitesSpecialAreaOfConservation",
+    "inspire_ps:PS.ProtectedSitesSpecialProtectionArea",
+    "inspire_ps:PS.ProtectedSitesProposedSiteOfCommunityImportance",
+    "inspire_ps:PS.ProtectedSitesEramaaAlue",
+    "inspire_ps:PS.ProtectedSitesValtionOmistamaLuonnonsuojelualue",
+    "inspire_ps:PS.ProtectedSitesYksityistenMaillaOlevaLuonnonsuojelualue",
+)
 
 
 class SykeClient(BaseSpatialClient):
@@ -30,12 +38,35 @@ class SykeClient(BaseSpatialClient):
         bbox_tm35fin: tuple[float, float, float, float],
         limit: int = 10,
     ) -> tuple[list[ProtectedAreaSummary], bool]:
+        layer_results = await asyncio.gather(
+            *(
+                self._query_protected_area_layer(
+                    layer=layer,
+                    bbox_tm35fin=bbox_tm35fin,
+                    limit=limit,
+                )
+                for layer in SYKE_PROTECTED_SITES_LAYERS
+            )
+        )
+        areas = [area for layer_areas, _ in layer_results for area in layer_areas]
+        truncated = len(areas) > limit or any(
+            layer_truncated for _, layer_truncated in layer_results
+        )
+        return areas[:limit], truncated
+
+    async def _query_protected_area_layer(
+        self,
+        *,
+        layer: str,
+        bbox_tm35fin: tuple[float, float, float, float],
+        limit: int,
+    ) -> tuple[list[ProtectedAreaSummary], bool]:
         min_e, min_n, max_e, max_n = bbox_tm35fin
         params: dict[str, Any] = {
             "service": "WFS",
             "version": "2.0.0",
             "request": "GetFeature",
-            "typeNames": SYKE_PROTECTED_SITES_LAYER,
+            "typeNames": layer,
             "outputFormat": "application/json",
             "srsName": "EPSG:3067",
             "count": limit,
@@ -53,7 +84,7 @@ class SykeClient(BaseSpatialClient):
         areas = [
             _parse_protected_area_feature(f) for f in raw_features[:limit] if isinstance(f, dict)
         ]
-        number_matched = payload.get("numberMatched")
+        number_matched = payload.get("numberMatched", payload.get("totalFeatures"))
         truncated = (isinstance(number_matched, int) and number_matched > len(areas)) or len(
             raw_features
         ) > limit
@@ -66,18 +97,40 @@ def _parse_protected_area_feature(feature: dict[str, Any]) -> ProtectedAreaSumma
         props.get("inspireId")
         or props.get("localId")
         or props.get("naturaCode")
+        or props.get("naturatunnus")
+        or props.get("suojeluperustetunnus")
+        or props.get("lsaluetunnus")
+        or props.get("kohdeid")
         or feature.get("id")
         or "unknown"
     )
-    name = str(props.get("siteName") or props.get("name") or props.get("nimi") or site_id)
+    name = str(
+        props.get("siteName")
+        or props.get("name")
+        or props.get("nimisuomi")
+        or props.get("nimi")
+        or site_id
+    )
     designation_raw = (
         props.get("siteDesignation")
         or props.get("siteProtectionClassification")
         or props.get("designation")
+        or props.get("aluetyyppi")
+        or props.get("tyyppinimi")
+        or props.get("tyyppilyhenne")
     )
     designation = str(designation_raw) if designation_raw is not None else None
-    area_raw = props.get("areaHa") or props.get("area_ha") or props.get("pintaAla")
-    area_ha = round(float(area_raw), 2) if isinstance(area_raw, (int, float)) else None
+    area_raw = (
+        props.get("areaHa")
+        or props.get("area_ha")
+        or props.get("pintaAla")
+        or props.get("paatospala_ha")
+    )
+    if isinstance(area_raw, (int, float)):
+        area_ha = round(float(area_raw), 2)
+    else:
+        area_m2 = props.get("area_m2") or props.get("shape_area")
+        area_ha = round(float(area_m2) / 10_000, 2) if isinstance(area_m2, (int, float)) else None
 
     return ProtectedAreaSummary(
         site_id=site_id,

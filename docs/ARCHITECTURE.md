@@ -33,7 +33,7 @@
 |     |       |                                               |
 |     |       +---> schemas/ (Pydantic v2 I/O & error models) |
 |     |       +---> crs.py   (pyproj transforms & FI bounds)  |
-|     |       +---> clients/ (async httpx clients + retries)  |
+|     |       +---> clients/ (async httpx clients, bounded timeouts) |
 |     |               |                                       |
 |     +---> resources.py   (fi-geo://crs/reference, sources)  |
 |     +---> config.py      (Pydantic Settings from env)       |
@@ -53,7 +53,7 @@
 
 ## 3. Repository & Module Boundaries
 
-Planned repository layout (Phase 2 will populate `src/` and `tests/`):
+Current runtime and test layout:
 
 ```text
 fi-geo-mcp/
@@ -83,37 +83,12 @@ fi-geo-mcp/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml                # Docker-based ruff + pytest CI pipeline
-├── src/
-│   └── fi_geo_mcp/
-│       ├── __init__.py           # Package version
-│       ├── config.py             # Environment settings (NLS_API_KEY, timeouts, transport)
-│       ├── crs.py                # pyproj Transformer cache, FI bbox checks, point/bbox math
-│       ├── errors.py             # Structured ToolError hierarchy & safe error sanitization
-│       ├── server.py             # FastMCP server wiring, lifespan (httpx client), CLI entry
-│       ├── resources.py          # Read-only MCP resources (fi-geo://crs/reference, sources)
-│       ├── schemas/
-│       │   ├── __init__.py
-│       │   ├── common.py         # Shared Coordinate, BBox, CRS enum, ErrorResponse, Warnings
-│       │   ├── crs.py            # Input/output models for transform_coordinates
-│       │   ├── geocoding.py      # Input/output models for geocode_place_fi & reverse_geocode_fi
-│       │   └── geographic_names.py # Input/output models for query_geographic_names_fi
-│       ├── clients/
-│       │   ├── __init__.py
-│       │   ├── base.py           # BaseSpatialClient (httpx.AsyncClient, timeouts, error map)
-│       │   └── nls.py            # NLSClient (Geocoding v2 + Geographic Names OGC API v1)
-│       └── tools/
-│           ├── __init__.py
-│           ├── crs.py            # transform_coordinates handler
-│           ├── geocoding.py      # geocode_place_fi & reverse_geocode_fi handlers
-│           └── geographic_names.py # query_geographic_names_fi handler
-└── tests/
-    ├── conftest.py               # Shared fixtures, mock settings, respx helpers
-    ├── test_crs.py               # Known Finnish reference points & bbox validation
-    ├── test_nls_client.py        # Low-level HTTP client, auth header, error mapping
-    ├── test_tools_geocoding.py   # Mocked geocode_place_fi & reverse_geocode_fi
-    ├── test_tools_geographic_names.py # Mocked query_geographic_names_fi & capping
-    ├── test_resources.py         # MCP resource content & schema checks
-    └── test_integration_nls.py   # @pytest.mark.integration live NLS smoke tests
+├── src/fi_geo_mcp/
+│   ├── server.py, config.py, errors.py, resources.py, crs.py
+│   ├── clients/                  # Base client, NLS, Metsäkeskus, SYKE
+│   ├── schemas/                  # Shared, CRS, geocoding, names, forestry, environment
+│   └── tools/                    # CRS, geocoding, names, forestry, protected areas
+└── tests/                        # Unit, mocked provider, transport, docs, and live NLS tests
 ```
 
 ### Module Responsibilities & Rules
@@ -149,7 +124,7 @@ Finnish spatial data overwhelmingly uses **ETRS-TM35FIN (`EPSG:3067`)**, whereas
      - `northing (N)`: `6_580_000` to `7_800_000` m
    - **Behavior:**
      - `transform_coordinates`: Hard-rejects physically impossible coordinates (e.g., `|lat| > 90`, `|lon| > 180`, NaN/Inf). If valid globally but outside the Finland envelope, still computes the transform and attaches a clear `warnings` message explaining reduced accuracy outside Finland.
-     - `reverse_geocode_fi` and `query_geographic_names_fi` (when `bbox` is provided): Hard-rejects coordinates outside the Finland envelope with a structured `INVALID_COORDINATES` error (preventing wasted upstream NLS API calls and catching swapped lat/lon inputs early).
+     - `reverse_geocode_fi` and `query_geographic_names_fi` (when `bbox` is provided): Hard-reject coordinates outside the Finland envelope with a structured `OUT_OF_FINLAND_BOUNDS` error (preventing wasted upstream NLS API calls and catching swapped lat/lon inputs early).
 
 ---
 
@@ -179,7 +154,7 @@ Finnish spatial data overwhelmingly uses **ETRS-TM35FIN (`EPSG:3067`)**, whereas
    - Strict `httpx.Timeout` defaults: `connect=5.0s`, `read=15.0s`, `write=5.0s`, `pool=5.0s` (configurable via `NLS_TIMEOUT_SECONDS`).
    - Transient network/5xx errors are surfaced cleanly; `401`/`403`, `429` (preserving `Retry-After` if present), and `5xx` map to deterministic structured error codes (see `docs/API_SPEC.md`).
 3. **Context-Window Protection:**
-   - List-returning tools (`geocode_place_fi`, `reverse_geocode_fi`, `query_geographic_names_fi`) enforce hard upper caps (`limit`/`size` default `5`–`10`, max `25`) and strip verbose/redundant raw GML/GeoJSON properties before returning to the LLM.
+   - All list-returning tools enforce a hard maximum of 25 results (reverse geocoding: 10); upstream properties are normalized before returning to the LLM.
 4. **100% Docker-Only Execution:**
    - The container runs as a non-root user (`appuser`) in `Dockerfile`.
    - Zero Python packages or virtualenvs are installed on the host machine; all commands execute via `Makefile` + Docker Compose.

@@ -29,14 +29,14 @@ STAND_FEATURE = {
         ],
     },
     "properties": {
-        "standid": "98765",
-        "area": 3.45,
-        "maintreespecies": "1",
-        "fertilityclass": "3",
-        "developmentclass": "03",
-        "meanage": 55,
-        "meanheight": 18.4,
-        "volume": 215.6,
+        "STANDNUMBER": 98765,
+        "AREA": 3.45,
+        "MAINTREESPECIES": 1,
+        "FERTILITYCLASS": 3,
+        "DEVELOPMENTCLASS": "03",
+        "MEANAGE": 55,
+        "MEANHEIGHT": 18.4,
+        "VOLUME": 215.6,
     },
 }
 
@@ -82,8 +82,13 @@ async def test_query_forest_stands_wgs84_bbox_converts_to_tm35fin(
     assert result.count == 1
     assert result.truncated is True
     stand = result.stands[0]
-    assert stand.stand_id == "98765"
+    assert stand.stand_id == "stand.98765"
     assert stand.area_ha == 3.45
+    assert stand.main_tree_species == "1"
+    assert stand.fertility_class == "3"
+    assert stand.development_class == "03"
+    assert stand.mean_age_years == 55
+    assert stand.mean_height_m == 18.4
     assert stand.volume_m3_per_ha == 215.6
     assert stand.centroid is not None
     assert 29.0 < stand.centroid.wgs84.lon < 30.5
