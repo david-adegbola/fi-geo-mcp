@@ -203,9 +203,10 @@ curl -sf http://localhost:8000/health
 
 ---
 
-## Author, Licensing & Attribution
+## Author, Contributing & Licensing
 
 - **Author:** Developed by [David Adegbola](https://dmadegbola.me)
+- **Contributing:** See [CONTRIBUTING.md](./CONTRIBUTING.md) for Docker-only setup, adding new Finnish spatial datasets, and PR guidelines.
 - **Software:** [MIT License](./LICENSE)
 - **Data Attribution:**
   - National Land Survey of Finland (**Maanmittauslaitos**), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
