@@ -33,3 +33,9 @@
 - Every MCP tool validates inputs through a strict Pydantic v2 model (`schemas/`).
 - `crs.py` independently validates finite floats (`math.isfinite`), global WGS84 bounds (`-180 <= lon <= 180`, `-90 <= lat <= 90`), and Finland envelope checks before any transformation or network call.
 - `httpx.AsyncClient` enforces explicit timeouts (`connect=5s`, `read=15s`, `write=5s`, `pool=5s`) and `follow_redirects=False` (preventing redirect-based SSRF or auth-header leakage to third-party hosts).
+
+---
+
+## 4. Public `streamable-http` Deployment Guidance (MCP `2026-07-28` Alignment)
+- `fi-geo-mcp` runs with `stateless_http=True` and `json_response=True` so any container replica can serve requests behind a standard HTTPS load balancer with zero sticky session state.
+- When exposed beyond `localhost` / private networks, place `fi-geo-mcp` behind an OAuth 2.1 resource-server gateway (RFC 9728 Protected Resource Metadata + RFC 8707 audience binding) or authenticated reverse proxy; never expose an unauthenticated container holding a shared personal `NLS_API_KEY` on the public internet.

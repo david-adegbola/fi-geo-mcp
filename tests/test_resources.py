@@ -40,9 +40,13 @@ def test_sources_resource_includes_nls_and_cc_by_4() -> None:
 
 async def test_fastmcp_server_registers_all_v1_and_v2_tools_and_resources() -> None:
     server = create_server(Settings(nls_api_key=None))
+    assert server.instructions is not None
+    assert "EPSG:3067" in server.instructions
+    assert server.settings.stateless_http is True
+
     tools = await server.list_tools()
-    tool_names = {t.name for t in tools}
-    assert tool_names == {
+    tools_by_name = {t.name: t for t in tools}
+    assert set(tools_by_name.keys()) == {
         "transform_coordinates",
         "geocode_place_fi",
         "reverse_geocode_fi",
@@ -51,7 +55,21 @@ async def test_fastmcp_server_registers_all_v1_and_v2_tools_and_resources() -> N
         "query_protected_areas_fi",
     }
 
+    for name, tool in tools_by_name.items():
+        assert tool.title, f"Tool {name} missing title"
+        assert tool.annotations is not None, f"Tool {name} missing annotations"
+        assert tool.annotations.readOnlyHint is True
+        assert tool.annotations.destructiveHint is False
+        assert tool.annotations.idempotentHint is True
+        expected_open_world = name != "transform_coordinates"
+        assert tool.annotations.openWorldHint is expected_open_world
+        assert tool.outputSchema is not None, f"Tool {name} missing structured outputSchema"
+
     resources = await server.list_resources()
     resource_uris = {str(r.uri) for r in resources}
     assert CRS_REFERENCE_URI in resource_uris
     assert SOURCES_URI in resource_uris
+
+    prompts = await server.list_prompts()
+    prompt_names = {p.name for p in prompts}
+    assert "site_spatial_brief_fi" in prompt_names
