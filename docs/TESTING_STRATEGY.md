@@ -86,7 +86,7 @@ All HTTP tests use `respx.mock(assert_all_called=True)` so no real network calls
 
 ### 3.6 `tests/test_geometry.py`, `tests/test_transports.py`, and `tests/test_docs_site.py`
 - Verify polygon and multipolygon centroids account for area and holes, plus malformed geometries are rejected.
-- Verify supported MCP transports and required static documentation-site contracts.
+- Verify supported MCP transports, allowed and rejected HTTP hosts/origins, and required static documentation-site contracts.
 
 ---
 

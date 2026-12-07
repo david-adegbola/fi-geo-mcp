@@ -130,7 +130,14 @@ async def test_stdio_zero_stdout_pollution_and_tool_invocation() -> None:
 
 async def test_streamable_http_health_tools_list_and_call() -> None:
     """Verify /health, tools/list, and tools/call over stateless streamable-http."""
-    server = create_server(Settings(nls_api_key=None, mcp_transport="streamable-http"))
+    server = create_server(
+        Settings(
+            nls_api_key=None,
+            mcp_transport="streamable-http",
+            mcp_allowed_hosts=["test"],
+            mcp_allowed_origins=["https://client.example"],
+        )
+    )
     app = server.streamable_http_app()
 
     async with (
@@ -145,7 +152,7 @@ async def test_streamable_http_health_tools_list_and_call() -> None:
 
         list_resp = await client.post(
             "/mcp",
-            headers=MCP_HEADERS,
+            headers={**MCP_HEADERS, "Origin": "https://client.example"},
             json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
         )
         assert list_resp.status_code == 200
@@ -184,6 +191,7 @@ async def test_streamable_http_per_request_header_key_isolation(
             nls_api_key=SecretStr("host-server-key"),
             nls_allow_env_key_fallback=False,
             mcp_transport="streamable-http",
+            mcp_allowed_hosts=["test"],
         )
     )
     app = server.streamable_http_app()
@@ -260,3 +268,38 @@ async def test_streamable_http_per_request_header_key_isolation(
         assert resp_b.json()["result"].get("isError") is not True
         expected_b = base64.b64encode(b"client-b-key:").decode()
         assert nls_route.calls.last.request.headers["Authorization"] == f"Basic {expected_b}"
+
+
+async def test_streamable_http_rejects_untrusted_host_and_origin() -> None:
+    server = create_server(
+        Settings(
+            mcp_transport="streamable-http",
+            mcp_allowed_hosts=["test"],
+            mcp_allowed_origins=["https://client.example"],
+        )
+    )
+    app = server.streamable_http_app()
+
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client,
+    ):
+        mcp_request = {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/list",
+            "params": {},
+        }
+        bad_origin = await client.post(
+            "/mcp",
+            headers={**MCP_HEADERS, "Origin": "https://evil.example"},
+            json=mcp_request,
+        )
+        assert bad_origin.status_code == 403
+
+        bad_host = await client.post(
+            "/mcp",
+            headers={**MCP_HEADERS, "Host": "evil.example"},
+            json=mcp_request,
+        )
+        assert bad_host.status_code == 421

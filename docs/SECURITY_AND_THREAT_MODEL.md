@@ -34,6 +34,7 @@
 - `crs.py` independently validates finite floats (`math.isfinite`), global WGS84 bounds (`-180 <= lon <= 180`, `-90 <= lat <= 90`), and Finland envelope checks before any transformation or network call.
 - `httpx.AsyncClient` enforces explicit timeouts (`connect=5s`, `read=15s`, `write=5s`, `pool=5s`) and `follow_redirects=False` (preventing redirect-based SSRF or auth-header leakage to third-party hosts).
 - Upstream JSON responses are streamed and capped at 8 MiB before parsing to bound per-response memory use.
+- Streamable HTTP enforces a 4 MiB request-body cap and validates `Host` and non-empty `Origin` headers against configured allowlists. Missing `Origin` is allowed for native clients.
 
 ---
 

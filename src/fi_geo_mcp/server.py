@@ -10,6 +10,7 @@ from dataclasses import dataclass
 import httpx
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -130,6 +131,11 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         port=cfg.mcp_port,
         stateless_http=True,
         json_response=True,
+        max_request_body_size=4 * 1024 * 1024,
+        transport_security=TransportSecuritySettings(
+            allowed_hosts=cfg.mcp_allowed_hosts,
+            allowed_origins=cfg.mcp_allowed_origins,
+        ),
         lifespan=lifespan,
     )
     # FastMCP doesn't expose the low-level server's version in its constructor.
