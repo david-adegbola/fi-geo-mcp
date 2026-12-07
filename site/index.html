@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>fi-geo-mcp — Finland Open-Data Spatial MCP Server</title>
+  <meta name="description" content="Open-source Python MCP server for Finnish open spatial data: NLS Geocoding v2, Geographic Names OGC API Features, and EPSG:3067 / WGS84 CRS tools in Docker.">
+  <meta name="theme-color" content="#0b2545">
+  <link rel="canonical" href="https://fi-geo-mcp.github.io/">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="fi-geo-mcp">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="fi-geo-mcp — Finland Open-Data Spatial MCP Server">
+  <meta property="og:description" content="Structured, CC BY 4.0-compliant access to Finnish NLS spatial APIs and EPSG:3067 <-> WGS84 CRS utilities for AI agents via Model Context Protocol.">
+  <meta property="og:url" content="https://fi-geo-mcp.github.io/">
+  <meta property="og:image" content="https://fi-geo-mcp.github.io/assets/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="fi-geo-mcp technical documentation card showing Finnish spatial MCP tools and EPSG:3067 CRS support">
+
+  <!-- X / Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="fi-geo-mcp — Finland Open-Data Spatial MCP Server">
+  <meta name="twitter:description" content="Open-source Dockerized Python MCP server for Finnish NLS Geocoding, Geographic Names OGC API Features, and EPSG:3067 CRS math.">
+  <meta name="twitter:image" content="https://fi-geo-mcp.github.io/assets/og-image.png">
+
+  <link rel="stylesheet" href="./styles.css">
+
+  <!-- Structured Data (Schema.org JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "fi-geo-mcp",
+        "url": "https://fi-geo-mcp.github.io/",
+        "description": "Technical documentation for fi-geo-mcp, an open-source Model Context Protocol server for Finnish open spatial data.",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "fi-geo-mcp",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Linux, macOS, Windows (Docker)",
+        "softwareVersion": "0.1.0",
+        "programmingLanguage": "Python",
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://fi-geo-mcp.github.io/",
+        "codeRepository": "https://github.com/fi-geo-mcp/fi-geo-mcp",
+        "description": "Model Context Protocol (MCP) server providing Finnish CRS transformations (EPSG:3067 <-> EPSG:4326) and National Land Survey of Finland (NLS) Geocoding and Geographic Names OGC API access."
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="fi-geo-mcp home">
+        <span class="brand-mark" aria-hidden="true">FI</span>
+        <span>fi-geo-mcp</span>
+      </a>
+      <nav aria-label="Primary documentation navigation">
+        <ul class="nav-list">
+          <li><a href="#tools">Tools</a></li>
+          <li><a href="#crs">Finnish CRS</a></li>
+          <li><a href="#quickstart">Quickstart</a></li>
+          <li><a href="#roadmap">v2 Roadmap</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">Model Context Protocol &middot; Python 3.12 &middot; 100% Docker-Only</p>
+        <h1>Finland Open-Data Spatial MCP Server</h1>
+        <p class="lead">
+          Give AI agents structured, reliable access to National Land Survey of Finland (Maanmittauslaitos / NLS)
+          OGC APIs and deterministic <code>EPSG:3067</code> &harr; <code>EPSG:4326</code> coordinate transformations—with
+          strict bounds checks, secret redaction, and mandatory <code>CC BY 4.0</code> attribution built in.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#quickstart">Docker Quickstart</a>
+          <a class="btn btn-secondary" href="#tools">Explore v1 Tools</a>
+        </div>
+        <pre class="code-block" aria-label="Quickstart commands"><code>cp .env.example .env   # add your free NLS_API_KEY from OmaTili
+make build             # build Python 3.12-slim + pyproj container
+make check             # run ruff + offline &amp; respx mocked pytest suite
+make run               # start MCP server over stdio (or make run-http for :8000)</code></pre>
+      </div>
+    </section>
+
+    <section id="tools" class="section">
+      <div class="container">
+        <h2>v1 MCP Tools &amp; Resources</h2>
+        <p class="section-intro">
+          Every list tool enforces strict result caps (<code>&le; 25</code>) to protect LLM context windows and returns
+          both WGS84 and ETRS-TM35FIN coordinates.
+        </p>
+        <div class="card-grid">
+          <article class="card">
+            <span class="badge badge-offline">Offline &middot; No API Key</span>
+            <h3><code>transform_coordinates</code></h3>
+            <p>Transform single points or densified bounding boxes between <code>EPSG:4326</code> and <code>EPSG:3067</code> with Finland envelope checks and axis-swap warnings.</p>
+          </article>
+          <article class="card">
+            <span class="badge">NLS Geocoding v2</span>
+            <h3><code>geocode_place_fi</code></h3>
+            <p>Search Finnish place names, street addresses, cadastral IDs, and TM35 map sheets. Returns dual coordinates, municipality, source, confidence, and attribution.</p>
+          </article>
+          <article class="card">
+            <span class="badge">NLS Geocoding v2</span>
+            <h3><code>reverse_geocode_fi</code></h3>
+            <p>Look up the nearest Finnish address or named place from either <code>EPSG:4326</code> or <code>EPSG:3067</code> coordinates within Finland.</p>
+          </article>
+          <article class="card">
+            <span class="badge">OGC API Features v1</span>
+            <h3><code>query_geographic_names_fi</code></h3>
+            <p>Filter the ~800,000-entry NLS Geographic Names Register by spelling, bounding box, or <code>placeType</code>, with optional compact GeoJSON.</p>
+          </article>
+        </div>
+
+        <div class="resource-strip">
+          <h3>Read-Only MCP Resources</h3>
+          <ul>
+            <li><code>fi-geo://crs/reference</code> — Authoritative Finnish CRS codes, axis order (<code>always_xy=True</code>), and bounding envelopes.</li>
+            <li><code>fi-geo://sources</code> — Supported NLS endpoints, HTTP Basic Auth model, <code>CC BY 4.0</code> licenses, and planned v2 datasets.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="crs" class="section section-alt">
+      <div class="container">
+        <h2>Finnish CRS Quick Reference</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Axis Order</th>
+                <th>Units</th>
+                <th>Finland Envelope</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>EPSG:3067</code></td>
+                <td>ETRS89 / TM35FIN</td>
+                <td><code>(easting, northing)</code></td>
+                <td>Meters</td>
+                <td>E: 50,000&ndash;760,000 &middot; N: 6,580,000&ndash;7,800,000</td>
+              </tr>
+              <tr>
+                <td><code>EPSG:4326</code></td>
+                <td>WGS 84 (<code>OGC:CRS84</code>)</td>
+                <td><code>(lon, lat)</code></td>
+                <td>Degrees</td>
+                <td>Lon: 19.0&ndash;32.0&deg;E &middot; Lat: 59.0&ndash;70.5&deg;N</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="section">
+      <div class="container">
+        <h2>Connect an MCP Client</h2>
+        <p class="section-intro">
+          <code>fi-geo-mcp</code> runs over <code>stdio</code> by default (zero stdout log pollution; logs go strictly to <code>stderr</code>)
+          or <code>streamable-http</code> on port <code>8000</code>.
+        </p>
+        <pre class="code-block"><code>{
+  "mcpServers": {
+    "fi-geo-mcp": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "--env-file", "/path/to/fi-geo-mcp/.env", "fi-geo-mcp:dev"]
+    }
+  }
+}</code></pre>
+      </div>
+    </section>
+
+    <section id="roadmap" class="section section-alt">
+      <div class="container">
+        <h2>v2 Roadmap</h2>
+        <div class="card-grid two-col">
+          <article class="card">
+            <h3>Mets&auml;keskus (Finnish Forest Centre)</h3>
+            <p>Modular client extension for open forest stand polygons, tree-species volumes, canopy grids, and Forest Act &sect;10 habitats.</p>
+          </article>
+          <article class="card">
+            <h3>SYKE (Finnish Environment Institute)</h3>
+            <p>Environmental OGC APIs covering Natura 2000 sites, protected areas, catchment boundaries, and surface water quality stations.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Attribution:</strong> Contains data from the National Land Survey of Finland (Maanmittauslaitos),
+        licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>.
+      </p>
+      <p class="muted">fi-geo-mcp is open-source software released under the MIT License.</p>
+    </div>
+  </footer>
+</body>
+</html>

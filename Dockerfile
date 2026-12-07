@@ -44,9 +44,10 @@ data = tomllib.load(open('pyproject.toml', 'rb')); \
 deps = data['project']['dependencies']; \
 subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--no-cache-dir', *deps])"
 
+COPY README.md ./
 COPY src/ ./src/
 
-RUN pip install --no-cache-dir --no-deps --no-build-isolation .
+RUN pip install --no-cache-dir --no-deps .
 
 USER appuser
 

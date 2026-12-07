@@ -40,7 +40,7 @@ Check off each task `[x]` in the same atomic Conventional Commit once `make chec
 
 ## Phase 4: Integration Verification, Docs Landing Page & Release Polish
 *Prerequisite: Phase 3 green. Branch: `chore/phase-4-release-polish`*
-- [ ] **4.1** Implement `tests/test_integration_nls.py` (`@pytest.mark.integration`) and verify live NLS calls via `make test-integration` (when `NLS_API_KEY` is provided).
-- [ ] **4.2** Build the static technical documentation landing page in `site/` (`index.html`, `styles.css` with `:root` tokens, `robots.txt`, `sitemap.xml`, `site.webmanifest`, PNG `og-image.png` / favicons, and `WebSite` + `SoftwareApplication` JSON-LD) per `docs/DOCS_SITE_AND_SEO.md`.
-- [ ] **4.3** Add `README.md` with quickstart, Claude Desktop / Cursor Docker `stdio` config snippet, `streamable-http` usage, and `CC BY 4.0` attribution notice.
-- [ ] **4.4** Final audit: verify `docker build --target runtime .` builds cleanly, `make check` passes, `site/` SEO/OG/JSON-LD assets validate with zero placeholder domains, and CI workflow is green.
+- [x] **4.1** Implement `tests/test_integration_nls.py` (`@pytest.mark.integration`) and verify live NLS calls via `make test-integration` (when `NLS_API_KEY` is provided).
+- [x] **4.2** Build the static technical documentation landing page in `site/` (`index.html`, `styles.css` with `:root` tokens, `robots.txt`, `sitemap.xml`, `site.webmanifest`, PNG `og-image.png` / favicons, and `WebSite` + `SoftwareApplication` JSON-LD) per `docs/DOCS_SITE_AND_SEO.md`.
+- [x] **4.3** Add `README.md` with quickstart, Claude Desktop / Cursor Docker `stdio` config snippet, `streamable-http` usage, and `CC BY 4.0` attribution notice.
+- [x] **4.4** Final audit: verify `docker build --target runtime .` builds cleanly, `make check` passes, `site/` SEO/OG/JSON-LD assets validate with zero placeholder domains, and CI workflow is green.

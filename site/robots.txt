@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fi-geo-mcp.github.io/sitemap.xml
