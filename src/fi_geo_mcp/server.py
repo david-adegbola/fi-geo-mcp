@@ -131,8 +131,13 @@ SERVER_INSTRUCTIONS = (
     "Axis order is always (x=lon, y=lat) for EPSG:4326 and (x=easting, y=northing) for "
     "EPSG:3067 (ETRS-TM35FIN). Use transform_coordinates offline without an API key. "
     "For Finnish street addresses via NLS open geocoding, prefer "
-    "sources=['interpolated-road-addresses']. Always preserve CC BY 4.0 data attribution "
-    "for NLS (Maanmittauslaitos), Metsakeskus, and SYKE outputs."
+    "sources=['interpolated-road-addresses']. NLS tools (geocoding, place names, "
+    "property, terrain) need the caller's own NLS API key; get_vegetation_index_fi needs "
+    "the caller's own Copernicus client; all other tools need no key. Many tools take a "
+    "bbox in EPSG:3067 metres: use transform_coordinates to build one from WGS84. Every "
+    "result carries an attribution string from its data provider (NLS, Metsakeskus, "
+    "Luke, SYKE, Museovirasto, GTK, FMI, avoindata.suomi.fi, Copernicus): always "
+    "reproduce it when presenting the data."
 )
 
 _OFFLINE_READONLY_ANNOTATIONS = ToolAnnotations(
@@ -1035,13 +1040,20 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
             "1. Locate the site using geocode_place_fi (or reverse_geocode_fi if coordinates "
             "were supplied) and report both WGS84 (EPSG:4326) and ETRS-TM35FIN (EPSG:3067) "
             "coordinates.\n"
-            "2. Construct a small ETRS-TM35FIN bounding box around the site and check:\n"
+            "2. Construct a small ETRS-TM35FIN bounding box around the site (use "
+            "transform_coordinates if you only have WGS84) and check:\n"
+            "   - Protected areas, key habitats, heritage, groundwater, flood zones and "
+            "watercourses in one call via get_site_constraints_fi\n"
+            "   - Soil and peat via query_soil_fi\n"
+            "   - Forest: query_forest_stands_fi (Metsakeskus stands) and, where there are no "
+            "stands, get_forest_inventory_fi (Luke satellite estimates)\n"
+            "   - Terrain (elevation, slope, aspect) via get_terrain_fi and the property via "
+            "lookup_property_fi, if the user has an NLS API key\n"
             "   - Nearby official place names via query_geographic_names_fi\n"
-            "   - Forest stand characteristics via query_forest_stands_fi (Metsakeskus)\n"
-            "   - Overlapping or nearby Natura 2000 / protected sites via "
-            "query_protected_areas_fi (SYKE)\n"
-            "3. Present a structured summary and include mandatory CC BY 4.0 attribution for "
-            "each data provider used."
+            "3. If a step fails because a key is missing or a source is down, say so and "
+            "continue with the others.\n"
+            "4. Present a structured summary and reproduce the attribution string of each "
+            "data provider used."
         )
 
     @mcp.custom_route("/health", methods=["GET"])
