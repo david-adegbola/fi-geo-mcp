@@ -11,6 +11,8 @@ services:
     env_file:
       - path: .env
         required: false
+      - path: .env.local
+        required: false
     environment:
       MCP_TRANSPORT: ${MCP_TRANSPORT:-stdio}
       MCP_HOST: ${MCP_HOST:-0.0.0.0}
