@@ -72,6 +72,11 @@ from fi_geo_mcp.schemas.heritage import (
     QueryHeritageSitesInput,
     QueryHeritageSitesOutput,
 )
+from fi_geo_mcp.schemas.hydrology import (
+    HydrologyTheme,
+    QueryGroundwaterFloodInput,
+    QueryGroundwaterFloodOutput,
+)
 from fi_geo_mcp.schemas.soil import QuerySoilInput, QuerySoilOutput, SoilScale
 from fi_geo_mcp.schemas.weather import GetGroundConditionsInput, GetGroundConditionsOutput
 from fi_geo_mcp.tools.crs import handle_transform_coordinates
@@ -85,6 +90,7 @@ from fi_geo_mcp.tools.forestry import (
 from fi_geo_mcp.tools.geocoding import handle_geocode_place_fi, handle_reverse_geocode_fi
 from fi_geo_mcp.tools.geographic_names import handle_query_geographic_names_fi
 from fi_geo_mcp.tools.heritage import handle_query_heritage_sites_fi
+from fi_geo_mcp.tools.hydrology import handle_query_groundwater_flood_fi
 from fi_geo_mcp.tools.soil import handle_query_soil_fi
 from fi_geo_mcp.tools.weather import handle_get_ground_conditions_fi
 
@@ -536,6 +542,33 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         result = await handle_query_soil_fi(
             {"bbox": bbox, "scale": scale, "limit": limit},
             client=app_ctx.gtk_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Query Finnish Groundwater Areas & Flood Hazard (SYKE)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(QueryGroundwaterFloodInput)
+    async def query_groundwater_flood_fi(
+        bbox: BBoxInput,
+        ctx: Context,
+        include: list[HydrologyTheme] | None = None,
+        limit: int = 10,
+    ) -> QueryGroundwaterFloodOutput:
+        """Query SYKE groundwater areas and flood hazard maps within a Finland bounding box.
+        Groundwater: classified groundwater areas and recharge zones with class (1 =
+        important for water supply), status and risk, which restrict forestry chemicals,
+        drainage and earthworks. Flood: whether river and sea flood hazard mapping covers the
+        bbox, which 1/20, 1/100 and 1/1000-year flood zones intersect it (with depth
+        classes), and significant flood risk areas. Unmapped is not the same as no flood
+        risk. A failed layer is reported in warnings. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_query_groundwater_flood_fi(
+            {"bbox": bbox, "include": include, "limit": limit},
+            client=app_ctx.syke_client,
         )
         return _unwrap_or_raise(result)
 

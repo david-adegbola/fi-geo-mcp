@@ -434,6 +434,14 @@ Searches dataset metadata in the avoindata.suomi.fi CKAN catalogue (`/data/api/3
 
 Takes a Finland `bbox`, `scale` (`200k` = 1:200 000 nationwide, default; `20k` = 1:20 000 detailed, not nationwide) and `limit` (1-25, default 10). Queries the GTK superficial deposits ArcGIS WFS (`gtkdata.gtk.fi/arcgis/services/Rajapinnat/GTK_Maapera_WFS/MapServer/WFSServer`, layers `maapera_200k_maalajit` / `maapera_20k_maalajit`, `outputFormat=GEOJSON`). The server only filters in EPSG:4326, so the bbox is sent as `lat,lon,lat,lon,urn:ogc:def:crs:EPSG::4326` and geometries come back as WGS84 lon/lat. Each polygon: `polygon_id`, `surface_soil` / `base_soil` (pinta-/pohjamaalaji, trailing ` RT` removed), `surface_soil_class` / `base_soil_class` from the GTK code prefix (1951 bedrock, 1952 till, 1953 coarse-grained, 1954 fine-grained, 1955 organic, 195603 water, else other), `is_peat` (organic), `landform` (20k only), `polygon_area_ha` (whole polygon, may extend beyond the bbox), dual-CRS centroid. Output adds `scale`, `count`, `truncated`, `peat_present`, `class_counts`, and CC BY 4.0 attribution. No API key.
 
+### Tool 15: `query_groundwater_flood_fi`
+
+Takes a Finland `bbox`, `include` (`groundwater`, `flood`; default both) and `limit` (1-25, default 10, groundwater areas). Queries SYKE GeoServer WFS in EPSG:3067, all layers concurrently:
+- Groundwater: `inspire_ge:GE.Groundwaterbody` → `groundwater_areas` (`area_code`, `name`, `subtype` Pohjavesialue/Muodostumisalue, `area_class` and description, `municipality`, `quantitative_status`, `chemical_status`, `at_risk`, `recharge_m3_per_day`, `area_km2`, dual-CRS centroid) and `groundwater_truncated`.
+- Flood: `inspire_nz:NZ.Tulvavaarakartoitetut_alueet_{Vesistotulva,Meritulva}` → `flood_mapped` (`river`/`sea` → map name; absent = not mapped, which is not "no risk"); `inspire_nz:NZ.Tulvavaaravyohykkeet_{Vesistotulva,Meritulva}_1_{20,100,1000}a` → `flood_zones` (`flood_type`, `return_period_years`, `intersects`, `depth_classes`, `protected_by_structures`). Per zone layer two attribute-only queries with `CQL_FILTER` on `syvsuojluokka_id` (0 dry land, 1-11 water depths, 12 behind permanent defences, 99 permanent water): depths `BETWEEN 1 AND 11` sorted `syvsuojluokka_id D` (up to 25 polygons, so the deepest class is always included; listed deepest first), and `= 12` with `count=1` for the protection flag; `inspire_nz:NZ.Merkittavat_tulvariskialueet` → `flood_risk_areas` (`name`, `significance`, `flood_types`). Flood layers request only attribute columns (`propertyName`), never geometry.
+
+A failed layer is listed in `warnings` (`<layer>: <code> - <message>`) and the other results are still returned; only if every layer fails does the tool return that error. CC BY 4.0 attribution. No API key.
+
 ---
 
 ## 3. MCP Resources (Read-Only)
