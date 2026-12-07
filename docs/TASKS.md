@@ -44,3 +44,10 @@ Check off each task `[x]` in the same atomic Conventional Commit once `make chec
 - [x] **4.2** Build the static technical documentation landing page in `site/` (`index.html`, `styles.css` with `:root` tokens, `robots.txt`, `sitemap.xml`, `site.webmanifest`, PNG `og-image.png` / favicons, and `WebSite` + `SoftwareApplication` JSON-LD) per `docs/DOCS_SITE_AND_SEO.md`.
 - [x] **4.3** Add `README.md` with quickstart, Claude Desktop / Cursor Docker `stdio` config snippet, `streamable-http` usage, and `CC BY 4.0` attribution notice.
 - [x] **4.4** Final audit: verify `docker build --target runtime .` builds cleanly, `make check` passes, `site/` SEO/OG/JSON-LD assets validate with zero placeholder domains, and CI workflow is green.
+
+---
+
+## Phase 5: Protocol Currency & Client Compatibility
+
+- [ ] **5.1** Upgrade the MCP SDK to `mcp>=2.x` for MCP `2026-07-28` (stateless core: no `initialize` handshake or `Mcp-Session-Id`). Update the stack lock in `AGENTS.md` and `pyproject.toml`, migrate `FastMCP`/auth imports in `server.py` and `auth.py`, keep `stdio` working, re-verify protected-resource metadata, `WWW-Authenticate`, and RFC 8707 resource validation in `tests/test_auth.py` and `tests/test_transports.py`, and confirm older-protocol clients still connect. Verify `make check` green.
+- [ ] **5.2** Add resource fallback tools for clients without MCP resource support: read-only, offline tools returning the same JSON as `fi-geo://crs/reference` and `fi-geo://sources` (reuse `render_crs_reference_json` / `render_sources_json`). Specify them in `docs/API_SPEC.md` first, add tests confirming parity with the resources and CC BY 4.0 attribution, and update the expected tool count in `tests/test_auth.py`. Verify `make check` green.

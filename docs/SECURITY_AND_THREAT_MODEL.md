@@ -38,7 +38,10 @@
 
 ---
 
-## 4. Public `streamable-http` Deployment Guidance (MCP `2026-07-28` Alignment)
+## 4. Public `streamable-http` Deployment Guidance
+
+The pinned SDK (`mcp>=1.30.0,<2.0.0`) negotiates MCP protocol versions up to `2025-11-25`. MCP `2026-07-28` support requires the SDK 2.x upgrade tracked in `docs/TASKS.md` (5.1).
+
 - `fi-geo-mcp` runs with `stateless_http=True` and `json_response=True` so any container replica can serve requests behind a standard HTTPS load balancer with zero sticky session state.
 - Production Streamable HTTP requires `MCP_AUTH_REQUIRED=true`; its Auth0 verifier accepts only RS256 tokens with the configured issuer and API audience, using the Auth0 JWKS endpoint with bounded caching and response size.
 - Set `AUTH0_ISSUER_URL`, `AUTH0_AUDIENCE`, and `MCP_RESOURCE_URL` in the deployment environment. The Auth0 API identifier, `AUTH0_AUDIENCE`, and `MCP_RESOURCE_URL` must be the same URL (including `/mcp`), and the Auth0 tenant must map the RFC 8707 `resource` parameter to the audience (Resource Parameter Compatibility Profile, or that API as the tenant Default Audience). Do not copy the Auth0 web application's client secret into the MCP server; JWT verification uses public signing keys.
