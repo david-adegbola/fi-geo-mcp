@@ -34,7 +34,10 @@ Because `fi-geo-mcp` proxies authoritative Finnish public-sector open data, lice
 - `get_vegetation_index_fi` uses Sentinel-2 L2A under the Copernicus free, full and open data policy; every response carries "Contains modified Copernicus Sentinel data, processed by the Copernicus Data Space Ecosystem."
 - Each caller uses **their own** CDSE OAuth client (`X-Copernicus-Client-Id` / `X-Copernicus-Client-Secret`) and quota. Over streamable HTTP the server never falls back to a shared credential; the env variables `COPERNICUS_CLIENT_ID` / `COPERNICUS_CLIENT_SECRET` are read in stdio mode only.
 
-### 1.8 `fi-geo-mcp` Software License
+### 1.8 Natural Resources Institute Finland (Luke)
+- `get_forest_inventory_fi` uses the Multi-source National Forest Inventory (MS-NFI) raster maps of 2023 under **CC BY 4.0**. Every response carries "©Natural Resources Institute Finland, 2023. The Multi-source National Forest Inventory Raster Maps of 2023 (MS-NFI), CC BY 4.0." Values are satellite-based estimates with large per-pixel errors, and every response says so.
+
+### 1.9 `fi-geo-mcp` Software License
 - The `fi-geo-mcp` codebase itself is licensed under the **MIT License** (see `pyproject.toml`).
 
 ---

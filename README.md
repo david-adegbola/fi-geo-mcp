@@ -21,6 +21,7 @@ Supports **both** standard MCP transports (`stdio` and stateless `streamable-htt
 - **`query_forest_stands_fi`** *(Metsäkeskus WFS, no API key)* — Forest stands by bounding box: area, tree species, fertility/development class, age, height, timber volume, dual-CRS centroid.
 - **`query_harvest_notices_fi`** *(Metsäkeskus WFS, no API key)* — Forest-use declarations (harvest notices) with cutting method, dates and area.
 - **`query_key_habitats_fi`** *(Metsäkeskus WFS, no API key)* — Forest Act key habitats and other valuable habitats with cutting restrictions.
+- **`get_forest_inventory_fi`** *(Luke MS-NFI 2023, no API key)* — Satellite-based forest estimates at any point (16 m pixels, small window): land and site class, age, height, diameter, basal area, canopy cover, volume by species. Covers forests without stand data.
 
 **Context**
 - **`query_protected_areas_fi`** *(SYKE WFS, no API key)* — Natura 2000 and nature conservation areas.
@@ -39,7 +40,7 @@ Supports **both** standard MCP transports (`stdio` and stateless `streamable-htt
 - **`export_fi`** *(offline)* — GeoJSON or CSV (with WKT) export of features.
 - **`get_crs_reference_fi`**, **`get_data_sources_fi`** *(offline)* — The two resources below as tools, for clients without resource support.
 
-Not yet available: `lookup_property_fi` and `get_terrain_fi` (need NLS collection IDs) and `get_forest_inventory_fi` (Luke MVMI; see `docs/ARCHITECTURE.md` §8). See `docs/TASKS.md`.
+Not yet available: `lookup_property_fi` and `get_terrain_fi` (need NLS collection IDs; both will need your own NLS API key). See `docs/TASKS.md`.
 
 ### MCP Resources & Prompts
 - **`fi-geo://crs/reference`** — Offline Finnish CRS reference (`EPSG:3067`, `EPSG:4326`, bounds, axis order).

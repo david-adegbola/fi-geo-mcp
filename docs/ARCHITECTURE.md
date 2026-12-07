@@ -177,12 +177,20 @@ All spatial providers share the same clean extension pattern inside v1:
 
 ## 8. Decision Record: Luke MVMI Forest Inventory Access (TASKS 6.10)
 
-**Status: blocked (2026-12-08).** No value-returning Luke service tested gives true MVMI values without a new raster dependency.
+**Status: decided (2026-12-08).** `get_forest_inventory_fi` reads the original 16-bit MS-NFI 2023 GeoTIFFs with HTTP Range requests and decodes tiles in pure Python. No raster dependency is added.
 
 | Path | Result |
 | --- | --- |
 | WMS `GetFeatureInfo` (`kartta.luke.fi/geoserver/MVMI/ows`) | Rejected: every MVMI layer returns `LayerNotQueryable`. |
-| WCS 2.0.1 `GetCoverage`, `format=text/plain` (e.g. `MVMI__tilavuus_1923`) | Rejected: works and needs no new dependency, but the coverage is an 8-bit display pyramid (`swe:interval 0 255`, nil 255), not the 16-bit source. Values are rescaled per layer: at the same pixels spruce volume (`kuusi`) reads 253 while total volume (`tilavuus`) reads 165-231, and species volumes sum to 58-108 more than the total. The README's reserved codes 32766/32767 never appear. Returning these as m³/ha, dm or years would be wrong. |
-| Original 16-bit GeoTIFFs (opendata.luke.fi, Paituli; CC BY 4.0, 16 m pixels, 32766 = not computed, 32767 = outside forestry land) | Viable but needs a GeoTIFF reader (e.g. `rasterio`, or `tifffile` for windowed COG reads) added to the `AGENTS.md` stack lock, plus checking whether the files allow HTTP range reads (COG) or must be pre-downloaded per map sheet. |
+| WCS 2.0.1 `GetCoverage`, `format=text/plain` (e.g. `MVMI__tilavuus_1923`) | Rejected: the coverage is an 8-bit display pyramid (`swe:interval 0 255`, nil 255), not the 16-bit source. Values are rescaled per layer (species volumes sum to 58-108 more than the total), so they cannot be returned as m³/ha, dm or years. |
+| `rasterio` / `tifffile` on the GeoTIFFs | Not needed: adds a heavy native dependency for one fixed file layout. |
+| **Chosen:** Range reads of `https://www.nic.funet.fi/index/geodata/luke/vmi/2023/{theme}_vmi1x_1923.tif` (listed in Luke's INSPIRE Atom feed `kartta.luke.fi/inspireatom/MVMI-2023.xml`) | Each file is one nationwide ~1.9 GB little-endian tiled TIFF: 42240 x 73472 px, 16 m, EPSG:3067, origin (57632, 7778304), uint16, LZW without predictor, 512 x 512 tiles. The server answers `Range` with 206. |
 
-**Decision needed from the maintainer:** approve adding a raster dependency and a hosting approach for the GeoTIFFs (range reads vs. a pre-downloaded cache). Until then `get_forest_inventory_fi` is not implemented; the Metsäkeskus stand data (`query_forest_stands_fi`) remains the source for stand height, age and volume.
+How it works (`clients/luke.py`):
+- The first 128 KiB of each theme file (IFD, GeoTIFF tags and the tile offset and byte-count tables) is fetched once and cached in memory; the layout is checked (16-bit, one band, LZW, predictor 1, square pixels, tiepoint at the origin) and anything else fails with `UPSTREAM_PARSE_ERROR`.
+- For a point, the pixel window (1-9 px) is mapped to tiles; each touched tile is fetched with one Range request (≤ 2 MiB) and LZW-decoded in a worker thread only up to the last needed pixel.
+- 14 themes are read per call (land class, FRA class, site main class, site fertility, age, height, diameter, basal area, canopy cover, total and four species volumes): about 15-30 small requests, ~2 s cold and < 1 s once headers are cached.
+- Codes 32766 (forestry land without satellite cover) and 32767 (outside forestry land, or outside Finland) are excluded from averages and drive the `status` field.
+- Verified live: at three forest points total volume equals the sum of the species volumes within rounding, which the WCS pyramid failed.
+
+If Luke moves the files, update `LUKE_MVMI_BASE_URL`; a newer inventory year needs a new file suffix and reference year.
