@@ -165,14 +165,30 @@ def _extract_point_lon_lat(feature: dict[str, Any]) -> tuple[float, float]:
     return float(coords[0]), float(coords[1])
 
 
+def _extract_pelias_name(raw_name: Any, fallback: str) -> str:
+    """Normalize Pelias properties.name (string or NLS list of spelling dicts)."""
+    if isinstance(raw_name, str) and raw_name.strip():
+        return raw_name.strip()
+    if isinstance(raw_name, list):
+        for entry in raw_name:
+            if isinstance(entry, dict) and entry.get("spelling"):
+                return str(entry["spelling"])
+    if isinstance(raw_name, dict) and raw_name.get("spelling"):
+        return str(raw_name["spelling"])
+    return fallback
+
+
 def _parse_pelias_common(feature: dict[str, Any]) -> dict[str, Any]:
     lon, lat = _extract_point_lon_lat(feature)
     props = feature.get("properties")
     if not isinstance(props, dict):
         props = {}
 
-    label = str(props.get("label") or props.get("name") or "Unknown")
-    name = str(props.get("name") or label)
+    raw_label = props.get("label")
+    label = str(raw_label) if isinstance(raw_label, str) and raw_label.strip() else ""
+    name = _extract_pelias_name(props.get("name"), fallback=label or "Unknown")
+    if not label:
+        label = name
     municipality = props.get("localadmin") or props.get("municipality") or props.get("locality")
     region = props.get("region") or props.get("macroregion")
     source = str(props.get("source") or "nls")

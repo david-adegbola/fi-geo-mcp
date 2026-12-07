@@ -27,20 +27,25 @@ def _require_live_settings() -> Settings:
     return settings
 
 
-async def test_live_geocode_joensuu() -> None:
+async def test_live_geocode_helsinki_address() -> None:
     settings = _require_live_settings()
     async with build_async_http_client(timeout_seconds=settings.nls_timeout_seconds) as http_client:
         client = NLSClient(settings=settings, http_client=http_client)
         result = await handle_geocode_place_fi(
-            {"query": "Joensuu", "limit": 3},
+            {
+                "query": "Kirkkokatu 1 Helsinki",
+                "sources": ["interpolated-road-addresses"],
+                "limit": 3,
+            },
             client=client,
             secret_value=settings.get_nls_api_key_value(),
         )
     assert isinstance(result, GeocodePlaceOutput)
     assert result.count >= 1
     first = result.results[0]
-    assert 29.0 <= first.coordinates.wgs84.lon <= 30.5
-    assert 62.0 <= first.coordinates.wgs84.lat <= 63.2
+    assert not first.name.startswith("[")
+    assert 24.8 <= first.coordinates.wgs84.lon <= 25.1
+    assert 60.1 <= first.coordinates.wgs84.lat <= 60.3
 
 
 async def test_live_reverse_geocode_helsinki_tm35fin() -> None:

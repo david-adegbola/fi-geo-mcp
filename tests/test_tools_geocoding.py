@@ -174,3 +174,30 @@ async def test_reverse_geocode_out_of_finland_rejected_without_http(
     )
     assert isinstance(result, ToolErrorResponse)
     assert result.error == "OUT_OF_FINLAND_BOUNDS"
+
+
+async def test_geocode_place_parses_nls_list_of_name_dicts(
+    nls_client: NLSClient, respx_mock: respx.MockRouter
+) -> None:
+    nls_real_shape = {
+        "type": "Feature",
+        "geometry": {"type": "Point", "coordinates": [29.7636, 62.601]},
+        "properties": {
+            "label": "Joensuu",
+            "name": [
+                {"placeNameId": 40008539, "spelling": "Joensuu", "language": "fin"},
+            ],
+            "source": "geographic-names",
+        },
+    }
+    respx_mock.get(url__startswith=SEARCH_URL).mock(
+        return_value=httpx.Response(
+            200, json={"type": "FeatureCollection", "features": [nls_real_shape]}
+        )
+    )
+    result = await handle_geocode_place_fi(
+        {"query": "Joensuu"}, client=nls_client, secret_value=TEST_API_KEY
+    )
+    assert isinstance(result, GeocodePlaceOutput)
+    assert result.results[0].name == "Joensuu"
+    assert result.results[0].label == "Joensuu"
