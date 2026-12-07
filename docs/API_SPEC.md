@@ -83,7 +83,7 @@ class ToolErrorResponse(BaseModel):
 | Unexpected/malformed JSON from upstream | `UPSTREAM_PARSE_ERROR` | Report upstream schema mismatch. |
 | Upstream JSON response exceeds 8 MiB | `UPSTREAM_RESPONSE_TOO_LARGE` | Narrow the bounding box or reduce the result limit. |
 
-## 1.4 Streamable HTTP Authentication
+### 1.4 Streamable HTTP Authentication
 
 When `MCP_AUTH_REQUIRED=true`, Streamable HTTP requires an Auth0 RS256 access token:
 - The token issuer must match `AUTH0_ISSUER_URL`, and its audience must include `AUTH0_AUDIENCE`.
@@ -91,6 +91,20 @@ When `MCP_AUTH_REQUIRED=true`, Streamable HTTP requires an Auth0 RS256 access to
 - Requests without a valid bearer token receive HTTP `401`; local `stdio` mode does not use HTTP bearer authentication.
 - Auth0 authentication is separate from the optional per-request `X-NLS-API-Key`, which remains the caller's NLS credential.
 - For VS Code Copilot, use a pre-registered Auth0 Native application and provide its public client ID via Copilot's `oauthClientId` field. Register the documented VS Code redirect URI in Auth0. Browser-hosted clients (for example vscode.dev) are not supported: `/mcp` serves no CORS headers.
+
+### 1.5 Tool Naming
+
+Tool names are `snake_case`, start with a verb, and end with `_fi` so they stay unambiguous when several geospatial MCP servers are loaded together:
+
+| Prefix | Use for | Examples |
+| :--- | :--- | :--- |
+| `query_…_fi` | Capped lists of features within a bbox or filter | `query_forest_stands_fi`, `query_harvest_notices_fi` |
+| `get_…_fi` | A summary or statistics for a point or small area | `get_terrain_fi`, `get_site_constraints_fi` |
+| Action verb | Lookups, conversions, and computations | `geocode_place_fi`, `reverse_geocode_fi`, `lookup_property_fi`, `run_geo_operation_fi` |
+
+- `transform_coordinates` predates this rule and keeps its name; do not add `_fi` to it.
+- Renaming a published tool is a breaking change for every client. Do it only as a deliberate, announced breaking release, never as part of another task.
+- Thematic groups (Locate, Forest, Context, Analyse, Output) organise documentation only; they never appear in tool names.
 
 ---
 
