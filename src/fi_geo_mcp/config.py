@@ -25,6 +25,27 @@ class Settings(BaseSettings):
         default=None,
         description="Personal NLS Open Data API key (OmaTili). Optional for offline CRS tools.",
     )
+    copernicus_client_id: str | None = Field(
+        default=None,
+        description=(
+            "Copernicus Data Space OAuth client ID for stdio use only. Over HTTP each caller "
+            "sends X-Copernicus-Client-Id / X-Copernicus-Client-Secret; this is never shared."
+        ),
+    )
+    copernicus_client_secret: SecretStr | None = Field(
+        default=None, description="Copernicus Data Space OAuth client secret (stdio only)."
+    )
+    copernicus_token_url: str = Field(
+        default=(
+            "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/"
+            "openid-connect/token"
+        ),
+        description="Copernicus Data Space OAuth token endpoint.",
+    )
+    copernicus_statistics_url: str = Field(
+        default="https://sh.dataspace.copernicus.eu/api/v1/statistics",
+        description="Copernicus Data Space Sentinel Hub Statistical API endpoint.",
+    )
     nls_allow_env_key_fallback: bool = Field(
         default=False,
         description=(

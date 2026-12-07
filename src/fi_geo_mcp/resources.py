@@ -208,6 +208,23 @@ def get_sources_data() -> dict[str, Any]:
                 "tools": ["query_soil_fi"],
             },
             {
+                "id": "copernicus_statistical_api",
+                "name": "Copernicus Data Space Sentinel Hub Statistical API (Sentinel-2 L2A)",
+                "provider": "European Union Copernicus Data Space Ecosystem",
+                "base_url": "https://sh.dataspace.copernicus.eu/api/v1/statistics",
+                "requires_api_key": True,
+                "license": "Copernicus Sentinel data terms (free, full and open; attribution)",
+                "license_url": (
+                    "https://sentinels.copernicus.eu/documents/247904/690755/"
+                    "Sentinel_Data_Legal_Notice"
+                ),
+                "attribution": (
+                    "Contains modified Copernicus Sentinel data, processed by the Copernicus "
+                    "Data Space Ecosystem."
+                ),
+                "tools": ["get_vegetation_index_fi"],
+            },
+            {
                 "id": "syke_protected_sites_wfs",
                 "name": "SYKE INSPIRE Protected Sites / Natura 2000 WFS",
                 "provider": "Finnish Environment Institute (SYKE)",

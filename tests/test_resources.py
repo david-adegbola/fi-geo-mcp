@@ -84,4 +84,6 @@ async def test_resource_fallback_tools_return_resource_content() -> None:
         assert structured == json.loads(render())
 
     _, sources = await server.call_tool("get_data_sources_fi", {})
-    assert all("CC BY 4.0" in s["attribution"] for s in sources["sources"])
+    assert all(s["attribution"] for s in sources["sources"])
+    cc_by = [s for s in sources["sources"] if s["license"].startswith("CC BY 4.0")]
+    assert cc_by and all("CC BY 4.0" in s["attribution"] for s in cc_by)

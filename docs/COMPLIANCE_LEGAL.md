@@ -30,7 +30,11 @@ Because `fi-geo-mcp` proxies authoritative Finnish public-sector open data, lice
 ### 1.6 Geological Survey of Finland (GTK)
 - Superficial deposits (Maaperä) map data under GTK's open licence, compatible with **CC BY 4.0** (https://www.gtk.fi/en/open-licence/); attribution included in every `query_soil_fi` response.
 
-### 1.7 `fi-geo-mcp` Software License
+### 1.7 Copernicus Sentinel Data (Copernicus Data Space Ecosystem)
+- `get_vegetation_index_fi` uses Sentinel-2 L2A under the Copernicus free, full and open data policy; every response carries "Contains modified Copernicus Sentinel data, processed by the Copernicus Data Space Ecosystem."
+- Each caller uses **their own** CDSE OAuth client (`X-Copernicus-Client-Id` / `X-Copernicus-Client-Secret`) and quota. Over streamable HTTP the server never falls back to a shared credential; the env variables `COPERNICUS_CLIENT_ID` / `COPERNICUS_CLIENT_SECRET` are read in stdio mode only.
+
+### 1.8 `fi-geo-mcp` Software License
 - The `fi-geo-mcp` codebase itself is licensed under the **MIT License** (see `pyproject.toml`).
 
 ---

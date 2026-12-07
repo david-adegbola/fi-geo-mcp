@@ -25,6 +25,7 @@ from fi_geo_mcp.schemas.heritage import QueryHeritageSitesInput
 from fi_geo_mcp.schemas.hydrology import QueryGroundwaterFloodInput
 from fi_geo_mcp.schemas.output import ExportInput, RenderMapInput
 from fi_geo_mcp.schemas.soil import QuerySoilInput
+from fi_geo_mcp.schemas.vegetation import GetVegetationIndexInput
 from fi_geo_mcp.schemas.weather import GetGroundConditionsInput
 from fi_geo_mcp.server import create_server
 
@@ -47,6 +48,7 @@ TOOL_INPUT_MODELS: dict[str, type[BaseModel]] = {
     "run_geo_operation_fi": RunGeoOperationInput,
     "render_map_fi": RenderMapInput,
     "export_fi": ExportInput,
+    "get_vegetation_index_fi": GetVegetationIndexInput,
     "get_data_sources_fi": NoInput,
 }
 

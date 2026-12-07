@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime
 import inspect
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
@@ -23,6 +24,7 @@ from fi_geo_mcp import __version__
 from fi_geo_mcp.auth import Auth0TokenVerifier
 from fi_geo_mcp.clients.avoindata import AvoindataClient
 from fi_geo_mcp.clients.base import build_async_http_client
+from fi_geo_mcp.clients.copernicus import CopernicusClient
 from fi_geo_mcp.clients.fmi import FmiClient
 from fi_geo_mcp.clients.gtk import GtkClient
 from fi_geo_mcp.clients.metsakeskus import MetsakeskusClient
@@ -93,6 +95,7 @@ from fi_geo_mcp.schemas.output import (
     RenderMapOutput,
 )
 from fi_geo_mcp.schemas.soil import QuerySoilInput, QuerySoilOutput, SoilScale
+from fi_geo_mcp.schemas.vegetation import GetVegetationIndexInput, GetVegetationIndexOutput
 from fi_geo_mcp.schemas.weather import GetGroundConditionsInput, GetGroundConditionsOutput
 from fi_geo_mcp.tools.constraints import handle_get_site_constraints_fi
 from fi_geo_mcp.tools.crs import handle_transform_coordinates
@@ -110,6 +113,7 @@ from fi_geo_mcp.tools.heritage import handle_query_heritage_sites_fi
 from fi_geo_mcp.tools.hydrology import handle_query_groundwater_flood_fi
 from fi_geo_mcp.tools.output import handle_export_fi, handle_render_map_fi
 from fi_geo_mcp.tools.soil import handle_query_soil_fi
+from fi_geo_mcp.tools.vegetation import handle_get_vegetation_index_fi
 from fi_geo_mcp.tools.weather import handle_get_ground_conditions_fi
 
 SERVER_INSTRUCTIONS = (
@@ -184,6 +188,24 @@ def _resolve_nls_credentials(ctx: Context, app_ctx: AppContext) -> tuple[str | N
     return None, True
 
 
+def _resolve_copernicus_credentials(
+    ctx: Context, app_ctx: AppContext
+) -> tuple[str | None, str | None]:
+    """Caller's Copernicus OAuth client: request headers over HTTP, env only in stdio.
+
+    Over streamable-http there is deliberately no fallback to a server credential.
+    """
+    http_request = ctx.request_context.request
+    if http_request is not None and hasattr(http_request, "headers"):
+        client_id = (http_request.headers.get("x-copernicus-client-id") or "").strip()
+        secret = (http_request.headers.get("x-copernicus-client-secret") or "").strip()
+        return (client_id or None), (secret or None)
+    cfg = app_ctx.settings
+    secret_value = cfg.copernicus_client_secret
+    secret = secret_value.get_secret_value().strip() if secret_value is not None else ""
+    return (cfg.copernicus_client_id or "").strip() or None, secret or None
+
+
 @dataclass
 class AppContext:
     """Lifespan-scoped shared resources injected into MCP tool handlers."""
@@ -197,6 +219,7 @@ class AppContext:
     fmi_client: FmiClient
     avoindata_client: AvoindataClient
     gtk_client: GtkClient
+    copernicus_client: CopernicusClient
 
 
 def create_server(settings: Settings | None = None) -> FastMCP:
@@ -248,6 +271,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
                     fmi_client=FmiClient(settings=cfg, http_client=http_client),
                     avoindata_client=AvoindataClient(settings=cfg, http_client=http_client),
                     gtk_client=GtkClient(settings=cfg, http_client=http_client),
+                    copernicus_client=CopernicusClient(settings=cfg, http_client=http_client),
                 )
         finally:
             if auth0_verifier is not None:
@@ -708,6 +732,45 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         result = await handle_query_groundwater_flood_fi(
             {"bbox": bbox, "include": include, "limit": limit},
             client=app_ctx.syke_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Get Sentinel-2 Vegetation Index (NDVI) for a Finnish Area",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(GetVegetationIndexInput)
+    async def get_vegetation_index_fi(
+        area: GeoJSONGeometry,
+        start_date: datetime.date,
+        end_date: datetime.date,
+        ctx: Context,
+        crs: SupportedCRS = "EPSG:4326",
+        interval_days: int = 10,
+        max_cloud_coverage: int = 40,
+    ) -> GetVegetationIndexOutput:
+        """Sentinel-2 NDVI time series (mean, min, max, std dev per interval) for a polygon
+        in Finland of up to 25 km2 over up to 366 days, from the Copernicus Data Space
+        Statistical API, with clouds, shadows and snow masked. Use for vegetation vigour,
+        clear-cut or damage detection, and regrowth. Requires your own Copernicus Data
+        Space OAuth client in the X-Copernicus-Client-Id and X-Copernicus-Client-Secret
+        headers; it is used only for this call. Each call uses your Copernicus quota.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        client_id, client_secret = _resolve_copernicus_credentials(ctx, app_ctx)
+        result = await handle_get_vegetation_index_fi(
+            {
+                "area": area,
+                "crs": crs,
+                "start_date": start_date,
+                "end_date": end_date,
+                "interval_days": interval_days,
+                "max_cloud_coverage": max_cloud_coverage,
+            },
+            client=app_ctx.copernicus_client,
+            client_id=client_id,
+            client_secret=client_secret,
         )
         return _unwrap_or_raise(result)
 

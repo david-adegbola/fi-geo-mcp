@@ -460,6 +460,10 @@ Inputs: `features` (as Tool 18), `crs`, `format` (`geojson` default or `csv`), `
 
 Deviations from TASKS 6.14: the map is SVG (no raster or tile dependency), not PNG; export is GeoJSON or CSV, not GeoPackage, because a binary file over MCP would need base64 resources; interactive maps wait for MCP Apps (task 5.1).
 
+### Tool 20: `get_vegetation_index_fi`
+
+Inputs: `area` (GeoJSON `Polygon`/`MultiPolygon` in Finland, ≤ 25 km², ≤ 1000 vertices, valid), `crs` (default `EPSG:4326`), `start_date`, `end_date` (≤ 366 days inclusive; end clipped to today), `interval_days` (5-31, default 10), `max_cloud_coverage` (0-100 %, default 40, scene-level filter). Credentials: the caller's Copernicus Data Space OAuth client in `X-Copernicus-Client-Id` and `X-Copernicus-Client-Secret` (stdio: `COPERNICUS_CLIENT_ID` / `COPERNICUS_CLIENT_SECRET` env); missing → `MISSING_API_KEY` before any request; rejected → `UPSTREAM_AUTH_ERROR`. Flow: client-credentials token from `identity.dataspace.copernicus.eu` (per call, not cached), then `POST sh.dataspace.copernicus.eu/api/v1/statistics` with the area in EPSG:3067, `sentinel-2-l2a`, 10 m resolution, `aggregationInterval P<n>D`, and an evalscript computing NDVI = (B08-B04)/(B08+B04) with SCL 3 and 8-11 (shadow, cloud, cirrus, snow) masked. Output: `area_km2`, `start_date`, `end_date`, `intervals` (`start`, `end`, `mean`, `min`, `max`, `std_dev`, `valid_fraction`; only intervals with a cloud-free pixel), `skipped_intervals`, `notes`, Copernicus attribution. Quota: each call costs Sentinel Hub processing units from the caller's own account. Tested with mocks only (no live call in CI or during development).
+
 ---
 
 ## 3. MCP Resources (Read-Only)
