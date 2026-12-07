@@ -23,22 +23,21 @@ def test_crs_reference_resource_valid_json_offline() -> None:
     assert "always_xy=True" in data["axis_order_convention"]
 
 
-def test_sources_resource_includes_nls_and_cc_by_4() -> None:
+def test_sources_resource_includes_all_providers_and_cc_by_4() -> None:
     raw = render_sources_json()
     data = json.loads(raw)
-    sources = {s["id"]: s for s in data["active_sources_v1"]}
-    assert "nls_geocoding_v2" in sources
-    assert "nls_geographic_names_v1" in sources
-    assert sources["nls_geocoding_v2"]["license"] == "CC BY 4.0"
-    assert sources["nls_geographic_names_v1"]["license"] == "CC BY 4.0"
-    v2_sources = {s["id"]: s for s in data["active_sources_v2"]}
-    assert "metsakeskus_forest_stands_wfs" in v2_sources
-    assert "syke_protected_sites_wfs" in v2_sources
-    assert v2_sources["metsakeskus_forest_stands_wfs"]["license"] == "CC BY 4.0"
-    assert v2_sources["syke_protected_sites_wfs"]["license"] == "CC BY 4.0"
+    sources = {s["id"]: s for s in data["sources"]}
+    assert set(sources.keys()) == {
+        "nls_geocoding_v2",
+        "nls_geographic_names_v1",
+        "metsakeskus_forest_stands_wfs",
+        "syke_protected_sites_wfs",
+    }
+    for source in sources.values():
+        assert source["license"] == "CC BY 4.0"
 
 
-async def test_fastmcp_server_registers_all_v1_and_v2_tools_and_resources() -> None:
+async def test_fastmcp_server_registers_all_v1_tools_and_resources() -> None:
     server = create_server(Settings(nls_api_key=None))
     assert server.instructions is not None
     assert "EPSG:3067" in server.instructions

@@ -93,7 +93,7 @@ def _parse_retry_after(header_value: str | None) -> int | None:
 
 
 class BaseSpatialClient:
-    """Reusable base class for NLS (v1), Metsakeskus (v2), and SYKE (v2) clients."""
+    """Reusable base class for NLS, Metsakeskus, and SYKE spatial API clients."""
 
     def __init__(
         self,

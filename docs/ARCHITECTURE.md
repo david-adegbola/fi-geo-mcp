@@ -4,16 +4,14 @@
 
 `fi-geo-mcp` is a containerized Python Model Context Protocol (MCP) server that gives AI agents structured, reliable access to Finnish open spatial data and Finnish coordinate reference system (CRS) transformations.
 
-**v1 Scope:**
+**v1 Scope (Unified 1.0.0):**
 - Offline, deterministic CRS transformations between `EPSG:3067` (ETRS-TM35FIN) and `EPSG:4326` (WGS84) using `pyproj`.
-- Live open-data spatial queries against the **National Land Survey of Finland (Maanmittauslaitos / NLS)** REST APIs:
+- Live open-data spatial queries against Finnish public spatial APIs:
   - **NLS Geocoding API v2** (Pelias-compatible `/search` and `/reverse`).
   - **NLS Geographic Names OGC API – Features v1** (`/collections/places/items`).
-- Read-only MCP Resources documenting Finnish CRS conventions and data-source attribution/licenses (`CC BY 4.0`).
-
-**v2 Extension Horizon:**
-- Finnish Forest Centre (**Metsäkeskus**) open forest stand & resource WFS/OGC APIs.
-- Finnish Environment Institute (**SYKE**) environmental, hydrology, and protected-area OGC APIs.
+  - **Metsäkeskus Open Forest Stands WFS v1** (`/rajapinnat/v1/stand/ows`, no API key).
+  - **SYKE INSPIRE Protected Sites / Natura 2000 WFS** (`/geoserver/inspire_ps/wfs`, no API key).
+- Read-only MCP Resources (`fi-geo://crs/reference`, `fi-geo://sources`) and prompt (`site_spatial_brief_fi`) with mandatory `CC BY 4.0` attribution.
 
 ---
 
@@ -44,10 +42,10 @@
                             v
 +-------------------------------------------------------------+
 |         External Finnish Open Spatial Data APIs             |
-|  [v1] NLS Geocoding API v2 (avoin-paikkatieto.mml.fi)       |
-|  [v1] NLS Geographic Names OGC API Features v1              |
-|  [v2] Metsäkeskus Open Forest Data APIs                     |
-|  [v2] SYKE Open Environmental OGC APIs                      |
+|  [NLS] Geocoding API v2 (avoin-paikkatieto.mml.fi)          |
+|  [NLS] Geographic Names OGC API Features v1                 |
+|  [Metsäkeskus] Open Forest Stands WFS v1                    |
+|  [SYKE] INSPIRE Protected Sites / Natura 2000 WFS           |
 +-------------------------------------------------------------+
 ```
 
@@ -188,16 +186,16 @@ Finnish spatial data overwhelmingly uses **ETRS-TM35FIN (`EPSG:3067`)**, whereas
 
 ---
 
-## 7. v2 Extension Points (Forestry & Environmental Data)
+## 7. Modular Provider Architecture (NLS, Metsäkeskus & SYKE)
 
-The architecture is intentionally modular so adding Metsäkeskus and SYKE in v2 requires zero breaking changes to v1 tools:
+All spatial providers share the same clean extension pattern inside v1:
 
 1. **Client Layer (`src/fi_geo_mcp/clients/`):**
-   - `BaseSpatialClient` encapsulates `httpx.AsyncClient`, OGC API Features pagination/bbox helpers, timeouts, and error mapping.
-   - v2 adds `metsakeskus.py` (`MetsakeskusClient`, e.g., forest stand data / `stand` OGC/WFS endpoints) and `syke.py` (`SykeClient`, e.g., Natura 2000, protected areas, watersheds) inheriting from `BaseSpatialClient`.
+   - `BaseSpatialClient` encapsulates `httpx.AsyncClient`, timeouts, `follow_redirects=False`, error mapping, and pure-Python GeoJSON centroid extraction.
+   - `nls.py`, `metsakeskus.py`, and `syke.py` all inherit from `BaseSpatialClient`.
 2. **Schema & Tool Layer (`schemas/`, `tools/`):**
-   - Each data provider gets its own schema and tool module (e.g., `tools/forestry.py`, `tools/environment.py`), reusing `schemas/common.py` (`DualCoordinate`, `BBox`, `ToolErrorPayload`) and `crs.py` so every dataset consistently returns both WGS84 and ETRS-TM35FIN coordinates.
+   - Each provider has its own schema and tool module (`tools/geocoding.py`, `tools/geographic_names.py`, `tools/forestry.py`, `tools/environment.py`), reusing `schemas/common.py` (`DualCoordinate`, `BBoxInput`) and `crs.py`.
 3. **Server Lifespan (`server.py`):**
-   - Shared `httpx.AsyncClient` connection pool is injected into all provider clients via the FastMCP lifespan context.
+   - A single shared `httpx.AsyncClient` connection pool is injected into all provider clients via the FastMCP lifespan context, with per-request `X-NLS-API-Key` isolation in `streamable-http` mode.
 4. **Resources (`resources.py`):**
-   - `fi-geo://sources` is data-driven from a registry of enabled providers, automatically reflecting v2 sources, endpoints, and CC BY 4.0 attributions.
+   - `fi-geo://sources` lists all active providers, endpoints, auth methods, and `CC BY 4.0` attributions in one unified `sources` array.

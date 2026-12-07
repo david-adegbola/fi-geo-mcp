@@ -26,9 +26,8 @@ site/
 1. **Hero:** Project name (`fi-geo-mcp`), concise one-liner, quick copy-paste Docker `stdio` / `streamable-http` snippet, and links to GitHub repository & MCP spec.
 2. **v1 MCP Tools & Resources:** Structured reference cards for `transform_coordinates`, `geocode_place_fi`, `reverse_geocode_fi`, `query_geographic_names_fi`, `fi-geo://crs/reference`, and `fi-geo://sources` (1:1 synced with `docs/API_SPEC.md`).
 3. **Finnish CRS Quick Reference:** Side-by-side summary of `EPSG:3067` (ETRS-TM35FIN) vs `EPSG:4326` (WGS84) axis order and Finland bounds (synced with `docs/DOMAIN_TAXONOMY.md`).
-4. **Docker-Only Quickstart:** `.env` setup (`NLS_API_KEY` via NLS OmaTili), `make build`, `make check`, and Claude Desktop / Cursor MCP config snippet.
-5. **v2 Roadmap:** Planned Metsäkeskus (forestry) and SYKE (environmental) extensions.
-6. **Footer & Mandatory Attribution:** MIT software license + mandatory `CC BY 4.0` attribution to the National Land Survey of Finland (Maanmittauslaitos) per `docs/COMPLIANCE_LEGAL.md`.
+4. **Docker-Only Quickstart:** `.env` setup (`NLS_API_KEY` via NLS OmaTili), `make build`, `make check`, and Claude Desktop / Cursor / VS Code MCP config snippets.
+5. **Footer & Mandatory Attribution:** MIT software license + mandatory `CC BY 4.0` attribution to NLS (Maanmittauslaitos), Metsäkeskus, and SYKE per `docs/COMPLIANCE_LEGAL.md`.
 
 ### Design Tokens (`site/styles.css`)
 - Define all colors, typography, spacing, and radii as CSS custom properties in `:root` (no raw hex values inside component rules).

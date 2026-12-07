@@ -52,7 +52,7 @@
         "name": "fi-geo-mcp",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Linux, macOS, Windows (Docker)",
-        "softwareVersion": "0.2.0",
+        "softwareVersion": "1.0.0",
         "programmingLanguage": "Python",
         "license": "https://opensource.org/licenses/MIT",
         "url": "https://fi-geo-mcp.github.io/",
@@ -75,7 +75,6 @@
           <li><a href="#tools">Tools</a></li>
           <li><a href="#crs">Finnish CRS</a></li>
           <li><a href="#quickstart">Quickstart</a></li>
-          <li><a href="#roadmap">v2 Roadmap</a></li>
         </ul>
       </nav>
     </div>
@@ -146,7 +145,7 @@ make run               # start MCP server over stdio (or make run-http for :8000
           <h3>Read-Only MCP Resources</h3>
           <ul>
             <li><code>fi-geo://crs/reference</code> — Authoritative Finnish CRS codes, axis order (<code>always_xy=True</code>), and bounding envelopes.</li>
-            <li><code>fi-geo://sources</code> — Supported NLS endpoints, HTTP Basic Auth model, <code>CC BY 4.0</code> licenses, and planned v2 datasets.</li>
+            <li><code>fi-geo://sources</code> — Supported NLS, Mets&auml;keskus, and SYKE endpoints, auth methods, and <code>CC BY 4.0</code> licenses.</li>
           </ul>
         </div>
       </div>
@@ -204,28 +203,13 @@ make run               # start MCP server over stdio (or make run-http for :8000
 }</code></pre>
       </div>
     </section>
-
-    <section id="roadmap" class="section section-alt">
-      <div class="container">
-        <h2>v2 Roadmap</h2>
-        <div class="card-grid two-col">
-          <article class="card">
-            <h3>Mets&auml;keskus (Finnish Forest Centre)</h3>
-            <p>Modular client extension for open forest stand polygons, tree-species volumes, canopy grids, and Forest Act &sect;10 habitats.</p>
-          </article>
-          <article class="card">
-            <h3>SYKE (Finnish Environment Institute)</h3>
-            <p>Environmental OGC APIs covering Natura 2000 sites, protected areas, catchment boundaries, and surface water quality stations.</p>
-          </article>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>
-        <strong>Attribution:</strong> Contains data from the National Land Survey of Finland (Maanmittauslaitos),
+        <strong>Attribution:</strong> Contains open spatial data from the National Land Survey of Finland (Maanmittauslaitos),
+        Finnish Forest Centre (Suomen mets&auml;keskus), and Finnish Environment Institute (SYKE),
         licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>.
       </p>
       <p class="muted">fi-geo-mcp is open-source software released under the MIT License.</p>

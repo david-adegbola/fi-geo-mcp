@@ -18,7 +18,7 @@ Lean operational index for AI coding agents (Claude Code, Cursor, Windsurf). Rea
 - **MCP SDK:** Official `mcp>=1.6.0,<2.0.0` (`FastMCP`), transports: `stdio` (default) & `streamable-http`.
 - **HTTP / Validation / CRS:** `httpx`, `pydantic` v2, `pydantic-settings`, `pyproj` (`always_xy=True`).
 - **Testing & Linting:** `pytest`, `pytest-asyncio`, `respx`, `ruff` (line length 100).
-- **Upstream APIs (v1):** NLS Geocoding API v2 (`/geocoding/v2/pelias/`), NLS Geographic Names OGC API Features v1 (`/geographic-names/features/v1/collections/places/items`).
+- **Upstream APIs (v1):** NLS Geocoding API v2 (`/geocoding/v2/pelias/`), NLS Geographic Names OGC API Features v1 (`/geographic-names/features/v1/collections/places/items`), Metsäkeskus Forest Stands WFS v1 (`/rajapinnat/v1/stand/ows`), SYKE Protected Sites WFS (`/geoserver/inspire_ps/wfs`).
 
 ---
 
@@ -56,7 +56,7 @@ If two documents ever disagree, the higher-authority spec wins:
 | CRS transforms, Finland bounds, NLS slugs, FI/SV/Saami terms | `docs/DOMAIN_TAXONOMY.md` |
 | Attribution (`CC BY 4.0`), NLS API terms, GDPR/logging | `docs/COMPLIANCE_LEGAL.md` |
 | Static docs landing page (`site/`), CSS tokens, SEO, OG, JSON-LD | `docs/DOCS_SITE_AND_SEO.md` |
-| Module boundaries, transport strategy, v2 Metsäkeskus/SYKE | `docs/ARCHITECTURE.md` |
+| Module boundaries, transport strategy, NLS/Metsäkeskus/SYKE clients | `docs/ARCHITECTURE.md` |
 | MCP tools, resources, Pydantic I/O schemas, error codes | `docs/API_SPEC.md` |
 | Threat model, Basic Auth, secret redaction, `httpx` safety | `docs/SECURITY_AND_THREAT_MODEL.md` |
 | Reference cities, `respx` mocks, integration tests | `docs/TESTING_STRATEGY.md` |

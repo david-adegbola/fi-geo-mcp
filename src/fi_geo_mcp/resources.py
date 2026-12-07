@@ -56,7 +56,7 @@ def get_crs_reference_data() -> dict[str, Any]:
             {
                 "code": "EPSG:3873..EPSG:3885",
                 "name": "ETRS-GK19FIN .. ETRS-GK31FIN",
-                "type": "projected (reference only, planned v2)",
+                "type": "projected (reference only)",
                 "units": "meters",
                 "axes": ["easting (E)", "northing (N)"],
                 "usage": "Finnish 1-degree municipal Gauss-Kruger engineering zones.",
@@ -71,7 +71,7 @@ def get_sources_data() -> dict[str, Any]:
         "schema_version": "1.0",
         "server_version": __version__,
         "software_license": "MIT",
-        "active_sources_v1": [
+        "sources": [
             {
                 "id": "nls_geocoding_v2",
                 "name": "NLS Geocoding API v2 (Pelias)",
@@ -105,8 +105,6 @@ def get_sources_data() -> dict[str, Any]:
                 ),
                 "tools": ["query_geographic_names_fi"],
             },
-        ],
-        "active_sources_v2": [
             {
                 "id": "metsakeskus_forest_stands_wfs",
                 "name": "Metsakeskus Open Forest Stands WFS v1",

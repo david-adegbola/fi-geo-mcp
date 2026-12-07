@@ -367,4 +367,5 @@ class QueryGeographicNamesOutput(BaseModel):
 - **Contents:**
   - `nls_geocoding_v2`: `https://avoin-paikkatieto.maanmittauslaitos.fi/geocoding/v2/pelias/`, requires `NLS_API_KEY`, license `CC BY 4.0`.
   - `nls_geographic_names_v1`: `https://avoin-paikkatieto.maanmittauslaitos.fi/geographic-names/features/v1/`, requires `NLS_API_KEY`, license `CC BY 4.0`.
-  - `planned_v2`: placeholders for Metsäkeskus (Open Forest Data) and SYKE (Open Environmental Data).
+  - `metsakeskus_forest_stands_wfs`: `https://avoin.metsakeskus.fi/rajapinnat/v1/stand/ows`, no API key required, license `CC BY 4.0`.
+  - `syke_protected_sites_wfs`: `https://paikkatiedot.ymparisto.fi/geoserver/inspire_ps/wfs`, no API key required, license `CC BY 4.0`.
