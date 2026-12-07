@@ -17,6 +17,7 @@ ErrorCode = Literal[
     "UPSTREAM_TIMEOUT",
     "UPSTREAM_HTTP_ERROR",
     "UPSTREAM_PARSE_ERROR",
+    "UPSTREAM_RESPONSE_TOO_LARGE",
 ]
 
 _API_KEY_QUERY_RE = re.compile(r"(api[-_]?key=)([^&\s'\"]+)", re.IGNORECASE)
@@ -112,3 +113,7 @@ class UpstreamHttpError(FiGeoError):
 
 class UpstreamParseError(FiGeoError):
     code: ErrorCode = "UPSTREAM_PARSE_ERROR"
+
+
+class UpstreamResponseTooLargeError(FiGeoError):
+    code: ErrorCode = "UPSTREAM_RESPONSE_TOO_LARGE"

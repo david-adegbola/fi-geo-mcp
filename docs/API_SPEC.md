@@ -57,6 +57,7 @@ ErrorCode = Literal[
     "UPSTREAM_TIMEOUT",
     "UPSTREAM_HTTP_ERROR",
     "UPSTREAM_PARSE_ERROR",
+    "UPSTREAM_RESPONSE_TOO_LARGE",
 ]
 
 
@@ -80,6 +81,7 @@ class ToolErrorResponse(BaseModel):
 | `httpx.TimeoutException` | `UPSTREAM_TIMEOUT` | Retry or narrow bounding box / limit. |
 | Upstream HTTP `5xx` or other non-2xx | `UPSTREAM_HTTP_ERROR` | Report spatial API unavailability (`upstream_status` in `details`). |
 | Unexpected/malformed JSON from upstream | `UPSTREAM_PARSE_ERROR` | Report upstream schema mismatch. |
+| Upstream JSON response exceeds 8 MiB | `UPSTREAM_RESPONSE_TOO_LARGE` | Narrow the bounding box or reduce the result limit. |
 
 ---
 

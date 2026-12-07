@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import math
 import time
@@ -16,12 +17,14 @@ from fi_geo_mcp.errors import (
     UpstreamHttpError,
     UpstreamParseError,
     UpstreamRateLimitError,
+    UpstreamResponseTooLargeError,
     UpstreamTimeoutError,
     redact_secrets,
 )
 from fi_geo_mcp.schemas.common import DualCoordinate, SupportedCRS
 
 logger = logging.getLogger("fi_geo_mcp.clients")
+MAX_UPSTREAM_RESPONSE_BYTES = 8 * 1024 * 1024
 
 
 def extract_geometry_centroid(
@@ -134,6 +137,7 @@ def build_async_http_client(timeout_seconds: float = 15.0) -> httpx.AsyncClient:
             write=5.0,
             pool=5.0,
         ),
+        limits=httpx.Limits(max_connections=12, max_keepalive_connections=8),
         follow_redirects=False,
         headers={
             "User-Agent": f"fi-geo-mcp/{__version__}",
@@ -178,7 +182,61 @@ class BaseSpatialClient:
         active_secret = secret_value_override or self._secret_value
         start = time.monotonic()
         try:
-            response = await self._http.get(url, params=params, auth=auth)
+            async with self._http.stream("GET", url, params=params, auth=auth) as response:
+                status = response.status_code
+
+                if status in (401, 403):
+                    raise UpstreamAuthError(
+                        "Upstream API rejected authentication (HTTP 401/403). "
+                        "Verify that NLS_API_KEY is valid and active in NLS OmaTili.",
+                        details={"upstream_status": status},
+                    )
+
+                if status == 429:
+                    retry_after = _parse_retry_after(response.headers.get("Retry-After"))
+                    raise UpstreamRateLimitError(
+                        "Upstream API rate limit exceeded (HTTP 429). Wait before retrying.",
+                        details={
+                            "upstream_status": status,
+                            "retry_after_seconds": retry_after,
+                        },
+                    )
+
+                if status < 200 or status >= 300:
+                    raise UpstreamHttpError(
+                        f"Upstream spatial API returned HTTP {status} during {operation}.",
+                        details={"upstream_status": status, "operation": operation},
+                    )
+
+                content_length = response.headers.get("Content-Length")
+                if content_length:
+                    try:
+                        if int(content_length) > MAX_UPSTREAM_RESPONSE_BYTES:
+                            raise UpstreamResponseTooLargeError(
+                                f"Upstream response exceeded the "
+                                f"{MAX_UPSTREAM_RESPONSE_BYTES}-byte limit during {operation}. "
+                                "Try narrowing your bounding box or reducing limit.",
+                                details={
+                                    "operation": operation,
+                                    "max_bytes": MAX_UPSTREAM_RESPONSE_BYTES,
+                                },
+                            )
+                    except ValueError:
+                        pass
+
+                body = bytearray()
+                async for chunk in response.aiter_bytes():
+                    if len(body) + len(chunk) > MAX_UPSTREAM_RESPONSE_BYTES:
+                        raise UpstreamResponseTooLargeError(
+                            f"Upstream response exceeded the "
+                            f"{MAX_UPSTREAM_RESPONSE_BYTES}-byte limit during {operation}. "
+                            "Try narrowing your bounding box or reducing limit.",
+                            details={
+                                "operation": operation,
+                                "max_bytes": MAX_UPSTREAM_RESPONSE_BYTES,
+                            },
+                        )
+                    body.extend(chunk)
         except httpx.TimeoutException as exc:
             elapsed_ms = int((time.monotonic() - start) * 1000)
             logger.warning("operation=%s status=timeout elapsed_ms=%d", operation, elapsed_ms)
@@ -197,34 +255,10 @@ class BaseSpatialClient:
             ) from exc
 
         elapsed_ms = int((time.monotonic() - start) * 1000)
-        status = response.status_code
         logger.info("operation=%s status=%d elapsed_ms=%d", operation, status, elapsed_ms)
 
-        if status in (401, 403):
-            raise UpstreamAuthError(
-                "Upstream API rejected authentication (HTTP 401/403). "
-                "Verify that NLS_API_KEY is valid and active in NLS OmaTili.",
-                details={"upstream_status": status},
-            )
-
-        if status == 429:
-            retry_after = _parse_retry_after(response.headers.get("Retry-After"))
-            raise UpstreamRateLimitError(
-                "Upstream API rate limit exceeded (HTTP 429). Wait before retrying.",
-                details={
-                    "upstream_status": status,
-                    "retry_after_seconds": retry_after,
-                },
-            )
-
-        if status < 200 or status >= 300:
-            raise UpstreamHttpError(
-                f"Upstream spatial API returned HTTP {status} during {operation}.",
-                details={"upstream_status": status, "operation": operation},
-            )
-
         try:
-            payload = response.json()
+            payload = json.loads(body)
         except ValueError as exc:
             raise UpstreamParseError(
                 f"Upstream API returned invalid JSON during {operation}.",

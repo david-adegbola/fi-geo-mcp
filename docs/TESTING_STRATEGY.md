@@ -51,6 +51,7 @@ All HTTP tests use `respx.mock(assert_all_called=True)` so no real network calls
   - `500 Internal Server Error` / `503 Service Unavailable` -> `UPSTREAM_HTTP_ERROR` with `upstream_status`
   - `httpx.ReadTimeout` / `httpx.ConnectTimeout` -> `UPSTREAM_TIMEOUT`
   - Invalid / non-JSON body (`200 OK` with HTML error page) -> `UPSTREAM_PARSE_ERROR`
+  - Upstream JSON responses larger than 8 MiB -> `UPSTREAM_RESPONSE_TOO_LARGE`, rejected before JSON parsing.
 - **Secret Redaction Test:** Force an `httpx` exception containing a fake key (`super-secret-nls-key-123`) in headers or URL; assert the secret string NEVER appears in the returned `ToolErrorResponse` or captured log records (`caplog`).
 
 ### 3.2 `tests/test_tools_geocoding.py`

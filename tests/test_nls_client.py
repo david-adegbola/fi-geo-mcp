@@ -9,6 +9,7 @@ import httpx
 import pytest
 import respx
 
+from fi_geo_mcp.clients.base import MAX_UPSTREAM_RESPONSE_BYTES
 from fi_geo_mcp.clients.nls import GEOCODING_SEARCH_PATH, NLSClient
 from fi_geo_mcp.config import SecretRedactingFilter
 from fi_geo_mcp.errors import (
@@ -17,6 +18,7 @@ from fi_geo_mcp.errors import (
     UpstreamHttpError,
     UpstreamParseError,
     UpstreamRateLimitError,
+    UpstreamResponseTooLargeError,
     UpstreamTimeoutError,
     redact_secrets,
 )
@@ -112,6 +114,45 @@ async def test_invalid_json_mapped(nls_client: NLSClient, respx_mock: respx.Mock
     with pytest.raises(UpstreamParseError) as exc_info:
         await nls_client.geocode_search(query="Helsinki")
     assert exc_info.value.code == "UPSTREAM_PARSE_ERROR"
+
+
+async def test_declared_oversized_response_rejected_before_reading(
+    nls_client: NLSClient, respx_mock: respx.MockRouter
+) -> None:
+    respx_mock.get(url__startswith=SEARCH_URL).mock(
+        return_value=httpx.Response(
+            200,
+            headers={"Content-Length": str(MAX_UPSTREAM_RESPONSE_BYTES + 1)},
+            stream=httpx.ByteStream(b""),
+        )
+    )
+
+    with pytest.raises(UpstreamResponseTooLargeError) as exc_info:
+        await nls_client.geocode_search(query="Helsinki")
+
+    assert exc_info.value.code == "UPSTREAM_RESPONSE_TOO_LARGE"
+    assert exc_info.value.details == {
+        "operation": "nls_geocode_search",
+        "max_bytes": MAX_UPSTREAM_RESPONSE_BYTES,
+    }
+
+
+async def test_oversized_streamed_response_rejected(
+    nls_client: NLSClient, respx_mock: respx.MockRouter
+) -> None:
+    body = b"x" * (MAX_UPSTREAM_RESPONSE_BYTES + 1)
+    respx_mock.get(url__startswith=SEARCH_URL).mock(
+        return_value=httpx.Response(
+            200,
+            headers={"Content-Type": "application/json"},
+            stream=httpx.ByteStream(body),
+        )
+    )
+
+    with pytest.raises(UpstreamResponseTooLargeError) as exc_info:
+        await nls_client.geocode_search(query="Helsinki")
+
+    assert exc_info.value.code == "UPSTREAM_RESPONSE_TOO_LARGE"
 
 
 async def test_secret_redacted_from_httpx_error_and_logs(
