@@ -23,6 +23,7 @@ from fi_geo_mcp.schemas.geographic_names import QueryGeographicNamesInput
 from fi_geo_mcp.schemas.geoprocessing import RunGeoOperationInput
 from fi_geo_mcp.schemas.heritage import QueryHeritageSitesInput
 from fi_geo_mcp.schemas.hydrology import QueryGroundwaterFloodInput
+from fi_geo_mcp.schemas.output import ExportInput, RenderMapInput
 from fi_geo_mcp.schemas.soil import QuerySoilInput
 from fi_geo_mcp.schemas.weather import GetGroundConditionsInput
 from fi_geo_mcp.server import create_server
@@ -44,6 +45,8 @@ TOOL_INPUT_MODELS: dict[str, type[BaseModel]] = {
     "query_groundwater_flood_fi": QueryGroundwaterFloodInput,
     "get_site_constraints_fi": GetSiteConstraintsInput,
     "run_geo_operation_fi": RunGeoOperationInput,
+    "render_map_fi": RenderMapInput,
+    "export_fi": ExportInput,
     "get_data_sources_fi": NoInput,
 }
 
@@ -53,6 +56,8 @@ OFFLINE_TOOLS = {
     "get_crs_reference_fi",
     "get_data_sources_fi",
     "run_geo_operation_fi",
+    "render_map_fi",
+    "export_fi",
 }
 
 

@@ -450,6 +450,16 @@ Takes a Finland `bbox`, `buffer_m` (0-2000, default 0; widens the TM35FIN bbox o
 
 Inputs: `operation` (`area`, `length`, `distance`, `buffer`, `intersection`), `geometry` and optional `geometry_b` (GeoJSON `Point`, `MultiPoint`, `LineString`, `MultiLineString`, `Polygon`, `MultiPolygon`), `crs` (`EPSG:4326` default or `EPSG:3067`), `buffer_m` (0-5000, required for `buffer`). `distance` and `intersection` require `geometry_b`. Geometries are transformed to EPSG:3067 and measured planar with shapely 2.x; invalid polygons are repaired with `make_valid` and noted. Output: `operation`, `crs`, `area_m2`/`area_ha` (area, buffer, intersection), `length_m`, `distance_m`, `intersects`, `result_geometry` (buffer/intersection, back in `crs`, rounded to 7 decimals for EPSG:4326 or 3 for EPSG:3067), `notes`. Caps: 5000 input vertices in total, finite coordinates within Finland. Never evaluates expressions or code and never calls the network (`openWorldHint=false`). Deviation from TASKS 6.7: the operation is named `intersection`.
 
+### Tool 18: `render_map_fi` (offline)
+
+Inputs: `features` (1-500 GeoJSON Features, `geometry` of the Tool 17 types, optional `properties`; at most 20000 vertices in total, all in Finland), `crs` (input, default `EPSG:4326`), `title` (≤120 chars), `label_property` (default `name`), `attributions` (≤6 strings printed on the map; pass each source tool's `attribution`), `width` (200-1600 px, default 800). Draws in ETRS-TM35FIN: polygons, lines and points in a six-colour cycle, labels at representative points, scale bar, north arrow, attribution lines. Minimum extent 500 m, 5 % padding, height capped at 1600 px. Output: `mime_type` `image/svg+xml`, `svg` (standalone document; all text XML-escaped), `width`, `height`, `feature_count`, `bbox_tm35fin`, `notes` (warns when no attributions were given). Output capped at 2 MiB.
+
+### Tool 19: `export_fi` (offline)
+
+Inputs: `features` (as Tool 18), `crs`, `format` (`geojson` default or `csv`), `output_crs` (`EPSG:4326` default or `EPSG:3067`), `filename` (stem, `^[A-Za-z0-9._-]{1,64}$`). GeoJSON: RFC 7946 FeatureCollection with the input properties (a note is added if `output_crs` is EPSG:3067). CSV: one column per property key in first-seen order (max 50), non-string values JSON-encoded, cells starting with `= + - @` or tab/CR prefixed with `'` against spreadsheet formula injection, plus `geometry_wkt` (7 decimals in EPSG:4326, 3 in EPSG:3067). Output: `format`, `mime_type`, `filename` (`<stem>.geojson|csv`), `output_crs`, `feature_count`, `content`, `notes`. Output capped at 2 MiB.
+
+Deviations from TASKS 6.14: the map is SVG (no raster or tile dependency), not PNG; export is GeoJSON or CSV, not GeoPackage, because a binary file over MCP would need base64 resources; interactive maps wait for MCP Apps (task 5.1).
+
 ---
 
 ## 3. MCP Resources (Read-Only)

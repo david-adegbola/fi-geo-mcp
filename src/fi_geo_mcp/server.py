@@ -84,6 +84,14 @@ from fi_geo_mcp.schemas.hydrology import (
     QueryGroundwaterFloodInput,
     QueryGroundwaterFloodOutput,
 )
+from fi_geo_mcp.schemas.output import (
+    ExportFormat,
+    ExportInput,
+    ExportOutput,
+    GeoJSONFeature,
+    RenderMapInput,
+    RenderMapOutput,
+)
 from fi_geo_mcp.schemas.soil import QuerySoilInput, QuerySoilOutput, SoilScale
 from fi_geo_mcp.schemas.weather import GetGroundConditionsInput, GetGroundConditionsOutput
 from fi_geo_mcp.tools.constraints import handle_get_site_constraints_fi
@@ -100,6 +108,7 @@ from fi_geo_mcp.tools.geographic_names import handle_query_geographic_names_fi
 from fi_geo_mcp.tools.geoprocessing import handle_run_geo_operation_fi
 from fi_geo_mcp.tools.heritage import handle_query_heritage_sites_fi
 from fi_geo_mcp.tools.hydrology import handle_query_groundwater_flood_fi
+from fi_geo_mcp.tools.output import handle_export_fi, handle_render_map_fi
 from fi_geo_mcp.tools.soil import handle_query_soil_fi
 from fi_geo_mcp.tools.weather import handle_get_ground_conditions_fi
 
@@ -581,6 +590,67 @@ def create_server(settings: Settings | None = None) -> FastMCP:
                 "geometry_b": geometry_b,
                 "crs": crs,
                 "buffer_m": buffer_m,
+            }
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Render a Static Map (SVG)",
+        annotations=_OFFLINE_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(RenderMapInput)
+    async def render_map_fi(
+        features: list[GeoJSONFeature],
+        crs: SupportedCRS = "EPSG:4326",
+        title: str | None = None,
+        label_property: str = "name",
+        attributions: list[str] | None = None,
+        width: int = 800,
+    ) -> RenderMapOutput:
+        """Render GeoJSON features in Finland (e.g. stands, protected areas, heritage sites
+        from other tools) as a standalone static SVG map in ETRS-TM35FIN, with labels, a
+        scale bar, a north arrow, and the data attributions you pass (CC BY 4.0 sources
+        require them). Offline; up to 500 features and 20000 vertices. Returns the SVG text
+        to save as a .svg file or show to the user.
+        """
+        result = await handle_render_map_fi(
+            {
+                "features": features,
+                "crs": crs,
+                "title": title,
+                "label_property": label_property,
+                "attributions": attributions,
+                "width": width,
+            }
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Export Features as GeoJSON or CSV",
+        annotations=_OFFLINE_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(ExportInput)
+    async def export_fi(
+        features: list[GeoJSONFeature],
+        crs: SupportedCRS = "EPSG:4326",
+        format: ExportFormat = "geojson",
+        output_crs: SupportedCRS = "EPSG:4326",
+        filename: str = "fi-geo-export",
+    ) -> ExportOutput:
+        """Export GeoJSON features in Finland as a GeoJSON FeatureCollection or a CSV with
+        properties and a geometry_wkt column, in EPSG:4326 or EPSG:3067. Offline; up to 500
+        features and 20000 vertices. Returns the file content, file name and MIME type so
+        the user can save it; CSV cells that look like spreadsheet formulas are escaped.
+        """
+        result = await handle_export_fi(
+            {
+                "features": features,
+                "crs": crs,
+                "format": format,
+                "output_crs": output_crs,
+                "filename": filename,
             }
         )
         return _unwrap_or_raise(result)

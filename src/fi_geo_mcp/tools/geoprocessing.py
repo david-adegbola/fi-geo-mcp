@@ -25,7 +25,7 @@ METRIC_CRS: SupportedCRS = "EPSG:3067"
 _DECIMALS = {"EPSG:4326": 7, "EPSG:3067": 3}
 
 
-def _flatten_positions(coords: Any, out: list[tuple[float, float]]) -> None:
+def _flatten_positions(coords: Any, out: list[tuple[float, float]], max_vertices: int) -> None:
     if (
         isinstance(coords, list)
         and coords
@@ -37,25 +37,34 @@ def _flatten_positions(coords: Any, out: list[tuple[float, float]]) -> None:
         if not (math.isfinite(x) and math.isfinite(y)):
             raise InvalidCoordinateError("Coordinates must be finite numbers.")
         out.append((x, y))
-        if len(out) > MAX_INPUT_VERTICES:
-            raise InvalidCoordinateError(
-                f"Too many vertices: the limit is {MAX_INPUT_VERTICES} across all geometries."
-            )
+        if len(out) > max_vertices:
+            raise InvalidCoordinateError(_too_many(max_vertices))
         return
     if not isinstance(coords, list):
         raise InvalidCoordinateError("GeoJSON coordinates must be nested arrays of numbers.")
     for child in coords:
-        _flatten_positions(child, out)
+        _flatten_positions(child, out, max_vertices)
 
 
-def _to_metric(geom: GeoJSONGeometry, crs: SupportedCRS, counter: list) -> BaseGeometry:
+def _too_many(max_vertices: int) -> str:
+    return f"Too many vertices: the limit is {max_vertices} across all geometries."
+
+
+def parse_geometry_metric(
+    geom: GeoJSONGeometry,
+    crs: SupportedCRS,
+    counter: list[tuple[float, float]],
+    max_vertices: int = MAX_INPUT_VERTICES,
+) -> BaseGeometry:
+    """Validate a GeoJSON geometry (finite, in Finland, vertex-capped) and return it in EPSG:3067.
+
+    `counter` accumulates vertices across calls so the cap applies to a whole request.
+    """
     positions: list[tuple[float, float]] = []
-    _flatten_positions(geom.coordinates, positions)
+    _flatten_positions(geom.coordinates, positions, max_vertices)
     counter.extend(positions)
-    if len(counter) > MAX_INPUT_VERTICES:
-        raise InvalidCoordinateError(
-            f"Too many vertices: the limit is {MAX_INPUT_VERTICES} across all geometries."
-        )
+    if len(counter) > max_vertices:
+        raise InvalidCoordinateError(_too_many(max_vertices))
     if not positions:
         raise InvalidCoordinateError("Geometry has no coordinates.")
     xs = [p[0] for p in positions]
@@ -66,23 +75,27 @@ def _to_metric(geom: GeoJSONGeometry, crs: SupportedCRS, counter: list) -> BaseG
         parsed = shape({"type": geom.type, "coordinates": geom.coordinates})
     except (ValueError, TypeError, IndexError, shapely.errors.ShapelyError) as exc:
         raise InvalidCoordinateError(f"Invalid {geom.type} geometry: {exc}") from exc
-    if crs != METRIC_CRS:
-        transformer = get_transformer(crs, METRIC_CRS)
-        parsed = shapely.transform(
-            parsed, lambda xy: _stack(transformer.transform(xy[:, 0], xy[:, 1]))
-        )
-    return parsed
+    return reproject(parsed, crs, METRIC_CRS)
+
+
+def reproject(geom: BaseGeometry, source: SupportedCRS, target: SupportedCRS) -> BaseGeometry:
+    if source == target:
+        return geom
+    transformer = get_transformer(source, target)
+    return shapely.transform(geom, lambda xy: _stack(transformer.transform(xy[:, 0], xy[:, 1])))
 
 
 def _stack(xy: tuple[Any, Any]) -> Any:
     return np.column_stack(xy)
 
 
+def geometry_in_crs(geom: BaseGeometry, crs: SupportedCRS) -> BaseGeometry:
+    """Reproject an EPSG:3067 geometry to `crs` and round to that CRS's output precision."""
+    return shapely.set_precision(reproject(geom, METRIC_CRS, crs), 10 ** -_DECIMALS[crs])
+
+
 def _from_metric(geom: BaseGeometry, crs: SupportedCRS) -> dict[str, Any]:
-    if crs != METRIC_CRS:
-        transformer = get_transformer(METRIC_CRS, crs)
-        geom = shapely.transform(geom, lambda xy: _stack(transformer.transform(xy[:, 0], xy[:, 1])))
-    return dict(mapping(shapely.set_precision(geom, 10 ** -_DECIMALS[crs])))
+    return dict(mapping(geometry_in_crs(geom, crs)))
 
 
 def _repair(geom: BaseGeometry, label: str, notes: list[str]) -> BaseGeometry:
@@ -95,12 +108,12 @@ def _repair(geom: BaseGeometry, label: str, notes: list[str]) -> BaseGeometry:
 def run_operation(req: RunGeoOperationInput) -> RunGeoOperationOutput:
     notes: list[str] = []
     counter: list[tuple[float, float]] = []
-    a = _repair(_to_metric(req.geometry, req.crs, counter), "geometry", notes)
+    a = _repair(parse_geometry_metric(req.geometry, req.crs, counter), "geometry", notes)
     b = None
     if req.operation in ("distance", "intersection"):
         if req.geometry_b is None:
             raise FiGeoError(f"operation={req.operation} requires geometry_b.")
-        b = _repair(_to_metric(req.geometry_b, req.crs, counter), "geometry_b", notes)
+        b = _repair(parse_geometry_metric(req.geometry_b, req.crs, counter), "geometry_b", notes)
     out = RunGeoOperationOutput(operation=req.operation, crs=req.crs, notes=notes)
     if req.operation == "area":
         out.area_m2 = round(a.area, 1)
