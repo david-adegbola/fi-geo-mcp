@@ -31,10 +31,14 @@ def test_sources_resource_includes_nls_and_cc_by_4() -> None:
     assert "nls_geographic_names_v1" in sources
     assert sources["nls_geocoding_v2"]["license"] == "CC BY 4.0"
     assert sources["nls_geographic_names_v1"]["license"] == "CC BY 4.0"
-    assert len(data["planned_sources_v2"]) >= 2
+    v2_sources = {s["id"]: s for s in data["active_sources_v2"]}
+    assert "metsakeskus_forest_stands_wfs" in v2_sources
+    assert "syke_protected_sites_wfs" in v2_sources
+    assert v2_sources["metsakeskus_forest_stands_wfs"]["license"] == "CC BY 4.0"
+    assert v2_sources["syke_protected_sites_wfs"]["license"] == "CC BY 4.0"
 
 
-async def test_fastmcp_server_registers_all_v1_tools_and_resources() -> None:
+async def test_fastmcp_server_registers_all_v1_and_v2_tools_and_resources() -> None:
     server = create_server(Settings(nls_api_key=None))
     tools = await server.list_tools()
     tool_names = {t.name for t in tools}
@@ -43,6 +47,8 @@ async def test_fastmcp_server_registers_all_v1_tools_and_resources() -> None:
         "geocode_place_fi",
         "reverse_geocode_fi",
         "query_geographic_names_fi",
+        "query_forest_stands_fi",
+        "query_protected_areas_fi",
     }
 
     resources = await server.list_resources()

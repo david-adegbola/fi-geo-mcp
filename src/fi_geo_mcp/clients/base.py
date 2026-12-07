@@ -9,6 +9,7 @@ from typing import Any
 import httpx
 
 from fi_geo_mcp import __version__
+from fi_geo_mcp.crs import to_dual_coordinate
 from fi_geo_mcp.errors import (
     UpstreamAuthError,
     UpstreamHttpError,
@@ -17,8 +18,52 @@ from fi_geo_mcp.errors import (
     UpstreamTimeoutError,
     redact_secrets,
 )
+from fi_geo_mcp.schemas.common import DualCoordinate, SupportedCRS
 
 logger = logging.getLogger("fi_geo_mcp.clients")
+
+
+def extract_geometry_centroid(
+    geometry: dict[str, Any] | None, *, crs: SupportedCRS = "EPSG:3067"
+) -> DualCoordinate | None:
+    """Compute a lightweight representative centroid from Point/Polygon/MultiPolygon GeoJSON."""
+    if not isinstance(geometry, dict):
+        return None
+    gtype = geometry.get("type")
+    coords = geometry.get("coordinates")
+    if not isinstance(coords, list) or not coords:
+        return None
+
+    ring: list[Any] | None = None
+    if gtype == "Point" and len(coords) >= 2:
+        if isinstance(coords[0], (int, float)) and isinstance(coords[1], (int, float)):
+            return to_dual_coordinate(float(coords[0]), float(coords[1]), crs)
+        return None
+    if gtype == "Polygon" and isinstance(coords[0], list):
+        ring = coords[0]
+    elif (
+        gtype == "MultiPolygon"
+        and isinstance(coords[0], list)
+        and coords[0]
+        and isinstance(coords[0][0], list)
+    ):
+        ring = coords[0][0]
+
+    if not ring:
+        return None
+    pts = [
+        (float(p[0]), float(p[1]))
+        for p in ring
+        if isinstance(p, list)
+        and len(p) >= 2
+        and isinstance(p[0], (int, float))
+        and isinstance(p[1], (int, float))
+    ]
+    if not pts:
+        return None
+    avg_x = sum(p[0] for p in pts) / len(pts)
+    avg_y = sum(p[1] for p in pts) / len(pts)
+    return to_dual_coordinate(avg_x, avg_y, crs)
 
 
 def build_async_http_client(timeout_seconds: float = 15.0) -> httpx.AsyncClient:

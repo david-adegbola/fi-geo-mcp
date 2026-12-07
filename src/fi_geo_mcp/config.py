@@ -29,6 +29,14 @@ class Settings(BaseSettings):
         default="https://avoin-paikkatieto.maanmittauslaitos.fi",
         description="Base URL for National Land Survey of Finland open APIs.",
     )
+    metsakeskus_base_url: str = Field(
+        default="https://avoin.metsakeskus.fi",
+        description="Base URL for Finnish Forest Centre (Metsakeskus) open WFS APIs.",
+    )
+    syke_base_url: str = Field(
+        default="https://paikkatiedot.ymparisto.fi",
+        description="Base URL for Finnish Environment Institute (SYKE) open WFS APIs.",
+    )
     nls_timeout_seconds: float = Field(
         default=15.0,
         gt=0.0,

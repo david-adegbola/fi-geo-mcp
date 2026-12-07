@@ -11,7 +11,9 @@ import httpx
 from mcp.server.fastmcp import Context, FastMCP
 
 from fi_geo_mcp.clients.base import build_async_http_client
+from fi_geo_mcp.clients.metsakeskus import MetsakeskusClient
 from fi_geo_mcp.clients.nls import NLSClient
+from fi_geo_mcp.clients.syke import SykeClient
 from fi_geo_mcp.config import Settings, configure_logging
 from fi_geo_mcp.resources import (
     CRS_REFERENCE_URI,
@@ -23,6 +25,8 @@ from fi_geo_mcp.schemas.common import BBoxInput, SupportedCRS
 from fi_geo_mcp.schemas.crs import TransformPointInput
 from fi_geo_mcp.schemas.geocoding import GeocodeSource, SupportedLang
 from fi_geo_mcp.tools.crs import handle_transform_coordinates
+from fi_geo_mcp.tools.environment import handle_query_protected_areas_fi
+from fi_geo_mcp.tools.forestry import handle_query_forest_stands_fi
 from fi_geo_mcp.tools.geocoding import handle_geocode_place_fi, handle_reverse_geocode_fi
 from fi_geo_mcp.tools.geographic_names import handle_query_geographic_names_fi
 
@@ -34,10 +38,12 @@ class AppContext:
     settings: Settings
     http_client: httpx.AsyncClient
     nls_client: NLSClient
+    metsakeskus_client: MetsakeskusClient
+    syke_client: SykeClient
 
 
 def create_server(settings: Settings | None = None) -> FastMCP:
-    """Create and wire the FastMCP server with all v1 tools and resources."""
+    """Create and wire the FastMCP server with all v1 and v2 tools and resources."""
     cfg = settings or Settings()
     logger = configure_logging(cfg)
 
@@ -46,7 +52,15 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         logger.info("Starting fi-geo-mcp server (transport=%s)", cfg.mcp_transport)
         async with build_async_http_client(timeout_seconds=cfg.nls_timeout_seconds) as http_client:
             nls_client = NLSClient(settings=cfg, http_client=http_client)
-            yield AppContext(settings=cfg, http_client=http_client, nls_client=nls_client)
+            metsakeskus_client = MetsakeskusClient(settings=cfg, http_client=http_client)
+            syke_client = SykeClient(settings=cfg, http_client=http_client)
+            yield AppContext(
+                settings=cfg,
+                http_client=http_client,
+                nls_client=nls_client,
+                metsakeskus_client=metsakeskus_client,
+                syke_client=syke_client,
+            )
         logger.info("Stopped fi-geo-mcp server")
 
     mcp = FastMCP(
@@ -154,6 +168,41 @@ def create_server(settings: Settings | None = None) -> FastMCP:
             },
             client=app_ctx.nls_client,
             secret_value=app_ctx.settings.get_nls_api_key_value(),
+        )
+        return result.model_dump()
+
+    @mcp.tool()
+    async def query_forest_stands_fi(
+        bbox: BBoxInput,
+        ctx: Context,
+        limit: int = 10,
+    ) -> dict[str, Any]:
+        """Query open Finnish forest stand data from the Finnish Forest Centre (Metsakeskus)
+        WFS 2.0.0 API within a Finland bounding box (EPSG:4326 or EPSG:3067). Does not
+        require an API key. Returns concise stand summaries (area, species, fertility,
+        development class, age, height, timber volume, and dual-CRS centroid).
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_query_forest_stands_fi(
+            {"bbox": bbox.model_dump(), "limit": limit},
+            client=app_ctx.metsakeskus_client,
+        )
+        return result.model_dump()
+
+    @mcp.tool()
+    async def query_protected_areas_fi(
+        bbox: BBoxInput,
+        ctx: Context,
+        limit: int = 10,
+    ) -> dict[str, Any]:
+        """Query open Finnish Natura 2000 and nature conservation protected sites from the
+        Finnish Environment Institute (SYKE) INSPIRE WFS 2.0.0 API within a Finland
+        bounding box (EPSG:4326 or EPSG:3067). Does not require an API key.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_query_protected_areas_fi(
+            {"bbox": bbox.model_dump(), "limit": limit},
+            client=app_ctx.syke_client,
         )
         return result.model_dump()
 

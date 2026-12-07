@@ -9,6 +9,8 @@ An open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 
 - **`geocode_place_fi`** — Search Finnish place names, street addresses, cadastral IDs, or TM35 map sheets via NLS Geocoding API v2, returning normalized dual coordinates (`WGS84` + `ETRS-TM35FIN`), municipality, source, confidence, and `CC BY 4.0` attribution.
 - **`reverse_geocode_fi`** — Look up the nearest Finnish address or place from either `EPSG:4326` or `EPSG:3067` coordinates within Finland.
 - **`query_geographic_names_fi`** — Query the NLS Geographic Names Register (`Nimistörekisteri`, ~800k places) via OGC API – Features v1 by name spelling, bounding box, or `placeType`, capped (`<= 25`) to protect LLM context windows, with optional compact GeoJSON output.
+- **`query_forest_stands_fi`** *(no API key required)* — Query Finnish Forest Centre (**Metsäkeskus**) open forest stand data (`WFS 2.0.0` GeoJSON) by bounding box (`EPSG:4326` or `EPSG:3067`), returning stand area, tree species, fertility/development class, age, height, timber volume, and dual-CRS centroid.
+- **`query_protected_areas_fi`** *(no API key required)* — Query Finnish Environment Institute (**SYKE**) INSPIRE Protected Sites / Natura 2000 areas (`WFS 2.0.0` GeoJSON) by bounding box (`EPSG:4326` or `EPSG:3067`).
 
 ### Read-Only MCP Resources
 - **`fi-geo://crs/reference`** — Offline Finnish CRS reference (`EPSG:3067`, `EPSG:4326`, bounds, axis order).
@@ -83,5 +85,8 @@ make test-integration
 
 ## Licensing & Attribution
 
-- **Software:** [MIT License](./pyproject.toml)
-- **Data Attribution:** Contains data from the **National Land Survey of Finland (Maanmittauslaitos)**, licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+- **Software:** [MIT License](./LICENSE)
+- **Data Attribution:**
+  - National Land Survey of Finland (**Maanmittauslaitos**), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  - Finnish Forest Centre (**Suomen metsäkeskus**), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  - Finnish Environment Institute (**SYKE**), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

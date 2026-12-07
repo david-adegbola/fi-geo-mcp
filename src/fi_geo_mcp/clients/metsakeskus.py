@@ -1,0 +1,90 @@
+"""Finnish Forest Centre (Metsakeskus) open forest stand WFS client."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import httpx
+
+from fi_geo_mcp.clients.base import BaseSpatialClient, extract_geometry_centroid
+from fi_geo_mcp.config import Settings
+from fi_geo_mcp.errors import UpstreamParseError
+from fi_geo_mcp.schemas.forestry import ForestStandSummary
+
+METSAKESKUS_STAND_WFS_PATH = "/rajapinnat/v1/stand/ows"
+METSAKESKUS_STAND_LAYER = "v1:stand"
+
+
+class MetsakeskusClient(BaseSpatialClient):
+    """Async client for Metsakeskus open forest stand WFS 2.0.0 GeoJSON API (no API key)."""
+
+    def __init__(self, *, settings: Settings, http_client: httpx.AsyncClient) -> None:
+        super().__init__(
+            http_client=http_client,
+            base_url=settings.metsakeskus_base_url,
+        )
+
+    async def query_forest_stands(
+        self,
+        *,
+        bbox_tm35fin: tuple[float, float, float, float],
+        limit: int = 10,
+    ) -> tuple[list[ForestStandSummary], bool]:
+        min_e, min_n, max_e, max_n = bbox_tm35fin
+        params: dict[str, Any] = {
+            "service": "WFS",
+            "version": "2.0.0",
+            "request": "GetFeature",
+            "typeNames": METSAKESKUS_STAND_LAYER,
+            "outputFormat": "application/json",
+            "srsName": "EPSG:3067",
+            "count": limit,
+            "bbox": f"{min_e:.3f},{min_n:.3f},{max_e:.3f},{max_n:.3f},EPSG:3067",
+        }
+        payload = await self._get_json(
+            METSAKESKUS_STAND_WFS_PATH,
+            params=params,
+            operation="metsakeskus_forest_stands",
+        )
+        raw_features = payload.get("features")
+        if not isinstance(raw_features, list):
+            raise UpstreamParseError("Metsakeskus WFS response is missing a valid 'features' list.")
+
+        stands = [_parse_stand_feature(f) for f in raw_features[:limit] if isinstance(f, dict)]
+        number_matched = payload.get("numberMatched")
+        truncated = (isinstance(number_matched, int) and number_matched > len(stands)) or len(
+            raw_features
+        ) > limit
+        return stands, truncated
+
+
+def _opt_float(props: dict[str, Any], *keys: str) -> float | None:
+    for key in keys:
+        val = props.get(key)
+        if isinstance(val, (int, float)):
+            return round(float(val), 2)
+    return None
+
+
+def _opt_str(props: dict[str, Any], *keys: str) -> str | None:
+    for key in keys:
+        val = props.get(key)
+        if val is not None and str(val).strip():
+            return str(val).strip()
+    return None
+
+
+def _parse_stand_feature(feature: dict[str, Any]) -> ForestStandSummary:
+    props = feature.get("properties") if isinstance(feature.get("properties"), dict) else {}
+    stand_id = str(props.get("standid") or props.get("standId") or feature.get("id") or "unknown")
+    return ForestStandSummary(
+        stand_id=stand_id,
+        area_ha=_opt_float(props, "area", "areaHa"),
+        main_tree_species=_opt_str(props, "maintreespecies", "mainTreeSpecies"),
+        fertility_class=_opt_str(props, "fertilityclass", "fertilityClass"),
+        development_class=_opt_str(props, "developmentclass", "developmentClass"),
+        mean_age_years=_opt_float(props, "meanage", "meanAge"),
+        mean_height_m=_opt_float(props, "meanheight", "meanHeight"),
+        volume_m3_per_ha=_opt_float(props, "volume", "totalVolume"),
+        centroid=extract_geometry_centroid(feature.get("geometry"), crs="EPSG:3067"),
+    )

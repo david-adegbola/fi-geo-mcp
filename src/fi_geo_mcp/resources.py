@@ -106,18 +106,34 @@ def get_sources_data() -> dict[str, Any]:
                 "tools": ["query_geographic_names_fi"],
             },
         ],
-        "planned_sources_v2": [
+        "active_sources_v2": [
             {
-                "id": "metsakeskus_forest_data",
+                "id": "metsakeskus_forest_stands_wfs",
+                "name": "Metsakeskus Open Forest Stands WFS v1",
                 "provider": "Finnish Forest Centre (Suomen metsakeskus)",
+                "base_url": "https://avoin.metsakeskus.fi/rajapinnat/v1/stand/ows",
+                "requires_api_key": False,
                 "license": "CC BY 4.0",
-                "datasets": ["stand", "gridcell", "specialfeature"],
+                "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": (
+                    "Contains open forest resource data from the Finnish Forest Centre "
+                    "(Suomen metsakeskus), CC BY 4.0."
+                ),
+                "tools": ["query_forest_stands_fi"],
             },
             {
-                "id": "syke_environmental_data",
+                "id": "syke_protected_sites_wfs",
+                "name": "SYKE INSPIRE Protected Sites / Natura 2000 WFS",
                 "provider": "Finnish Environment Institute (SYKE)",
+                "base_url": "https://paikkatiedot.ymparisto.fi/geoserver/inspire_ps/wfs",
+                "requires_api_key": False,
                 "license": "CC BY 4.0",
-                "datasets": ["natura2000", "protected_areas", "watersheds"],
+                "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": (
+                    "Contains open environmental data from the Finnish Environment Institute "
+                    "(SYKE), CC BY 4.0."
+                ),
+                "tools": ["query_protected_areas_fi"],
             },
         ],
     }
