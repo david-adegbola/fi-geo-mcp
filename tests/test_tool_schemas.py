@@ -20,6 +20,7 @@ from fi_geo_mcp.schemas.forestry import (
 from fi_geo_mcp.schemas.geocoding import GeocodePlaceInput, ReverseGeocodeInput
 from fi_geo_mcp.schemas.geographic_names import QueryGeographicNamesInput
 from fi_geo_mcp.schemas.heritage import QueryHeritageSitesInput
+from fi_geo_mcp.schemas.soil import QuerySoilInput
 from fi_geo_mcp.schemas.weather import GetGroundConditionsInput
 from fi_geo_mcp.server import create_server
 
@@ -36,6 +37,7 @@ TOOL_INPUT_MODELS: dict[str, type[BaseModel]] = {
     "query_heritage_sites_fi": QueryHeritageSitesInput,
     "get_ground_conditions_fi": GetGroundConditionsInput,
     "search_datasets_fi": SearchDatasetsInput,
+    "query_soil_fi": QuerySoilInput,
     "get_data_sources_fi": NoInput,
 }
 
@@ -86,6 +88,7 @@ async def test_published_parameters_match_input_model(
         ("query_key_habitats_fi", 25),
         ("query_heritage_sites_fi", 25),
         ("search_datasets_fi", 25),
+        ("query_soil_fi", 25),
     ],
 )
 async def test_limit_caps_are_advertised(

@@ -27,7 +27,10 @@ Because `fi-geo-mcp` proxies authoritative Finnish public-sector open data, lice
 ### 1.5 avoindata.suomi.fi Catalogue
 - `search_datasets_fi` returns catalogue metadata only and never downloads dataset contents. Each result carries the dataset's own `license`; agents must apply that license if they later use the data.
 
-### 1.6 `fi-geo-mcp` Software License
+### 1.6 Geological Survey of Finland (GTK)
+- Superficial deposits (Maaperä) map data under GTK's open licence, compatible with **CC BY 4.0** (https://www.gtk.fi/en/open-licence/); attribution included in every `query_soil_fi` response.
+
+### 1.7 `fi-geo-mcp` Software License
 - The `fi-geo-mcp` codebase itself is licensed under the **MIT License** (see `pyproject.toml`).
 
 ---

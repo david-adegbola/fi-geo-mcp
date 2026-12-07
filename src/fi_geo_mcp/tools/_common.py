@@ -29,3 +29,13 @@ def bbox_to_tm35fin(bbox: BBoxInput) -> tuple[float, float, float, float]:
             bbox.min_x, bbox.min_y, bbox.max_x, bbox.max_y, "EPSG:4326", "EPSG:3067"
         )
     return (bbox.min_x, bbox.min_y, bbox.max_x, bbox.max_y)
+
+
+def bbox_to_wgs84(bbox: BBoxInput) -> tuple[float, float, float, float]:
+    """Check a bbox lies in Finland and return it in EPSG:4326 (raises FiGeoError)."""
+    assert_within_finland_bbox(bbox.min_x, bbox.min_y, bbox.max_x, bbox.max_y, bbox.crs)
+    if bbox.crs == "EPSG:3067":
+        return transform_bbox(
+            bbox.min_x, bbox.min_y, bbox.max_x, bbox.max_y, "EPSG:3067", "EPSG:4326"
+        )
+    return (bbox.min_x, bbox.min_y, bbox.max_x, bbox.max_y)

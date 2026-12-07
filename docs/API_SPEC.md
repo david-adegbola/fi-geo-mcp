@@ -430,6 +430,10 @@ Takes a point (`x`, `y`, `crs`; must be in Finland), `days` (1-14, default 7) an
 
 Searches dataset metadata in the avoindata.suomi.fi CKAN catalogue (`/data/api/3/action/package_search`, `q=<query>`, `rows=<limit>`). Inputs: `query` (2-200 chars), `lang` (`fi`/`sv`/`en`, default `fi`, used for translated titles/publishers and the catalogue page URL), `limit` (1-25, default 10). Output: `query`, `total_matches`, `count`, datasets (`dataset_id`, `title`, `publisher`, `license`, `formats`, `modified`, `description` truncated to 300 chars, `landing_url`, up to 5 HTTPS `resource_urls`), and attribution stating each dataset's own license applies. Metadata only; never fetches dataset contents or follows resource URLs. No API key.
 
+### Tool 14: `query_soil_fi`
+
+Takes a Finland `bbox`, `scale` (`200k` = 1:200 000 nationwide, default; `20k` = 1:20 000 detailed, not nationwide) and `limit` (1-25, default 10). Queries the GTK superficial deposits ArcGIS WFS (`gtkdata.gtk.fi/arcgis/services/Rajapinnat/GTK_Maapera_WFS/MapServer/WFSServer`, layers `maapera_200k_maalajit` / `maapera_20k_maalajit`, `outputFormat=GEOJSON`). The server only filters in EPSG:4326, so the bbox is sent as `lat,lon,lat,lon,urn:ogc:def:crs:EPSG::4326` and geometries come back as WGS84 lon/lat. Each polygon: `polygon_id`, `surface_soil` / `base_soil` (pinta-/pohjamaalaji, trailing ` RT` removed), `surface_soil_class` / `base_soil_class` from the GTK code prefix (1951 bedrock, 1952 till, 1953 coarse-grained, 1954 fine-grained, 1955 organic, 195603 water, else other), `is_peat` (organic), `landform` (20k only), `polygon_area_ha` (whole polygon, may extend beyond the bbox), dual-CRS centroid. Output adds `scale`, `count`, `truncated`, `peat_present`, `class_counts`, and CC BY 4.0 attribution. No API key.
+
 ---
 
 ## 3. MCP Resources (Read-Only)

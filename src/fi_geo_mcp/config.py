@@ -44,6 +44,10 @@ class Settings(BaseSettings):
         default="https://avoindata.suomi.fi",
         description="Base URL for the avoindata.suomi.fi CKAN open data catalogue.",
     )
+    gtk_base_url: str = Field(
+        default="https://gtkdata.gtk.fi",
+        description="Base URL for Geological Survey of Finland (GTK) open WFS services.",
+    )
     fmi_base_url: str = Field(
         default="https://opendata.fmi.fi",
         description="Base URL for Finnish Meteorological Institute (FMI) open data WFS.",

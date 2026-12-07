@@ -191,6 +191,23 @@ def get_sources_data() -> dict[str, Any]:
                 "tools": ["search_datasets_fi"],
             },
             {
+                "id": "gtk_maapera_wfs",
+                "name": "GTK Superficial Deposits (Maaperä) WFS",
+                "provider": "Geological Survey of Finland (GTK)",
+                "base_url": (
+                    "https://gtkdata.gtk.fi/arcgis/services/Rajapinnat/GTK_Maapera_WFS/"
+                    "MapServer/WFSServer"
+                ),
+                "requires_api_key": False,
+                "license": "CC BY 4.0",
+                "license_url": "https://www.gtk.fi/en/open-licence/",
+                "attribution": (
+                    "Contains data from the Geological Survey of Finland (GTK) superficial "
+                    "deposits map (Maaperä), CC BY 4.0."
+                ),
+                "tools": ["query_soil_fi"],
+            },
+            {
                 "id": "syke_protected_sites_wfs",
                 "name": "SYKE INSPIRE Protected Sites / Natura 2000 WFS",
                 "provider": "Finnish Environment Institute (SYKE)",

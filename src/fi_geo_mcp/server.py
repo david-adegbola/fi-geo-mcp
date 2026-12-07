@@ -24,6 +24,7 @@ from fi_geo_mcp.auth import Auth0TokenVerifier
 from fi_geo_mcp.clients.avoindata import AvoindataClient
 from fi_geo_mcp.clients.base import build_async_http_client
 from fi_geo_mcp.clients.fmi import FmiClient
+from fi_geo_mcp.clients.gtk import GtkClient
 from fi_geo_mcp.clients.metsakeskus import MetsakeskusClient
 from fi_geo_mcp.clients.museovirasto import MuseovirastoClient
 from fi_geo_mcp.clients.nls import NLSClient
@@ -71,6 +72,7 @@ from fi_geo_mcp.schemas.heritage import (
     QueryHeritageSitesInput,
     QueryHeritageSitesOutput,
 )
+from fi_geo_mcp.schemas.soil import QuerySoilInput, QuerySoilOutput, SoilScale
 from fi_geo_mcp.schemas.weather import GetGroundConditionsInput, GetGroundConditionsOutput
 from fi_geo_mcp.tools.crs import handle_transform_coordinates
 from fi_geo_mcp.tools.datasets import handle_search_datasets_fi
@@ -83,6 +85,7 @@ from fi_geo_mcp.tools.forestry import (
 from fi_geo_mcp.tools.geocoding import handle_geocode_place_fi, handle_reverse_geocode_fi
 from fi_geo_mcp.tools.geographic_names import handle_query_geographic_names_fi
 from fi_geo_mcp.tools.heritage import handle_query_heritage_sites_fi
+from fi_geo_mcp.tools.soil import handle_query_soil_fi
 from fi_geo_mcp.tools.weather import handle_get_ground_conditions_fi
 
 SERVER_INSTRUCTIONS = (
@@ -169,6 +172,7 @@ class AppContext:
     museovirasto_client: MuseovirastoClient
     fmi_client: FmiClient
     avoindata_client: AvoindataClient
+    gtk_client: GtkClient
 
 
 def create_server(settings: Settings | None = None) -> FastMCP:
@@ -219,6 +223,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
                     museovirasto_client=MuseovirastoClient(settings=cfg, http_client=http_client),
                     fmi_client=FmiClient(settings=cfg, http_client=http_client),
                     avoindata_client=AvoindataClient(settings=cfg, http_client=http_client),
+                    gtk_client=GtkClient(settings=cfg, http_client=http_client),
                 )
         finally:
             if auth0_verifier is not None:
@@ -505,6 +510,32 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         result = await handle_get_ground_conditions_fi(
             {"x": x, "y": y, "crs": crs, "days": days, "include_forecast": include_forecast},
             client=app_ctx.fmi_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Query Finnish Soil Types (GTK)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(QuerySoilInput)
+    async def query_soil_fi(
+        bbox: BBoxInput,
+        ctx: Context,
+        scale: SoilScale = "200k",
+        limit: int = 10,
+    ) -> QuerySoilOutput:
+        """Query soil types from the Geological Survey of Finland (GTK) superficial deposits
+        map within a Finland bounding box: surface and base soil type (e.g. Savi, Moreeni,
+        Saraturve), a coarse class (bedrock, till, coarse/fine grained, organic/peat, water),
+        whether it is peat, polygon area, and centroid. Use for peat vs mineral soil,
+        bearing capacity and drainage questions. Scale 200k covers all of Finland; 20k is
+        detailed but not nationwide. Results capped at 25. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_query_soil_fi(
+            {"bbox": bbox, "scale": scale, "limit": limit},
+            client=app_ctx.gtk_client,
         )
         return _unwrap_or_raise(result)
 
