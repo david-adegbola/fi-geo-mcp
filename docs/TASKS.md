@@ -32,9 +32,9 @@ Check off each task `[x]` in the same atomic Conventional Commit once `make chec
 
 ## Phase 3: MCP Resources, FastMCP Server Wiring & Transports
 *Prerequisite: Phase 2 green. Branch: `feat/phase-3-mcp-server`*
-- [ ] **3.1** Implement `src/fi_geo_mcp/resources.py` (`fi-geo://crs/reference`, `fi-geo://sources`) and `tests/test_resources.py` (confirming offline operation without `NLS_API_KEY` and `CC BY 4.0` metadata).
-- [ ] **3.2** Implement `src/fi_geo_mcp/server.py` (`FastMCP("fi-geo-mcp")`, shared `httpx.AsyncClient` lifespan, tool/resource registration, `stdio` & `streamable-http` entrypoint, strict `stderr`-only logging).
-- [ ] **3.3** Smoke-test both `make run` (`stdio`) and `make run-http` (`streamable-http` on port `8000`) inside Docker, and verify `make check` green.
+- [x] **3.1** Implement `src/fi_geo_mcp/resources.py` (`fi-geo://crs/reference`, `fi-geo://sources`) and `tests/test_resources.py` (confirming offline operation without `NLS_API_KEY` and `CC BY 4.0` metadata).
+- [x] **3.2** Implement `src/fi_geo_mcp/server.py` (`FastMCP("fi-geo-mcp")`, shared `httpx.AsyncClient` lifespan, tool/resource registration, `stdio` & `streamable-http` entrypoint, strict `stderr`-only logging).
+- [x] **3.3** Smoke-test both `make run` (`stdio`) and `make run-http` (`streamable-http` on port `8000`) inside Docker, and verify `make check` green.
 
 ---
 
