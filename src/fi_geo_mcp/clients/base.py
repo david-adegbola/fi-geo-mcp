@@ -178,6 +178,38 @@ class BaseSpatialClient:
         operation: str = "upstream_get",
         secret_value_override: str | None = None,
     ) -> dict[str, Any]:
+        body, status = await self._get_bytes(
+            path,
+            params=params,
+            auth=auth,
+            operation=operation,
+            secret_value_override=secret_value_override,
+        )
+        try:
+            payload = json.loads(body)
+        except ValueError as exc:
+            raise UpstreamParseError(
+                f"Upstream API returned invalid JSON during {operation}.",
+                details={"upstream_status": status, "operation": operation},
+            ) from exc
+
+        if not isinstance(payload, dict):
+            raise UpstreamParseError(
+                f"Upstream API returned unexpected JSON root type during {operation}.",
+                details={"upstream_status": status, "operation": operation},
+            )
+        return payload
+
+    async def _get_bytes(
+        self,
+        path: str,
+        *,
+        params: dict[str, Any] | None = None,
+        auth: httpx.Auth | None = None,
+        operation: str = "upstream_get",
+        secret_value_override: str | None = None,
+    ) -> tuple[bytes, int]:
+        """GET a 2xx upstream body (size-capped) and return it with the HTTP status."""
         url = f"{self._base_url}{path}"
         active_secret = secret_value_override or self._secret_value
         start = time.monotonic()
@@ -256,18 +288,4 @@ class BaseSpatialClient:
 
         elapsed_ms = int((time.monotonic() - start) * 1000)
         logger.info("operation=%s status=%d elapsed_ms=%d", operation, status, elapsed_ms)
-
-        try:
-            payload = json.loads(body)
-        except ValueError as exc:
-            raise UpstreamParseError(
-                f"Upstream API returned invalid JSON during {operation}.",
-                details={"upstream_status": status, "operation": operation},
-            ) from exc
-
-        if not isinstance(payload, dict):
-            raise UpstreamParseError(
-                f"Upstream API returned unexpected JSON root type during {operation}.",
-                details={"upstream_status": status, "operation": operation},
-            )
-        return payload
+        return bytes(body), status
