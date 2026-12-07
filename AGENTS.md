@@ -25,6 +25,7 @@ Lean operational index for AI coding agents (Claude Code, Cursor, Windsurf). Rea
 ## 3. Verbatim `Makefile` Commands (Inside Docker)
 ```bash
 make build             # Build Docker dev image
+make build-runtime     # Build hardened production runtime image
 make lint              # ruff check + ruff format --check
 make format            # ruff auto-fix + format
 make test              # Offline unit + respx mocked tests
@@ -32,6 +33,8 @@ make test-integration  # Live NLS API tests (requires NLS_API_KEY in .env)
 make check             # Full quality gate (lint + test)
 make run               # Run MCP server over stdio (default)
 make run-http          # Run MCP server over streamable-http (:8000)
+make run-prod          # Run Auth0-protected production runtime on localhost:8000 (private; reverse proxy supplies TLS/rate limits)
+make stop-prod         # Stop the private production runtime
 make shell             # Interactive bash shell inside container
 ```
 

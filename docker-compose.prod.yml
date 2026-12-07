@@ -1,0 +1,32 @@
+services:
+  fi-geo-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: fi-geo-mcp:runtime
+    environment:
+      MCP_TRANSPORT: streamable-http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: 8000
+      MCP_ALLOWED_HOSTS: '["fi-geo.dmadegbola.me","fi-geo.dmadegbola.me:443","127.0.0.1:8000"]'
+      MCP_ALLOWED_ORIGINS: '["https://fi-geo.dmadegbola.me"]'
+      MCP_AUTH_REQUIRED: "true"
+      AUTH0_ISSUER_URL: https://dmadegbola.eu.auth0.com/
+      AUTH0_AUDIENCE: https://fi-geo.dmadegbola.me/mcp
+      MCP_RESOURCE_URL: https://fi-geo.dmadegbola.me/mcp
+      NLS_ALLOW_ENV_KEY_FALLBACK: "false"
+      LOG_LEVEL: INFO
+    ports:
+      - "127.0.0.1:${MCP_PORT:-8000}:8000"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    cpus: ${FI_GEO_CPU_LIMIT:-1.0}
+    mem_limit: ${FI_GEO_MEMORY_LIMIT:-512m}

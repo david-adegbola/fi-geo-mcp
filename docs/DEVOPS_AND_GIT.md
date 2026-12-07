@@ -13,6 +13,7 @@
 | :--- | :--- |
 | `Dockerfile` | Multi-stage `python:3.12-slim` image with `dev` target (includes `pytest`, `respx`, `ruff`) and lean `runtime` target. Runs as non-root `appuser` (UID 1000). Installs dependencies from `pyproject.toml` via Python 3.12 `tomllib` for optimal layer caching. |
 | `docker-compose.yml` | Defines `fi-geo-mcp` service (`target: dev`), mounts repo at `/app`, loads optional `.env` and `.env.local`, exposes port `8000` for `streamable-http`, and sets `stdin_open: true` for `stdio`. |
+| `docker-compose.prod.yml` | Uses the lean runtime image, binds port `8000` to localhost only, configures MCP host/origin allowlists and required Auth0 bearer auth, disables server-key fallback, and enables container hardening and resource limits. Public routing must provide HTTPS and rate limiting. |
 | `.devcontainer/devcontainer.json` | Allows Cursor, VS Code, and Claude Code to attach directly to the `fi-geo-mcp` Compose service with Python & Ruff extensions preconfigured. |
 
 ---
@@ -22,6 +23,9 @@
 | Command | Action (Inside Docker) |
 | :--- | :--- |
 | `make build` | Build the `fi-geo-mcp:dev` Docker image. |
+| `make build-runtime` | Build the hardened `fi-geo-mcp:runtime` production image. |
+| `make run-prod` | Build and run the Auth0-protected runtime privately on `127.0.0.1:8000`; a public reverse proxy must provide TLS and rate limiting. |
+| `make stop-prod` | Stop the private production runtime. |
 | `make lint` | Run `ruff check src tests` and `ruff format --check src tests`. |
 | `make format` | Auto-fix lint issues and format code with `ruff`. |
 | `make test` | Run offline unit + `respx` mocked tests (`pytest -m "not integration"`). |

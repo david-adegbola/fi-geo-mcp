@@ -1,4 +1,4 @@
-.PHONY: help build test test-integration lint format check run run-stdio run-http shell clean
+.PHONY: help build build-runtime test test-integration lint format check run run-stdio run-http run-prod stop-prod shell clean
 
 COMPOSE := docker compose
 SERVICE := fi-geo-mcp
@@ -8,6 +8,15 @@ help: ## Show available Docker-only commands
 
 build: ## Build the Docker development image
 	$(COMPOSE) build $(SERVICE)
+
+build-runtime: ## Build the hardened production runtime image
+	$(COMPOSE) -f docker-compose.prod.yml build $(SERVICE)
+
+run-prod: ## Run the production runtime on localhost:8000 (private; requires an authenticated proxy)
+	$(COMPOSE) -f docker-compose.prod.yml up -d --build $(SERVICE)
+
+stop-prod: ## Stop the private production runtime
+	$(COMPOSE) -f docker-compose.prod.yml down
 
 test: ## Run offline unit and mocked HTTP (respx) tests inside Docker
 	$(COMPOSE) run --rm --no-deps $(SERVICE) pytest -m "not integration"
