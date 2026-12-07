@@ -43,6 +43,8 @@ async def handle_query_geographic_names_fi(
     *,
     client: NLSClient,
     secret_value: str | None = None,
+    api_key_override: str | None = None,
+    allow_env_fallback: bool = True,
 ) -> QueryGeographicNamesOutput | ToolErrorResponse:
     """Query NLS Geographic Names OGC API Features v1 with strict bounds and result caps."""
     try:
@@ -54,6 +56,7 @@ async def handle_query_geographic_names_fi(
     except ValidationError as exc:
         return ToolErrorResponse(error="INVALID_INPUT", message=exc.errors()[0]["msg"])
 
+    active_secret = api_key_override or (secret_value if allow_env_fallback else None)
     try:
         bbox_wgs84: tuple[float, float, float, float] | None = None
         if req.bbox is not None:
@@ -86,6 +89,8 @@ async def handle_query_geographic_names_fi(
             bbox_wgs84=bbox_wgs84,
             place_type=req.place_type,
             limit=req.limit,
+            api_key_override=api_key_override,
+            allow_env_fallback=allow_env_fallback,
         )
         geojson = _build_compact_geojson(features) if req.include_geojson else None
         return QueryGeographicNamesOutput(
@@ -95,4 +100,4 @@ async def handle_query_geographic_names_fi(
             geojson=geojson,
         )
     except FiGeoError as exc:
-        return exc.to_response(secret_value)
+        return exc.to_response(active_secret)

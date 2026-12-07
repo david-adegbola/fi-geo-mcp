@@ -1,4 +1,4 @@
-.PHONY: help build test test-integration lint format check run run-http shell clean
+.PHONY: help build test test-integration lint format check run run-stdio run-http shell clean
 
 COMPOSE := docker compose
 SERVICE := fi-geo-mcp
@@ -25,10 +25,12 @@ format: ## Auto-format code with ruff inside Docker
 
 check: lint test ## Run full lint + test verification inside Docker
 
-run: ## Run MCP server over stdio inside Docker (default transport)
-	$(COMPOSE) run --rm -T --no-deps -e MCP_TRANSPORT=stdio $(SERVICE) python -m fi_geo_mcp.server
+run: run-stdio ## Alias for run-stdio (default MCP transport)
 
-run-http: ## Run MCP server over streamable-http on port 8000 inside Docker
+run-stdio: ## Run MCP server over stdio inside Docker (default transport)
+	$(COMPOSE) run --rm -T --no-deps -e MCP_TRANSPORT=stdio $(SERVICE) python -m fi_geo_mcp.server --transport stdio
+
+run-http: ## Run MCP server over stateless streamable-http on port 8000 inside Docker
 	MCP_TRANSPORT=streamable-http $(COMPOSE) up $(SERVICE)
 
 shell: ## Open an interactive bash shell inside the Docker container

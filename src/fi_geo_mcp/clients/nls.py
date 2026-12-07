@@ -36,13 +36,27 @@ class NLSClient(BaseSpatialClient):
         )
         self._api_key = api_key
 
-    def _require_auth(self) -> httpx.BasicAuth:
-        if not self._api_key:
-            raise MissingApiKeyError(
-                "NLS_API_KEY is not configured. Set NLS_API_KEY in .env "
+    def _require_auth(
+        self,
+        *,
+        api_key_override: str | None = None,
+        allow_env_fallback: bool = True,
+    ) -> tuple[httpx.BasicAuth, str]:
+        effective_key = (
+            api_key_override.strip()
+            if isinstance(api_key_override, str) and api_key_override.strip()
+            else (self._api_key if allow_env_fallback else None)
+        )
+        if not effective_key:
+            hint = (
+                "Pass your free personal NLS API key in the 'X-NLS-API-Key' HTTP header "
+                "(or set NLS_API_KEY in .env for local stdio mode)."
+                if not allow_env_fallback
+                else "Set NLS_API_KEY in .env "
                 "(obtain a free personal key at https://omatili.maanmittauslaitos.fi/)."
             )
-        return httpx.BasicAuth(username=self._api_key, password="")
+            raise MissingApiKeyError(f"NLS_API_KEY is not configured. {hint}")
+        return httpx.BasicAuth(username=effective_key, password=""), effective_key
 
     async def geocode_search(
         self,
@@ -51,8 +65,13 @@ class NLSClient(BaseSpatialClient):
         limit: int = 5,
         lang: SupportedLang = "fi",
         sources: list[GeocodeSource] | None = None,
+        api_key_override: str | None = None,
+        allow_env_fallback: bool = True,
     ) -> list[GeocodeMatch]:
-        auth = self._require_auth()
+        auth, effective_key = self._require_auth(
+            api_key_override=api_key_override,
+            allow_env_fallback=allow_env_fallback,
+        )
         params: dict[str, Any] = {
             "text": query,
             "size": limit,
@@ -67,6 +86,7 @@ class NLSClient(BaseSpatialClient):
             params=params,
             auth=auth,
             operation="nls_geocode_search",
+            secret_value_override=effective_key,
         )
         features = _extract_features(payload, "nls_geocode_search")
         return [_parse_pelias_match(feat) for feat in features[:limit]]
@@ -80,8 +100,13 @@ class NLSClient(BaseSpatialClient):
         limit: int = 3,
         lang: SupportedLang = "fi",
         sources: list[GeocodeSource] | None = None,
+        api_key_override: str | None = None,
+        allow_env_fallback: bool = True,
     ) -> list[ReverseGeocodeMatch]:
-        auth = self._require_auth()
+        auth, effective_key = self._require_auth(
+            api_key_override=api_key_override,
+            allow_env_fallback=allow_env_fallback,
+        )
         params: dict[str, Any] = {
             "point.lon": lon,
             "point.lat": lat,
@@ -98,6 +123,7 @@ class NLSClient(BaseSpatialClient):
             params=params,
             auth=auth,
             operation="nls_reverse_geocode",
+            secret_value_override=effective_key,
         )
         features = _extract_features(payload, "nls_reverse_geocode")
         return [_parse_pelias_reverse_match(feat) for feat in features[:limit]]
@@ -109,8 +135,13 @@ class NLSClient(BaseSpatialClient):
         bbox_wgs84: tuple[float, float, float, float] | None = None,
         place_type: str | None = None,
         limit: int = 10,
+        api_key_override: str | None = None,
+        allow_env_fallback: bool = True,
     ) -> tuple[list[GeographicNameFeature], bool]:
-        auth = self._require_auth()
+        auth, effective_key = self._require_auth(
+            api_key_override=api_key_override,
+            allow_env_fallback=allow_env_fallback,
+        )
         params: dict[str, Any] = {
             "f": "json",
             "limit": limit,
@@ -127,6 +158,7 @@ class NLSClient(BaseSpatialClient):
             params=params,
             auth=auth,
             operation="nls_geographic_names",
+            secret_value_override=effective_key,
         )
         raw_features = _extract_features(payload, "nls_geographic_names")
         parsed = [_parse_geographic_name_feature(feat) for feat in raw_features[:limit]]

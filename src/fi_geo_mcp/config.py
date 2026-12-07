@@ -25,6 +25,13 @@ class Settings(BaseSettings):
         default=None,
         description="Personal NLS Open Data API key (OmaTili). Optional for offline CRS tools.",
     )
+    nls_allow_env_key_fallback: bool = Field(
+        default=False,
+        description=(
+            "In streamable-http mode, allow falling back to server NLS_API_KEY when "
+            "X-NLS-API-Key header is omitted. Disabled by default to protect host quota."
+        ),
+    )
     nls_base_url: str = Field(
         default="https://avoin-paikkatieto.maanmittauslaitos.fi",
         description="Base URL for National Land Survey of Finland open APIs.",

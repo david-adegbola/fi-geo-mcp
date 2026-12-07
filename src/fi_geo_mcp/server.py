@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -10,7 +11,10 @@ import httpx
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
+from fi_geo_mcp import __version__
 from fi_geo_mcp.clients.base import build_async_http_client
 from fi_geo_mcp.clients.metsakeskus import MetsakeskusClient
 from fi_geo_mcp.clients.nls import NLSClient
@@ -69,6 +73,21 @@ def _unwrap_or_raise[T](result: T | ToolErrorResponse) -> T:
     if isinstance(result, ToolErrorResponse):
         raise ToolError(result.model_dump_json())
     return result
+
+
+def _resolve_nls_credentials(ctx: Context, app_ctx: AppContext) -> tuple[str | None, bool]:
+    """Resolve per-request NLS API key without mutating shared server state.
+
+    - In streamable-http mode (HTTP Request present): read `X-NLS-API-Key` header;
+      only fall back to server env `NLS_API_KEY` if `nls_allow_env_key_fallback=True`.
+    - In stdio mode (no HTTP Request): always use server env `NLS_API_KEY`.
+    """
+    http_request = ctx.request_context.request
+    if http_request is not None and hasattr(http_request, "headers"):
+        header_key = http_request.headers.get("x-nls-api-key")
+        cleaned = header_key.strip() if isinstance(header_key, str) else ""
+        return (cleaned or None), app_ctx.settings.nls_allow_env_key_fallback
+    return None, True
 
 
 @dataclass
@@ -156,10 +175,13 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         municipality, source layer, and match confidence.
         """
         app_ctx: AppContext = ctx.request_context.lifespan_context
+        header_key, allow_fallback = _resolve_nls_credentials(ctx, app_ctx)
         result = await handle_geocode_place_fi(
             {"query": query, "sources": sources, "lang": lang, "limit": limit},
             client=app_ctx.nls_client,
             secret_value=app_ctx.settings.get_nls_api_key_value(),
+            api_key_override=header_key,
+            allow_env_fallback=allow_fallback,
         )
         return _unwrap_or_raise(result)
 
@@ -183,6 +205,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         or ETRS-TM35FIN (EPSG:3067, x=easting, y=northing) coordinates within Finland.
         """
         app_ctx: AppContext = ctx.request_context.lifespan_context
+        header_key, allow_fallback = _resolve_nls_credentials(ctx, app_ctx)
         result = await handle_reverse_geocode_fi(
             {
                 "x": x,
@@ -195,6 +218,8 @@ def create_server(settings: Settings | None = None) -> FastMCP:
             },
             client=app_ctx.nls_client,
             secret_value=app_ctx.settings.get_nls_api_key_value(),
+            api_key_override=header_key,
+            allow_env_fallback=allow_fallback,
         )
         return _unwrap_or_raise(result)
 
@@ -217,6 +242,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         Returns concise, agent-friendly summaries capped to prevent context-window bloat.
         """
         app_ctx: AppContext = ctx.request_context.lifespan_context
+        header_key, allow_fallback = _resolve_nls_credentials(ctx, app_ctx)
         result = await handle_query_geographic_names_fi(
             {
                 "name": name,
@@ -227,6 +253,8 @@ def create_server(settings: Settings | None = None) -> FastMCP:
             },
             client=app_ctx.nls_client,
             secret_value=app_ctx.settings.get_nls_api_key_value(),
+            api_key_override=header_key,
+            allow_env_fallback=allow_fallback,
         )
         return _unwrap_or_raise(result)
 
@@ -315,12 +343,70 @@ def create_server(settings: Settings | None = None) -> FastMCP:
             "each data provider used."
         )
 
+    @mcp.custom_route("/health", methods=["GET"])
+    async def health_check(_request: Request) -> JSONResponse:
+        """Lightweight liveness probe for Docker/OCI reverse proxies."""
+        return JSONResponse(
+            {
+                "status": "ok",
+                "service": "fi-geo-mcp",
+                "version": __version__,
+            },
+            status_code=200,
+        )
+
     return mcp
 
 
-def main() -> None:
+def build_cli_parser() -> argparse.ArgumentParser:
+    """Create CLI argument parser for the `fi-geo-mcp` entrypoint."""
+    parser = argparse.ArgumentParser(
+        prog="fi-geo-mcp",
+        description="Finland Open-Data Spatial MCP Server (stdio and streamable-http).",
+    )
+    parser.add_argument(
+        "--transport",
+        choices=("stdio", "streamable-http"),
+        default=None,
+        help="MCP transport mode (overrides MCP_TRANSPORT; default: stdio).",
+    )
+    parser.add_argument(
+        "--host",
+        default=None,
+        help="Bind host for streamable-http mode (overrides MCP_HOST; default: 0.0.0.0).",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=None,
+        help="Bind port for streamable-http mode (overrides MCP_PORT; default: 8000).",
+    )
+    parser.add_argument(
+        "--allow-env-key-fallback",
+        action="store_true",
+        default=None,
+        help=(
+            "In streamable-http mode, fall back to server NLS_API_KEY env var when "
+            "X-NLS-API-Key header is omitted."
+        ),
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
     """CLI entrypoint supporting stdio (default) and stateless streamable-http transports."""
-    settings = Settings()
+    args = build_cli_parser().parse_args(argv)
+    base_settings = Settings()
+    updates: dict[str, object] = {}
+    if args.transport is not None:
+        updates["mcp_transport"] = args.transport
+    if args.host is not None:
+        updates["mcp_host"] = args.host
+    if args.port is not None:
+        updates["mcp_port"] = args.port
+    if args.allow_env_key_fallback:
+        updates["nls_allow_env_key_fallback"] = True
+    settings = base_settings.model_copy(update=updates) if updates else base_settings
     server = create_server(settings)
     server.run(transport=settings.mcp_transport)
 

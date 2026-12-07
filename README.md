@@ -1,43 +1,93 @@
 # `fi-geo-mcp` — Finland Open-Data Spatial MCP Server
 
-An open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server in Python that gives AI agents structured, license-compliant access to Finnish open spatial data—starting with the **National Land Survey of Finland (Maanmittauslaitos / NLS)** OGC APIs and deterministic Finnish CRS transformations (`EPSG:3067` <-> `EPSG:4326`), with a modular architecture ready for **Metsäkeskus** (forestry) and **SYKE** (environmental) datasets in v2.
+An open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server in Python that gives AI agents structured, license-compliant access to Finnish open spatial data—covering the **National Land Survey of Finland (Maanmittauslaitos / NLS)**, **Finnish Forest Centre (Metsäkeskus)**, **Finnish Environment Institute (SYKE)**, and deterministic Finnish CRS transformations (`EPSG:3067` <-> `EPSG:4326`).
 
-## Features (v1)
-
-### MCP Tools
-- **`transform_coordinates`** *(offline, no API key required)* — Convert single points or bounding boxes between `EPSG:4326` (WGS84) and `EPSG:3067` (ETRS-TM35FIN) using `pyproj` (`always_xy=True`, `densify_pts=21` for bounding boxes) with Finland envelope checks and axis-swap hints.
-- **`geocode_place_fi`** — Search Finnish place names, street addresses, cadastral IDs, or TM35 map sheets via NLS Geocoding API v2, returning normalized dual coordinates (`WGS84` + `ETRS-TM35FIN`), municipality, source, confidence, and `CC BY 4.0` attribution.
-- **`reverse_geocode_fi`** — Look up the nearest Finnish address or place from either `EPSG:4326` or `EPSG:3067` coordinates within Finland.
-- **`query_geographic_names_fi`** — Query the NLS Geographic Names Register (`Nimistörekisteri`, ~800k places) via OGC API – Features v1 by name spelling, bounding box, or `placeType`, capped (`<= 25`) to protect LLM context windows, with optional compact GeoJSON output.
-- **`query_forest_stands_fi`** *(no API key required)* — Query Finnish Forest Centre (**Metsäkeskus**) open forest stand data (`WFS 2.0.0` GeoJSON) by bounding box (`EPSG:4326` or `EPSG:3067`), returning stand area, tree species, fertility/development class, age, height, timber volume, and dual-CRS centroid.
-- **`query_protected_areas_fi`** *(no API key required)* — Query Finnish Environment Institute (**SYKE**) INSPIRE Protected Sites / Natura 2000 areas (`WFS 2.0.0` GeoJSON) by bounding box (`EPSG:4326` or `EPSG:3067`).
-
-### Read-Only MCP Resources
-- **`fi-geo://crs/reference`** — Offline Finnish CRS reference (`EPSG:3067`, `EPSG:4326`, bounds, axis order).
-- **`fi-geo://sources`** — Active v1 NLS APIs, auth requirements, `CC BY 4.0` licenses, and planned v2 sources.
+Supports **both** standard MCP transports (`stdio` and stateless `streamable-http`), typed `outputSchema` / `structuredContent`, `ToolAnnotations`, per-request `X-NLS-API-Key` header passthrough, and a `/health` endpoint for Docker/OCI deployments.
 
 ---
 
-## 100% Docker-Only Quickstart
+## Tools, Resources & Prompts
 
-Zero Python packages or virtual environments are required on your host machine—only **Git** and **Docker Compose v2**.
+### MCP Tools (all read-only, idempotent, typed `outputSchema`)
+- **`transform_coordinates`** *(offline, no API key)* — Single-point & densified (`densify_pts=21`) bounding-box transforms between `EPSG:4326` (WGS84) and `EPSG:3067` (ETRS-TM35FIN), with Finland envelope checks and swapped-axis hints.
+- **`geocode_place_fi`** *(NLS Geocoding API v2)* — Search Finnish place names, street addresses (`sources=["interpolated-road-addresses"]`), cadastral IDs, or TM35 map sheets. Returns dual coordinates (`WGS84` + `ETRS-TM35FIN`), municipality, source, confidence, and `CC BY 4.0` attribution.
+- **`reverse_geocode_fi`** *(NLS Geocoding API v2)* — Look up the nearest Finnish address/place from `EPSG:4326` or `EPSG:3067` coordinates within Finland.
+- **`query_geographic_names_fi`** *(NLS OGC API Features v1)* — Query the ~800,000-entry Geographic Names Register (`Nimistörekisteri`) by spelling, bounding box, or `placeType`, capped (`<= 25`) with optional compact GeoJSON.
+- **`query_forest_stands_fi`** *(Metsäkeskus WFS 2.0.0, no API key)* — Query open Finnish forest stands by bounding box for area, tree species, fertility/development class, age, height, timber volume, and dual-CRS centroid.
+- **`query_protected_areas_fi`** *(SYKE INSPIRE WFS 2.0.0, no API key)* — Query Finnish Natura 2000 & nature conservation areas by bounding box.
 
+### MCP Resources & Prompts
+- **`fi-geo://crs/reference`** — Offline Finnish CRS reference (`EPSG:3067`, `EPSG:4326`, bounds, axis order).
+- **`fi-geo://sources`** — Active data sources, endpoints, auth methods, and `CC BY 4.0` licenses.
+- **`site_spatial_brief_fi`** *(Prompt)* — Structured multi-tool spatial brief for any Finnish location.
+
+---
+
+## Connecting Your MCP Client
+
+Obtain a free personal NLS API key at [omatili.maanmittauslaitos.fi](https://omatili.maanmittauslaitos.fi/) (needed only for the 3 NLS tools; CRS, Metsäkeskus, and SYKE tools work without a key).
+
+### Option A — Local (`stdio`)
+
+Run locally via **`uvx fi-geo-mcp`** (once published to PyPI) or **Docker** (`docker run -i --rm`). Logs go strictly to `stderr`; `stdout` carries only JSON-RPC frames.
+
+#### Claude Code (`claude mcp add`)
 ```bash
-# 1. Copy environment template and add your free personal NLS API key
-#    (register at https://omatili.maanmittauslaitos.fi/)
-cp .env.example .env
+# Via uvx
+claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- uvx fi-geo-mcp
 
-# 2. Build the Docker development image
-make build
-
-# 3. Run ruff linting + offline unit & respx mocked tests inside Docker
-make check
+# Via Docker (100% zero host Python dependencies)
+claude mcp add fi-geo-mcp -- docker run -i --rm -e NLS_API_KEY=your-nls-key fi-geo-mcp:runtime
 ```
 
-### Run over `stdio` (Claude Desktop / Cursor / Windsurf)
+#### Cursor (`.cursor/mcp.json`)
+```json
+{
+  "mcpServers": {
+    "fi-geo-mcp": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "NLS_API_KEY",
+        "fi-geo-mcp:runtime"
+      ],
+      "env": {
+        "NLS_API_KEY": "your-nls-key"
+      }
+    }
+  }
+}
+```
+*(Or replace `"command": "uvx"` and `"args": ["fi-geo-mcp"]`.)*
 
-Add `fi-geo-mcp` to your MCP client configuration (using `docker run -i --rm`):
+#### VS Code (`.vscode/mcp.json`)
+```json
+{
+  "servers": {
+    "fi-geo-mcp": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["fi-geo-mcp", "--transport", "stdio"],
+      "env": {
+        "NLS_API_KEY": "${input:nlsApiKey}"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "id": "nlsApiKey",
+      "type": "promptString",
+      "description": "National Land Survey of Finland (NLS) Open Data API Key",
+      "password": true
+    }
+  ]
+}
+```
 
+#### Claude Desktop (`claude_desktop_config.json`) & Windsurf
 ```json
 {
   "mcpServers": {
@@ -48,38 +98,90 @@ Add `fi-geo-mcp` to your MCP client configuration (using `docker run -i --rm`):
         "-i",
         "--rm",
         "--env-file",
-        "/absolute/path/to/fi-geo-mcp/.env",
-        "fi-geo-mcp:dev"
+        "/absolute/path/to/fi-geo-mcp/.env.local",
+        "fi-geo-mcp:runtime"
       ]
     }
   }
 }
 ```
 
-### Run over `streamable-http` (Containerized Network Service)
+---
 
+### Option B — Remote (`streamable-http`)
+
+Connect directly to a hosted `streamable-http` endpoint (e.g. `https://mcp.dmadegbola.me/mcp`). Pass your personal NLS key via the **`X-NLS-API-Key`** HTTP header so each remote user uses their own free quota without touching the host's key.
+
+#### Claude Code (`claude mcp add`)
 ```bash
-make run-http
-# Listens on http://localhost:8000/mcp
+claude mcp add --transport http fi-geo-mcp https://mcp.dmadegbola.me/mcp \
+  --header "X-NLS-API-Key: your-nls-key"
 ```
 
-### Run Live NLS Integration Tests (Optional)
+#### Cursor (`.cursor/mcp.json`) & Windsurf
+```json
+{
+  "mcpServers": {
+    "fi-geo-mcp": {
+      "url": "https://mcp.dmadegbola.me/mcp",
+      "headers": {
+        "X-NLS-API-Key": "your-nls-key"
+      }
+    }
+  }
+}
+```
 
-```bash
-make test-integration
+#### VS Code (`.vscode/mcp.json`)
+```json
+{
+  "servers": {
+    "fi-geo-mcp": {
+      "type": "http",
+      "url": "https://mcp.dmadegbola.me/mcp",
+      "headers": {
+        "X-NLS-API-Key": "${input:nlsApiKey}"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "id": "nlsApiKey",
+      "type": "promptString",
+      "description": "National Land Survey of Finland (NLS) Open Data API Key",
+      "password": true
+    }
+  ]
+}
 ```
 
 ---
 
-## Documentation & Architecture
+## 100% Docker-Only Development & Hosting
 
-- [AGENTS.md](./AGENTS.md) — Lean AI agent rulebook & routing index
-- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — Module boundaries, CRS & transport strategy, v2 extension points
-- [docs/API_SPEC.md](./docs/API_SPEC.md) — Exact MCP tool/resource schemas & structured error codes
-- [docs/DOMAIN_TAXONOMY.md](./docs/DOMAIN_TAXONOMY.md) — Finnish CRS bounds, NLS slugs, FI/SV/Saami glossary
-- [docs/SECURITY_AND_THREAT_MODEL.md](./docs/SECURITY_AND_THREAT_MODEL.md) — Threat model, Basic Auth & secret redaction
-- [docs/TESTING_STRATEGY.md](./docs/TESTING_STRATEGY.md) — Reference-city vectors, `respx` mocks & integration plan
-- [site/index.html](./site/index.html) — Static technical documentation landing page (SEO, Open Graph, JSON-LD)
+Zero Python packages or virtualenvs are installed on the host machine—only **Git** and **Docker Compose v2**.
+
+```bash
+cp .env.example .env.local   # add your personal NLS_API_KEY
+make build                   # build Python 3.12-slim dev image
+make check                   # ruff check + ruff format --check + offline/mocked pytest
+make test-integration        # live NLS API integration tests (uses .env.local)
+make run-stdio               # run MCP server over stdio inside Docker
+make run-http                # run stateless streamable-http on :8000 (/mcp + /health)
+```
+
+CLI flags (also supported inside `fi-geo-mcp:runtime`):
+```bash
+fi-geo-mcp --transport stdio
+fi-geo-mcp --transport streamable-http --host 0.0.0.0 --port 8000
+# Optional: --allow-env-key-fallback (allows HTTP fallback to server NLS_API_KEY)
+```
+
+Health check in HTTP mode:
+```bash
+curl -sf http://localhost:8000/health
+# {"status":"ok","service":"fi-geo-mcp","version":"0.2.0"}
+```
 
 ---
 

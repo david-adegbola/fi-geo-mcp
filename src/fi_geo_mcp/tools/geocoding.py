@@ -20,6 +20,8 @@ async def handle_geocode_place_fi(
     *,
     client: NLSClient,
     secret_value: str | None = None,
+    api_key_override: str | None = None,
+    allow_env_fallback: bool = True,
 ) -> GeocodePlaceOutput | ToolErrorResponse:
     """Search Finnish place names, addresses, or cadastral IDs via NLS Geocoding API v2."""
     try:
@@ -31,12 +33,15 @@ async def handle_geocode_place_fi(
     except ValidationError as exc:
         return ToolErrorResponse(error="INVALID_INPUT", message=exc.errors()[0]["msg"])
 
+    active_secret = api_key_override or (secret_value if allow_env_fallback else None)
     try:
         matches = await client.geocode_search(
             query=req.query,
             limit=req.limit,
             lang=req.lang,
             sources=req.sources,
+            api_key_override=api_key_override,
+            allow_env_fallback=allow_env_fallback,
         )
         return GeocodePlaceOutput(
             query=req.query,
@@ -44,7 +49,7 @@ async def handle_geocode_place_fi(
             results=matches,
         )
     except FiGeoError as exc:
-        return exc.to_response(secret_value)
+        return exc.to_response(active_secret)
 
 
 async def handle_reverse_geocode_fi(
@@ -52,6 +57,8 @@ async def handle_reverse_geocode_fi(
     *,
     client: NLSClient,
     secret_value: str | None = None,
+    api_key_override: str | None = None,
+    allow_env_fallback: bool = True,
 ) -> ReverseGeocodeOutput | ToolErrorResponse:
     """Look up nearest Finnish place/address for WGS84 or ETRS-TM35FIN coordinates."""
     try:
@@ -63,6 +70,7 @@ async def handle_reverse_geocode_fi(
     except ValidationError as exc:
         return ToolErrorResponse(error="INVALID_INPUT", message=exc.errors()[0]["msg"])
 
+    active_secret = api_key_override or (secret_value if allow_env_fallback else None)
     try:
         assert_within_finland_point(req.x, req.y, req.crs)
         query_coords = to_dual_coordinate(req.x, req.y, req.crs)
@@ -73,6 +81,8 @@ async def handle_reverse_geocode_fi(
             limit=req.limit,
             lang=req.lang,
             sources=req.sources,
+            api_key_override=api_key_override,
+            allow_env_fallback=allow_env_fallback,
         )
         return ReverseGeocodeOutput(
             query_coordinates=query_coords,
@@ -80,4 +90,4 @@ async def handle_reverse_geocode_fi(
             results=matches,
         )
     except FiGeoError as exc:
-        return exc.to_response(secret_value)
+        return exc.to_response(active_secret)

@@ -113,8 +113,10 @@ class BaseSpatialClient:
         params: dict[str, Any] | None = None,
         auth: httpx.Auth | None = None,
         operation: str = "upstream_get",
+        secret_value_override: str | None = None,
     ) -> dict[str, Any]:
         url = f"{self._base_url}{path}"
+        active_secret = secret_value_override or self._secret_value
         start = time.monotonic()
         try:
             response = await self._http.get(url, params=params, auth=auth)
@@ -129,7 +131,7 @@ class BaseSpatialClient:
         except httpx.HTTPError as exc:
             elapsed_ms = int((time.monotonic() - start) * 1000)
             logger.warning("operation=%s status=http_error elapsed_ms=%d", operation, elapsed_ms)
-            safe_msg = redact_secrets(str(exc), self._secret_value)
+            safe_msg = redact_secrets(str(exc), active_secret)
             raise UpstreamHttpError(
                 f"Network error contacting upstream API during {operation}: {safe_msg}",
                 details={"operation": operation},
