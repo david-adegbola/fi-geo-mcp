@@ -4,11 +4,21 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fi-geo-mcp"
-version = "1.0.0"
-description = "Open-source Model Context Protocol (MCP) server for Finnish open spatial data (NLS / Maanmittauslaitos) and Finnish CRS utilities."
+version = "1.1.0"
+description = "MCP server for Finnish open spatial data: NLS geocoding, property and terrain, Metsäkeskus and Luke forest data, SYKE, Museovirasto, GTK, FMI and Sentinel-2, plus EPSG:3067 CRS tools."
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
+keywords = ["mcp", "model-context-protocol", "finland", "gis", "geospatial", "open-data", "epsg-3067", "forestry"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: GIS",
+]
 dependencies = [
     "mcp>=2.3.0,<3.0.0",
     "httpx>=0.28.0,<1.0.0",
@@ -27,8 +37,17 @@ dev = [
     "ruff>=0.9.0,<1.0.0",
 ]
 
+[project.urls]
+Homepage = "https://david-adegbola.github.io/fi-geo-mcp/"
+Source = "https://github.com/david-adegbola/fi-geo-mcp"
+Issues = "https://github.com/david-adegbola/fi-geo-mcp/issues"
+Changelog = "https://github.com/david-adegbola/fi-geo-mcp/blob/main/CHANGELOG.md"
+
 [project.scripts]
 fi-geo-mcp = "fi_geo_mcp.server:main"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/README.md", "/LICENSE", "/CHANGELOG.md", "/pyproject.toml"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/fi_geo_mcp"]
