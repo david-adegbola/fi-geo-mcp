@@ -120,6 +120,20 @@ def get_sources_data() -> dict[str, Any]:
                 "tools": ["query_forest_stands_fi"],
             },
             {
+                "id": "metsakeskus_forest_use_declarations_wfs",
+                "name": "Metsakeskus Open Forest-Use Declarations WFS v1",
+                "provider": "Finnish Forest Centre (Suomen metsakeskus)",
+                "base_url": "https://avoin.metsakeskus.fi/rajapinnat/v1/forestusedeclaration/ows",
+                "requires_api_key": False,
+                "license": "CC BY 4.0",
+                "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": (
+                    "Contains open forest resource data from the Finnish Forest Centre "
+                    "(Suomen metsakeskus), CC BY 4.0."
+                ),
+                "tools": ["query_harvest_notices_fi"],
+            },
+            {
                 "id": "syke_protected_sites_wfs",
                 "name": "SYKE INSPIRE Protected Sites / Natura 2000 WFS",
                 "provider": "Finnish Environment Institute (SYKE)",

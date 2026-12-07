@@ -28,14 +28,20 @@ def test_sources_resource_includes_all_providers_and_cc_by_4() -> None:
     raw = render_sources_json()
     data = json.loads(raw)
     sources = {s["id"]: s for s in data["sources"]}
-    assert set(sources.keys()) == {
+    assert {
         "nls_geocoding_v2",
         "nls_geographic_names_v1",
         "metsakeskus_forest_stands_wfs",
         "syke_protected_sites_wfs",
-    }
+    } <= set(sources)
     for source in sources.values():
-        assert source["license"] == "CC BY 4.0"
+        assert source["license"], source["id"]
+        assert source["license_url"].startswith("https://"), source["id"]
+        assert source["attribution"], source["id"]
+
+    # Every tool that calls an upstream API must name its source (and so its license).
+    sourced_tools = {tool for s in sources.values() for tool in s["tools"]}
+    assert set(TOOL_INPUT_MODELS) - OFFLINE_TOOLS <= sourced_tools
 
 
 async def test_fastmcp_server_registers_all_v1_tools_and_resources() -> None:

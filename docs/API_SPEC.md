@@ -410,6 +410,10 @@ Takes no arguments and returns the same JSON object as the `fi-geo://crs/referen
 
 Takes no arguments and returns the same JSON object as the `fi-geo://sources` resource, including every source's license and attribution. Offline, read-only, no API key. Exists for clients that cannot read MCP resources.
 
+### Tool 9: `query_harvest_notices_fi`
+
+Queries the Metsäkeskus forest-use declaration WFS (`v1:forestusedeclaration`, metsänkäyttöilmoitukset) within a required Finland bbox (`EPSG:4326` or `EPSG:3067`, transformed locally to `EPSG:3067`), sorted newest first by `DECLARATIONARRIVALDATE`. `current_only=true` (default) adds the server-side CQL filter `VALID_NOW=1`. `limit` is capped at 25 (default 10). Output: `count`, `truncated`, notices (`notice_id`, `arrival_date`, `in_force`, `area_ha`, `cutting_purpose_code`, `cutting_method_code`, `stand_number`, dual-CRS `centroid`), and CC BY 4.0 attribution. Codes are returned as published (Metsäkeskus metsätietostandardi code lists); no API key.
+
 ---
 
 ## 3. MCP Resources (Read-Only)

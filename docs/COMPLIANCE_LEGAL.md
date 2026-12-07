@@ -14,7 +14,7 @@ Because `fi-geo-mcp` proxies authoritative Finnish public-sector open data, lice
   - The MCP resource `fi-geo://sources` publishes the exact dataset name, provider, license (`CC BY 4.0`), and license URL (`https://creativecommons.org/licenses/by/4.0/`).
 
 ### 1.2 Finnish Forest Centre (Metsäkeskus) & SYKE (Active in v1)
-- **Finnish Forest Centre (Suomen metsäkeskus):** Open forest stand WFS data under **CC BY 4.0** (attribution included in every `query_forest_stands_fi` response).
+- **Finnish Forest Centre (Suomen metsäkeskus):** Open forest stand WFS data under **CC BY 4.0** (attribution included in every `query_forest_stands_fi` response). Open forest-use declaration (harvest notice) WFS data under **CC BY 4.0** (attribution included in every `query_harvest_notices_fi` response).
 - **Finnish Environment Institute (SYKE):** Open INSPIRE Protected Sites / Natura 2000 WFS data under **CC BY 4.0** (attribution included in every `query_protected_areas_fi` response).
 
 ### 1.3 `fi-geo-mcp` Software License

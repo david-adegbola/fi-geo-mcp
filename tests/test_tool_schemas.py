@@ -11,7 +11,7 @@ from fi_geo_mcp.config import Settings
 from fi_geo_mcp.schemas.common import NoInput
 from fi_geo_mcp.schemas.crs import TransformCoordinatesInput
 from fi_geo_mcp.schemas.environment import QueryProtectedAreasInput
-from fi_geo_mcp.schemas.forestry import QueryForestStandsInput
+from fi_geo_mcp.schemas.forestry import QueryForestStandsInput, QueryHarvestNoticesInput
 from fi_geo_mcp.schemas.geocoding import GeocodePlaceInput, ReverseGeocodeInput
 from fi_geo_mcp.schemas.geographic_names import QueryGeographicNamesInput
 from fi_geo_mcp.server import create_server
@@ -24,6 +24,7 @@ TOOL_INPUT_MODELS: dict[str, type[BaseModel]] = {
     "query_forest_stands_fi": QueryForestStandsInput,
     "query_protected_areas_fi": QueryProtectedAreasInput,
     "get_crs_reference_fi": NoInput,
+    "query_harvest_notices_fi": QueryHarvestNoticesInput,
     "get_data_sources_fi": NoInput,
 }
 
@@ -70,6 +71,7 @@ async def test_published_parameters_match_input_model(
         ("query_geographic_names_fi", 25),
         ("query_forest_stands_fi", 25),
         ("query_protected_areas_fi", 25),
+        ("query_harvest_notices_fi", 25),
     ],
 )
 async def test_limit_caps_are_advertised(

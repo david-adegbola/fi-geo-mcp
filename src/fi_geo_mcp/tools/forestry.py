@@ -7,7 +7,13 @@ from pydantic import ValidationError
 from fi_geo_mcp.clients.metsakeskus import MetsakeskusClient
 from fi_geo_mcp.crs import assert_within_finland_bbox, transform_bbox
 from fi_geo_mcp.errors import FiGeoError, ToolErrorResponse
-from fi_geo_mcp.schemas.forestry import QueryForestStandsInput, QueryForestStandsOutput
+from fi_geo_mcp.schemas.forestry import (
+    QueryForestStandsInput,
+    QueryForestStandsOutput,
+    QueryHarvestNoticesInput,
+    QueryHarvestNoticesOutput,
+)
+from fi_geo_mcp.tools._common import bbox_to_tm35fin, parse_input
 
 
 async def handle_query_forest_stands_fi(
@@ -46,5 +52,25 @@ async def handle_query_forest_stands_fi(
             limit=req.limit,
         )
         return QueryForestStandsOutput(count=len(stands), truncated=truncated, stands=stands)
+    except FiGeoError as exc:
+        return exc.to_response()
+
+
+async def handle_query_harvest_notices_fi(
+    payload: QueryHarvestNoticesInput | dict,
+    *,
+    client: MetsakeskusClient,
+) -> QueryHarvestNoticesOutput | ToolErrorResponse:
+    """Query Metsakeskus forest-use declarations (harvest notices) within a Finland bbox."""
+    req = parse_input(QueryHarvestNoticesInput, payload)
+    if isinstance(req, ToolErrorResponse):
+        return req
+    try:
+        notices, truncated = await client.query_harvest_notices(
+            bbox_tm35fin=bbox_to_tm35fin(req.bbox),
+            limit=req.limit,
+            current_only=req.current_only,
+        )
+        return QueryHarvestNoticesOutput(count=len(notices), truncated=truncated, notices=notices)
     except FiGeoError as exc:
         return exc.to_response()
