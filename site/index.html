@@ -320,20 +320,10 @@
 
             <div class="code-panel">
               <div class="code-head">
-                <span class="code-label" id="npx-remote-label">npx (Claude Desktop, Cursor, Windsurf)</span>
+                <span class="code-label" id="npx-remote-label">CLI via npx</span>
                 <button class="copy-btn" type="button" data-copy="npx-remote-code" hidden>Copy</button>
               </div>
-              <pre class="code-block" aria-labelledby="npx-remote-label"><code id="npx-remote-code">{
-  "mcpServers": {
-    "fi-geo-mcp": {
-      "command": "npx",
-      "args": [
-        "-y", "mcp-remote", "https://your-mcp-host/mcp",
-        "--header", "X-NLS-API-Key:your-nls-key"
-      ]
-    }
-  }
-}</code></pre>
+              <pre class="code-block" aria-labelledby="npx-remote-label"><code id="npx-remote-code">npx -y mcp-remote https://your-mcp-host/mcp --header "X-NLS-API-Key:your-nls-key"</code></pre>
             </div>
 
             <div class="code-panel">

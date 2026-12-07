@@ -118,22 +118,9 @@ claude mcp add --transport http fi-geo-mcp https://your-mcp-host/mcp \
   --header "X-NLS-API-Key: your-nls-key"
 ```
 
-#### Via `npx` (`mcp-remote` — Claude Desktop, Cursor, Windsurf)
-```json
-{
-  "mcpServers": {
-    "fi-geo-mcp": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "mcp-remote",
-        "https://your-mcp-host/mcp",
-        "--header",
-        "X-NLS-API-Key:your-nls-key"
-      ]
-    }
-  }
-}
+#### CLI via `npx` (`mcp-remote`)
+```bash
+npx -y mcp-remote https://your-mcp-host/mcp --header "X-NLS-API-Key:your-nls-key"
 ```
 
 #### Direct HTTP — Cursor (`.cursor/mcp.json`) & Windsurf
