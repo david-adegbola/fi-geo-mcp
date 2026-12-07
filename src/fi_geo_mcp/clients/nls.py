@@ -1,0 +1,256 @@
+"""National Land Survey of Finland (Maanmittauslaitos / NLS) Open Data API client."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import httpx
+
+from fi_geo_mcp.clients.base import BaseSpatialClient
+from fi_geo_mcp.config import Settings
+from fi_geo_mcp.crs import to_dual_coordinate
+from fi_geo_mcp.errors import MissingApiKeyError, UpstreamParseError
+from fi_geo_mcp.schemas.geocoding import (
+    GeocodeMatch,
+    GeocodeSource,
+    ReverseGeocodeMatch,
+    SupportedLang,
+)
+from fi_geo_mcp.schemas.geographic_names import GeographicNameFeature, PlaceNameVariant
+
+GEOCODING_SEARCH_PATH = "/geocoding/v2/pelias/search"
+GEOCODING_REVERSE_PATH = "/geocoding/v2/pelias/reverse"
+GEOGRAPHIC_NAMES_ITEMS_PATH = "/geographic-names/features/v1/collections/places/items"
+CRS84_URI = "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+
+
+class NLSClient(BaseSpatialClient):
+    """Async client for NLS Geocoding API v2 and Geographic Names OGC API Features v1."""
+
+    def __init__(self, *, settings: Settings, http_client: httpx.AsyncClient) -> None:
+        api_key = settings.get_nls_api_key_value()
+        super().__init__(
+            http_client=http_client,
+            base_url=settings.nls_base_url,
+            secret_value=api_key,
+        )
+        self._api_key = api_key
+
+    def _require_auth(self) -> httpx.BasicAuth:
+        if not self._api_key:
+            raise MissingApiKeyError(
+                "NLS_API_KEY is not configured. Set NLS_API_KEY in .env "
+                "(obtain a free personal key at https://omatili.maanmittauslaitos.fi/)."
+            )
+        return httpx.BasicAuth(username=self._api_key, password="")
+
+    async def geocode_search(
+        self,
+        *,
+        query: str,
+        limit: int = 5,
+        lang: SupportedLang = "fi",
+        sources: list[GeocodeSource] | None = None,
+    ) -> list[GeocodeMatch]:
+        auth = self._require_auth()
+        params: dict[str, Any] = {
+            "text": query,
+            "size": limit,
+            "lang": lang,
+            "crs": CRS84_URI,
+        }
+        if sources:
+            params["sources"] = ",".join(sources)
+
+        payload = await self._get_json(
+            GEOCODING_SEARCH_PATH,
+            params=params,
+            auth=auth,
+            operation="nls_geocode_search",
+        )
+        features = _extract_features(payload, "nls_geocode_search")
+        return [_parse_pelias_match(feat) for feat in features[:limit]]
+
+    async def reverse_geocode(
+        self,
+        *,
+        lon: float,
+        lat: float,
+        radius_km: float = 1.0,
+        limit: int = 3,
+        lang: SupportedLang = "fi",
+        sources: list[GeocodeSource] | None = None,
+    ) -> list[ReverseGeocodeMatch]:
+        auth = self._require_auth()
+        params: dict[str, Any] = {
+            "point.lon": lon,
+            "point.lat": lat,
+            "boundary.circle.radius": radius_km,
+            "size": limit,
+            "lang": lang,
+            "crs": CRS84_URI,
+        }
+        if sources:
+            params["sources"] = ",".join(sources)
+
+        payload = await self._get_json(
+            GEOCODING_REVERSE_PATH,
+            params=params,
+            auth=auth,
+            operation="nls_reverse_geocode",
+        )
+        features = _extract_features(payload, "nls_reverse_geocode")
+        return [_parse_pelias_reverse_match(feat) for feat in features[:limit]]
+
+    async def query_geographic_names(
+        self,
+        *,
+        name: str | None = None,
+        bbox_wgs84: tuple[float, float, float, float] | None = None,
+        place_type: str | None = None,
+        limit: int = 10,
+    ) -> tuple[list[GeographicNameFeature], bool]:
+        auth = self._require_auth()
+        params: dict[str, Any] = {
+            "f": "json",
+            "limit": limit,
+        }
+        if name:
+            params["name.spelling"] = name
+        if bbox_wgs84 is not None:
+            params["bbox"] = ",".join(f"{v:.6f}" for v in bbox_wgs84)
+        if place_type:
+            params["placeType"] = place_type
+
+        payload = await self._get_json(
+            GEOGRAPHIC_NAMES_ITEMS_PATH,
+            params=params,
+            auth=auth,
+            operation="nls_geographic_names",
+        )
+        raw_features = _extract_features(payload, "nls_geographic_names")
+        parsed = [_parse_geographic_name_feature(feat) for feat in raw_features[:limit]]
+
+        links = payload.get("links") or []
+        has_next_link = any(isinstance(link, dict) and link.get("rel") == "next" for link in links)
+        number_matched = payload.get("numberMatched")
+        exceeds_limit = (isinstance(number_matched, int) and number_matched > len(parsed)) or len(
+            raw_features
+        ) > limit
+        truncated = has_next_link or exceeds_limit
+        return parsed, truncated
+
+
+def _extract_features(payload: dict[str, Any], operation: str) -> list[dict[str, Any]]:
+    features = payload.get("features")
+    if not isinstance(features, list):
+        raise UpstreamParseError(
+            f"Upstream response for {operation} is missing a valid 'features' list."
+        )
+    return [f for f in features if isinstance(f, dict)]
+
+
+def _extract_point_lon_lat(feature: dict[str, Any]) -> tuple[float, float]:
+    geometry = feature.get("geometry")
+    if not isinstance(geometry, dict):
+        raise UpstreamParseError("Feature is missing 'geometry' object.")
+    coords = geometry.get("coordinates")
+    if (
+        not isinstance(coords, list)
+        or len(coords) < 2
+        or not isinstance(coords[0], (int, float))
+        or not isinstance(coords[1], (int, float))
+    ):
+        raise UpstreamParseError("Feature geometry has invalid Point coordinates.")
+    return float(coords[0]), float(coords[1])
+
+
+def _parse_pelias_common(feature: dict[str, Any]) -> dict[str, Any]:
+    lon, lat = _extract_point_lon_lat(feature)
+    props = feature.get("properties")
+    if not isinstance(props, dict):
+        props = {}
+
+    label = str(props.get("label") or props.get("name") or "Unknown")
+    name = str(props.get("name") or label)
+    municipality = props.get("localadmin") or props.get("municipality") or props.get("locality")
+    region = props.get("region") or props.get("macroregion")
+    source = str(props.get("source") or "nls")
+    layer = str(props["layer"]) if props.get("layer") is not None else None
+    confidence_raw = props.get("confidence")
+    confidence = float(confidence_raw) if isinstance(confidence_raw, (int, float)) else None
+
+    return {
+        "label": label,
+        "name": name,
+        "municipality": str(municipality) if municipality is not None else None,
+        "region": str(region) if region is not None else None,
+        "source": source,
+        "layer": layer,
+        "confidence": confidence,
+        "coordinates": to_dual_coordinate(lon, lat, "EPSG:4326"),
+    }
+
+
+def _parse_pelias_match(feature: dict[str, Any]) -> GeocodeMatch:
+    return GeocodeMatch(**_parse_pelias_common(feature))
+
+
+def _parse_pelias_reverse_match(feature: dict[str, Any]) -> ReverseGeocodeMatch:
+    common = _parse_pelias_common(feature)
+    props = feature.get("properties") if isinstance(feature.get("properties"), dict) else {}
+    distance_raw = props.get("distance")
+    # Pelias typically reports distance in kilometers; convert to meters when numeric.
+    distance_m: float | None = None
+    if isinstance(distance_raw, (int, float)):
+        distance_m = round(float(distance_raw) * 1000.0, 1)
+    return ReverseGeocodeMatch(**common, distance_m=distance_m)
+
+
+def _parse_geographic_name_feature(feature: dict[str, Any]) -> GeographicNameFeature:
+    lon, lat = _extract_point_lon_lat(feature)
+    props = feature.get("properties") if isinstance(feature.get("properties"), dict) else {}
+
+    place_id = str(feature.get("id") or props.get("placeId") or props.get("id") or "")
+    names_raw = props.get("name") or props.get("names") or []
+    variants: list[PlaceNameVariant] = []
+    if isinstance(names_raw, list):
+        for entry in names_raw:
+            if isinstance(entry, dict) and entry.get("spelling"):
+                variants.append(
+                    PlaceNameVariant(
+                        spelling=str(entry["spelling"]),
+                        language=str(entry["language"]) if entry.get("language") else None,
+                    )
+                )
+    elif isinstance(names_raw, dict) and names_raw.get("spelling"):
+        variants.append(
+            PlaceNameVariant(
+                spelling=str(names_raw["spelling"]),
+                language=str(names_raw["language"]) if names_raw.get("language") else None,
+            )
+        )
+    elif props.get("spelling"):
+        variants.append(
+            PlaceNameVariant(
+                spelling=str(props["spelling"]),
+                language=str(props["language"]) if props.get("language") else None,
+            )
+        )
+
+    elevation_raw = props.get("placeElevation") or props.get("elevation")
+    elevation_m = float(elevation_raw) if isinstance(elevation_raw, (int, float)) else None
+
+    return GeographicNameFeature(
+        place_id=place_id,
+        names=variants,
+        place_type=str(props["placeType"]) if props.get("placeType") is not None else None,
+        place_type_group=(
+            str(props["placeTypeGroup"]) if props.get("placeTypeGroup") is not None else None
+        ),
+        municipality=(
+            str(props["municipality"]) if props.get("municipality") is not None else None
+        ),
+        elevation_m=elevation_m,
+        coordinates=to_dual_coordinate(lon, lat, "EPSG:4326"),
+    )

@@ -23,10 +23,10 @@ Check off each task `[x]` in the same atomic Conventional Commit once `make chec
 
 ## Phase 2: NLS Async Client & Spatial Tools (Mocked via `respx`)
 *Prerequisite: Phase 1 green. Branch: `feat/phase-2-nls-tools`*
-- [ ] **2.1** Implement `src/fi_geo_mcp/clients/base.py` (`BaseSpatialClient`, `httpx.AsyncClient` timeouts, `follow_redirects=False`, HTTP status-to-error mapping) and `clients/nls.py` (HTTP Basic Auth, Geocoding v2 `/search` & `/reverse`, Geographic Names `/collections/places/items`).
-- [ ] **2.2** Add `tests/conftest.py` and `tests/test_nls_client.py` (auth header check, 401/403/429/5xx/timeout/parse errors, secret redaction test).
-- [ ] **2.3** Implement `src/fi_geo_mcp/tools/geocoding.py` (`geocode_place_fi`, `reverse_geocode_fi`) and `tests/test_tools_geocoding.py` (happy path, EPSG:3067 reverse conversion, empty results, out-of-bounds, upstream errors).
-- [ ] **2.4** Implement `src/fi_geo_mcp/tools/geographic_names.py` (`query_geographic_names_fi` with result capping, `truncated` flag, optional compact GeoJSON) and `tests/test_tools_geographic_names.py`. Verify `make check` green.
+- [x] **2.1** Implement `src/fi_geo_mcp/clients/base.py` (`BaseSpatialClient`, `httpx.AsyncClient` timeouts, `follow_redirects=False`, HTTP status-to-error mapping) and `clients/nls.py` (HTTP Basic Auth, Geocoding v2 `/search` & `/reverse`, Geographic Names `/collections/places/items`).
+- [x] **2.2** Add `tests/conftest.py` and `tests/test_nls_client.py` (auth header check, 401/403/429/5xx/timeout/parse errors, secret redaction test).
+- [x] **2.3** Implement `src/fi_geo_mcp/tools/geocoding.py` (`geocode_place_fi`, `reverse_geocode_fi`) and `tests/test_tools_geocoding.py` (happy path, EPSG:3067 reverse conversion, empty results, out-of-bounds, upstream errors).
+- [x] **2.4** Implement `src/fi_geo_mcp/tools/geographic_names.py` (`query_geographic_names_fi` with result capping, `truncated` flag, optional compact GeoJSON) and `tests/test_tools_geographic_names.py`. Verify `make check` green.
 
 ---
 
