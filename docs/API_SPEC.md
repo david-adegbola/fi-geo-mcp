@@ -414,6 +414,10 @@ Takes no arguments and returns the same JSON object as the `fi-geo://sources` re
 
 Queries the Metsäkeskus forest-use declaration WFS (`v1:forestusedeclaration`, metsänkäyttöilmoitukset) within a required Finland bbox (`EPSG:4326` or `EPSG:3067`, transformed locally to `EPSG:3067`), sorted newest first by `DECLARATIONARRIVALDATE`. `current_only=true` (default) adds the server-side CQL filter `VALID_NOW=1`. `limit` is capped at 25 (default 10). Output: `count`, `truncated`, notices (`notice_id`, `arrival_date`, `in_force`, `area_ha`, `cutting_purpose_code`, `cutting_method_code`, `stand_number`, dual-CRS `centroid`), and CC BY 4.0 attribution. Codes are returned as published (Metsäkeskus metsätietostandardi code lists); no API key.
 
+### Tool 10: `query_key_habitats_fi`
+
+Queries the Metsäkeskus habitat WFS (`v1:habitat`, valuable forest habitats / erityisen tärkeät elinympäristöt) within a required Finland bbox, transformed locally to `EPSG:3067`. `limit` is capped at 25 (default 10). Output: `count`, `truncated`, habitats (`habitat_id`, `habitat_type_code`, `habitat_subtype_code`, `cutting_restriction_code`, `area_ha`, `main_tree_species`, `measurement_date`, dual-CRS `centroid`), and CC BY 4.0 attribution. Codes are returned as published (Metsäkeskus metsätietostandardi); no API key.
+
 ---
 
 ## 3. MCP Resources (Read-Only)

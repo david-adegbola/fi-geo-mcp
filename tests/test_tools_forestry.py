@@ -8,8 +8,16 @@ import respx
 from fi_geo_mcp.clients.metsakeskus import METSAKESKUS_STAND_WFS_PATH, MetsakeskusClient
 from fi_geo_mcp.config import Settings
 from fi_geo_mcp.errors import ToolErrorResponse
-from fi_geo_mcp.schemas.forestry import QueryForestStandsOutput, QueryHarvestNoticesOutput
-from fi_geo_mcp.tools.forestry import handle_query_forest_stands_fi, handle_query_harvest_notices_fi
+from fi_geo_mcp.schemas.forestry import (
+    QueryForestStandsOutput,
+    QueryHarvestNoticesOutput,
+    QueryKeyHabitatsOutput,
+)
+from fi_geo_mcp.tools.forestry import (
+    handle_query_forest_stands_fi,
+    handle_query_harvest_notices_fi,
+    handle_query_key_habitats_fi,
+)
 
 WFS_URL = f"https://avoin.metsakeskus.fi{METSAKESKUS_STAND_WFS_PATH}"
 
@@ -198,3 +206,45 @@ async def test_query_harvest_notices_history_uses_plain_bbox(
     assert isinstance(result, QueryHarvestNoticesOutput)
     assert result.count == 0
     assert result.truncated is False
+
+
+HABITAT_WFS_URL = "https://avoin.metsakeskus.fi/rajapinnat/v1/habitat/ows"
+
+
+async def test_query_key_habitats_parses_codes_and_dates(
+    http_client: httpx.AsyncClient, respx_mock: respx.MockRouter
+) -> None:
+    client = MetsakeskusClient(settings=Settings(nls_api_key=None), http_client=http_client)
+    feature = {
+        "type": "Feature",
+        "id": "habitat.42",
+        "geometry": STAND_FEATURE["geometry"],
+        "properties": {
+            "SPECIALFEATURECODE": 614,
+            "SPECIALFEATUREADDITIONALCODE": 43,
+            "CUTTINGRESTRICTION": 9,
+            "AREA": 0.303,
+            "MAINTREESPECIES": 3,
+            "MEASUREMENTDATE": "2026-10-02T00:00:00+03:00",
+        },
+    }
+    route = respx_mock.get(url__startswith=HABITAT_WFS_URL).mock(
+        return_value=httpx.Response(
+            200, json={"type": "FeatureCollection", "numberMatched": 1, "features": [feature]}
+        )
+    )
+    result = await handle_query_key_habitats_fi(
+        {"bbox": {"min_x": 29.7, "min_y": 62.58, "max_x": 29.8, "max_y": 62.62}},
+        client=client,
+    )
+    assert route.calls.last.request.url.params["typeNames"] == "v1:habitat"
+    assert isinstance(result, QueryKeyHabitatsOutput)
+    assert result.truncated is False
+    habitat = result.habitats[0]
+    assert habitat.habitat_id == "habitat.42"
+    assert habitat.habitat_type_code == "614"
+    assert habitat.habitat_subtype_code == "43"
+    assert habitat.cutting_restriction_code == "9"
+    assert habitat.area_ha == 0.303
+    assert habitat.measurement_date == "2026-10-02"
+    assert habitat.centroid is not None

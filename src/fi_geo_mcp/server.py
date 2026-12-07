@@ -47,6 +47,8 @@ from fi_geo_mcp.schemas.forestry import (
     QueryForestStandsOutput,
     QueryHarvestNoticesInput,
     QueryHarvestNoticesOutput,
+    QueryKeyHabitatsInput,
+    QueryKeyHabitatsOutput,
 )
 from fi_geo_mcp.schemas.geocoding import (
     GeocodePlaceInput,
@@ -65,6 +67,7 @@ from fi_geo_mcp.tools.environment import handle_query_protected_areas_fi
 from fi_geo_mcp.tools.forestry import (
     handle_query_forest_stands_fi,
     handle_query_harvest_notices_fi,
+    handle_query_key_habitats_fi,
 )
 from fi_geo_mcp.tools.geocoding import handle_geocode_place_fi, handle_reverse_geocode_fi
 from fi_geo_mcp.tools.geographic_names import handle_query_geographic_names_fi
@@ -408,6 +411,29 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         app_ctx: AppContext = ctx.request_context.lifespan_context
         result = await handle_query_harvest_notices_fi(
             {"bbox": bbox.model_dump(), "current_only": current_only, "limit": limit},
+            client=app_ctx.metsakeskus_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Query Finnish Key Forest Habitats (Metsakeskus)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(QueryKeyHabitatsInput)
+    async def query_key_habitats_fi(
+        bbox: BBoxInput,
+        ctx: Context,
+        limit: int = 10,
+    ) -> QueryKeyHabitatsOutput:
+        """Query valuable forest habitat patches (erityisen tarkeat elinymparistot, e.g. Forest
+        Act section 10 key habitats) recorded by the Finnish Forest Centre (Metsakeskus) within
+        a Finland bounding box. These constrain harvesting. Returns habitat type and cutting
+        restriction codes, area, survey date, and dual-CRS centroid. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_query_key_habitats_fi(
+            {"bbox": bbox.model_dump(), "limit": limit},
             client=app_ctx.metsakeskus_client,
         )
         return _unwrap_or_raise(result)

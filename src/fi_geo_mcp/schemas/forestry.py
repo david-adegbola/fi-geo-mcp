@@ -103,6 +103,52 @@ class QueryHarvestNoticesOutput(BaseModel):
     attribution: str = Field(default=METSAKESKUS_ATTRIBUTION)
 
 
+class QueryKeyHabitatsInput(BaseModel):
+    bbox: BBoxInput = Field(
+        ...,
+        description=(
+            "Required bounding box within Finland (EPSG:4326 or EPSG:3067). "
+            "Keep it small (e.g. 0.5-5 km) for fast WFS queries."
+        ),
+    )
+    limit: int = Field(
+        default=10,
+        ge=1,
+        le=25,
+        description="Maximum number of habitat patches to return (1-25, default 10).",
+    )
+
+
+class KeyHabitat(BaseModel):
+    habitat_id: str = Field(..., description="Metsakeskus feature identifier.")
+    habitat_type_code: str | None = Field(
+        default=None,
+        description="Special feature (habitat type) code, e.g. Forest Act section 10 "
+        "habitats (Metsakeskus metsatietostandardi).",
+    )
+    habitat_subtype_code: str | None = Field(
+        default=None, description="Additional special feature code, if recorded."
+    )
+    cutting_restriction_code: str | None = Field(
+        default=None, description="Cutting restriction code recorded for the patch."
+    )
+    area_ha: float | None = Field(default=None, description="Patch area in hectares.")
+    main_tree_species: str | None = Field(default=None, description="Dominant tree species code.")
+    measurement_date: str | None = Field(
+        default=None, description="Date the patch was surveyed (YYYY-MM-DD)."
+    )
+    centroid: DualCoordinate | None = Field(
+        default=None, description="Representative centroid in both WGS84 and ETRS-TM35FIN."
+    )
+
+
+class QueryKeyHabitatsOutput(BaseModel):
+    count: int
+    truncated: bool
+    habitats: list[KeyHabitat]
+    attribution: str = Field(default=METSAKESKUS_ATTRIBUTION)
+
+
 class QueryForestStandsOutput(BaseModel):
     count: int
     truncated: bool

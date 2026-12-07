@@ -12,6 +12,8 @@ from fi_geo_mcp.schemas.forestry import (
     QueryForestStandsOutput,
     QueryHarvestNoticesInput,
     QueryHarvestNoticesOutput,
+    QueryKeyHabitatsInput,
+    QueryKeyHabitatsOutput,
 )
 from fi_geo_mcp.tools._common import bbox_to_tm35fin, parse_input
 
@@ -72,5 +74,23 @@ async def handle_query_harvest_notices_fi(
             current_only=req.current_only,
         )
         return QueryHarvestNoticesOutput(count=len(notices), truncated=truncated, notices=notices)
+    except FiGeoError as exc:
+        return exc.to_response()
+
+
+async def handle_query_key_habitats_fi(
+    payload: QueryKeyHabitatsInput | dict,
+    *,
+    client: MetsakeskusClient,
+) -> QueryKeyHabitatsOutput | ToolErrorResponse:
+    """Query Metsakeskus valuable forest habitat patches within a Finland bbox."""
+    req = parse_input(QueryKeyHabitatsInput, payload)
+    if isinstance(req, ToolErrorResponse):
+        return req
+    try:
+        habitats, truncated = await client.query_key_habitats(
+            bbox_tm35fin=bbox_to_tm35fin(req.bbox), limit=req.limit
+        )
+        return QueryKeyHabitatsOutput(count=len(habitats), truncated=truncated, habitats=habitats)
     except FiGeoError as exc:
         return exc.to_response()
