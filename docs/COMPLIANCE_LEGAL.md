@@ -24,7 +24,10 @@ Because `fi-geo-mcp` proxies authoritative Finnish public-sector open data, lice
 ### 1.4 Finnish Meteorological Institute (FMI)
 - Open data WFS observations and forecasts under **CC BY 4.0**; attribution included in every `get_ground_conditions_fi` response.
 
-### 1.5 `fi-geo-mcp` Software License
+### 1.5 avoindata.suomi.fi Catalogue
+- `search_datasets_fi` returns catalogue metadata only and never downloads dataset contents. Each result carries the dataset's own `license`; agents must apply that license if they later use the data.
+
+### 1.6 `fi-geo-mcp` Software License
 - The `fi-geo-mcp` codebase itself is licensed under the **MIT License** (see `pyproject.toml`).
 
 ---

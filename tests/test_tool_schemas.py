@@ -10,6 +10,7 @@ from pydantic import BaseModel
 from fi_geo_mcp.config import Settings
 from fi_geo_mcp.schemas.common import NoInput
 from fi_geo_mcp.schemas.crs import TransformCoordinatesInput
+from fi_geo_mcp.schemas.datasets import SearchDatasetsInput
 from fi_geo_mcp.schemas.environment import QueryProtectedAreasInput
 from fi_geo_mcp.schemas.forestry import (
     QueryForestStandsInput,
@@ -34,6 +35,7 @@ TOOL_INPUT_MODELS: dict[str, type[BaseModel]] = {
     "query_key_habitats_fi": QueryKeyHabitatsInput,
     "query_heritage_sites_fi": QueryHeritageSitesInput,
     "get_ground_conditions_fi": GetGroundConditionsInput,
+    "search_datasets_fi": SearchDatasetsInput,
     "get_data_sources_fi": NoInput,
 }
 
@@ -83,6 +85,7 @@ async def test_published_parameters_match_input_model(
         ("query_harvest_notices_fi", 25),
         ("query_key_habitats_fi", 25),
         ("query_heritage_sites_fi", 25),
+        ("search_datasets_fi", 25),
     ],
 )
 async def test_limit_caps_are_advertised(

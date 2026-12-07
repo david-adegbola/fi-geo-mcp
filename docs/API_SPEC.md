@@ -426,6 +426,10 @@ Queries the Finnish Heritage Agency (Museovirasto) protected-sites WFS (`rajapin
 
 Takes a point (`x`, `y`, `crs`; must be in Finland), `days` (1-14, default 7) and `include_forecast` (default true). Queries FMI open data WFS stored queries: `fmi::observations::weather::daily::simple` (`snow,tday,tmin,tmax,rrday`) for stations within ~0.3°×0.6° of the point, widened once to ~1°×2° if empty, and picks the nearest station by great-circle distance; and `fmi::forecast::harmonie::surface::point::simple` (`temperature,precipitation1h,windspeedms`, 6-hour steps, 48 hours). FMI's `-1` values (no snow cover for `snow`, no precipitation for `rrday`) are reported as `0`. Output: `query_coordinates`, `station` (location, `distance_km`) or null, `latest_snow_depth_cm`, `daily_observations`, `forecast`, `notes`, and CC BY 4.0 attribution. FMI returns XML (BsWfs); documents containing a DTD are rejected and the 8 MiB body cap applies. Deviation from TASKS 6.4: FMI open data exposes no soil-frost observations (`fmi::observations::soil::*` returns no features), so frost is not reported; `notes` says so. No API key.
 
+### Tool 13: `search_datasets_fi`
+
+Searches dataset metadata in the avoindata.suomi.fi CKAN catalogue (`/data/api/3/action/package_search`, `q=<query>`, `rows=<limit>`). Inputs: `query` (2-200 chars), `lang` (`fi`/`sv`/`en`, default `fi`, used for translated titles/publishers and the catalogue page URL), `limit` (1-25, default 10). Output: `query`, `total_matches`, `count`, datasets (`dataset_id`, `title`, `publisher`, `license`, `formats`, `modified`, `description` truncated to 300 chars, `landing_url`, up to 5 HTTPS `resource_urls`), and attribution stating each dataset's own license applies. Metadata only; never fetches dataset contents or follows resource URLs. No API key.
+
 ---
 
 ## 3. MCP Resources (Read-Only)

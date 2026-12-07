@@ -21,6 +21,7 @@ from starlette.responses import JSONResponse
 
 from fi_geo_mcp import __version__
 from fi_geo_mcp.auth import Auth0TokenVerifier
+from fi_geo_mcp.clients.avoindata import AvoindataClient
 from fi_geo_mcp.clients.base import build_async_http_client
 from fi_geo_mcp.clients.fmi import FmiClient
 from fi_geo_mcp.clients.metsakeskus import MetsakeskusClient
@@ -43,6 +44,7 @@ from fi_geo_mcp.schemas.crs import (
     TransformCoordinatesOutput,
     TransformPointInput,
 )
+from fi_geo_mcp.schemas.datasets import SearchDatasetsInput, SearchDatasetsOutput
 from fi_geo_mcp.schemas.environment import QueryProtectedAreasInput, QueryProtectedAreasOutput
 from fi_geo_mcp.schemas.forestry import (
     QueryForestStandsInput,
@@ -71,6 +73,7 @@ from fi_geo_mcp.schemas.heritage import (
 )
 from fi_geo_mcp.schemas.weather import GetGroundConditionsInput, GetGroundConditionsOutput
 from fi_geo_mcp.tools.crs import handle_transform_coordinates
+from fi_geo_mcp.tools.datasets import handle_search_datasets_fi
 from fi_geo_mcp.tools.environment import handle_query_protected_areas_fi
 from fi_geo_mcp.tools.forestry import (
     handle_query_forest_stands_fi,
@@ -165,6 +168,7 @@ class AppContext:
     syke_client: SykeClient
     museovirasto_client: MuseovirastoClient
     fmi_client: FmiClient
+    avoindata_client: AvoindataClient
 
 
 def create_server(settings: Settings | None = None) -> FastMCP:
@@ -214,6 +218,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
                     syke_client=syke_client,
                     museovirasto_client=MuseovirastoClient(settings=cfg, http_client=http_client),
                     fmi_client=FmiClient(settings=cfg, http_client=http_client),
+                    avoindata_client=AvoindataClient(settings=cfg, http_client=http_client),
                 )
         finally:
             if auth0_verifier is not None:
@@ -500,6 +505,31 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         result = await handle_get_ground_conditions_fi(
             {"x": x, "y": y, "crs": crs, "days": days, "include_forecast": include_forecast},
             client=app_ctx.fmi_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Search Finnish Open Datasets (avoindata.suomi.fi)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(SearchDatasetsInput)
+    async def search_datasets_fi(
+        query: str,
+        ctx: Context,
+        lang: SupportedLang = "fi",
+        limit: int = 10,
+    ) -> SearchDatasetsOutput:
+        """Search the Finnish national open data catalogue (avoindata.suomi.fi) for datasets
+        and APIs, e.g. to find a source not covered by the other tools. Returns title,
+        publisher, license, formats, last-modified date, a short description, the catalogue
+        page, and publisher resource/API URLs. Metadata only: never downloads dataset
+        contents. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_search_datasets_fi(
+            {"query": query, "lang": lang, "limit": limit},
+            client=app_ctx.avoindata_client,
         )
         return _unwrap_or_raise(result)
 

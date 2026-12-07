@@ -176,6 +176,21 @@ def get_sources_data() -> dict[str, Any]:
                 "tools": ["get_ground_conditions_fi"],
             },
             {
+                "id": "avoindata_ckan",
+                "name": "avoindata.suomi.fi CKAN API (package_search)",
+                "provider": "Digital and Population Data Services Agency (avoindata.suomi.fi)",
+                "base_url": "https://avoindata.suomi.fi/data/api/3/action/package_search",
+                "requires_api_key": False,
+                "license": "CC BY 4.0 (catalogue metadata); each dataset's own license applies",
+                "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                "attribution": (
+                    "Dataset metadata from the Finnish open data portal avoindata.suomi.fi "
+                    "(CC BY 4.0). "
+                    "Each dataset's own license applies to its data."
+                ),
+                "tools": ["search_datasets_fi"],
+            },
+            {
                 "id": "syke_protected_sites_wfs",
                 "name": "SYKE INSPIRE Protected Sites / Natura 2000 WFS",
                 "provider": "Finnish Environment Institute (SYKE)",
