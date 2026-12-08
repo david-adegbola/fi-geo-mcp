@@ -15,7 +15,7 @@ GTK_ATTRIBUTION = (
 
 SoilScale = Literal["200k", "20k"]
 SoilClass = Literal[
-    "bedrock", "till", "coarse_grained", "fine_grained", "organic", "water", "other"
+    "bedrock", "till", "coarse_grained", "fine_grained", "organic", "water", "unmapped", "other"
 ]
 
 
@@ -41,7 +41,8 @@ class SoilPolygon(BaseModel):
     surface_soil_class: SoilClass = Field(
         ...,
         description=(
-            "Coarse class of the surface soil: organic means peat or gyttja (turve, soistuma)."
+            "Coarse class of the surface soil: organic means peat or gyttja (turve, "
+            "soistuma); unmapped means GTK has not mapped it, typically built-up land."
         ),
     )
     base_soil: str | None = Field(
@@ -57,7 +58,11 @@ class SoilPolygon(BaseModel):
         description="Area of the whole mapped polygon in hectares (may extend beyond the bbox).",
     )
     centroid: DualCoordinate | None = Field(
-        default=None, description="Representative centroid in both WGS84 and ETRS-TM35FIN."
+        default=None,
+        description=(
+            "Representative centroid in both WGS84 and ETRS-TM35FIN; null for polygons over "
+            "25 km2 (seas, large lakes, wide unmapped areas), where a centroid is meaningless."
+        ),
     )
 
 

@@ -27,7 +27,7 @@ Supports **both** standard MCP transports (`stdio` and stateless `streamable-htt
 **Context**
 - **`query_protected_areas_fi`** *(SYKE WFS, no API key)* — Natura 2000 and nature conservation areas.
 - **`query_heritage_sites_fi`** *(Museovirasto WFS, no API key)* — Ancient monuments, RKY areas, protected buildings and World Heritage sites.
-- **`query_soil_fi`** *(GTK WFS, no API key)* — Soil type polygons (1:200 000 nationwide or 1:20 000), with a peat/mineral class.
+- **`query_soil_fi`** *(GTK soil map, no API key)* — Soil type polygons (1:200 000 nationwide or 1:20 000), with a peat/mineral class; built-up areas show as `unmapped`.
 - **`query_groundwater_flood_fi`** *(SYKE WFS, no API key)* — Groundwater areas and river/sea flood hazard zones (1/20, 1/100, 1/1000 years).
 - **`get_site_constraints_fi`** *(SYKE, Metsäkeskus, Museovirasto; no API key)* — One-call screening of protected areas, key habitats, heritage, groundwater, flood zones and watercourses, with per-layer warnings.
 - **`get_ground_conditions_fi`** *(FMI open data, no API key)* — Nearest-station snow depth and daily weather, plus a 48-hour forecast.
