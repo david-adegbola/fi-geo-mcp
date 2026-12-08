@@ -67,7 +67,7 @@ fi-geo-mcp/
 │   ├── DOMAIN_TAXONOMY.md        # Finnish CRS codes, NLS sources, placeType codes, FI/SV/Saami glossary
 │   ├── DOCS_SITE_AND_SEO.md      # Static technical docs landing page (`site/`) + SEO/OG/JSON-LD spec
 │   ├── ARCHITECTURE.md           # This file
-│   ├── API_SPEC.md               # MCP tools, resources, Pydantic schemas, error contracts
+│   ├── API_SPEC.md               # Shared tool rules, upstream behaviour, error codes
 │   ├── SECURITY_AND_THREAT_MODEL.md # Threat table, secret redaction, bounds validation, container hardening
 │   ├── TESTING_STRATEGY.md       # Unit, mocked HTTP (respx), and live integration test plan
 │   ├── DEVOPS_AND_GIT.md         # 100% Docker-only spec, Dev Container, Makefile, Git/CI rules
@@ -135,7 +135,7 @@ Finnish spatial data overwhelmingly uses **ETRS-TM35FIN (`EPSG:3067`)**, whereas
 | Mode | `MCP_TRANSPORT` | Use Case | Docker Invocation |
 | :--- | :--- | :--- | :--- |
 | **Stdio (Default)** | `stdio` | Local MCP clients (Claude Desktop, Cursor, Windsurf) spawning the server as a subprocess via `docker run -i --rm`. | `docker compose run --rm -T fi-geo-mcp` (or `docker run -i --rm --env-file .env fi-geo-mcp:dev`) |
-| **Streamable HTTP** | `streamable-http` | Long-running containerized service, multi-agent / network clients, or Kubernetes/cloud deployment. | `make run-http` -> listens on `0.0.0.0:8000` (`/mcp` endpoint) |
+| **Streamable HTTP** | `streamable-http` | Long-running containerized service, multi-agent / network clients, or Kubernetes/cloud deployment. | `make run-http` -> listens on `0.0.0.0:8000` inside the container (`/mcp` endpoint); a non-Docker install binds `127.0.0.1` unless `--host` says otherwise |
 
 **Critical `stdio` Discipline:**
 - When running in `stdio` mode, **nothing** except JSON-RPC MCP frames may be written to `stdout`.

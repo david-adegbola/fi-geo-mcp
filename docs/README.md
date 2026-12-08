@@ -19,7 +19,7 @@ user documentation instead:
 |---|---|
 | [PRD.md](PRD.md) | Product scope, personas, non-goals |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Module boundaries, transports, clients |
-| [API_SPEC.md](API_SPEC.md) | Tool contracts, schemas, error codes (wins on conflicts) |
+| [API_SPEC.md](API_SPEC.md) | Shared tool rules, error codes and each tool's upstream behaviour (wins on conflicts); field-level schemas are in `src/fi_geo_mcp/schemas/` |
 | [DOMAIN_TAXONOMY.md](DOMAIN_TAXONOMY.md) | CRS codes, bounds, axis order, Finnish terms |
 | [COMPLIANCE_LEGAL.md](COMPLIANCE_LEGAL.md) | Licences, attribution, privacy rules |
 | [SECURITY_AND_THREAT_MODEL.md](SECURITY_AND_THREAT_MODEL.md) | Threat model, secret handling |

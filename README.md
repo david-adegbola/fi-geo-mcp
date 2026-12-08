@@ -254,7 +254,7 @@ make run-http                # run stateless streamable-http on :8000 (/mcp + /h
 CLI flags (the same flags work as arguments to the Docker image):
 ```bash
 fi-geo-mcp --transport stdio
-fi-geo-mcp --transport streamable-http --host 0.0.0.0 --port 8000
+fi-geo-mcp --transport streamable-http --port 8000   # binds 127.0.0.1; add --host 0.0.0.0 to expose it
 # Optional: --allow-env-key-fallback (allows HTTP fallback to server NLS_API_KEY)
 ```
 

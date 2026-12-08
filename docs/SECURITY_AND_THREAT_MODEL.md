@@ -14,7 +14,7 @@
 | **T4** | **Coordinate Injection / Swapped Axes / NaN** | Agent passes `NaN`, `Inf`, `lat=95`, or swapped `(lat, lon)` causing `pyproj` errors or bogus upstream queries. | **Medium** | Strict Pydantic numeric validation (reject `NaN`/`Inf`, validate `min < max`). Reject out-of-Finland coords locally (`OUT_OF_FINLAND_BOUNDS`) before calling NLS endpoints. |
 | **T5** | **Stdout Protocol Corruption (`stdio` mode)** | Stray `print()` or library logs written to `stdout` break JSON-RPC framing in `stdio` MCP clients. | **Medium** | Configure all Python logging strictly to `sys.stderr`. Ban `print()` in `src/` via review and `ruff` checks. |
 | **T6** | **Upstream Rate-Limit Amplification** | Tight retry loops on HTTP `429` burn the user's NLS quota and risk key suspension. | **Medium** | Zero automatic retries on `429` or `4xx`. Map `429` immediately to `UPSTREAM_RATE_LIMITED` with `Retry-After` seconds. |
-| **T7** | **Container Privilege Escalation** | Running Python process as `root` inside Docker. | **Medium** | `Dockerfile` creates and switches to non-root `appuser` (UID 1000). `.env` is excluded from `.dockerignore` and `.gitignore`. |
+| **T7** | **Container Privilege Escalation** | Running Python process as `root` inside Docker. | **Medium** | `Dockerfile` creates and switches to non-root `appuser` (UID 1000). The base image's pip is upgraded past published advisories; `pip-audit` on the dev image reports no known vulnerabilities. `.env` is excluded from `.dockerignore` and `.gitignore`. |
 | **T8** | **PII Leakage in Logs** | User-supplied home addresses or coordinates logged at `INFO` level. | **Low** | Default `INFO` logs record only tool name, status code, and elapsed ms—never raw query text or coordinates. |
 
 ---
@@ -48,6 +48,7 @@
 
 The pinned SDK (`mcp>=2.3.0,<3.0.0`) serves MCP `2024-11-05` … `2025-11-25` (with `initialize`) and the stateless `2026-07-28` protocol; `tests/test_transports.py` covers both, and `tests/test_auth.py` re-verifies protected-resource metadata, `WWW-Authenticate` and RFC 8707 resource validation (`validate_token_resource=True`).
 
+- `streamable-http` binds to `127.0.0.1` unless `MCP_HOST` or `--host` says otherwise, so a server started on a laptop is not reachable from the local network. The Docker images set `MCP_HOST=0.0.0.0` so the published port works; the `Host` allowlist does not stop non-browser clients, so expose a non-loopback port only behind authentication.
 - `fi-geo-mcp` runs with `stateless_http=True` and `json_response=True` so any container replica can serve requests behind a standard HTTPS load balancer with zero sticky session state.
 - Production Streamable HTTP requires `MCP_AUTH_REQUIRED=true`; its Auth0 verifier accepts only RS256 tokens with the configured issuer and API audience, using the Auth0 JWKS endpoint with bounded caching and response size.
 - Set `AUTH0_ISSUER_URL`, `AUTH0_AUDIENCE`, and `MCP_RESOURCE_URL` in the deployment environment. The Auth0 API identifier, `AUTH0_AUDIENCE`, and `MCP_RESOURCE_URL` must be the same URL (including `/mcp`), and the Auth0 tenant must map the RFC 8707 `resource` parameter to the audience (Resource Parameter Compatibility Profile, or that API as the tenant Default Audience). Do not copy the Auth0 web application's client secret into the MCP server; JWT verification uses public signing keys.
