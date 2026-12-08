@@ -58,6 +58,10 @@ async def handle_get_site_constraints_fi(
     }
     ok, failed = await gather_layers(jobs)
     warnings = layer_warnings(failed)
+    if "heritage_sites" in ok:
+        heritage_items, heritage_truncated, heritage_warnings = ok["heritage_sites"]
+        ok["heritage_sites"] = (heritage_items, heritage_truncated)
+        warnings.extend(heritage_warnings)
     if not ok:
         first = next(iter(failed.values()))
         return ToolErrorResponse(

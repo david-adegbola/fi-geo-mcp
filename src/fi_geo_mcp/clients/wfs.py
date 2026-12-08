@@ -24,6 +24,7 @@ async def fetch_wfs_features(
     bbox_param: str | None = None,
     output_format: str = "application/json",
     srs_name: str | None = "EPSG:3067",
+    send_count: bool = True,
 ) -> tuple[list[dict[str, Any]], bool]:
     """Fetch at most `limit` GeoJSON features (EPSG:3067) intersecting a TM35FIN bbox.
 
@@ -32,7 +33,8 @@ async def fetch_wfs_features(
     bbox is expressed as a CQL BBOX on `geometry_column` because GeoServer rejects `bbox` and
     `CQL_FILTER` together. Servers that only filter in another CRS (e.g. ArcGIS WFS, which
     returns EPSG:4326) take a pre-formatted `bbox_param` instead of `bbox_tm35fin`, with
-    `srs_name=None` and their own `output_format`.
+    `srs_name=None` and their own `output_format`. `send_count=False` omits the `count`
+    parameter (for servers that fail on it) and cuts the result to `limit` locally.
     """
     params: dict[str, Any] = {
         "service": "WFS",
@@ -40,8 +42,9 @@ async def fetch_wfs_features(
         "request": "GetFeature",
         "typeNames": layer,
         "outputFormat": output_format,
-        "count": limit + 1,
     }
+    if send_count:
+        params["count"] = limit + 1
     if srs_name:
         params["srsName"] = srs_name
     if bbox_param is not None:

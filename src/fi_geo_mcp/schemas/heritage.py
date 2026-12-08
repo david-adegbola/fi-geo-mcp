@@ -64,4 +64,8 @@ class QueryHeritageSitesOutput(BaseModel):
     count: int
     truncated: bool
     sites: list[HeritageSite]
+    warnings: list[str] = Field(
+        default_factory=list,
+        description="Layers that failed upstream and were skipped; results may be incomplete.",
+    )
     attribution: str = Field(default=MUSEOVIRASTO_ATTRIBUTION)

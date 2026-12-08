@@ -100,3 +100,85 @@ async def test_heritage_sites_rejects_unknown_category(http_client: httpx.AsyncC
     )
     assert isinstance(result, ToolErrorResponse)
     assert result.error == "INVALID_INPUT"
+
+
+async def test_heritage_retries_layer_without_count_after_http_400(
+    http_client: httpx.AsyncClient, respx_mock: respx.MockRouter
+) -> None:
+    # Museovirasto's backend fails on invalid polygons when count and bbox are combined.
+    def responder(request: httpx.Request) -> httpx.Response:
+        params = request.url.params
+        if params["typeNames"] == "rajapinta_suojellut:muinaisjaannos_alue":
+            if "count" in params:
+                return httpx.Response(
+                    400, text="<ows:ExceptionReport>MakeValid</ows:ExceptionReport>"
+                )
+            return httpx.Response(200, json={"type": "FeatureCollection", "features": [MONUMENT]})
+        return httpx.Response(200, json={"type": "FeatureCollection", "features": []})
+
+    respx_mock.get(url__startswith=WFS_URL).mock(side_effect=responder)
+    client = MuseovirastoClient(settings=Settings(), http_client=http_client)
+    result = await handle_query_heritage_sites_fi({"bbox": BBOX}, client=client)
+
+    assert isinstance(result, QueryHeritageSitesOutput)
+    assert result.count == 1
+    assert result.sites[0].name == "Haapajoki"
+    assert result.warnings == []
+
+
+async def test_heritage_skips_failing_layer_with_warning(
+    http_client: httpx.AsyncClient, respx_mock: respx.MockRouter
+) -> None:
+    def responder(request: httpx.Request) -> httpx.Response:
+        if request.url.params["typeNames"] == "rajapinta_suojellut:muinaisjaannos_alue":
+            return httpx.Response(500, text="boom")
+        features = (
+            [RKY_LINE] if request.url.params["typeNames"] == "rajapinta_suojellut:rky_viiva" else []
+        )
+        return httpx.Response(200, json={"type": "FeatureCollection", "features": features})
+
+    respx_mock.get(url__startswith=WFS_URL).mock(side_effect=responder)
+    client = MuseovirastoClient(settings=Settings(), http_client=http_client)
+    result = await handle_query_heritage_sites_fi({"bbox": BBOX}, client=client)
+
+    assert isinstance(result, QueryHeritageSitesOutput)
+    assert [s.name for s in result.sites] == ["Kuopion maantie"]
+    assert len(result.warnings) == 1
+    assert "muinaisjaannos_alue" in result.warnings[0]
+
+
+async def test_heritage_all_layers_failing_is_an_error(
+    http_client: httpx.AsyncClient, respx_mock: respx.MockRouter
+) -> None:
+    respx_mock.get(url__startswith=WFS_URL).mock(return_value=httpx.Response(503, text="down"))
+    client = MuseovirastoClient(settings=Settings(), http_client=http_client)
+    result = await handle_query_heritage_sites_fi({"bbox": BBOX}, client=client)
+    assert isinstance(result, ToolErrorResponse)
+
+
+async def test_heritage_drops_features_outside_bbox(
+    http_client: httpx.AsyncClient, respx_mock: respx.MockRouter
+) -> None:
+    # The server's bbox filter returns features kilometres outside the bbox; drop them.
+    far_point = {
+        "type": "Feature",
+        "id": "muinaisjaannos_piste.1",
+        "geometry": {"type": "Point", "coordinates": [651000, 6955000]},
+        "properties": {"mjtunnus": 1, "kohdenimi": "Far away"},
+    }
+
+    def responder(request: httpx.Request) -> httpx.Response:
+        features = {
+            "rajapinta_suojellut:muinaisjaannos_alue": [MONUMENT],
+            "rajapinta_suojellut:muinaisjaannos_piste": [far_point],
+        }.get(request.url.params["typeNames"], [])
+        return httpx.Response(200, json={"type": "FeatureCollection", "features": features})
+
+    route = respx_mock.get(url__startswith=WFS_URL).mock(side_effect=responder)
+    client = MuseovirastoClient(settings=Settings(), http_client=http_client)
+    result = await handle_query_heritage_sites_fi({"bbox": BBOX, "limit": 1}, client=client)
+
+    assert isinstance(result, QueryHeritageSitesOutput)
+    assert [s.name for s in result.sites] == ["Haapajoki"]
+    assert result.truncated is False
+    assert route.calls.last.request.url.params["count"] == "201"
