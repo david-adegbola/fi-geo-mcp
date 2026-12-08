@@ -145,6 +145,7 @@ body {
 .nav-list {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -909,15 +910,22 @@ details > summary {
    --------------------------------------------------------------------------- */
 
 .nav-lang {
-  display: inline-flex;
+  display: flex;
+  align-items: center;
   gap: 0.15rem;
-  padding-inline-start: 0.5rem;
-  border-inline-start: 1px solid var(--color-border-hairline);
+}
+
+/* A short divider centred on the text, not a border the full height of the row */
+.nav-lang::before {
+  content: "";
+  inline-size: 1px;
+  block-size: 1.1em;
+  margin-inline-end: 0.35rem;
+  background: var(--color-border-hairline);
 }
 
 .nav-lang a {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
 }
 
 .hero .hero-grid {
