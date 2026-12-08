@@ -8,6 +8,7 @@ All notable changes to `fi-geo-mcp` are documented in this file.
 
 ### Changed
 
+- **Answers cost about 30% fewer tokens.** The text content of each tool answer, which most clients pass to the model, is now compact JSON instead of indented JSON. The data is the same, and `structuredContent` is unchanged. For example, a 500 m forest-stand query drops from about 5,300 to 3,750 tokens.
 - **`around` is now a true radius.** Area tools return only features whose geometry comes within `radius_m` of the point, sorted nearest first, each with `distance_m`. Before, they searched the square centre ± radius, which reaches about 1.41 × radius at the corners. `around.shape: "square"` keeps the old behaviour. Layers fetched without geometry (flood, watercourses, current harvest notices) are filtered on the server with `DWITHIN`; the GTK soil map with an ArcGIS distance query.
 - **Heritage results are fairer and de-duplicated.**
   - A site stored as both a point and an area is listed once, with `geometry_kinds`.
