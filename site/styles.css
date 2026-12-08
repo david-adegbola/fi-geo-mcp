@@ -376,7 +376,8 @@ h3 {
   border: 1px solid var(--color-fjord);
 }
 
-.example-grid .code-panel {
+.example-grid .code-panel,
+.connect-grid .code-panel {
   margin-block-start: 0;
 }
 
@@ -385,6 +386,8 @@ h3 {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-1);
+  /* As tall as a head with a copy button (1.9rem) so side-by-side code starts level */
+  min-block-size: calc(1.9rem + 2 * 0.55rem + 1px);
   padding: 0.55rem 0.9rem;
   border-block-end: 1px solid rgba(255, 255, 255, 0.12);
 }
@@ -969,7 +972,7 @@ details > summary {
 
 .try-box {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   gap: var(--space-2);
   padding: 0.75rem 0.9rem;
   background: var(--color-surface);
@@ -1113,6 +1116,7 @@ details > summary {
 
 .facts li {
   display: grid;
+  align-content: start;
   gap: 0.2rem;
   padding-inline-start: 0.85rem;
   border-inline-start: 3px solid var(--color-cobalt);
