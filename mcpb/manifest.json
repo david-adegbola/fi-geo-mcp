@@ -1,0 +1,50 @@
+{
+  "manifest_version": "0.4",
+  "name": "fi-geo-mcp",
+  "display_name": "Finnish Open Spatial Data (fi-geo-mcp)",
+  "version": "1.2.0",
+  "description": "Finnish open spatial data for Claude: site constraints, soil, forests, heritage, flood zones, weather, maps and EPSG:3067 conversion.",
+  "long_description": "23 read-only tools over Finnish open data from NLS, Metsäkeskus, Luke, SYKE, Museovirasto, GTK, FMI, avoindata.suomi.fi and Copernicus Sentinel-2. Seventeen tools need no key. Add your free NLS API key in the settings to enable geocoding by name, place names, property lookup and terrain.",
+  "author": {
+    "name": "David Adegbola",
+    "url": "https://dmadegbola.me"
+  },
+  "homepage": "https://david-adegbola.github.io/fi-geo-mcp/",
+  "documentation": "https://david-adegbola.github.io/fi-geo-mcp/start.html",
+  "support": "https://github.com/david-adegbola/fi-geo-mcp/issues",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/david-adegbola/fi-geo-mcp"
+  },
+  "icon": "icon.png",
+  "server": {
+    "type": "uv",
+    "entry_point": "src/server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "src/server.py"],
+      "env": {
+        "NLS_API_KEY": "${user_config.nls_api_key}"
+      }
+    }
+  },
+  "user_config": {
+    "nls_api_key": {
+      "type": "string",
+      "title": "NLS API key (optional)",
+      "description": "Free personal key from omatili.maanmittauslaitos.fi. Needed only for geocoding, reverse geocoding, place names, property lookup and terrain.",
+      "sensitive": true,
+      "required": false
+    }
+  },
+  "tools_generated": true,
+  "prompts_generated": true,
+  "keywords": ["finland", "gis", "geospatial", "open-data", "forestry", "maps", "epsg-3067"],
+  "license": "MIT",
+  "compatibility": {
+    "platforms": ["darwin", "linux", "win32"],
+    "runtimes": {
+      "python": ">=3.12"
+    }
+  }
+}

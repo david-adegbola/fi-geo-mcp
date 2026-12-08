@@ -81,6 +81,15 @@ Terms such as bbox, EPSG:3067, RKY or MS-NFI are explained in the [glossary](htt
 
 ## Connecting Your MCP Client
 
+### One-click install
+
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_fi--geo--mcp-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=fi-geo-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22fi-geo-mcp%22%5D%7D)
+[![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-Install_fi--geo--mcp-24bfa5?style=flat-square&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=fi-geo-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22fi-geo-mcp%22%5D%7D&quality=insiders)
+[![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=fi-geo-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJmaS1nZW8tbWNwIl19)
+
+- **VS Code and Cursor:** the buttons add `uvx fi-geo-mcp` to your client; you need [uv](https://docs.astral.sh/uv/) installed.
+- **Claude Desktop:** download [`fi-geo-mcp.mcpb`](https://github.com/david-adegbola/fi-geo-mcp/releases/latest/download/fi-geo-mcp.mcpb) and open it (or drag it onto **Settings → Extensions**). Claude Desktop sets up Python itself; the extension settings have an optional field for your NLS key. The bundle is built from `mcpb/` on every release.
+
 Obtain a free personal NLS API key at [omatili.maanmittauslaitos.fi](https://omatili.maanmittauslaitos.fi/) (needed only for the 5 NLS tools: geocoding, reverse geocoding, geographic names, property lookup and terrain; all other tools except NDVI work without a key).
 
 ### Option A — Local (`stdio`)
@@ -244,7 +253,7 @@ fi-geo-mcp --transport streamable-http --host 0.0.0.0 --port 8000
 Health check in HTTP mode:
 ```bash
 curl -sf http://localhost:8000/health
-# {"status":"ok","service":"fi-geo-mcp","version":"1.1.0"}
+# {"status":"ok","service":"fi-geo-mcp","version":"1.2.0"}
 ```
 
 ---

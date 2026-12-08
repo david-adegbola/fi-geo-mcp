@@ -2,6 +2,18 @@
 
 All notable changes to `fi-geo-mcp` are documented in this file.
 
+## [1.2.0] - 2026-12-08
+### Added
+- **Point and radius input:** the eight area tools accept `around={x, y, radius_m}` (WGS84 or EPSG:3067, up to 5 km) instead of a bbox.
+- **Task prompts (slash commands):** `plot_screening_fi`, `forest_check_fi`, `flood_soil_check_fi` and `property_map_fi`.
+- **One-click installs:** Claude Desktop extension (`fi-geo-mcp.mcpb`, uv runtime, optional masked NLS key setting) attached to each GitHub Release, plus VS Code and Cursor install links.
+- **Docs site:** "Start in 5 minutes" quickstart with a verified test question, task-grouped example gallery and a plain-language glossary.
+
+### Fixed
+- `query_soil_fi` now uses GTK's ArcGIS REST endpoint: true geometry intersection (the WFS matched on envelopes and returned polygons outside the area) and bounded payloads (central Helsinki returned a ~10 MB sea polygon and failed). Unmapped built-up land is classed `unmapped`; centroids are omitted for polygons over 25 km².
+- `query_heritage_sites_fi` and the heritage layer of `get_site_constraints_fi` keep only features that intersect the area (the Museovirasto server returned sites kilometres away), retry a layer that fails with HTTP 400 without `count`, and skip a still-failing layer with a warning instead of failing.
+- An unset MCP Bundle key placeholder (`${user_config.nls_api_key}`) is treated as no key; the missing-key message no longer assumes a `.env` file.
+
 ## [1.1.0] - 2026-12-08
 ### Added
 - **17 new tools (23 in total):** `lookup_property_fi` and `get_terrain_fi` (NLS, caller's key), `get_forest_inventory_fi` (Luke MS-NFI 2023), `query_harvest_notices_fi`, `query_key_habitats_fi`, `query_heritage_sites_fi`, `query_soil_fi`, `query_groundwater_flood_fi`, `get_site_constraints_fi`, `get_ground_conditions_fi`, `search_datasets_fi`, `get_vegetation_index_fi` (Copernicus, caller's client), `run_geo_operation_fi`, `render_map_fi`, `export_fi`, `get_crs_reference_fi` and `get_data_sources_fi`.

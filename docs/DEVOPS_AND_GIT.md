@@ -59,3 +59,22 @@ Triggered on every push to `main` and every pull request:
 2. `docker compose run --rm --no-deps fi-geo-mcp ruff check src tests`
 3. `docker compose run --rm --no-deps fi-geo-mcp ruff format --check src tests`
 4. `docker compose run --rm --no-deps fi-geo-mcp pytest -m "not integration"`
+
+## 6. Releases (`v*` tags)
+
+A `vX.Y.Z` tag on `main` runs three workflows:
+
+| Workflow | Publishes | Notes |
+| --- | --- | --- |
+| `release-pypi.yml` | `fi-geo-mcp` on PyPI (`uvx fi-geo-mcp`) | Trusted publishing (OIDC), environment `pypi`; fails if the tag and `pyproject.toml` version differ. |
+| `release-docker.yml` | `ghcr.io/david-adegbola/fi-geo-mcp:{X.Y.Z, X.Y, latest}` | Multi-arch `runtime` target; the package is public. |
+| `release-mcpb.yml` | `fi-geo-mcp.mcpb` on the GitHub Release | Packs `mcpb/` (uv runtime bundle that installs the PyPI package); creates the release if missing. |
+
+Before tagging, bump the version in all of these (tests fail if the bundle and package disagree):
+
+1. `pyproject.toml` and `src/fi_geo_mcp/__init__.py`
+2. `mcpb/manifest.json` (`version`) and `mcpb/pyproject.toml` (`version` and the `fi-geo-mcp==X.Y.Z` pin)
+3. `site/index.html` (JSON-LD `softwareVersion` and footer), the `/health` example in `README.md`
+4. `CHANGELOG.md`
+
+After the workflows finish, check from clean containers that `uvx fi-geo-mcp@X.Y.Z` starts, that `docker pull` works without logging in, and that the `.mcpb` asset is on the release.

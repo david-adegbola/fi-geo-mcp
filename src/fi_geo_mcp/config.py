@@ -143,7 +143,11 @@ class Settings(BaseSettings):
         if self.nls_api_key is None:
             return None
         val = self.nls_api_key.get_secret_value().strip()
-        return val if val else None
+        # An MCP Bundle host may pass an unset optional setting through as its literal
+        # "${user_config.nls_api_key}" placeholder; treat that as no key.
+        if not val or (val.startswith("${") and val.endswith("}")):
+            return None
+        return val
 
 
 class SecretRedactingFilter(logging.Filter):

@@ -1,0 +1,52 @@
+name: Publish MCP Bundle (GitHub Release)
+
+# Packs mcpb/ (a uv-runtime MCP Bundle that installs the PyPI package) and attaches it to
+# the GitHub Release for the tag as `fi-geo-mcp.mcpb`, so
+# https://github.com/<owner>/<repo>/releases/latest/download/fi-geo-mcp.mcpb always
+# serves the newest bundle.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check bundle versions match the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          grep -q "\"version\": \"${TAG_VERSION}\"" mcpb/manifest.json
+          grep -q "fi-geo-mcp==${TAG_VERSION}" mcpb/pyproject.toml
+
+      - name: Validate and pack bundle (Docker)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/.npm \
+            -v "$PWD:/repo" -w /repo/mcpb node:22-slim \
+            sh -c "npx -y @anthropic-ai/mcpb@2 validate manifest.json && npx -y @anthropic-ai/mcpb@2 pack . /repo/fi-geo-mcp.mcpb"
+
+      - name: Attach bundle to the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+          gh release upload "$GITHUB_REF_NAME" fi-geo-mcp.mcpb --clobber
+
+      - name: Keep bundle as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fi-geo-mcp-mcpb
+          path: fi-geo-mcp.mcpb
+          if-no-files-found: error

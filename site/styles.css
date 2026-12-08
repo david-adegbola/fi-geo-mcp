@@ -722,3 +722,15 @@ details.client summary:focus-visible {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.oneclick {
+  margin: var(--space-2) 0 0;
+  color: var(--color-slate);
+  font-size: 0.95rem;
+}
+
+.oneclick a {
+  color: var(--color-cobalt);
+  font-weight: 600;
+  text-underline-offset: 0.18em;
+}
