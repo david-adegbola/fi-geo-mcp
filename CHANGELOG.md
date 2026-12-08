@@ -4,6 +4,16 @@ All notable changes to `fi-geo-mcp` are documented in this file.
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-08
+
+### Added
+
+- **The server sends its logo.** `serverInfo.icons` carries the fi-geo-mcp logo as an embedded PNG, so clients that show server icons (VS Code 1.105 and later) can show it for any install, including the one-click "Install in VS Code" link and `mcp.json` setups that never read the MCP Registry.
+
+### Changed
+
+- GitHub Actions use the Node 24 versions of `checkout` and the Pages actions (`configure-pages` v6, `upload-pages-artifact` v5, `deploy-pages` v5), ahead of the Node 20 removal.
+
 ## [1.5.0] - 2026-12-08
 
 ### Changed
