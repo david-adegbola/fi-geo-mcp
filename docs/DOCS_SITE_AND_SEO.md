@@ -28,6 +28,7 @@ site/
 ```
 
 ### Sources of truth
+
 - `tools.html`: the live tool schemas (`create_server().list_tools()`) plus `EXAMPLE_CALLS` in `docs_gen.py`.
 - `datasets.html`: `fi_geo_mcp/catalogue.py` merged into `fi-geo://sources` (`resources.py`).
 - `limits.html`: code constants (caps, timeouts, body size) imported at generation time.
@@ -41,6 +42,7 @@ site/
 `tests/test_docs_site.py` checks every internal link and anchor and that each page is in the sitemap.
 
 ### Design Tokens (`site/styles.css`)
+
 - Define all colors, typography, spacing, and radii as CSS custom properties in `:root` (no raw hex values inside component rules).
 - Maintain WCAG AA contrast (`>= 4.5:1` for body text, `>= 3:1` for large headings/UI controls) and clean responsive layout down to `320px` width.
 - Match `<meta name="theme-color">` to the primary background/brand token.
@@ -58,6 +60,7 @@ site/
 ## 3. Core Metadata, Open Graph, X Cards & Icons
 
 Every indexable page in `site/` MUST include:
+
 - `<html lang="en">`
 - Unique `<title>`: `fi-geo-mcp — Finland Open-Data Spatial MCP Server`
 - Unique `<meta name="description">` (120–160 characters) describing Finnish NLS spatial data, `EPSG:3067`/`EPSG:4326` CRS tools, and Dockerized Python MCP server.
@@ -73,12 +76,14 @@ Every indexable page in `site/` MUST include:
 ## 4. Crawling (`robots.txt` & `sitemap.xml`)
 
 - **`site/robots.txt`:**
+
   ```text
   User-agent: *
   Allow: /
 
   Sitemap: <DOCS_SITE_URL>/sitemap.xml
   ```
+
 - **`site/sitemap.xml`:**
   - Contains only public, indexable absolute HTTPS URLs (`<DOCS_SITE_URL>/`, plus any future documentation subpages).
   - Excludes drafts, noindex routes, redirects, and empty placeholder sections.
@@ -88,6 +93,7 @@ Every indexable page in `site/` MUST include:
 ## 5. Structured Data (JSON-LD)
 
 Embed a single valid `<script type="application/ld+json">` block in `site/index.html` using `@graph` with:
+
 - **`WebSite`:** `name`, `url`, `description`, `inLanguage` (`en`).
 - **`SoftwareApplication`:** `name` (`fi-geo-mcp`), `applicationCategory` (`DeveloperApplication`), `operatingSystem` (`Linux, macOS, Windows (Docker)`), `programmingLanguage` (`Python`), `license` (`https://opensource.org/licenses/MIT`), `codeRepository` (real GitHub URL), `url` (`<DOCS_SITE_URL>/`).
 - **Accuracy Rule:** Never invent ratings, review counts, pricing tiers, founding dates, or download metrics that do not exist in the repository.
@@ -97,6 +103,7 @@ Embed a single valid `<script type="application/ld+json">` block in `site/index.
 ## 6. Verification & Post-Deploy Checklist
 
 Before publishing `site/`:
+
 1. Verify `og-image.png`, `favicon-32x32.png`, `apple-touch-icon.png`, and `site.webmanifest` exist under `site/` and resolve to absolute HTTPS URLs.
 2. Validate `robots.txt`, `sitemap.xml`, and JSON-LD syntax with zero `localhost` / `example.com` placeholders.
 3. Confirm `CC BY 4.0` NLS attribution is visible in the footer.

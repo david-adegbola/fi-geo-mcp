@@ -1,0 +1,863 @@
+{
+  "server_version": "1.5.0",
+  "mode": "agent",
+  "model": "claude-opus-5-5",
+  "provider": "anthropic",
+  "effort": "medium",
+  "passed": 20,
+  "scored": 20,
+  "api_errors": 10,
+  "pass_rate": 1.0,
+  "tool_errors": 1,
+  "questions": [
+    {
+      "id": "q01",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 2,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "geocode_place_fi",
+          "args": {
+            "query": "Pyynikki",
+            "region": "Tampere"
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "Pyynikki is in central-western Tampere, just west of the city centre. It sits on the ridge between Lake Näsijärvi to the north and Lake Pyhäjärvi to the south.\n\nThe National Land Survey's place-name register has **two \"Pyynikki\" entries** in Tampere, about 300 m apart. They're probably the district and the ridge/park area, but the register result didn't say which is which.\n\n| Entry | WGS84 (lat, lon) | ETRS-TM35FIN (E, N) |\n|---|---|---|\n| 1 | 61.495659° N, 23.721950° E | 325525, 6822386 |\n| 2 | 61.493306° N, 23.726378° E | 325747, 6822112 |\n\nFor a single reference point, **about 61.495° N, 23.722° E** is a good fit for Pyynikki.\n\nSource: National Land Survey of Finland (Maanmittauslaitos) Geocoding API, CC BY 4.0."
+    },
+    {
+      "id": "q02",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 4,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "reverse_geocode_fi",
+          "args": {
+            "x": 24.9526,
+            "y": 60.1694,
+            "sources": [
+              "addresses"
+            ],
+            "radius_km": 0.2
+          },
+          "is_error": false
+        },
+        {
+          "tool": "reverse_geocode_fi",
+          "args": {
+            "x": 24.9526,
+            "y": 60.1694,
+            "radius_km": 1,
+            "limit": 5
+          },
+          "is_error": false
+        },
+        {
+          "tool": "reverse_geocode_fi",
+          "args": {
+            "x": 24.9526,
+            "y": 60.1694,
+            "radius_km": 1,
+            "limit": 5,
+            "sources": [
+              "addresses",
+              "interpolated-road-addresses",
+              "geographic-names"
+            ]
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "I couldn't find a street address for that point. The National Land Survey of Finland (NLS) address search found no street address within 1 km, even with interpolated road addresses and place names included. In central Helsinki that's surprising, so the address lookup was probably not working properly rather than the area having no addresses.\n\nThe NLS property register (cadastral data) did return one match, about 22 m away:\n- **Property unit 91-1-9902-100**, in Helsinki (municipality code 091). The \"9902\" part of the ID usually means a public area such as a street or square, not a numbered building.\n\nFrom my own knowledge, not confirmed by the tools: 60.1694 N, 24.9526 E is in the middle of **Senate Square (Senaatintori)** in central Helsinki. That fits with the public-area property result. Since the point is in an open square, it may not have a street address of its own. The nearest addresses would be on the streets around the square, such as Aleksanterinkatu, Unioninkatu or Hallituskatu.\n\nIf you'd like, I can look up a specific nearby building, such as Helsinki Cathedral or the Government Palace.\n\nSource: National Land Survey of Finland Geocoding API v2 (CC BY 4.0)."
+    },
+    {
+      "id": "q03",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 2,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "query_geographic_names_fi",
+          "args": {
+            "name": "Pyhäjärvi",
+            "limit": 25
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "The name is very common, so this list is incomplete. The search returned 25 results and said there were more. Most of the results seem to be lakes. \"Pyhäjärvi\" means \"holy lake.\"\n\n| # | Municipality (code) | Lat, Lon | Elevation | Type code |\n|---|---|---|---|---|\n| 1 | Säkylä (783), the large lake in Satakunta | 60.989, 22.299 | 45 m | 2010210 |\n| 2 | Ulvila (886) | 61.481, 22.088 | 29 m | 2010210 |\n| 3 | Karkkila (224) | 60.543, 24.188 | 73 m | 2010210 |\n| 4 | Kuhmoinen (291) | 61.643, 25.449 | 109 m | 2010210 |\n| 5 | Pälkäne (635) | 61.347, 24.443 | 101 m | 2010210 |\n| 6 | Kouvola (286) | 61.016, 26.491 | 65 m | 2010210 |\n| 7 | Hämeenlinna (109) | 61.169, 24.715 | 84 m | 2010210 |\n| 8 | Heinola (111) | 61.311, 26.360 | 107 m | 2010210 |\n| 9 | Heinola (111) | 61.312, 26.360 | 109 m | 3030105 (not a lake) |\n| 10 | Pyhäjärvi (626), the lake | 63.586, 25.914 | 140 m | 2010210 |\n| 11 | **Pyhäjärvi (626), the town** | 63.682, 25.986 | 148 m | 4010125 (a town) |\n| 12 | Ranua (751) | 66.043, 25.658 | 140 m | 2010210 |\n| 13 | Pelkosenniemi (583) | 67.057, 27.220 | 168 m | 2010210 |\n| 14 | Pelkosenniemi (583) | 67.071, 27.217 | 178 m | 3030105 (not a lake) |\n| 15 | Pelkosenniemi (583) | 67.070, 27.218 | 177 m | 3010110 (not a lake) |\n| 16 | Kitee (260) | 61.902, 30.036 | 80 m | 2010210 |\n| 17 | Konnevesi (275) | 62.761, 26.135 | 107 m | 2010210 |\n| 18 | Tammela (834) | 60.789, 23.757 | 97 m | 2010210 |\n| 19 | Orimattila (560) | 60.719, 26.000 | 40 m | 2010210 |\n| 20 | Saarijärvi (729) | 62.727, 25.433 | 120 m | 2010210 |\n| 21 | Sulkava (768) | 61.933, 28.242 | 101 m | 2010210 |\n| 22 | Rantasalmi (681) | 61.932, 28.263 | 124 m | 3030105 (not a lake) |\n| 23 | Rovaniemi (698) | 66.830, 26.484 | 209 m | 2010210 |\n| 24 | Asikkala (016) | 61.245, 25.676 | 82 m | 2010210 |\n| 25 | Suomussalmi (777) | 65.327, 28.696 | 243 m | 2010210 |\n\n**About the types:** The register only gives number codes, not names.\n- **2010210:** most of the results have this code, so they are probably lakes. That's my guess, not something the register says.\n- **4010125:** this is the town of Pyhäjärvi in North Ostrobothnia.\n- **3030105 and 3010110:** these are other kinds of named places, most likely villages or settlements next to a lake of the same name.\n\n**Not included:**\n- The Pyhäjärvi near Tampere (Tampere, Nokia and Ylöjärvi) didn't show up in these first 25 results, but it is likely in the rest of the list.\n- The historic Pyhäjärvi on the Karelian Isthmus is now in Russia, so the Finnish register doesn't cover it.\n\nIf you'd like, I can narrow the search to one region or get the remaining results.\n\n**Source:** National Land Survey of Finland (Maanmittauslaitos), Geographic Names Register, CC BY 4.0."
+    },
+    {
+      "id": "q04",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 2,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "transform_coordinates",
+          "args": {
+            "source_crs": "EPSG:4326",
+            "target_crs": "EPSG:3067",
+            "point": {
+              "x": 22.278,
+              "y": 60.4521
+            }
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "In ETRS-TM35FIN (EPSG:3067), 60.4521 N, 22.2780 E is:\n\n- **Easting (E / x):** 240 370.812 m\n- **Northing (N / y):** 6 711 077.297 m\n\nThe point is inside Finland's bounds, in the Turku area. The conversion was done offline with the `transform_coordinates` tool, using WGS84 (EPSG:4326) as the input."
+    },
+    {
+      "id": "q05",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 2,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "transform_coordinates",
+          "args": {
+            "source_crs": "EPSG:3067",
+            "target_crs": "EPSG:4326",
+            "point": {
+              "x": 385700,
+              "y": 6672000
+            }
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "E 385700, N 6672000 in ETRS-TM35FIN works out to these WGS84 coordinates:\n\n- **Latitude:** 60.168863° N\n- **Longitude:** 24.940064° E\n\nAs a lat, lon pair: **60.168863, 24.940064**. That's in central Helsinki, close to the railway station and Esplanadi area.\n\nI did the conversion with the offline EPSG:3067 → EPSG:4326 coordinate transformation tool. The Helsinki location comes from general knowledge, not a geocoding lookup."
+    },
+    {
+      "id": "q06",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 2,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "get_crs_reference_fi",
+          "args": {},
+          "is_error": false
+        }
+      ],
+      "answer": "**EPSG:3067 (ETRS89 / ETRS-TM35FIN)** is Finland's national map projection. It is a flat (projected) coordinate system based on the ETRS89 datum, using one Transverse Mercator zone centred on 27°E that covers the whole country.\n\n- **Units:** metres\n- **Axes:** easting (E), then northing (N)\n- **Typical values in Finland:** E is about 50,000–760,000 and N is about 6,580,000–7,800,000. For example, central Helsinki is roughly E 385,000, N 6,672,000.\n\n**WGS84 (EPSG:4326)** is the worldwide latitude/longitude system in decimal degrees, used by GPS. Finland lies at about 19–32°E and 59–70.5°N.\n\n**Use EPSG:3067 when:**\n- **You're measuring.** Areas, distances, buffers and lengths come out directly in metres. Degrees aren't the same size in every direction: at Finnish latitudes, one degree of longitude is only about half as long as one degree of latitude.\n- **You're working with Finnish official data.** The National Land Survey (Maanmittauslaitos), the Finnish Forest Centre (Metsäkeskus) and the Finnish Environment Institute (SYKE) publish data natively in EPSG:3067. Staying in it avoids reprojection errors.\n- **You're doing analysis or making maps.** Use it for overlays, grid work, raster data such as elevation models and the national forest inventory, and printed maps of Finland. It keeps distortion low across the country.\n- **You're dealing with Finnish documents.** Plans, permits and forestry records usually give coordinates in TM35FIN.\n\n**Use WGS84 when:**\n- You're working with GPS readings, phone locations, or Google or OpenStreetMap web maps.\n- You're exchanging GeoJSON. The standard expects WGS84 longitude/latitude.\n- You're working with places that extend outside Finland, or sharing a location with people or apps that expect latitude and longitude.\n\n**Tips:**\n- **Watch the axis order.** In this toolset, x is longitude or easting and y is latitude or northing. Some software writes EPSG:4326 as latitude first.\n- **Check your values.** Numbers in the millions are TM35FIN metres. Numbers like 60.17 / 24.94 are WGS84 degrees.\n- **Local engineering systems.** Detailed municipal work sometimes uses the ETRS-GK19FIN…GK31FIN zones (EPSG:3873–3885) instead of TM35FIN.\n\nI can convert coordinates between EPSG:3067 and WGS84 for you if you have some to check.\n\nSource: the CRS reference built into the fi-geo tools."
+    },
+    {
+      "id": "q07",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 2,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "get_data_sources_fi",
+          "args": {},
+          "is_error": false
+        }
+      ],
+      "answer": "The server draws on open data from 8 Finnish providers plus the EU Copernicus programme. Almost all of it is under **CC BY 4.0**, so you can reuse it, including commercially, as long as you credit the source.\n\n| Provider | Data | Licence |\n|---|---|---|\n| **National Land Survey (Maanmittauslaitos)** | Address and place-name search, the register of place names, property boundaries, 2 m elevation model | CC BY 4.0 |\n| **Finnish Forest Centre (Metsäkeskus)** | Forest stands, harvest notices, key forest habitats | CC BY 4.0 |\n| **Finnish Environment Institute (SYKE)** | Protected areas and Natura 2000 sites, groundwater areas, flood zones, watercourses | CC BY 4.0 |\n| **Finnish Heritage Agency (Museovirasto)** | Ancient monuments, protected buildings, nationally significant built environments, World Heritage sites | CC BY 4.0 |\n| **Finnish Meteorological Institute** | Weather observations, snow depth and forecasts | CC BY 4.0 |\n| **Geological Survey of Finland (GTK)** | Soil map | CC BY 4.0 |\n| **Natural Resources Institute (Luke)** | National Forest Inventory 2023 maps (satellite-based) | CC BY 4.0 |\n| **avoindata.suomi.fi** | Catalogue of Finnish open datasets (descriptions only, no data) | CC BY 4.0 for the descriptions. **Each dataset has its own licence, so check it before reuse.** |\n| **EU Copernicus (Sentinel-2 satellite)** | Vegetation index (NDVI) time series | Copernicus Sentinel data terms: free and open, with credit required. This tool also needs your own Copernicus login, which isn't set up on this connection yet. |\n\n**What credit to give.** When you publish results, credit each source you used. For example:\n- \"Contains data from the National Land Survey of Finland (Maanmittauslaitos), CC BY 4.0.\"\n- \"Contains modified Copernicus Sentinel data, processed by the Copernicus Data Space Ecosystem.\"\n\nSYKE's suggested citation for protected areas also names Metsähallitus, which supplies that data: \"Source: Syke, Metsähallitus, {date}.\"\n\nThe National Land Survey's property data includes no owner names or other personal data. Its copyright is held by the Survey and the municipalities.\n\nThe server's own software is under the **MIT** licence.\n\nSource: the server's data source catalogue (`get_data_sources_fi`)."
+    },
+    {
+      "id": "q08",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 2,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "search_datasets_fi",
+          "args": {
+            "query": "pohjavesialueet",
+            "limit": 5
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "Yes. The Finnish Environment Institute (Syke) publishes the official **Pohjavesialueet** (Groundwater Areas) dataset as open data.\n\n- **What's in it:** Groundwater areas that have been mapped and classified for water supply, under Act 1299/2004, chapter 2a. Most areas come from the ELY Centres.\n- **Licence:** CC BY 4.0. You can use it freely as long as you credit Syke.\n- **Last updated:** 27 January 2026.\n- **How to get it:**\n  - **Download the whole country (ZIP):** https://wwwd3.ymparisto.fi/d3/gis_data/spesific/pohjavesialueet.zip\n  - **WFS (vector features, for GIS software or scripts):** https://paikkatiedot.ymparisto.fi/geoserver/inspire_ge/wfs\n  - **WMS (map images only):** https://paikkatiedot.ymparisto.fi/geoserver/inspire_ge/wms?service=WMS&version=1.3.0&request=GetCapabilities\n  - **Catalogue page:** https://avoindata.suomi.fi/data/fi/dataset/pohjavesialueet\n\nThe Finnish Transport Infrastructure Agency (Väylävirasto) also offers groundwater areas through its own WFS/WMS (avoinapi.vaylapilvi.fi), also under CC BY 4.0. It's mainly meant for road and rail work, so Syke's version is the main source.\n\nIf you only need one site or a small area, I can look up the groundwater areas there directly, with their class and recharge zones.\n\n**Source:** search of the Finnish open data catalogue, avoindata.suomi.fi."
+    },
+    {
+      "id": "q09",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 2,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "query_forest_stands_fi",
+          "args": {
+            "around": {
+              "x": 29.9663,
+              "y": 63.0969,
+              "radius_m": 500
+            },
+            "limit": 25
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "## Puulajit ja metsiköiden iät 500 m säteellä pisteestä 63.0969 N, 29.9663 E\n\nAlueella on lähes pelkkää mäntymetsää, ja suurin osa metsiköistä on 40–60-vuotiaita varttuneita kasvatusmetsiköitä.\n\n**Tiedot eivät ole täydelliset.** Haku toi enimmäismäärän eli 25 kuviota, ja ne ovat 0–370 metrin päässä pisteestä. Tätä kauempana, 370–500 metrin välillä, on vielä kuvioita, joita ei tullut mukaan. Lisäksi aineistossa on vain yksityismetsät, ei valtion metsiä.\n\n### Puulajit (pääpuulaji, kuvioiden koko pinta-ala yhteensä noin 38 ha)\n| Pääpuulaji | Kuvioita | Pinta-ala | Iät |\n|---|---|---|---|\n| Mänty | 20 | noin 33 ha (noin 86 %) | 15–77 v |\n| Lehtipuu (lajia ei eritelty) | 3 | noin 4,8 ha | 15, 42 ja 50 v |\n| Kuusi | 2 | noin 0,6 ha | 36 ja 39 v |\n\nKasvupaikat ovat enimmäkseen kuivahkoa kangasta (puolukkatyyppi). Kuusi- ja lehtipuukuviot ovat tuoreella kankaalla, ja yksi lehtipuukuvio lehtomaisella kankaalla.\n\n### Ikäjakauma\n- **Alle 20 v:** 2 kuviota. Toinen on 15-vuotias mäntykuvio ja toinen 15-vuotias lehtipuutaimikko.\n- **30–49 v:** 8 kuviota, nuoria ja varttuneita kasvatusmetsiköitä.\n- **50–59 v:** 9 kuviota. Tähän kuuluu suurin yksittäinen kuvio, 12,9 ha:n 57-vuotias männikkö (noin 227 m³/ha), joka on aivan pisteen vieressä.\n- **60–69 v:** 4 kuviota.\n- **70 v ja yli:** 2 uudistuskypsää männikköä, iältään 75 ja 77 vuotta (noin 240–290 m³/ha). Ne ovat 310–370 metrin päässä etelässä.\n\nItse pisteessä on 1,25 ha:n 51-vuotias männikkö. Sen keskipituus on 16,8 m ja puuston määrä noin 145 m³/ha.\n\nOsa kuvioista on mitattu vuonna 2008 ja osa vuonna 2022. Puustotietoja on päivitetty laskennallisesti, joten iät ja tilavuudet ovat arvioita.\n\n**Lähde:** Suomen metsäkeskuksen avoin metsävaratieto (CC BY 4.0)."
+    },
+    {
+      "id": "q10",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 3,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "query_harvest_notices_fi",
+          "args": {
+            "around": {
+              "x": 29.98,
+              "y": 63.1,
+              "radius_m": 1000
+            },
+            "current_only": false,
+            "limit": 25
+          },
+          "is_error": false
+        },
+        {
+          "tool": "query_harvest_notices_fi",
+          "args": {
+            "around": {
+              "x": 29.98,
+              "y": 63.1,
+              "radius_m": 1000
+            },
+            "current_only": true,
+            "limit": 25
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "Yes. There are forest use declarations within 1 km of the point (63.10 N, 29.98 E), including two that are in force now.\n\n**In force now (13 stand areas, all of them listed):**\n- **1-2026-39082**, filed 30 March 2026. It covers 6 stands, about 5.4 ha in total.\n- **1-2026-23256**, filed 17 February 2026. It covers 7 stands, about 5.8 ha in total.\n\nBoth declarations name the same stands (5, 10, 11, 13, 15 and 16), and their areas differ only slightly. The later one is probably a refiled or updated version of the earlier one, though the data doesn't confirm that. Both are thinnings, mostly first thinnings. The earlier one also includes a 0.34 ha stand (stand 6) marked as a forest damage area. The stands lie about 420–990 m to the northwest of the point. The closest are stands 13, at about 420 m, and 15, at about 560 m.\n\n**Expired (from 2023):**\n- **1-2023-26275**, filed 10 March 2023: thinning plus removal of overstorey trees on about 8.4 ha, about 500–820 m to the southwest.\n- **1-2023-31020** and **1-2023-31021**, both filed 27 March 2023: thinning on about 16.8 ha, about 490–970 m to the south and southwest.\n\n**Limits:**\n- The search for all declarations hit the 25-result cap, so there are more older ones than are shown here. To get the full history, I could search a smaller area.\n- A declaration is a notice that cutting is planned. It doesn't show whether the cutting actually happened.\n\nSource: Finnish Forest Centre (Suomen metsäkeskus) open data on forest use declarations, CC BY 4.0."
+    },
+    {
+      "id": "q11",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 2,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "query_key_habitats_fi",
+          "args": {
+            "around": {
+              "x": 29.98,
+              "y": 63.1,
+              "radius_m": 1000
+            },
+            "limit": 25
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "Yes. There are two recorded Forest Act §10 key habitats within 1 km of 63.10 N, 29.98 E. Both are east of the point, and both have the cutting restriction \"no cutting\".\n\n| # | Habitat type | Area | Nearest edge | Centroid (WGS84) | Surveyed |\n|---|---|---|---|---|---|\n| 1 | Moist herb-rich forest (*kostea lehto*) | 1.92 ha | ~670 m | 63.1020 N, 29.9933 E | 17 Nov 1999 |\n| 2 | Small stream or brook channel (*noro*) | 1.07 ha | ~865 m | 63.1005 N, 29.9993 E | 13 Sep 2002 |\n\nThe main tree species recorded for both is Scots pine.\n\n**Caveats:**\n- This data only covers privately owned forest. Key habitats in state-owned forest (Metsähallitus) are not included, so there could be others nearby.\n- Both surveys are 20+ years old, so it's worth checking the sites on the ground.\n- If you're planning work there, also check for protected areas, Natura 2000 sites and heritage sites. I can run that full check if you want.\n\n**Source:** Finnish Forest Centre (Suomen metsäkeskus) open forest data, key habitats layer (CC BY 4.0)."
+    },
+    {
+      "id": "q12",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 4,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "get_forest_inventory_fi",
+          "args": {
+            "x": 29.98,
+            "y": 63.1
+          },
+          "is_error": false
+        },
+        {
+          "tool": "get_forest_inventory_fi",
+          "args": {
+            "x": 29.98,
+            "y": 63.1,
+            "window_pixels": 9
+          },
+          "is_error": false
+        },
+        {
+          "tool": "reverse_geocode_fi",
+          "args": {
+            "x": 29.98,
+            "y": 63.1,
+            "sources": [
+              "geographic-names"
+            ],
+            "radius_km": 3
+          },
+          "is_error": false
+        },
+        {
+          "tool": "reverse_geocode_fi",
+          "args": {
+            "x": 29.98,
+            "y": 63.1,
+            "radius_km": 10,
+            "limit": 5
+          },
+          "is_error": false
+        },
+        {
+          "tool": "query_forest_stands_fi",
+          "args": {
+            "around": {
+              "x": 29.98,
+              "y": 63.1,
+              "radius_m": 300
+            },
+            "limit": 5
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "There's **no forest at the exact point**, so I can't give a growing stock volume or tree height for it. The nearest forest is about 270 m to the west.\n\n**The point itself:** The Luke forest inventory (MS-NFI 2023) has no valid forest pixels in either a 48 m or a 144 m window around 63.10 N, 29.98 E. That means the spot is open water, fields, built-up or unproductive land. The National Land Survey has no named places within 3 km. The nearest land parcels are in Lieksa (municipality 422). My guess is that the point is on a lake, but I haven't confirmed that.\n\n**The nearest forest (Forest Centre stand data, measured August 2022):**\n\n| Stand | Distance | Main species | Age (yr) | Mean height | Volume |\n|---|---|---|---|---|---|\n| 41956487 | 269 m | Scots pine | 63 | 19.2 m | 200 m³/ha |\n| 41956488 | 271 m | Broadleaf | 39 | 14.8 m | 143 m³/ha |\n| 41956473 (2.4 ha) | 276 m | Scots pine | 64 | 20.0 m | 178 m³/ha |\n| 41956486 | 282 m | Broadleaf | 50 | 18.2 m | 154 m³/ha |\n| 41956490 | 284 m | Scots pine | 27 | 10.7 m | 102 m³/ha |\n\n**What this means:** The woods along the nearby shore are mostly thinning-stage stands. The older pine stands have about **180–200 m³/ha** of timber and trees about **19–20 m** tall. Across all five stands, volume ranges from about 100 to 200 m³/ha and mean height from about 11 to 20 m.\n\nThe Forest Centre data only covers privately owned forest. If you meant a slightly different spot, for example on the shore, send me the coordinates and I'll check that point directly.\n\n**Sources:** Luke MS-NFI 2023 (CC BY 4.0), Finnish Forest Centre open forest data (CC BY 4.0), National Land Survey of Finland geocoding (CC BY 4.0)."
+    },
+    {
+      "id": "q13",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 2,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "get_vegetation_index_fi",
+          "args": {
+            "area": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    29.97,
+                    63.095
+                  ],
+                  [
+                    29.99,
+                    63.095
+                  ],
+                  [
+                    29.99,
+                    63.105
+                  ],
+                  [
+                    29.97,
+                    63.105
+                  ],
+                  [
+                    29.97,
+                    63.095
+                  ]
+                ]
+              ]
+            },
+            "start_date": "2026-06-01",
+            "end_date": "2026-08-31"
+          },
+          "is_error": true
+        }
+      ],
+      "answer": "I couldn't get the NDVI time series because the Copernicus credentials are missing. The tool that reads Sentinel-2 NDVI uses the Copernicus Data Space service, and this connection doesn't have a Copernicus login set up, so no data came back.\n\n**To turn it on:**\n1. Create a free account at dataspace.copernicus.eu.\n2. In your account dashboard, create an OAuth client. This gives you a client ID and a client secret.\n3. Add them to this connection:\n   - **Over HTTP:** send them as the headers `X-Copernicus-Client-Id` and `X-Copernicus-Client-Secret`.\n   - **On a local (stdio) setup:** set them as the environment variables `COPERNICUS_CLIENT_ID` and `COPERNICUS_CLIENT_SECRET`.\n\nOnce that's done, I can run the query again with the settings I used: your polygon, 1 June to 31 August 2026, 10-day intervals, and scenes skipped if they're more than 40% cloudy. For each 10-day period you'd get the average, lowest, highest and spread of NDVI, with clouds, cloud shadows and snow removed. Each run uses some of your Copernicus quota.\n\n**Before you run it, two things to check:**\n- **The area is large for a single field.** It's about 1.0 × 1.1 km, roughly 110 ha. If it covers forest, roads or water as well as the field, the averages will mix them together. A tighter outline of the field would give a cleaner result.\n- **The dates may not have happened yet.** If any part of June–August 2026 is still in the future when you run it, those periods will have no data.\n\n**What I can do now without the key:** I can look up the land and forest estimates for the area from Luke's National Forest Inventory, the soil type from GTK, or recent weather from FMI. None of these is an NDVI time series.\n\nSource: Copernicus Data Space Sentinel-2 Statistical API (the request failed because of the missing key)."
+    },
+    {
+      "id": "q14",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 3,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "get_site_constraints_fi",
+          "args": {
+            "around": {
+              "x": 24.9526,
+              "y": 60.1694,
+              "radius_m": 300
+            },
+            "limit": 10
+          },
+          "is_error": false
+        },
+        {
+          "tool": "query_heritage_sites_fi",
+          "args": {
+            "around": {
+              "x": 24.9526,
+              "y": 60.1694,
+              "radius_m": 300
+            },
+            "limit": 25
+          },
+          "is_error": false
+        },
+        {
+          "tool": "query_groundwater_flood_fi",
+          "args": {
+            "around": {
+              "x": 24.9526,
+              "y": 60.1694,
+              "radius_m": 50
+            },
+            "include": [
+              "flood"
+            ]
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "The main constraint here is **cultural heritage**. Senate Square is one of the most protected heritage settings in Finland. Sea flooding matters only near the harbour edge of the 300 m area. I found no nature, groundwater or watercourse constraints.\n\n**1. Ancient monument under the Antiquities Act (applies at your exact point)**\n- **\"Vironniemen Helsingin vanha asemakaava-alue\"** is the old town-plan area of historical Helsinki. Its buried archaeological layers are protected by law.\n- You can't dig, lay foundations or do other earthworks without first consulting the heritage authorities. In Helsinki that's the Helsinki City Museum and the Finnish Heritage Agency. They may require an archaeological survey or excavation, normally at the builder's expense.\n\n**2. Nationally significant built cultural environments (RKY)**\n- Your point lies inside **Senaatintori ympäristöineen** (Senate Square and surroundings) and **Helsingin Aleksanterinkatu**.\n- Within 300 m there are four more: Helsinki Market Square with its surrounding buildings (69 m), the University of Helsinki buildings (89 m), Esplanadi–Bulevardi (124 m), and the Bank of Finland, National Archives and House of the Estates (163 m).\n- The city must take RKY status into account in land-use planning and permits. In practice, any new structure here faces strict design review.\n\n**3. Protected buildings (at least 18 within 300 m; the list was capped, so there are more)**\n- Examples are the Government Palace (68 m), the Bank of Finland Museum (102 m), Helsinki Cathedral (113 m, protected under the Church Act), Arppeanum (120 m), the Supreme Court (212 m), the Presidential Palace (233 m), the House of the Estates and the National Archives.\n- The Orthodox Holy Trinity Church (209 m) is protected under the Orthodox Church Act.\n- Most of the others are state-owned buildings protected by Decree 480/85.\n\n**4. World Heritage buffer zone**\n- Suomenlinna's protective buffer zone starts about 166 m away, towards the harbour. Large or tall structures that affect views toward Suomenlinna could become an issue.\n\n**5. Sea flooding**\n- Your point itself is outside the 1-in-20, 1-in-100 and 1-in-1000-year sea flood zones. No river flood map covers the area.\n- The 1-in-100-year sea flood zone does reach within 300 m, towards Market Square and the shore, with depths of 0.5–2 m. The whole area is part of the officially designated Helsinki–Espoo coastal flood risk area.\n\n**6. No hits:** no nature reserves or Natura 2000 sites, no key forest habitats, no groundwater areas and no watercourses within 300 m.\n\n**What this check didn't cover:** these sources don't include Helsinki's detailed local plan (asemakaava). The plan decides whether you can build at all, and the square and its buildings are likely protected there too. You'll also need a building permit from the city. This is a screening, not a legal ruling, so contact Helsinki's Urban Environment Division and the City Museum early.\n\n**Sources:** Finnish Heritage Agency (Museovirasto) register; Finnish Environment Institute (SYKE) protected areas, groundwater and flood maps; Finnish Forest Centre (Metsäkeskus) key habitats. All CC BY 4.0."
+    },
+    {
+      "id": "q15",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 2,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "query_protected_areas_fi",
+          "args": {
+            "around": {
+              "x": 29.98,
+              "y": 63.1,
+              "radius_m": 2000
+            },
+            "limit": 25
+          },
+          "is_error": false
+        },
+        {
+          "tool": "reverse_geocode_fi",
+          "args": {
+            "x": 29.98,
+            "y": 63.1,
+            "radius_km": 5,
+            "sources": [
+              "geographic-names"
+            ]
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "Three protected areas are within 2 km of 63.10 N, 29.98 E, which is just northeast of Koli in North Karelia:\n\n| Protected area | Type | Area | Distance to nearest edge |\n|---|---|---|---|\n| Rääkkyyn luonnonsuojelualue 1 (YSA073669) | Private nature reserve (Nature Conservation Act §47) | 68.9 ha | ~630 m |\n| Rääkkyyn luonnonsuojelualue 2 (YSA076863) | Private nature reserve (Nature Conservation Act §47) | 63.7 ha | ~710 m |\n| Kolin kansallispuisto (Koli National Park, KPU070027) | National park | 2,972 ha | ~1.7 km |\n\n- **Distances:** These are measured to the closest edge of each area, not to its centre. The two private reserves lie to the southwest of your point. The main part of Koli National Park is further southwest.\n- **Natura 2000:** The search didn't return a separate Natura 2000 site. Koli is also usually listed as a Natura 2000 site, so check the boundaries before any work that might be affected.\n- **Reserve names:** The names say \"Rääkkyy\", which is another municipality, but these reserves are near Koli. That's probably just how the sites were named, but I can't confirm it from this data.\n- **Place name:** I couldn't find a named place within 5 km of the exact point.\n\nSource: Finnish Environment Institute (SYKE) protected sites data, CC BY 4.0. I also tried National Land Survey of Finland place names, but it found nothing nearby."
+    },
+    {
+      "id": "q16",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 2,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "query_heritage_sites_fi",
+          "args": {
+            "around": {
+              "x": 25.66,
+              "y": 60.395,
+              "radius_m": 1000
+            },
+            "categories": [
+              "ancient_monument"
+            ],
+            "limit": 25
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "**Kyllä.** Kilometrin säteellä pisteestä 60,395 N, 25,66 E on **6 kiinteää muinaisjäännöstä**. Ne ovat muinaismuistolain suojaamia.\n\n| Muinaisjäännös | Tyyppi | Ajoitus | Etäisyys |\n|---|---|---|---|\n| **Vanha Porvoo** | Kaupunki | Keskiaika | 0 m (piste on alueen sisällä) |\n| **Porvoon tuomiokirkko** | Kirkonpaikka | Keskiaika | n. 220 m |\n| **Näse** | Kartano | Historiallinen aika | n. 290 m |\n| **Iso Linnanmäki** | Linna | Keskiaika | n. 420 m |\n| **Pappila** | Pappila | Keskiaika | n. 570 m |\n| **Pikku Linnamäki** | Tarhakalmisto | Rautakausi | n. 830 m |\n\nEtäisyys on mitattu kohteen lähimpään reunaan. Annettu piste on siis itse Vanha Porvoo -muinaisjäännösalueen sisällä. Tämä on hyvä tietää, jos alueella aiotaan kaivaa tai rakentaa, koska kiinteään muinaisjäännökseen ei saa kajota ilman lupaa.\n\nLisätiedot kohteista löytyvät Museoviraston muinaisjäännösrekisteristä (kyppi.fi), esim. Vanha Porvoo: https://www.kyppi.fi/to.aspx?id=112.1000006161\n\n**Lähde:** Museoviraston kulttuuriympäristön rekisteri (CC BY 4.0). Haku koski vain kiinteitä muinaisjäännöksiä, ei suojeltuja rakennuksia eikä valtakunnallisesti merkittäviä rakennettuja kulttuuriympäristöjä (RKY)."
+    },
+    {
+      "id": "q17",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 2,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "query_heritage_sites_fi",
+          "args": {
+            "around": {
+              "x": 24.988,
+              "y": 60.145,
+              "radius_m": 500
+            },
+            "categories": [
+              "world_heritage"
+            ]
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "Yes. That point is inside **Suomenlinna** (Sveaborg), the sea fortress off Helsinki. It has been on the UNESCO World Heritage List since 1991.\n\n- The point falls inside the World Heritage site itself (0 m away), not just inside the protected zone around it.\n- The site's protected surrounding zone (buffer zone) is about 430 m to the east.\n- You can read more in the [Finnish Heritage Agency's World Heritage listing](https://www.museovirasto.fi/fi/tietoa-meista/kansainvalinen-toiminta/maailmanperintokohteet-suomessa#Suomenlinna).\n\nSource: Finnish Heritage Agency (Museovirasto) cultural environment register, CC BY 4.0. The 1991 date is general knowledge, not from that register."
+    },
+    {
+      "id": "q18",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 3,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "query_soil_fi",
+          "args": {
+            "around": {
+              "x": 29.98,
+              "y": 63.1,
+              "radius_m": 500
+            },
+            "scale": "20k"
+          },
+          "is_error": false
+        },
+        {
+          "tool": "query_soil_fi",
+          "args": {
+            "around": {
+              "x": 29.98,
+              "y": 63.1,
+              "radius_m": 500
+            }
+          },
+          "is_error": false
+        },
+        {
+          "tool": "reverse_geocode_fi",
+          "args": {
+            "x": 29.98,
+            "y": 63.1,
+            "sources": [
+              "geographic-names"
+            ],
+            "radius_km": 3
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "That point appears to be **on open water, not land**, and there's **no peat** mapped within 500 m of it.\n\n**What the soil map shows within 500 m:**\n- **At the point itself:** the area falls inside a mapped water body (\"Vesi\"). It's a very large one, about 98,600 ha. It's probably the lake Pielinen, but I couldn't confirm the name because the place-name search found nothing within 3 km.\n- **About 220 m west-northwest:** a small patch of land (about 33 ha) of **mixed-grain soil whose main type isn't specified (SY)**. It's grouped with till (moreeni), a firm mix of gravel, sand and stones left by glaciers.\n- **About 420 m west-southwest:** an area of **bare or thinly covered bedrock** (kalliomaa, about 39 ha).\n\n**Caveats:**\n- This comes from the general 1:200,000 map. The more detailed 1:20,000 map doesn't cover this area, so small bogs or shoreline deposits might not show up.\n- If you meant a spot on the nearby shore or an island, send me the exact coordinates and I can check it.\n\n**Sources:** Geological Survey of Finland (GTK) soil map, 1:200,000 scale (CC BY 4.0), and the National Land Survey of Finland place-name search (CC BY 4.0)."
+    },
+    {
+      "id": "q19",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 3,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "query_groundwater_flood_fi",
+          "args": {
+            "around": {
+              "x": 21.8,
+              "y": 61.49,
+              "radius_m": 200
+            },
+            "include": [
+              "flood"
+            ]
+          },
+          "is_error": false
+        },
+        {
+          "tool": "reverse_geocode_fi",
+          "args": {
+            "x": 21.8,
+            "y": 61.49
+          },
+          "is_error": false
+        },
+        {
+          "tool": "query_groundwater_flood_fi",
+          "args": {
+            "around": {
+              "x": 21.8,
+              "y": 61.49,
+              "radius_m": 10
+            },
+            "include": [
+              "flood"
+            ]
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "Yes, the plot is in a flood risk area, but the point itself only floods in very rare events. More frequent flooding reaches within 200 m of it.\n\n**At the point (checked within 10 m):**\n- It sits inside **Pori's \"significant flood risk area\"** (merkittävä tulvariskialue). Floods there can come from the river, the sea, ice jams and frazil-ice jams.\n- It's in the **1-in-1000-year river flood zone**, with expected water **0–0.5 m** deep.\n- It's **not** in the 1-in-20 or 1-in-100-year zones for either river or sea flooding.\n\n**Within 200 m of the point:**\n- The 1-in-20 and 1-in-100-year river and sea flood zones are all close by, with depths of **up to 1–2 m**.\n- None of these zones are marked as protected by flood defences.\n\nThe point is about 270 m from the nearest cadastral unit's reference point (609-1-9901-5001). That's probably a road or water area, so it may not be your plot. Flood maps are a screening tool, so if the plot's edges matter, check the actual property boundary against them. A 1-in-100-year flood has a 1% chance of happening in any given year. The City of Pori's planning rules may also set a minimum building height above flood level.\n\n**Sources:** SYKE flood hazard maps (Porin tulvakartta and the coastal sea flood map) and flood risk areas, CC BY 4.0; NLS Geocoding API for the cadastral reference, CC BY 4.0."
+    },
+    {
+      "id": "q20",
+      "passed": true,
+      "missing_tools": [],
+      "wrong_place": [],
+      "errored": false,
+      "stop_reason": "end_turn",
+      "turns": 2,
+      "served_by": [
+        "claude-opus-5-5"
+      ],
+      "calls": [
+        {
+          "tool": "query_groundwater_flood_fi",
+          "args": {
+            "around": {
+              "x": 25.65,
+              "y": 60.99,
+              "radius_m": 50
+            },
+            "include": [
+              "groundwater"
+            ]
+          },
+          "is_error": false
+        }
+      ],
+      "answer": "**Ja.** Punkten 60,99 N, 25,65 E ligger inne i ett klassat grundvattenområde (avstånd 0 m).\n\n- **Område:** Lahti (kod 0439801), Lahtis kommun\n- **Klass:** 1, ett grundvattenområde som är viktigt för vattenförsörjningen\n- **Storlek:** cirka 33,3 km². Uppskattad grundvattenbildning är 30 000 m³ per dygn.\n- **Status:** Den kvantitativa statusen är god, men den kemiska statusen är dålig. Området är klassat som riskområde.\n\nUppgifterna säger inte om punkten också ligger inom själva bildningsområdet (muodostumisalue). Det framgår bara att den ligger inom grundvattenområdet.\n\nI klass 1-områden finns begränsningar för till exempel kemikalier, dikning och markarbeten. Det här är en screening och inget juridiskt beslut. Kontakta kommunen eller NTM-centralen om du vill ha ett bindande besked.\n\n**Källa:** Finlands miljöcentral (SYKE), öppna data om grundvattenområden (CC BY 4.0)."
+    },
+    {
+      "id": "q21",
+      "passed": false,
+      "missing_tools": [
+        "get_ground_conditions_fi"
+      ],
+      "wrong_place": [],
+      "errored": true,
+      "stop_reason": "api_error 400: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.'}, 'request_id': 'req_011ChpWNtckgTZGATT5Ph33V'}",
+      "turns": 1,
+      "served_by": [],
+      "calls": [],
+      "answer": ""
+    },
+    {
+      "id": "q22",
+      "passed": false,
+      "missing_tools": [
+        "lookup_property_fi"
+      ],
+      "wrong_place": [],
+      "errored": true,
+      "stop_reason": "api_error 400: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.'}, 'request_id': 'req_011ChpWNufkedJCY5P9pa84c'}",
+      "turns": 1,
+      "served_by": [],
+      "calls": [],
+      "answer": ""
+    },
+    {
+      "id": "q23",
+      "passed": false,
+      "missing_tools": [
+        "lookup_property_fi"
+      ],
+      "wrong_place": [],
+      "errored": true,
+      "stop_reason": "api_error 400: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.'}, 'request_id': 'req_011ChpWNvvuMi3N4gnQmQ1rw'}",
+      "turns": 1,
+      "served_by": [],
+      "calls": [],
+      "answer": ""
+    },
+    {
+      "id": "q24",
+      "passed": false,
+      "missing_tools": [
+        "get_terrain_fi"
+      ],
+      "wrong_place": [],
+      "errored": true,
+      "stop_reason": "api_error 400: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.'}, 'request_id': 'req_011ChpWNxBZrzzwrqk7tW94w'}",
+      "turns": 1,
+      "served_by": [],
+      "calls": [],
+      "answer": ""
+    },
+    {
+      "id": "q25",
+      "passed": false,
+      "missing_tools": [
+        "run_geo_operation_fi"
+      ],
+      "wrong_place": [],
+      "errored": true,
+      "stop_reason": "api_error 400: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.'}, 'request_id': 'req_011ChpWNyEKM946YzGstUefZ'}",
+      "turns": 1,
+      "served_by": [],
+      "calls": [],
+      "answer": ""
+    },
+    {
+      "id": "q26",
+      "passed": false,
+      "missing_tools": [
+        "run_geo_operation_fi"
+      ],
+      "wrong_place": [],
+      "errored": true,
+      "stop_reason": "api_error 400: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.'}, 'request_id': 'req_011ChpWNz9syjg1kvGw1iY7X'}",
+      "turns": 1,
+      "served_by": [],
+      "calls": [],
+      "answer": ""
+    },
+    {
+      "id": "q27",
+      "passed": false,
+      "missing_tools": [
+        "render_map_fi"
+      ],
+      "wrong_place": [],
+      "errored": true,
+      "stop_reason": "api_error 400: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.'}, 'request_id': 'req_011ChpWP1DP3M8iij9UY1Sdt'}",
+      "turns": 1,
+      "served_by": [],
+      "calls": [],
+      "answer": ""
+    },
+    {
+      "id": "q28",
+      "passed": false,
+      "missing_tools": [
+        "export_fi"
+      ],
+      "wrong_place": [],
+      "errored": true,
+      "stop_reason": "api_error 400: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.'}, 'request_id': 'req_011ChpWP2J7ZyHobMRyx6CtX'}",
+      "turns": 1,
+      "served_by": [],
+      "calls": [],
+      "answer": ""
+    },
+    {
+      "id": "q29",
+      "passed": false,
+      "missing_tools": [
+        "geocode_place_fi",
+        "query_protected_areas_fi"
+      ],
+      "wrong_place": [],
+      "errored": true,
+      "stop_reason": "api_error 400: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.'}, 'request_id': 'req_011ChpWP3hCz1puUQfJbaaFi'}",
+      "turns": 1,
+      "served_by": [],
+      "calls": [],
+      "answer": ""
+    },
+    {
+      "id": "q30",
+      "passed": false,
+      "missing_tools": [
+        "query_forest_stands_fi",
+        "render_map_fi"
+      ],
+      "wrong_place": [],
+      "errored": true,
+      "stop_reason": "api_error 400: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.'}, 'request_id': 'req_011ChpWP4seBtKsJHAZ76r77'}",
+      "turns": 1,
+      "served_by": [],
+      "calls": [],
+      "answer": ""
+    }
+  ]
+}

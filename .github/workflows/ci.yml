@@ -23,10 +23,16 @@ jobs:
         run: echo "CI_USER=$(id -u):$(id -g)" >> "$GITHUB_ENV"
 
       - name: Run ruff lint
-        run: docker compose run --rm --no-deps --user "$CI_USER" fi-geo-mcp ruff check src tests
+        run: docker compose run --rm --no-deps --user "$CI_USER" fi-geo-mcp ruff check src tests examples evals
 
       - name: Run ruff format check
-        run: docker compose run --rm --no-deps --user "$CI_USER" fi-geo-mcp ruff format --check src tests
+        run: docker compose run --rm --no-deps --user "$CI_USER" fi-geo-mcp ruff format --check src tests examples evals
+
+      - name: Lint Markdown
+        run: docker run --rm -v "$PWD:/w:ro" -w /w -e npm_config_cache=/tmp/npm node:22-slim npx -y markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"
+
+      - name: Run mypy
+        run: docker compose run --rm --no-deps --user "$CI_USER" fi-geo-mcp mypy src
 
       - name: Run pytest (offline + respx mocked suite)
         run: docker compose run --rm --no-deps --user "$CI_USER" fi-geo-mcp pytest -m "not integration"

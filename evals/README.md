@@ -7,7 +7,7 @@ use the right tools.
 `questions.json` holds the questions. Each one has:
 
 | Field | Meaning |
-|---|---|
+| --- | --- |
 | `question` | What the person types (three are in Finnish or Swedish) |
 | `persona` | Who asks it |
 | `steps[].tool` | A tool the agent must call |
@@ -20,17 +20,22 @@ use the right tools.
 ## Running it
 
 | Command | What it does | When |
-|---|---|---|
+| --- | --- | --- |
 | `make check` | Validates every reference call and checks that every tool is covered (`tests/test_evals.py`) | Every change |
 | `make eval-live` | Runs every reference call against the real providers and reports errors and empty answers | Before each release |
 | `make eval-meaning` | Runs the meaning checks in `meaning.json` against the real providers (offline cases also run in `make check`) | Before each release, and after changing how results are reported |
 | `make eval-agent` | Gives each question to Claude with the server's tools and scores the calls | Before each minor or major release |
 
-For `make eval-agent`, sign in with `ant auth login` or set `ANTHROPIC_API_KEY`. A full
-run costs API credits (30 questions, up to 8 turns each). Pass options through
+For `make eval-agent`, sign in with `ant auth login` or set `ANTHROPIC_API_KEY`. Or use
+OpenRouter: set `OPENROUTER_API_KEY` in your shell or in `.env.local` (and leave
+`ANTHROPIC_API_KEY` unset). The run then goes through OpenRouter's Anthropic-compatible
+endpoint, and `--model claude-opus-5-5` is sent as `anthropic/claude-opus-5.5`; a model id
+with a `/` is passed as is. A full run costs API credits (30 questions, up to 8 turns
+each). Pass options through
 `evals/run.py agent --model … --effort … --only q01,q09 --max-turns …`.
-The run turns on server-side refusal fallbacks. `served_by` in the results shows which
-model answered each question.
+On the Anthropic API the run turns on server-side refusal fallbacks; OpenRouter does not
+offer them. `provider` and `served_by` in the results show where and by which model each
+question was answered.
 
 A question passes when the agent calls every expected tool, or an allowed alternative,
 near the expected place. The answer text is saved for review but not graded.
@@ -44,7 +49,7 @@ source has no map, or a "1 km" search that returns sites 1.4 km away. `meaning.j
 a server without keys, and `offline: true` when it needs no network.
 
 | Check in `expect` | Passes when |
-|---|---|
+| --- | --- |
 | `status` | `result_status` is one of the listed values |
 | `limitation` | some entry in `limitations` contains the text |
 | `error` | the call fails with this error code |

@@ -179,7 +179,6 @@ async def handle_get_terrain_fi(
     if isinstance(req, ToolErrorResponse):
         return req
     active_secret = api_key_override or (secret_value if allow_env_fallback else None)
-    auth = {"api_key_override": api_key_override, "allow_env_fallback": allow_env_fallback}
     notes = ["Heights are in the N2000 system from the NLS laser-scanned 2 m elevation model."]
     try:
         if req.bbox is None:
@@ -189,7 +188,10 @@ async def handle_get_terrain_fi(
             half = POINT_WINDOW_M / 2
             bbox = _snap(e - half, n - half, e + half, n + half, ELEVATION_NATIVE_CELL_M)
             grid = await client.elevation_grid(
-                bbox_tm35fin=bbox, cell_size=ELEVATION_NATIVE_CELL_M, **auth
+                bbox_tm35fin=bbox,
+                cell_size=ELEVATION_NATIVE_CELL_M,
+                api_key_override=api_key_override,
+                allow_env_fallback=allow_env_fallback,
             )
             point = point_terrain(grid, e, n, to_dual_coordinate(x, y, req.crs))
             if point.elevation_m is None:
@@ -205,7 +207,12 @@ async def handle_get_terrain_fi(
             )
         cell = choose_cell_size(width, height)
         bbox = _snap(min_e, min_n, max_e, max_n, cell)
-        grid = await client.elevation_grid(bbox_tm35fin=bbox, cell_size=cell, **auth)
+        grid = await client.elevation_grid(
+            bbox_tm35fin=bbox,
+            cell_size=cell,
+            api_key_override=api_key_override,
+            allow_env_fallback=allow_env_fallback,
+        )
     except FiGeoError as exc:
         return exc.to_response(active_secret)
     area = area_terrain(grid, bbox)

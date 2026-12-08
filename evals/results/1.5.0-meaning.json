@@ -1,0 +1,92 @@
+{
+  "server_version": "1.5.0",
+  "mode": "meaning",
+  "passed": 12,
+  "total": 12,
+  "cases": [
+    {
+      "id": "m01",
+      "tool": "query_soil_fi",
+      "passed": true,
+      "seconds": 0.88,
+      "failures": []
+    },
+    {
+      "id": "m02",
+      "tool": "query_forest_stands_fi",
+      "passed": true,
+      "seconds": 0.32,
+      "failures": []
+    },
+    {
+      "id": "m03",
+      "tool": "query_heritage_sites_fi",
+      "passed": true,
+      "seconds": 1.0,
+      "failures": []
+    },
+    {
+      "id": "m04",
+      "tool": "query_forest_stands_fi",
+      "passed": true,
+      "seconds": 0.52,
+      "failures": []
+    },
+    {
+      "id": "m05",
+      "tool": "query_forest_stands_fi",
+      "passed": true,
+      "seconds": 0.13,
+      "failures": []
+    },
+    {
+      "id": "m06",
+      "tool": "query_groundwater_flood_fi",
+      "passed": true,
+      "seconds": 0.53,
+      "failures": []
+    },
+    {
+      "id": "m07",
+      "tool": "get_site_constraints_fi",
+      "passed": true,
+      "seconds": 0.97,
+      "failures": []
+    },
+    {
+      "id": "m08",
+      "tool": "query_harvest_notices_fi",
+      "passed": true,
+      "seconds": 0.37,
+      "failures": []
+    },
+    {
+      "id": "m09",
+      "tool": "query_protected_areas_fi",
+      "passed": true,
+      "seconds": 0.94,
+      "failures": []
+    },
+    {
+      "id": "m10",
+      "tool": "lookup_property_fi",
+      "passed": true,
+      "seconds": 0.0,
+      "failures": []
+    },
+    {
+      "id": "m11",
+      "tool": "get_vegetation_index_fi",
+      "passed": true,
+      "seconds": 0.03,
+      "failures": []
+    },
+    {
+      "id": "m12",
+      "tool": "get_data_sources_fi",
+      "passed": true,
+      "seconds": 0.0,
+      "failures": []
+    }
+  ]
+}

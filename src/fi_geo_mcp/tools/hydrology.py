@@ -65,7 +65,9 @@ async def handle_query_groundwater_flood_fi(
             message="All SYKE groundwater/flood layers failed: " + "; ".join(warnings),
         )
     groundwater, gw_truncated = ok.get("groundwater", ([], False))
-    flood_mapped = {t: ok[f"flood_mapped_{t}"] for t in FLOOD_TYPES if ok.get(f"flood_mapped_{t}")}
+    flood_mapped: dict[str, str | None] = {
+        t: ok[f"flood_mapped_{t}"] for t in FLOOD_TYPES if ok.get(f"flood_mapped_{t}")
+    }
     flood_zones = [
         ok[f"flood_{t}_1_{p}a"]
         for t in FLOOD_TYPES

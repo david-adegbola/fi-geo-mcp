@@ -113,6 +113,7 @@ def _parse_protected_area_feature(feature: dict[str, Any]) -> ProtectedAreaSumma
         or props.get("pintaAla")
         or props.get("paatospala_ha")
     )
+    area_ha: float | None
     if isinstance(area_raw, (int, float)):
         area_ha = round(float(area_raw), 2)
     else:

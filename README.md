@@ -38,7 +38,8 @@ Terms such as bbox, EPSG:3067, RKY or MS-NFI are explained in the [glossary](htt
 
 ### MCP Tools (all read-only, idempotent, typed `outputSchema`)
 
-**Locate**
+#### Locate
+
 - **`transform_coordinates`** *(offline, no API key)* — Single-point & densified (`densify_pts=21`) bounding-box transforms between `EPSG:4326` (WGS84) and `EPSG:3067` (ETRS-TM35FIN), with Finland envelope checks and swapped-axis hints.
 - **`geocode_place_fi`** *(NLS Geocoding API v2)* — Search Finnish place names, street addresses (`sources=["interpolated-road-addresses"]`), cadastral IDs, or TM35 map sheets. Returns ranked candidates with dual coordinates (`WGS84` + `ETRS-TM35FIN`), municipality, source, confidence, and an ambiguity flag. Use `region` as context, `bbox` to restrict the area, or `near` to prioritize nearby candidates.
 - **`reverse_geocode_fi`** *(NLS Geocoding API v2)* — Look up the nearest Finnish address/place from `EPSG:4326` or `EPSG:3067` coordinates within Finland.
@@ -46,13 +47,15 @@ Terms such as bbox, EPSG:3067, RKY or MS-NFI are explained in the [glossary](htt
 - **`lookup_property_fi`** *(NLS cadastral register; your NLS API key)* — A property by ID (`49-452-2-1321`) or by point: its parcels with area and centroid, optional boundaries. No owner data.
 - **`search_datasets_fi`** *(avoindata.suomi.fi, no API key)* — Search the national open data catalogue for datasets and APIs; metadata only.
 
-**Forest**
+#### Forest
+
 - **`query_forest_stands_fi`** *(Metsäkeskus WFS, no API key)* — Forest stands by bounding box: area, tree species, fertility/development class, age, height, timber volume, dual-CRS centroid.
 - **`query_harvest_notices_fi`** *(Metsäkeskus WFS, no API key)* — Forest-use declarations (harvest notices) with cutting method, dates and area.
 - **`query_key_habitats_fi`** *(Metsäkeskus WFS, no API key)* — Forest Act key habitats and other valuable habitats with cutting restrictions.
 - **`get_forest_inventory_fi`** *(Luke MS-NFI 2023, no API key)* — Satellite-based forest estimates at any point (16 m pixels, small window): land and site class, age, height, diameter, basal area, canopy cover, volume by species. Covers forests without stand data.
 
-**Context**
+#### Context
+
 - **`query_protected_areas_fi`** *(SYKE WFS, no API key)* — Natura 2000 and nature conservation areas.
 - **`query_heritage_sites_fi`** *(Museovirasto WFS, no API key)* — Ancient monuments, RKY areas, protected buildings and World Heritage sites.
 - **`query_soil_fi`** *(GTK soil map, no API key)* — Soil type polygons (1:200 000 nationwide or 1:20 000), with a peat/mineral class; built-up areas show as `unmapped`.
@@ -60,18 +63,20 @@ Terms such as bbox, EPSG:3067, RKY or MS-NFI are explained in the [glossary](htt
 - **`get_site_constraints_fi`** *(SYKE, Metsäkeskus, Museovirasto; no API key)* — One-call screening of protected areas, key habitats, heritage, groundwater, flood zones and watercourses, with per-layer warnings.
 - **`get_ground_conditions_fi`** *(FMI open data, no API key)* — Nearest-station snow depth and daily weather, plus a 48-hour forecast.
 
-**Analyse**
+#### Analyse
+
 - **`run_geo_operation_fi`** *(offline)* — Area, length, distance, buffer or intersection on GeoJSON in Finland (planar EPSG:3067).
 - **`get_terrain_fi`** *(NLS 2 m elevation model; your NLS API key)* — Elevation, slope and aspect at a point, or relief, slope classes and aspect shares over a bbox up to 10 km a side. No raw raster.
 - **`get_vegetation_index_fi`** *(Copernicus Data Space; your own OAuth client)* — Sentinel-2 NDVI time series for a polygon up to 25 km², clouds masked. Send `X-Copernicus-Client-Id` / `X-Copernicus-Client-Secret`.
 
-**Output**
+#### Output
+
 - **`render_map_fi`** *(offline)* — Static SVG map of GeoJSON features with labels, scale bar and attributions.
 - **`export_fi`** *(offline)* — GeoJSON or CSV (with WKT) export of features.
 - **`get_crs_reference_fi`**, **`get_data_sources_fi`** *(offline)* — The two resources below as tools, for clients without resource support.
 
-
 ### MCP Resources & Prompts
+
 - **`fi-geo://crs/reference`** — Offline Finnish CRS reference (`EPSG:3067`, `EPSG:4326`, bounds, axis order).
 - **`fi-geo://sources`** — Active data sources, endpoints, auth methods, and `CC BY 4.0` licenses.
 - **Prompts (slash commands in Claude Code, Claude Desktop, VS Code and others):**
@@ -82,6 +87,7 @@ Terms such as bbox, EPSG:3067, RKY or MS-NFI are explained in the [glossary](htt
   - `property_map_fi` (`property_id`) — property parcels, constraints and an SVG map (NLS key).
 
 ### Toolsets and answer size
+
 - **Toolsets:** load only what a task needs. `core` (place search, coordinates, catalogue) is always on; add `forest`, `environment`, `property` or `analysis`. Set `FI_GEO_TOOLSETS=forest,environment` in the server's environment, or over HTTP append `?toolsets=forest,environment` to the MCP URL. Unset means all 23 tools.
 - **Provenance:** every networked answer carries `provenance` (server version, retrieval time, source ids, request count). Pass `response_format: "detailed"` to any networked tool to also get each upstream request URL and status, for citing or repeating the query.
 
@@ -105,6 +111,7 @@ Obtain a free personal NLS API key at [omatili.maanmittauslaitos.fi](https://oma
 Run locally with **`uvx fi-geo-mcp`** (from PyPI; needs [uv](https://docs.astral.sh/uv/)) or with **Docker** using the published image `ghcr.io/david-adegbola/fi-geo-mcp:latest`. Logs go strictly to `stderr`; `stdout` carries only JSON-RPC frames.
 
 #### Claude Code (`claude mcp add`)
+
 ```bash
 # Via uvx
 claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- uvx fi-geo-mcp
@@ -114,6 +121,7 @@ claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- docker run -i --rm -e N
 ```
 
 #### Cursor (`.cursor/mcp.json`)
+
 ```json
 {
   "mcpServers": {
@@ -134,9 +142,11 @@ claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- docker run -i --rm -e N
   }
 }
 ```
+
 *(Or replace `"command": "uvx"` and `"args": ["fi-geo-mcp"]`.)*
 
 #### VS Code (`.vscode/mcp.json`)
+
 ```json
 {
   "servers": {
@@ -161,6 +171,7 @@ claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- docker run -i --rm -e N
 ```
 
 #### Claude Desktop (`claude_desktop_config.json`) & Windsurf
+
 ```json
 {
   "mcpServers": {
@@ -191,17 +202,20 @@ claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- docker run -i --rm -e N
 Once the hosted endpoint is live: Public HTTP requires Auth0 bearer authentication; your NLS key is a separate optional **`X-NLS-API-Key`** header so each caller can use their own quota. The VS Code Copilot example below is configured for the pre-registered Auth0 OAuth client; other clients must support pre-registered OAuth clients or be separately configured for this Auth0 tenant.
 
 #### Claude Code (`claude mcp add`)
+
 ```bash
 claude mcp add --transport http fi-geo-mcp https://fi-geo.dmadegbola.me/mcp \
   --header "X-NLS-API-Key: your-nls-key"
 ```
 
 #### CLI via `npx` (`mcp-remote`)
+
 ```bash
 npx -y mcp-remote https://fi-geo.dmadegbola.me/mcp --header "X-NLS-API-Key:your-nls-key"
 ```
 
 #### Direct HTTP — Cursor (`.cursor/mcp.json`) & Windsurf
+
 ```json
 {
   "mcpServers": {
@@ -252,6 +266,7 @@ make run-http                # run stateless streamable-http on :8000 (/mcp + /h
 ```
 
 CLI flags (the same flags work as arguments to the Docker image):
+
 ```bash
 fi-geo-mcp --transport stdio
 fi-geo-mcp --transport streamable-http --port 8000   # binds 127.0.0.1; add --host 0.0.0.0 to expose it
@@ -259,9 +274,10 @@ fi-geo-mcp --transport streamable-http --port 8000   # binds 127.0.0.1; add --ho
 ```
 
 Health check in HTTP mode:
+
 ```bash
 curl -sf http://localhost:8000/health
-# {"status":"ok","service":"fi-geo-mcp","version":"1.4.0"}
+# {"status":"ok","service":"fi-geo-mcp","version":"1.5.0"}
 ```
 
 ---

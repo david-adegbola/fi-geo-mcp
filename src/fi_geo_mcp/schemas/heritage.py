@@ -75,6 +75,14 @@ class HeritageSite(BaseModel):
     centroid: DualCoordinate | None = Field(
         default=None, description="Representative centroid in both WGS84 and ETRS-TM35FIN."
     )
+    buffer_zone: bool = Field(
+        default=False,
+        description=(
+            "True for a World Heritage buffer zone (suoja-alue): the protected surroundings, "
+            "not the site itself. distance_m and centroid then describe the buffer zone, "
+            "which can reach kilometres from the site."
+        ),
+    )
 
 
 class QueryHeritageSitesOutput(AreaResult):

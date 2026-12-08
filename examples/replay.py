@@ -14,6 +14,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,9 @@ class StdioServer:
             stderr=subprocess.DEVNULL,
             text=True,
             env=env,
+            # Settings also reads .env files from the working directory: start elsewhere,
+            # so a local .env.local key never leaks into the key-free recordings.
+            cwd=tempfile.gettempdir(),
         )
         self._next_id = 0
         self._request(
@@ -85,23 +89,20 @@ def _point(centroid: dict[str, Any], **props: Any) -> dict[str, Any]:
     }
 
 
-def _square(center: dict[str, float], radius_m: float, name: str) -> dict[str, Any]:
-    """The searched area (an `around` square) as a WGS84 polygon, for the map frame."""
-    from fi_geo_mcp.schemas.common import AroundPoint
+def _circle(center: dict[str, float], radius_m: float, name: str) -> dict[str, Any]:
+    """The searched area (an `around` circle) as a 64-sided WGS84 polygon, for the map."""
+    import math
 
-    bbox = AroundPoint(**center, radius_m=radius_m).to_bbox()
     from fi_geo_mcp.crs import get_transformer
 
+    cx, cy = get_transformer("EPSG:4326", "EPSG:3067").transform(center["x"], center["y"])
     to_wgs = get_transformer("EPSG:3067", "EPSG:4326")
     corners = [
-        to_wgs.transform(x, y)
-        for x, y in (
-            (bbox.min_x, bbox.min_y),
-            (bbox.max_x, bbox.min_y),
-            (bbox.max_x, bbox.max_y),
-            (bbox.min_x, bbox.max_y),
-            (bbox.min_x, bbox.min_y),
+        to_wgs.transform(
+            cx + radius_m * math.cos(2 * math.pi * i / 64),
+            cy + radius_m * math.sin(2 * math.pi * i / 64),
         )
+        for i in range(65)
     ]
     return {
         "type": "Feature",
@@ -115,16 +116,17 @@ def _square(center: dict[str, float], radius_m: float, name: str) -> dict[str, A
 
 def _plot_screening_map(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
     constraints = steps[0]["result"]
-    features = [_square(SENATE_SQUARE, 300, "Search area (300 m)")]
+    features = [_circle(SENATE_SQUARE, 300, "Search area (300 m)")]
     for site in constraints.get("heritage_sites", [])[:12]:
-        if site.get("centroid"):
+        # A buffer zone's centroid can be kilometres from the search area (Suomenlinna).
+        if site.get("centroid") and not site.get("buffer_zone"):
             features.append(_point(site["centroid"], name=site["name"]))
     return features
 
 
 def _forest_map(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
     stands = steps[0]["result"]
-    features = [_square(KOLI, 500, "Search area (500 m)")]
+    features = [_circle(KOLI, 500, "Search area (500 m)")]
     for stand in stands.get("stands", []):
         volume = stand.get("volume_m3_per_ha")
         label = f"{volume:.0f} m³/ha" if volume is not None else "no volume"

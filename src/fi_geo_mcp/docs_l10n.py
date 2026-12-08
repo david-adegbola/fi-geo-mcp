@@ -62,6 +62,7 @@ TEMPLATES: dict[str, dict[str, str]] = {
     "en": {
         "yes": "yes",
         "no": "no",
+        "status": "Result status: `{status}`.",
         "heritage": "Heritage sites: {flag} — {names}{more}.",
         "heritage_more": " (more exist: raise `limit`)",
         "flood_zone_100": "1/100-year {flood_type} flood zone: yes, depth {depths}.",
@@ -97,6 +98,7 @@ TEMPLATES: dict[str, dict[str, str]] = {
     "fi": {
         "yes": "kyllä",
         "no": "ei",
+        "status": "Tuloksen tila: `{status}`.",
         "heritage": "Kulttuuriperintökohteita: {flag} — {names}{more}.",
         "heritage_more": " (kohteita on enemmän: kasvata `limit`-arvoa)",
         "flood_zone_100": "Tulva-alue (kerran 100 vuodessa, {flood_type}): kyllä, syvyys {depths}.",
@@ -135,6 +137,7 @@ TEMPLATES: dict[str, dict[str, str]] = {
     "sv": {
         "yes": "ja",
         "no": "nej",
+        "status": "Resultatets status: `{status}`.",
         "heritage": "Kulturarvsobjekt: {flag} — {names}{more}.",
         "heritage_more": " (det finns fler: höj `limit`)",
         "flood_zone_100": "Översvämningsområde (en gång på 100 år, {flood_type}): ja, djup "

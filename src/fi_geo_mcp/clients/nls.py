@@ -8,7 +8,7 @@ from typing import Any
 
 import httpx
 
-from fi_geo_mcp.clients.base import BaseSpatialClient
+from fi_geo_mcp.clients.base import BaseSpatialClient, QueryPairs
 from fi_geo_mcp.clients.wfs import feature_props
 from fi_geo_mcp.config import Settings
 from fi_geo_mcp.crs import to_dual_coordinate
@@ -267,7 +267,7 @@ class NLSClient(BaseSpatialClient):
             allow_env_fallback=allow_env_fallback,
         )
         min_e, min_n, max_e, max_n = bbox_tm35fin
-        params: list[tuple[str, str]] = [
+        params: QueryPairs = [
             ("service", "WCS"),
             ("request", "GetCoverage"),
             ("version", "2.0.1"),

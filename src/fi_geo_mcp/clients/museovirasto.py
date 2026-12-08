@@ -160,11 +160,32 @@ class MuseovirastoClient(BaseSpatialClient):
 _KIND_RANK = {"area": 0, "line": 1, "point": 2}
 
 
+def buffer_zone_note(sites: list[HeritageSite]) -> str | None:
+    """A limitation line when World Heritage buffer zones are listed, else None."""
+    names = list(dict.fromkeys(s.name for s in sites if s.buffer_zone))
+    if not names:
+        return None
+    return (
+        "World Heritage buffer zone (buffer_zone: true) for "
+        + ", ".join(names)
+        + ": the protected surroundings, not the site itself; its distance_m is to the "
+        "buffer zone, and the site can be kilometres further away."
+    )
+
+
 def _merge_site(by_id: dict[str, HeritageSite], site: HeritageSite) -> None:
-    """Add a site, merging it with an earlier record of the same register id."""
-    existing = by_id.get(site.site_id)
+    """Add a site, merging it with an earlier record of the same register id.
+
+    The World Heritage layers reuse one id for a site and its buffer zone (Suomenlinna:
+    583) and for the separate parts of a serial site (Struve chain: 1187), so there the
+    name and buffer flag are part of the key and those records stay separate.
+    """
+    key = site.site_id
+    if site.category == "world_heritage":
+        key = f"{key}:{site.name}:{'buffer' if site.buffer_zone else 'site'}"
+    existing = by_id.get(key)
     if existing is None or site.site_id == "unknown":
-        key = site.site_id if site.site_id != "unknown" else f"unknown-{len(by_id)}"
+        key = key if site.site_id != "unknown" else f"unknown-{len(by_id)}"
         site.geometry_kinds = [site.geometry_kind]
         by_id[key] = site
         return
@@ -207,11 +228,13 @@ def _parse_site(
     subtype = prop_str(props, "alatyyppi")
     if kind and subtype and subtype != "ei määritelty":
         kind = f"{kind}: {subtype}"
+    site_type = kind or prop_str(props, "aluetyyppi", "suojeluryhmä", "laji")
     return HeritageSite(
         site_id=site_id,
         name=prop_str(props, "kohdenimi", "rakennusnimi", "nimi") or site_id,
         category=category,
-        site_type=kind or prop_str(props, "aluetyyppi", "suojeluryhmä", "laji"),
+        site_type=site_type,
+        buffer_zone=category == "world_heritage" and (site_type or "").lower().startswith("suoja"),
         dating=prop_str(props, "ajoitus"),
         municipality=prop_str(props, "kunta"),
         register_url=prop_str(props, "url"),

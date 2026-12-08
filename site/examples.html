@@ -79,30 +79,63 @@
         </ol>
         <h3>What the data says</h3>
         <ul>
-          <li>Heritage sites: yes — Vironniemen Helsingin vanha asemakaava-alue, Senaatintori ympäristöineen, Helsingin Aleksanterinkatu, Katajanokan vanha osa, Helsingin Kauppatori rajaavine rakennuksineen, Suomen Pankki, Kansallisarkisto ja Säätytalo, Helsingin yliopiston rakennukset, Esplanadi-Bulevardi, Virastotalo Kirkkokatu 14 - Snellmaninkatu 7 (more exist: raise <code>limit</code>).</li>
-          <li>1/100-year sea flood zone: yes, depth 1 - 2 m.</li>
+          <li>Heritage sites: yes — Vironniemen Helsingin vanha asemakaava-alue, Senaatintori ympäristöineen, Valtioneuvoston linna, Suomenlinna, Helsingin Aleksanterinkatu, Suomen Pankin rahamuseo (ent. Snellmaninkadun postitoimisto), Helsingin Kauppatori rajaavine rakennuksineen, Helsingin tuomiokirkko, Helsingin yliopiston rakennukset, Arppeanum (more exist: raise <code>limit</code>).</li>
+          <li>1/100-year sea flood zone: yes, depth 1 - 2 m, 0.5 - 1 m.</li>
           <li>Protected areas: none in the area.</li>
           <li>Key habitats: none in the area.</li>
           <li>Groundwater areas: none in the area.</li>
           <li>Watercourses: none in the area.</li>
+          <li>Result status: <code>truncated</code>.</li>
+          <li>More features match than were returned. Narrow the area or raise limit before saying what is or is not there.</li>
+          <li>Layers with more items than the 10 listed per layer: heritage_sites. The flags are still right; the lists are not complete.</li>
+          <li>World Heritage buffer zone (buffer_zone: true) for Suomenlinna: the protected surroundings, not the site itself; its distance_m is to the buffer zone, and the site can be kilometres further away.</li>
           <li>Soil map (200k): 2 polygons — water (1), unmapped (1); peat: no.</li>
+          <li>Result status: <code>found</code>.</li>
+          <li>1 of 2 returned polygons are unmapped (kartoittamaton), typically built-up land: GTK records no soil type there, so they say nothing about the soil.</li>
         </ul>
         <figure class="ex-map"><img src="./examples/plot-screening-senaatintori.svg" alt="Map drawn by render_map_fi for: Desk screening of a plot in central Helsinki" loading="lazy"><figcaption>Drawn by <code>render_map_fi</code> from the answers above.</figcaption></figure>
-        <p class="muted">Recorded 2026-12-08T08:58:04Z with fi-geo-mcp 1.3.0, no API
+        <p class="muted">Recorded 2026-12-08T14:46:40Z with fi-geo-mcp 1.5.0, no API
         key. Sources: <a href="./datasets.html#gtk_maapera_wfs">gtk_maapera_wfs</a>, <a href="./datasets.html#metsakeskus_habitats_wfs">metsakeskus_habitats_wfs</a>, <a href="./datasets.html#museovirasto_protected_sites_wfs">museovirasto_protected_sites_wfs</a>, <a href="./datasets.html#syke_groundwater_flood_wfs">syke_groundwater_flood_wfs</a>, <a href="./datasets.html#syke_protected_sites_wfs">syke_protected_sites_wfs</a>.</p>
         <details><summary>Full answer from <code>get_site_constraints_fi</code></summary>
         <pre class="ref-code"><code>{
   &quot;provenance&quot;: {
-    &quot;server_version&quot;: &quot;1.3.0&quot;,
-    &quot;retrieved_at&quot;: &quot;2026-12-08T08:58:04Z&quot;,
+    &quot;server_version&quot;: &quot;1.5.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T14:46:40Z&quot;,
     &quot;sources&quot;: [
       &quot;metsakeskus_habitats_wfs&quot;,
       &quot;museovirasto_protected_sites_wfs&quot;,
       &quot;syke_groundwater_flood_wfs&quot;,
       &quot;syke_protected_sites_wfs&quot;
     ],
-    &quot;request_count&quot;: 24,
+    &quot;request_count&quot;: 26,
     &quot;requests&quot;: null
+  },
+  &quot;result_status&quot;: &quot;truncated&quot;,
+  &quot;limitations&quot;: [
+    &quot;Searched within 300 m of the point: a feature counts if any part of it is that close.&quot;,
+    &quot;More features match than were returned. Narrow the area or raise limit before saying what is or is not there.&quot;,
+    &quot;Layers with more items than the 10 listed per layer: heritage_sites. The flags are still right; the lists are not complete.&quot;,
+    &quot;World Heritage buffer zone (buffer_zone: true) for Suomenlinna: the protected surroundings, not the site itself; its distance_m is to the buffer zone, and the site can be kilometres further away.&quot;
+  ],
+  &quot;search_area&quot;: {
+    &quot;shape&quot;: &quot;circle&quot;,
+    &quot;centre&quot;: {
+      &quot;wgs84&quot;: {
+        &quot;lon&quot;: 24.9526,
+        &quot;lat&quot;: 60.1694
+      },
+      &quot;etrs_tm35fin&quot;: {
+        &quot;easting&quot;: 386397.313,
+        &quot;northing&quot;: 6672038.199
+      }
+    },
+    &quot;radius_m&quot;: 300.0,
+    &quot;bbox_tm35fin&quot;: [
+      386097.313,
+      6671738.199,
+      386697.313,
+      6672338.199
+    ]
   },
   &quot;searched_bbox_tm35fin&quot;: [
     386097.313,
@@ -131,6 +164,11 @@
       &quot;municipality&quot;: &quot;Helsinki&quot;,
       &quot;register_url&quot;: &quot;https://www.kyppi.fi/to.aspx?id=112.1000006099&quot;,
       &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;geometry_kinds&quot;: [
+        &quot;area&quot;,
+        &quot;point&quot;
+      ],
+      &quot;distance_m&quot;: 0.0,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 24.954478,
@@ -140,27 +178,8 @@
           &quot;easting&quot;: 386502.461,
           &quot;northing&quot;: 6672065.735
         }
-      }
-    },
-    {
-      &quot;site_id&quot;: &quot;1000006099&quot;,
-      &quot;name&quot;: &quot;Vironniemen Helsingin vanha asemakaava-alue&quot;,
-      &quot;category&quot;: &quot;ancient_monument&quot;,
-      &quot;site_type&quot;: &quot;asuinpaikat: kaupungit&quot;,
-      &quot;dating&quot;: &quot;historiallinen&quot;,
-      &quot;municipality&quot;: &quot;Helsinki&quot;,
-      &quot;register_url&quot;: &quot;https://www.kyppi.fi/to.aspx?id=112.1000006099&quot;,
-      &quot;geometry_kind&quot;: &quot;point&quot;,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 24.952051,
-          &quot;lat&quot;: 60.169498
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 386367.195,
-          &quot;northing&quot;: 6672050.026
-        }
-      }
+      },
+      &quot;buffer_zone&quot;: false
     },
     {
       &quot;site_id&quot;: &quot;4628&quot;,
@@ -171,6 +190,10 @@
       &quot;municipality&quot;: null,
       &quot;register_url&quot;: &quot;http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4628&quot;,
       &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;geometry_kinds&quot;: [
+        &quot;area&quot;
+      ],
+      &quot;distance_m&quot;: 0.0,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 24.952321,
@@ -180,7 +203,58 @@
           &quot;easting&quot;: 386383.711,
           &quot;northing&quot;: 6672099.0
         }
-      }
+      },
+      &quot;buffer_zone&quot;: false
+    },
+    {
+      &quot;site_id&quot;: &quot;200136&quot;,
+      &quot;name&quot;: &quot;Valtioneuvoston linna&quot;,
+      &quot;category&quot;: &quot;protected_building&quot;,
+      &quot;site_type&quot;: &quot;Asetus 480/85,  ,  ,&quot;,
+      &quot;dating&quot;: null,
+      &quot;municipality&quot;: &quot;Helsinki&quot;,
+      &quot;register_url&quot;: &quot;https://www.kyppi.fi/to.aspx?id=130.200136&quot;,
+      &quot;geometry_kind&quot;: &quot;point&quot;,
+      &quot;geometry_kinds&quot;: [
+        &quot;point&quot;
+      ],
+      &quot;distance_m&quot;: 68.2,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 24.953776,
+          &quot;lat&quot;: 60.169578
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 386463.159,
+          &quot;northing&quot;: 6672056.025
+        }
+      },
+      &quot;buffer_zone&quot;: false
+    },
+    {
+      &quot;site_id&quot;: &quot;583&quot;,
+      &quot;name&quot;: &quot;Suomenlinna&quot;,
+      &quot;category&quot;: &quot;world_heritage&quot;,
+      &quot;site_type&quot;: &quot;Suoja-alue&quot;,
+      &quot;dating&quot;: null,
+      &quot;municipality&quot;: null,
+      &quot;register_url&quot;: &quot;https://www.museovirasto.fi/fi/tietoa-meista/kansainvalinen-toiminta/maailmanperintokohteet-suomessa#Suomenlinna&quot;,
+      &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;geometry_kinds&quot;: [
+        &quot;area&quot;
+      ],
+      &quot;distance_m&quot;: 166.1,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 25.01649,
+          &quot;lat&quot;: 60.146959
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 389866.56,
+          &quot;northing&quot;: 6669431.471
+        }
+      },
+      &quot;buffer_zone&quot;: true
     },
     {
       &quot;site_id&quot;: &quot;4654&quot;,
@@ -191,6 +265,10 @@
       &quot;municipality&quot;: null,
       &quot;register_url&quot;: &quot;http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4654&quot;,
       &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;geometry_kinds&quot;: [
+        &quot;area&quot;
+      ],
+      &quot;distance_m&quot;: 0.0,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 24.949148,
@@ -200,27 +278,33 @@
           &quot;easting&quot;: 386204.458,
           &quot;northing&quot;: 6671999.912
         }
-      }
+      },
+      &quot;buffer_zone&quot;: false
     },
     {
-      &quot;site_id&quot;: &quot;1549&quot;,
-      &quot;name&quot;: &quot;Katajanokan vanha osa&quot;,
-      &quot;category&quot;: &quot;built_heritage_rky&quot;,
-      &quot;site_type&quot;: null,
+      &quot;site_id&quot;: &quot;200250&quot;,
+      &quot;name&quot;: &quot;Suomen Pankin rahamuseo (ent. Snellmaninkadun postitoimisto)&quot;,
+      &quot;category&quot;: &quot;protected_building&quot;,
+      &quot;site_type&quot;: &quot;Asetus 480/85,  ,  ,&quot;,
       &quot;dating&quot;: null,
-      &quot;municipality&quot;: null,
-      &quot;register_url&quot;: &quot;http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=1549&quot;,
-      &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;municipality&quot;: &quot;Helsinki&quot;,
+      &quot;register_url&quot;: &quot;https://www.kyppi.fi/to.aspx?id=130.200250&quot;,
+      &quot;geometry_kind&quot;: &quot;point&quot;,
+      &quot;geometry_kinds&quot;: [
+        &quot;point&quot;
+      ],
+      &quot;distance_m&quot;: 101.5,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
-          &quot;lon&quot;: 24.965717,
-          &quot;lat&quot;: 60.167149
+          &quot;lon&quot;: 24.953247,
+          &quot;lat&quot;: 60.170252
         },
         &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 387117.24,
-          &quot;northing&quot;: 6671765.047
+          &quot;easting&quot;: 386436.164,
+          &quot;northing&quot;: 6672131.992
         }
-      }
+      },
+      &quot;buffer_zone&quot;: false
     },
     {
       &quot;site_id&quot;: &quot;4631&quot;,
@@ -231,6 +315,10 @@
       &quot;municipality&quot;: null,
       &quot;register_url&quot;: &quot;http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4631&quot;,
       &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;geometry_kinds&quot;: [
+        &quot;area&quot;
+      ],
+      &quot;distance_m&quot;: 68.8,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 24.954091,
@@ -240,27 +328,33 @@
           &quot;easting&quot;: 386472.855,
           &quot;northing&quot;: 6671805.104
         }
-      }
+      },
+      &quot;buffer_zone&quot;: false
     },
     {
-      &quot;site_id&quot;: &quot;4634&quot;,
-      &quot;name&quot;: &quot;Suomen Pankki, Kansallisarkisto ja Säätytalo&quot;,
-      &quot;category&quot;: &quot;built_heritage_rky&quot;,
-      &quot;site_type&quot;: null,
+      &quot;site_id&quot;: &quot;200931&quot;,
+      &quot;name&quot;: &quot;Helsingin tuomiokirkko&quot;,
+      &quot;category&quot;: &quot;protected_building&quot;,
+      &quot;site_type&quot;: &quot;Kirkkolaki,  ,  ,&quot;,
       &quot;dating&quot;: null,
-      &quot;municipality&quot;: null,
-      &quot;register_url&quot;: &quot;http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4634&quot;,
-      &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;municipality&quot;: &quot;Helsinki&quot;,
+      &quot;register_url&quot;: &quot;https://www.kyppi.fi/to.aspx?id=130.200931&quot;,
+      &quot;geometry_kind&quot;: &quot;point&quot;,
+      &quot;geometry_kinds&quot;: [
+        &quot;point&quot;
+      ],
+      &quot;distance_m&quot;: 113.2,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
-          &quot;lon&quot;: 24.953049,
-          &quot;lat&quot;: 60.171573
+          &quot;lon&quot;: 24.952124,
+          &quot;lat&quot;: 60.170388
         },
         &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 386429.743,
-          &quot;northing&quot;: 6672279.343
+          &quot;easting&quot;: 386374.309,
+          &quot;northing&quot;: 6672148.989
         }
-      }
+      },
+      &quot;buffer_zone&quot;: false
     },
     {
       &quot;site_id&quot;: &quot;4633&quot;,
@@ -271,6 +365,10 @@
       &quot;municipality&quot;: null,
       &quot;register_url&quot;: &quot;http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4633&quot;,
       &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;geometry_kinds&quot;: [
+        &quot;area&quot;
+      ],
+      &quot;distance_m&quot;: 88.6,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 24.950506,
@@ -280,47 +378,33 @@
           &quot;easting&quot;: 386289.341,
           &quot;northing&quot;: 6672306.309
         }
-      }
+      },
+      &quot;buffer_zone&quot;: false
     },
     {
-      &quot;site_id&quot;: &quot;4630&quot;,
-      &quot;name&quot;: &quot;Esplanadi-Bulevardi&quot;,
-      &quot;category&quot;: &quot;built_heritage_rky&quot;,
-      &quot;site_type&quot;: null,
-      &quot;dating&quot;: null,
-      &quot;municipality&quot;: null,
-      &quot;register_url&quot;: &quot;http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4630&quot;,
-      &quot;geometry_kind&quot;: &quot;area&quot;,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 24.941031,
-          &quot;lat&quot;: 60.165896
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 385743.386,
-          &quot;northing&quot;: 6671668.034
-        }
-      }
-    },
-    {
-      &quot;site_id&quot;: &quot;200190&quot;,
-      &quot;name&quot;: &quot;Virastotalo Kirkkokatu 14 - Snellmaninkatu 7&quot;,
+      &quot;site_id&quot;: &quot;200112&quot;,
+      &quot;name&quot;: &quot;Arppeanum&quot;,
       &quot;category&quot;: &quot;protected_building&quot;,
       &quot;site_type&quot;: &quot;Asetus 480/85,  ,  ,&quot;,
       &quot;dating&quot;: null,
       &quot;municipality&quot;: &quot;Helsinki&quot;,
-      &quot;register_url&quot;: &quot;https://www.kyppi.fi/to.aspx?id=130.200190&quot;,
+      &quot;register_url&quot;: &quot;https://www.kyppi.fi/to.aspx?id=130.200112&quot;,
       &quot;geometry_kind&quot;: &quot;point&quot;,
+      &quot;geometry_kinds&quot;: [
+        &quot;point&quot;
+      ],
+      &quot;distance_m&quot;: 120.2,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
-          &quot;lon&quot;: 24.953847,
-          &quot;lat&quot;: 60.170756
+          &quot;lon&quot;: 24.953803,
+          &quot;lat&quot;: 60.170297
         },
         &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 386471.158,
-          &quot;northing&quot;: 6672186.972
+          &quot;easting&quot;: 386467.158,
+          &quot;northing&quot;: 6672135.991
         }
-      }
+      },
+      &quot;buffer_zone&quot;: false
     }
   ],
   &quot;groundwater_areas&quot;: [],
@@ -337,7 +421,8 @@
       &quot;return_period_years&quot;: 100,
       &quot;intersects&quot;: true,
       &quot;depth_classes&quot;: [
-        &quot;1 - 2 m&quot;
+        &quot;1 - 2 m&quot;,
+        &quot;0.5 - 1 m&quot;
       ],
       &quot;protected_by_structures&quot;: false
     }
@@ -357,13 +442,38 @@
         <details><summary>Full answer from <code>query_soil_fi</code></summary>
         <pre class="ref-code"><code>{
   &quot;provenance&quot;: {
-    &quot;server_version&quot;: &quot;1.3.0&quot;,
-    &quot;retrieved_at&quot;: &quot;2026-12-08T08:58:05Z&quot;,
+    &quot;server_version&quot;: &quot;1.5.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T14:46:41Z&quot;,
     &quot;sources&quot;: [
       &quot;gtk_maapera_wfs&quot;
     ],
     &quot;request_count&quot;: 1,
     &quot;requests&quot;: null
+  },
+  &quot;result_status&quot;: &quot;found&quot;,
+  &quot;limitations&quot;: [
+    &quot;Searched within 300 m of the point: a feature counts if any part of it is that close.&quot;,
+    &quot;1 of 2 returned polygons are unmapped (kartoittamaton), typically built-up land: GTK records no soil type there, so they say nothing about the soil.&quot;
+  ],
+  &quot;search_area&quot;: {
+    &quot;shape&quot;: &quot;circle&quot;,
+    &quot;centre&quot;: {
+      &quot;wgs84&quot;: {
+        &quot;lon&quot;: 24.9526,
+        &quot;lat&quot;: 60.1694
+      },
+      &quot;etrs_tm35fin&quot;: {
+        &quot;easting&quot;: 386397.313,
+        &quot;northing&quot;: 6672038.199
+      }
+    },
+    &quot;radius_m&quot;: 300.0,
+    &quot;bbox_tm35fin&quot;: [
+      386097.313,
+      6671738.199,
+      386697.313,
+      6672338.199
+    ]
   },
   &quot;scale&quot;: &quot;200k&quot;,
   &quot;count&quot;: 2,
@@ -383,6 +493,7 @@
       &quot;is_peat&quot;: false,
       &quot;landform&quot;: null,
       &quot;polygon_area_ha&quot;: 2915198.24,
+      &quot;distance_m&quot;: null,
       &quot;centroid&quot;: null
     },
     {
@@ -394,6 +505,7 @@
       &quot;is_peat&quot;: false,
       &quot;landform&quot;: null,
       &quot;polygon_area_ha&quot;: 2929.45,
+      &quot;distance_m&quot;: null,
       &quot;centroid&quot;: null
     }
   ],
@@ -416,46 +528,248 @@
         </ol>
         <h3>What the data says</h3>
         <ul>
-          <li>23 forest stands, 44.2 ha in total; main species: pine 16, code 29: 6, spruce 1. Volume 9–294 m³/ha (median 173).</li>
+          <li>14 forest stands, 31.5 ha in total; main species: pine 9, code 29: 4, spruce 1. Volume 35–294 m³/ha (median 179).</li>
+          <li>Result status: <code>found</code>.</li>
+          <li>Metsakeskus open forest data covers privately owned forest; state-owned forest is not included.</li>
           <li>MS-NFI 2023 estimate (48 m window): 216 m³/ha, mostly pine; age 55 years, height 19 m; site mesic.</li>
           <li>Satellite estimates carry large per-pixel errors; compare with the stand data.</li>
           <li>Key habitats: 2 recorded (3.0 ha).</li>
+          <li>Result status: <code>found</code>.</li>
+          <li>Metsakeskus open forest data covers privately owned forest; state-owned forest is not included.</li>
           <li>Forest use declarations: 10+ found, 10 of the listed in force.</li>
+          <li>Result status: <code>truncated</code>.</li>
+          <li>More features match than the 10 returned. Narrow the area or raise limit before saying what is or is not there.</li>
+          <li>A notice declares an intention to cut within its validity period; it does not show that cutting has happened.</li>
         </ul>
         <figure class="ex-map"><img src="./examples/forest-check-koli.svg" alt="Map drawn by render_map_fi for: Forest check near Koli" loading="lazy"><figcaption>Drawn by <code>render_map_fi</code> from the answers above.</figcaption></figure>
-        <p class="muted">Recorded 2026-12-08T08:58:06Z with fi-geo-mcp 1.3.0, no API
+        <p class="muted">Recorded 2026-12-08T14:46:42Z with fi-geo-mcp 1.5.0, no API
         key. Sources: <a href="./datasets.html#luke_mvmi_2023_geotiff">luke_mvmi_2023_geotiff</a>, <a href="./datasets.html#metsakeskus_forest_stands_wfs">metsakeskus_forest_stands_wfs</a>, <a href="./datasets.html#metsakeskus_forest_use_declarations_wfs">metsakeskus_forest_use_declarations_wfs</a>, <a href="./datasets.html#metsakeskus_habitats_wfs">metsakeskus_habitats_wfs</a>.</p>
         <details><summary>Full answer from <code>query_forest_stands_fi</code></summary>
         <pre class="ref-code"><code>{
   &quot;provenance&quot;: {
-    &quot;server_version&quot;: &quot;1.3.0&quot;,
-    &quot;retrieved_at&quot;: &quot;2026-12-08T08:58:06Z&quot;,
+    &quot;server_version&quot;: &quot;1.5.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T14:46:42Z&quot;,
     &quot;sources&quot;: [
       &quot;metsakeskus_forest_stands_wfs&quot;
     ],
     &quot;request_count&quot;: 1,
     &quot;requests&quot;: null
   },
-  &quot;count&quot;: 23,
+  &quot;result_status&quot;: &quot;found&quot;,
+  &quot;limitations&quot;: [
+    &quot;Searched within 500 m of the point: a feature counts if any part of it is that close.&quot;,
+    &quot;Metsakeskus open forest data covers privately owned forest; state-owned forest is not included.&quot;
+  ],
+  &quot;search_area&quot;: {
+    &quot;shape&quot;: &quot;circle&quot;,
+    &quot;centre&quot;: {
+      &quot;wgs84&quot;: {
+        &quot;lon&quot;: 29.98,
+        &quot;lat&quot;: 63.1
+      },
+      &quot;etrs_tm35fin&quot;: {
+        &quot;easting&quot;: 650387.996,
+        &quot;northing&quot;: 7000219.843
+      }
+    },
+    &quot;radius_m&quot;: 500.0,
+    &quot;bbox_tm35fin&quot;: [
+      649887.996,
+      6999719.843,
+      650887.996,
+      7000719.843
+    ]
+  },
+  &quot;count&quot;: 14,
   &quot;truncated&quot;: false,
   &quot;stands&quot;: [
     {
-      &quot;stand_id&quot;: &quot;stand.41956478&quot;,
-      &quot;area_ha&quot;: 0.65,
-      &quot;main_tree_species&quot;: &quot;29&quot;,
-      &quot;fertility_class&quot;: &quot;3&quot;,
+      &quot;stand_id&quot;: &quot;stand.41956487&quot;,
+      &quot;area_ha&quot;: 0.59,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Mänty&quot;,
+        &quot;sv&quot;: &quot;Tall&quot;,
+        &quot;en&quot;: &quot;Scots pine&quot;
+      },
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;fertility_class_label&quot;: {
+        &quot;fi&quot;: &quot;Kuivahko kangas,vastaava suo ja puolukkaturvekangas&quot;,
+        &quot;sv&quot;: &quot;Torr mo, motsvarande torvmark och lingontorvmo&quot;,
+        &quot;en&quot;: &quot;Rather dry heath forest, corresponding mire or lingonberry peatland forest&quot;
+      },
       &quot;development_class&quot;: &quot;03&quot;,
-      &quot;mean_age_years&quot;: 44.0,
-      &quot;mean_height_m&quot;: 19.5,
-      &quot;volume_m3_per_ha&quot;: 211.44,
+      &quot;development_class_label&quot;: {
+        &quot;fi&quot;: &quot;Varttunut kasvatusmetsikkö&quot;,
+        &quot;sv&quot;: &quot;Grövre gallringsbestånd&quot;,
+        &quot;en&quot;: &quot;Advanced thinning stand&quot;
+      },
+      &quot;mean_age_years&quot;: 63.0,
+      &quot;mean_height_m&quot;: 19.17,
+      &quot;volume_m3_per_ha&quot;: 199.93,
+      &quot;measurement_date&quot;: &quot;2022-08-06&quot;,
+      &quot;tree_data_date&quot;: &quot;2027-01-01&quot;,
+      &quot;distance_m&quot;: 268.8,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.970174,
-          &quot;lat&quot;: 63.102805
+          &quot;lon&quot;: 29.974268,
+          &quot;lat&quot;: 63.099148
         },
         &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 649877.954,
-          &quot;northing&quot;: 7000509.11
+          &quot;easting&quot;: 650103.292,
+          &quot;northing&quot;: 7000111.608
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956488&quot;,
+      &quot;area_ha&quot;: 0.54,
+      &quot;main_tree_species&quot;: &quot;29&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Lehtipuu&quot;,
+        &quot;sv&quot;: &quot;Lövträd&quot;,
+        &quot;en&quot;: &quot;Broadleaf (species not specified)&quot;
+      },
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;fertility_class_label&quot;: {
+        &quot;fi&quot;: &quot;Kuivahko kangas,vastaava suo ja puolukkaturvekangas&quot;,
+        &quot;sv&quot;: &quot;Torr mo, motsvarande torvmark och lingontorvmo&quot;,
+        &quot;en&quot;: &quot;Rather dry heath forest, corresponding mire or lingonberry peatland forest&quot;
+      },
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;development_class_label&quot;: {
+        &quot;fi&quot;: &quot;Varttunut kasvatusmetsikkö&quot;,
+        &quot;sv&quot;: &quot;Grövre gallringsbestånd&quot;,
+        &quot;en&quot;: &quot;Advanced thinning stand&quot;
+      },
+      &quot;mean_age_years&quot;: 39.0,
+      &quot;mean_height_m&quot;: 14.82,
+      &quot;volume_m3_per_ha&quot;: 142.86,
+      &quot;measurement_date&quot;: &quot;2022-08-06&quot;,
+      &quot;tree_data_date&quot;: &quot;2027-01-01&quot;,
+      &quot;distance_m&quot;: 271.3,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.973933,
+          &quot;lat&quot;: 63.100205
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 650080.934,
+          &quot;northing&quot;: 7000228.459
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956473&quot;,
+      &quot;area_ha&quot;: 2.41,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Mänty&quot;,
+        &quot;sv&quot;: &quot;Tall&quot;,
+        &quot;en&quot;: &quot;Scots pine&quot;
+      },
+      &quot;fertility_class&quot;: &quot;3&quot;,
+      &quot;fertility_class_label&quot;: {
+        &quot;fi&quot;: &quot;Tuore kangas, vastaava suo ja mustikkaturvekangas&quot;,
+        &quot;sv&quot;: &quot;Frisk mo, motsvarande torvmark och blåbärstorvmo&quot;,
+        &quot;en&quot;: &quot;Fresh heath forest, corresponding mire or bilberry peatland forest&quot;
+      },
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;development_class_label&quot;: {
+        &quot;fi&quot;: &quot;Varttunut kasvatusmetsikkö&quot;,
+        &quot;sv&quot;: &quot;Grövre gallringsbestånd&quot;,
+        &quot;en&quot;: &quot;Advanced thinning stand&quot;
+      },
+      &quot;mean_age_years&quot;: 64.0,
+      &quot;mean_height_m&quot;: 20.04,
+      &quot;volume_m3_per_ha&quot;: 177.73,
+      &quot;measurement_date&quot;: &quot;2022-08-06&quot;,
+      &quot;tree_data_date&quot;: &quot;2027-01-01&quot;,
+      &quot;distance_m&quot;: 276.2,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.973638,
+          &quot;lat&quot;: 63.10196
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 650056.98,
+          &quot;northing&quot;: 7000423.136
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956486&quot;,
+      &quot;area_ha&quot;: 0.73,
+      &quot;main_tree_species&quot;: &quot;29&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Lehtipuu&quot;,
+        &quot;sv&quot;: &quot;Lövträd&quot;,
+        &quot;en&quot;: &quot;Broadleaf (species not specified)&quot;
+      },
+      &quot;fertility_class&quot;: &quot;3&quot;,
+      &quot;fertility_class_label&quot;: {
+        &quot;fi&quot;: &quot;Tuore kangas, vastaava suo ja mustikkaturvekangas&quot;,
+        &quot;sv&quot;: &quot;Frisk mo, motsvarande torvmark och blåbärstorvmo&quot;,
+        &quot;en&quot;: &quot;Fresh heath forest, corresponding mire or bilberry peatland forest&quot;
+      },
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;development_class_label&quot;: {
+        &quot;fi&quot;: &quot;Varttunut kasvatusmetsikkö&quot;,
+        &quot;sv&quot;: &quot;Grövre gallringsbestånd&quot;,
+        &quot;en&quot;: &quot;Advanced thinning stand&quot;
+      },
+      &quot;mean_age_years&quot;: 50.0,
+      &quot;mean_height_m&quot;: 18.15,
+      &quot;volume_m3_per_ha&quot;: 153.97,
+      &quot;measurement_date&quot;: &quot;2022-08-06&quot;,
+      &quot;tree_data_date&quot;: &quot;2027-01-01&quot;,
+      &quot;distance_m&quot;: 281.9,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.973954,
+          &quot;lat&quot;: 63.098381
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 650091.382,
+          &quot;northing&quot;: 7000025.459
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956490&quot;,
+      &quot;area_ha&quot;: 1.03,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Mänty&quot;,
+        &quot;sv&quot;: &quot;Tall&quot;,
+        &quot;en&quot;: &quot;Scots pine&quot;
+      },
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;fertility_class_label&quot;: {
+        &quot;fi&quot;: &quot;Kuivahko kangas,vastaava suo ja puolukkaturvekangas&quot;,
+        &quot;sv&quot;: &quot;Torr mo, motsvarande torvmark och lingontorvmo&quot;,
+        &quot;en&quot;: &quot;Rather dry heath forest, corresponding mire or lingonberry peatland forest&quot;
+      },
+      &quot;development_class&quot;: &quot;02&quot;,
+      &quot;development_class_label&quot;: {
+        &quot;fi&quot;: &quot;Nuori kasvatusmetsikkö&quot;,
+        &quot;sv&quot;: &quot;Klenare gallringsbestånd&quot;,
+        &quot;en&quot;: &quot;Young thinning stand&quot;
+      },
+      &quot;mean_age_years&quot;: 27.0,
+      &quot;mean_height_m&quot;: 10.7,
+      &quot;volume_m3_per_ha&quot;: 102.1,
+      &quot;measurement_date&quot;: &quot;2022-08-06&quot;,
+      &quot;tree_data_date&quot;: &quot;2027-01-01&quot;,
+      &quot;distance_m&quot;: 284.4,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.972667,
+          &quot;lat&quot;: 63.100739
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 650014.331,
+          &quot;northing&quot;: 7000284.915
         }
       }
     },
@@ -463,11 +777,29 @@
       &quot;stand_id&quot;: &quot;stand.41956474&quot;,
       &quot;area_ha&quot;: 1.45,
       &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Mänty&quot;,
+        &quot;sv&quot;: &quot;Tall&quot;,
+        &quot;en&quot;: &quot;Scots pine&quot;
+      },
       &quot;fertility_class&quot;: &quot;3&quot;,
+      &quot;fertility_class_label&quot;: {
+        &quot;fi&quot;: &quot;Tuore kangas, vastaava suo ja mustikkaturvekangas&quot;,
+        &quot;sv&quot;: &quot;Frisk mo, motsvarande torvmark och blåbärstorvmo&quot;,
+        &quot;en&quot;: &quot;Fresh heath forest, corresponding mire or bilberry peatland forest&quot;
+      },
       &quot;development_class&quot;: &quot;03&quot;,
+      &quot;development_class_label&quot;: {
+        &quot;fi&quot;: &quot;Varttunut kasvatusmetsikkö&quot;,
+        &quot;sv&quot;: &quot;Grövre gallringsbestånd&quot;,
+        &quot;en&quot;: &quot;Advanced thinning stand&quot;
+      },
       &quot;mean_age_years&quot;: 48.0,
       &quot;mean_height_m&quot;: 16.91,
       &quot;volume_m3_per_ha&quot;: 240.12,
+      &quot;measurement_date&quot;: &quot;2022-08-06&quot;,
+      &quot;tree_data_date&quot;: &quot;2027-01-01&quot;,
+      &quot;distance_m&quot;: 309.1,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.972054,
@@ -480,54 +812,32 @@
       }
     },
     {
-      &quot;stand_id&quot;: &quot;stand.41956480&quot;,
-      &quot;area_ha&quot;: 2.06,
-      &quot;main_tree_species&quot;: &quot;1&quot;,
-      &quot;fertility_class&quot;: &quot;4&quot;,
-      &quot;development_class&quot;: &quot;03&quot;,
-      &quot;mean_age_years&quot;: 54.0,
-      &quot;mean_height_m&quot;: 16.72,
-      &quot;volume_m3_per_ha&quot;: 180.08,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.96973,
-          &quot;lat&quot;: 63.105244
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 649842.975,
-          &quot;northing&quot;: 7000779.63
-        }
-      }
-    },
-    {
-      &quot;stand_id&quot;: &quot;stand.73243296&quot;,
-      &quot;area_ha&quot;: 0.77,
-      &quot;main_tree_species&quot;: &quot;29&quot;,
-      &quot;fertility_class&quot;: &quot;4&quot;,
-      &quot;development_class&quot;: &quot;03&quot;,
-      &quot;mean_age_years&quot;: 34.0,
-      &quot;mean_height_m&quot;: 13.69,
-      &quot;volume_m3_per_ha&quot;: 106.75,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.970044,
-          &quot;lat&quot;: 63.103426
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 649868.161,
-          &quot;northing&quot;: 7000577.934
-        }
-      }
-    },
-    {
       &quot;stand_id&quot;: &quot;stand.41956479&quot;,
       &quot;area_ha&quot;: 1.21,
       &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Mänty&quot;,
+        &quot;sv&quot;: &quot;Tall&quot;,
+        &quot;en&quot;: &quot;Scots pine&quot;
+      },
       &quot;fertility_class&quot;: &quot;3&quot;,
+      &quot;fertility_class_label&quot;: {
+        &quot;fi&quot;: &quot;Tuore kangas, vastaava suo ja mustikkaturvekangas&quot;,
+        &quot;sv&quot;: &quot;Frisk mo, motsvarande torvmark och blåbärstorvmo&quot;,
+        &quot;en&quot;: &quot;Fresh heath forest, corresponding mire or bilberry peatland forest&quot;
+      },
       &quot;development_class&quot;: &quot;03&quot;,
+      &quot;development_class_label&quot;: {
+        &quot;fi&quot;: &quot;Varttunut kasvatusmetsikkö&quot;,
+        &quot;sv&quot;: &quot;Grövre gallringsbestånd&quot;,
+        &quot;en&quot;: &quot;Advanced thinning stand&quot;
+      },
       &quot;mean_age_years&quot;: 48.0,
       &quot;mean_height_m&quot;: 17.15,
       &quot;volume_m3_per_ha&quot;: 246.93,
+      &quot;measurement_date&quot;: &quot;2022-08-06&quot;,
+      &quot;tree_data_date&quot;: &quot;2027-01-01&quot;,
+      &quot;distance_m&quot;: 376.6,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.972524,
@@ -540,34 +850,32 @@
       }
     },
     {
-      &quot;stand_id&quot;: &quot;stand.41956561&quot;,
-      &quot;area_ha&quot;: 2.83,
-      &quot;main_tree_species&quot;: &quot;1&quot;,
-      &quot;fertility_class&quot;: &quot;4&quot;,
-      &quot;development_class&quot;: &quot;03&quot;,
-      &quot;mean_age_years&quot;: 65.0,
-      &quot;mean_height_m&quot;: 21.36,
-      &quot;volume_m3_per_ha&quot;: 173.2,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.968729,
-          &quot;lat&quot;: 63.094517
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 649847.744,
-          &quot;northing&quot;: 6999583.039
-        }
-      }
-    },
-    {
       &quot;stand_id&quot;: &quot;stand.41956558&quot;,
       &quot;area_ha&quot;: 12.86,
       &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Mänty&quot;,
+        &quot;sv&quot;: &quot;Tall&quot;,
+        &quot;en&quot;: &quot;Scots pine&quot;
+      },
       &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;fertility_class_label&quot;: {
+        &quot;fi&quot;: &quot;Kuivahko kangas,vastaava suo ja puolukkaturvekangas&quot;,
+        &quot;sv&quot;: &quot;Torr mo, motsvarande torvmark och lingontorvmo&quot;,
+        &quot;en&quot;: &quot;Rather dry heath forest, corresponding mire or lingonberry peatland forest&quot;
+      },
       &quot;development_class&quot;: &quot;03&quot;,
+      &quot;development_class_label&quot;: {
+        &quot;fi&quot;: &quot;Varttunut kasvatusmetsikkö&quot;,
+        &quot;sv&quot;: &quot;Grövre gallringsbestånd&quot;,
+        &quot;en&quot;: &quot;Advanced thinning stand&quot;
+      },
       &quot;mean_age_years&quot;: 57.0,
       &quot;mean_height_m&quot;: 20.44,
       &quot;volume_m3_per_ha&quot;: 226.99,
+      &quot;measurement_date&quot;: &quot;2022-08-06&quot;,
+      &quot;tree_data_date&quot;: &quot;2027-01-01&quot;,
+      &quot;distance_m&quot;: 413.9,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.969871,
@@ -583,11 +891,29 @@
       &quot;stand_id&quot;: &quot;stand.41956552&quot;,
       &quot;area_ha&quot;: 3.44,
       &quot;main_tree_species&quot;: &quot;29&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Lehtipuu&quot;,
+        &quot;sv&quot;: &quot;Lövträd&quot;,
+        &quot;en&quot;: &quot;Broadleaf (species not specified)&quot;
+      },
       &quot;fertility_class&quot;: &quot;2&quot;,
+      &quot;fertility_class_label&quot;: {
+        &quot;fi&quot;: &quot;Lehtomainen kangas, vastaava suo ja ruohoturvekangas&quot;,
+        &quot;sv&quot;: &quot;Lundartad mo, motsvarande torvmark och örttorvmo&quot;,
+        &quot;en&quot;: &quot;Grove-like heath forest, corresponding mire or herb-rich peatland forest&quot;
+      },
       &quot;development_class&quot;: &quot;03&quot;,
+      &quot;development_class_label&quot;: {
+        &quot;fi&quot;: &quot;Varttunut kasvatusmetsikkö&quot;,
+        &quot;sv&quot;: &quot;Grövre gallringsbestånd&quot;,
+        &quot;en&quot;: &quot;Advanced thinning stand&quot;
+      },
       &quot;mean_age_years&quot;: 42.0,
       &quot;mean_height_m&quot;: 18.4,
       &quot;volume_m3_per_ha&quot;: 200.61,
+      &quot;measurement_date&quot;: &quot;2022-08-06&quot;,
+      &quot;tree_data_date&quot;: &quot;2027-01-01&quot;,
+      &quot;distance_m&quot;: 416.1,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.968913,
@@ -600,134 +926,32 @@
       }
     },
     {
-      &quot;stand_id&quot;: &quot;stand.41956544&quot;,
-      &quot;area_ha&quot;: 0.45,
-      &quot;main_tree_species&quot;: &quot;1&quot;,
-      &quot;fertility_class&quot;: &quot;4&quot;,
-      &quot;development_class&quot;: &quot;03&quot;,
-      &quot;mean_age_years&quot;: 15.0,
-      &quot;mean_height_m&quot;: 6.0,
-      &quot;volume_m3_per_ha&quot;: 9.2,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.973297,
-          &quot;lat&quot;: 63.095707
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 650072.034,
-          &quot;northing&quot;: 6999726.196
-        }
-      }
-    },
-    {
-      &quot;stand_id&quot;: &quot;stand.41956486&quot;,
-      &quot;area_ha&quot;: 0.73,
-      &quot;main_tree_species&quot;: &quot;29&quot;,
-      &quot;fertility_class&quot;: &quot;3&quot;,
-      &quot;development_class&quot;: &quot;03&quot;,
-      &quot;mean_age_years&quot;: 50.0,
-      &quot;mean_height_m&quot;: 18.15,
-      &quot;volume_m3_per_ha&quot;: 153.97,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.973954,
-          &quot;lat&quot;: 63.098381
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 650091.382,
-          &quot;northing&quot;: 7000025.459
-        }
-      }
-    },
-    {
-      &quot;stand_id&quot;: &quot;stand.41956488&quot;,
-      &quot;area_ha&quot;: 0.54,
-      &quot;main_tree_species&quot;: &quot;29&quot;,
-      &quot;fertility_class&quot;: &quot;4&quot;,
-      &quot;development_class&quot;: &quot;03&quot;,
-      &quot;mean_age_years&quot;: 39.0,
-      &quot;mean_height_m&quot;: 14.82,
-      &quot;volume_m3_per_ha&quot;: 142.86,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.973933,
-          &quot;lat&quot;: 63.100205
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 650080.934,
-          &quot;northing&quot;: 7000228.459
-        }
-      }
-    },
-    {
-      &quot;stand_id&quot;: &quot;stand.41956546&quot;,
-      &quot;area_ha&quot;: 0.32,
-      &quot;main_tree_species&quot;: &quot;1&quot;,
-      &quot;fertility_class&quot;: &quot;3&quot;,
-      &quot;development_class&quot;: &quot;02&quot;,
-      &quot;mean_age_years&quot;: 37.0,
-      &quot;mean_height_m&quot;: 13.3,
-      &quot;volume_m3_per_ha&quot;: 115.85,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.973419,
-          &quot;lat&quot;: 63.096131
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 650076.011,
-          &quot;northing&quot;: 6999773.73
-        }
-      }
-    },
-    {
-      &quot;stand_id&quot;: &quot;stand.41956490&quot;,
-      &quot;area_ha&quot;: 1.03,
-      &quot;main_tree_species&quot;: &quot;1&quot;,
-      &quot;fertility_class&quot;: &quot;4&quot;,
-      &quot;development_class&quot;: &quot;02&quot;,
-      &quot;mean_age_years&quot;: 27.0,
-      &quot;mean_height_m&quot;: 10.7,
-      &quot;volume_m3_per_ha&quot;: 102.1,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.972667,
-          &quot;lat&quot;: 63.100739
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 650014.331,
-          &quot;northing&quot;: 7000284.915
-        }
-      }
-    },
-    {
-      &quot;stand_id&quot;: &quot;stand.41956489&quot;,
-      &quot;area_ha&quot;: 0.65,
-      &quot;main_tree_species&quot;: &quot;29&quot;,
-      &quot;fertility_class&quot;: &quot;3&quot;,
-      &quot;development_class&quot;: &quot;T2&quot;,
-      &quot;mean_age_years&quot;: 15.0,
-      &quot;mean_height_m&quot;: 6.66,
-      &quot;volume_m3_per_ha&quot;: 35.48,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.969175,
-          &quot;lat&quot;: 63.100458
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 649839.639,
-          &quot;northing&quot;: 7000245.572
-        }
-      }
-    },
-    {
       &quot;stand_id&quot;: &quot;stand.41956472&quot;,
       &quot;area_ha&quot;: 1.6,
       &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Mänty&quot;,
+        &quot;sv&quot;: &quot;Tall&quot;,
+        &quot;en&quot;: &quot;Scots pine&quot;
+      },
       &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;fertility_class_label&quot;: {
+        &quot;fi&quot;: &quot;Kuivahko kangas,vastaava suo ja puolukkaturvekangas&quot;,
+        &quot;sv&quot;: &quot;Torr mo, motsvarande torvmark och lingontorvmo&quot;,
+        &quot;en&quot;: &quot;Rather dry heath forest, corresponding mire or lingonberry peatland forest&quot;
+      },
       &quot;development_class&quot;: &quot;03&quot;,
+      &quot;development_class_label&quot;: {
+        &quot;fi&quot;: &quot;Varttunut kasvatusmetsikkö&quot;,
+        &quot;sv&quot;: &quot;Grövre gallringsbestånd&quot;,
+        &quot;en&quot;: &quot;Advanced thinning stand&quot;
+      },
       &quot;mean_age_years&quot;: 60.0,
       &quot;mean_height_m&quot;: 19.21,
       &quot;volume_m3_per_ha&quot;: 179.06,
+      &quot;measurement_date&quot;: &quot;2022-08-06&quot;,
+      &quot;tree_data_date&quot;: &quot;2027-01-01&quot;,
+      &quot;distance_m&quot;: 435.7,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.970268,
@@ -740,122 +964,40 @@
       }
     },
     {
-      &quot;stand_id&quot;: &quot;stand.41956473&quot;,
-      &quot;area_ha&quot;: 2.41,
-      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;stand_id&quot;: &quot;stand.41956489&quot;,
+      &quot;area_ha&quot;: 0.65,
+      &quot;main_tree_species&quot;: &quot;29&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Lehtipuu&quot;,
+        &quot;sv&quot;: &quot;Lövträd&quot;,
+        &quot;en&quot;: &quot;Broadleaf (species not specified)&quot;
+      },
       &quot;fertility_class&quot;: &quot;3&quot;,
-      &quot;development_class&quot;: &quot;03&quot;,
-      &quot;mean_age_years&quot;: 64.0,
-      &quot;mean_height_m&quot;: 20.04,
-      &quot;volume_m3_per_ha&quot;: 177.73,
+      &quot;fertility_class_label&quot;: {
+        &quot;fi&quot;: &quot;Tuore kangas, vastaava suo ja mustikkaturvekangas&quot;,
+        &quot;sv&quot;: &quot;Frisk mo, motsvarande torvmark och blåbärstorvmo&quot;,
+        &quot;en&quot;: &quot;Fresh heath forest, corresponding mire or bilberry peatland forest&quot;
+      },
+      &quot;development_class&quot;: &quot;T2&quot;,
+      &quot;development_class_label&quot;: {
+        &quot;fi&quot;: &quot;Taimikko yli 1,3 m&quot;,
+        &quot;sv&quot;: &quot;Äldre plantbestånd&quot;,
+        &quot;en&quot;: &quot;Seedling stand over 1.3 m&quot;
+      },
+      &quot;mean_age_years&quot;: 15.0,
+      &quot;mean_height_m&quot;: 6.66,
+      &quot;volume_m3_per_ha&quot;: 35.48,
+      &quot;measurement_date&quot;: &quot;2022-08-06&quot;,
+      &quot;tree_data_date&quot;: &quot;2027-01-01&quot;,
+      &quot;distance_m&quot;: 478.8,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.973638,
-          &quot;lat&quot;: 63.10196
+          &quot;lon&quot;: 29.969175,
+          &quot;lat&quot;: 63.100458
         },
         &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 650056.98,
-          &quot;northing&quot;: 7000423.136
-        }
-      }
-    },
-    {
-      &quot;stand_id&quot;: &quot;stand.41956487&quot;,
-      &quot;area_ha&quot;: 0.59,
-      &quot;main_tree_species&quot;: &quot;1&quot;,
-      &quot;fertility_class&quot;: &quot;4&quot;,
-      &quot;development_class&quot;: &quot;03&quot;,
-      &quot;mean_age_years&quot;: 63.0,
-      &quot;mean_height_m&quot;: 19.17,
-      &quot;volume_m3_per_ha&quot;: 199.93,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.974268,
-          &quot;lat&quot;: 63.099148
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 650103.292,
-          &quot;northing&quot;: 7000111.608
-        }
-      }
-    },
-    {
-      &quot;stand_id&quot;: &quot;stand.41956137&quot;,
-      &quot;area_ha&quot;: 3.6,
-      &quot;main_tree_species&quot;: &quot;1&quot;,
-      &quot;fertility_class&quot;: &quot;4&quot;,
-      &quot;development_class&quot;: &quot;04&quot;,
-      &quot;mean_age_years&quot;: 83.0,
-      &quot;mean_height_m&quot;: 20.87,
-      &quot;volume_m3_per_ha&quot;: 293.61,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.990808,
-          &quot;lat&quot;: 63.101462
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 650925.574,
-          &quot;northing&quot;: 7000408.007
-        }
-      }
-    },
-    {
-      &quot;stand_id&quot;: &quot;stand.41956543&quot;,
-      &quot;area_ha&quot;: 1.45,
-      &quot;main_tree_species&quot;: &quot;1&quot;,
-      &quot;fertility_class&quot;: &quot;4&quot;,
-      &quot;development_class&quot;: &quot;02&quot;,
-      &quot;mean_age_years&quot;: 42.0,
-      &quot;mean_height_m&quot;: 12.52,
-      &quot;volume_m3_per_ha&quot;: 122.09,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.969257,
-          &quot;lat&quot;: 63.096265
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 649865.353,
-          &quot;northing&quot;: 6999778.904
-        }
-      }
-    },
-    {
-      &quot;stand_id&quot;: &quot;stand.41956563&quot;,
-      &quot;area_ha&quot;: 3.25,
-      &quot;main_tree_species&quot;: &quot;1&quot;,
-      &quot;fertility_class&quot;: &quot;4&quot;,
-      &quot;development_class&quot;: &quot;03&quot;,
-      &quot;mean_age_years&quot;: 55.0,
-      &quot;mean_height_m&quot;: 16.59,
-      &quot;volume_m3_per_ha&quot;: 196.59,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.972113,
-          &quot;lat&quot;: 63.0943
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 650019.555,
-          &quot;northing&quot;: 6999566.873
-        }
-      }
-    },
-    {
-      &quot;stand_id&quot;: &quot;stand.41956542&quot;,
-      &quot;area_ha&quot;: 0.94,
-      &quot;main_tree_species&quot;: &quot;1&quot;,
-      &quot;fertility_class&quot;: &quot;4&quot;,
-      &quot;development_class&quot;: &quot;03&quot;,
-      &quot;mean_age_years&quot;: 40.0,
-      &quot;mean_height_m&quot;: 11.59,
-      &quot;volume_m3_per_ha&quot;: 120.65,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.968816,
-          &quot;lat&quot;: 63.095503
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 649847.068,
-          &quot;northing&quot;: 6999693.005
+          &quot;easting&quot;: 649839.639,
+          &quot;northing&quot;: 7000245.572
         }
       }
     },
@@ -863,11 +1005,29 @@
       &quot;stand_id&quot;: &quot;stand.41956547&quot;,
       &quot;area_ha&quot;: 1.09,
       &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Mänty&quot;,
+        &quot;sv&quot;: &quot;Tall&quot;,
+        &quot;en&quot;: &quot;Scots pine&quot;
+      },
       &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;fertility_class_label&quot;: {
+        &quot;fi&quot;: &quot;Kuivahko kangas,vastaava suo ja puolukkaturvekangas&quot;,
+        &quot;sv&quot;: &quot;Torr mo, motsvarande torvmark och lingontorvmo&quot;,
+        &quot;en&quot;: &quot;Rather dry heath forest, corresponding mire or lingonberry peatland forest&quot;
+      },
       &quot;development_class&quot;: &quot;03&quot;,
+      &quot;development_class_label&quot;: {
+        &quot;fi&quot;: &quot;Varttunut kasvatusmetsikkö&quot;,
+        &quot;sv&quot;: &quot;Grövre gallringsbestånd&quot;,
+        &quot;en&quot;: &quot;Advanced thinning stand&quot;
+      },
       &quot;mean_age_years&quot;: 55.0,
       &quot;mean_height_m&quot;: 17.29,
       &quot;volume_m3_per_ha&quot;: 151.1,
+      &quot;measurement_date&quot;: &quot;2022-08-06&quot;,
+      &quot;tree_data_date&quot;: &quot;2027-01-01&quot;,
+      &quot;distance_m&quot;: 491.6,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.970908,
@@ -883,11 +1043,29 @@
       &quot;stand_id&quot;: &quot;stand.41956549&quot;,
       &quot;area_ha&quot;: 0.3,
       &quot;main_tree_species&quot;: &quot;2&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Kuusi&quot;,
+        &quot;sv&quot;: &quot;Gran&quot;,
+        &quot;en&quot;: &quot;Norway spruce&quot;
+      },
       &quot;fertility_class&quot;: &quot;3&quot;,
+      &quot;fertility_class_label&quot;: {
+        &quot;fi&quot;: &quot;Tuore kangas, vastaava suo ja mustikkaturvekangas&quot;,
+        &quot;sv&quot;: &quot;Frisk mo, motsvarande torvmark och blåbärstorvmo&quot;,
+        &quot;en&quot;: &quot;Fresh heath forest, corresponding mire or bilberry peatland forest&quot;
+      },
       &quot;development_class&quot;: &quot;03&quot;,
+      &quot;development_class_label&quot;: {
+        &quot;fi&quot;: &quot;Varttunut kasvatusmetsikkö&quot;,
+        &quot;sv&quot;: &quot;Grövre gallringsbestånd&quot;,
+        &quot;en&quot;: &quot;Advanced thinning stand&quot;
+      },
       &quot;mean_age_years&quot;: 36.0,
       &quot;mean_height_m&quot;: 14.47,
       &quot;volume_m3_per_ha&quot;: 134.95,
+      &quot;measurement_date&quot;: &quot;2022-08-06&quot;,
+      &quot;tree_data_date&quot;: &quot;2027-01-01&quot;,
+      &quot;distance_m&quot;: 492.3,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.973211,
@@ -898,6 +1076,44 @@
           &quot;northing&quot;: 6999812.615
         }
       }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956137&quot;,
+      &quot;area_ha&quot;: 3.6,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Mänty&quot;,
+        &quot;sv&quot;: &quot;Tall&quot;,
+        &quot;en&quot;: &quot;Scots pine&quot;
+      },
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;fertility_class_label&quot;: {
+        &quot;fi&quot;: &quot;Kuivahko kangas,vastaava suo ja puolukkaturvekangas&quot;,
+        &quot;sv&quot;: &quot;Torr mo, motsvarande torvmark och lingontorvmo&quot;,
+        &quot;en&quot;: &quot;Rather dry heath forest, corresponding mire or lingonberry peatland forest&quot;
+      },
+      &quot;development_class&quot;: &quot;04&quot;,
+      &quot;development_class_label&quot;: {
+        &quot;fi&quot;: &quot;Uudistuskypsä metsikkö&quot;,
+        &quot;sv&quot;: &quot;Förnyelsemogen skog&quot;,
+        &quot;en&quot;: &quot;Mature stand, ready for regeneration&quot;
+      },
+      &quot;mean_age_years&quot;: 83.0,
+      &quot;mean_height_m&quot;: 20.87,
+      &quot;volume_m3_per_ha&quot;: 293.61,
+      &quot;measurement_date&quot;: &quot;2021-08-30&quot;,
+      &quot;tree_data_date&quot;: &quot;2027-01-01&quot;,
+      &quot;distance_m&quot;: 493.6,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.990808,
+          &quot;lat&quot;: 63.101462
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 650925.574,
+          &quot;northing&quot;: 7000408.007
+        }
+      }
     }
   ],
   &quot;attribution&quot;: &quot;Contains open forest resource data from the Finnish Forest Centre (Suomen metsakeskus), CC BY 4.0.&quot;
@@ -906,8 +1122,8 @@
         <details><summary>Full answer from <code>get_forest_inventory_fi</code></summary>
         <pre class="ref-code"><code>{
   &quot;provenance&quot;: {
-    &quot;server_version&quot;: &quot;1.3.0&quot;,
-    &quot;retrieved_at&quot;: &quot;2026-12-08T08:58:06Z&quot;,
+    &quot;server_version&quot;: &quot;1.5.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T14:46:43Z&quot;,
     &quot;sources&quot;: [
       &quot;luke_mvmi_2023_geotiff&quot;
     ],
@@ -974,13 +1190,38 @@
         <details><summary>Full answer from <code>query_key_habitats_fi</code></summary>
         <pre class="ref-code"><code>{
   &quot;provenance&quot;: {
-    &quot;server_version&quot;: &quot;1.3.0&quot;,
-    &quot;retrieved_at&quot;: &quot;2026-12-08T08:58:07Z&quot;,
+    &quot;server_version&quot;: &quot;1.5.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T14:46:44Z&quot;,
     &quot;sources&quot;: [
       &quot;metsakeskus_habitats_wfs&quot;
     ],
     &quot;request_count&quot;: 1,
     &quot;requests&quot;: null
+  },
+  &quot;result_status&quot;: &quot;found&quot;,
+  &quot;limitations&quot;: [
+    &quot;Searched within 1000 m of the point: a feature counts if any part of it is that close.&quot;,
+    &quot;Metsakeskus open forest data covers privately owned forest; state-owned forest is not included.&quot;
+  ],
+  &quot;search_area&quot;: {
+    &quot;shape&quot;: &quot;circle&quot;,
+    &quot;centre&quot;: {
+      &quot;wgs84&quot;: {
+        &quot;lon&quot;: 29.98,
+        &quot;lat&quot;: 63.1
+      },
+      &quot;etrs_tm35fin&quot;: {
+        &quot;easting&quot;: 650387.996,
+        &quot;northing&quot;: 7000219.843
+      }
+    },
+    &quot;radius_m&quot;: 1000.0,
+    &quot;bbox_tm35fin&quot;: [
+      649387.996,
+      6999219.843,
+      651387.996,
+      7001219.843
+    ]
   },
   &quot;count&quot;: 2,
   &quot;truncated&quot;: false,
@@ -988,11 +1229,32 @@
     {
       &quot;habitat_id&quot;: &quot;habitat.41956141&quot;,
       &quot;habitat_type_code&quot;: &quot;572&quot;,
+      &quot;habitat_type_label&quot;: {
+        &quot;fi&quot;: &quot;Kostea lehto&quot;,
+        &quot;sv&quot;: &quot;Fuktig lund&quot;,
+        &quot;en&quot;: null
+      },
       &quot;habitat_subtype_code&quot;: &quot;43&quot;,
+      &quot;habitat_subtype_label&quot;: {
+        &quot;fi&quot;: &quot;Metsälain 10§ tärkeä elinympäristö&quot;,
+        &quot;sv&quot;: &quot;Viktig livsmiljö enligt SL 10§&quot;,
+        &quot;en&quot;: null
+      },
       &quot;cutting_restriction_code&quot;: &quot;9&quot;,
+      &quot;cutting_restriction_label&quot;: {
+        &quot;fi&quot;: &quot;Ei hakkuita&quot;,
+        &quot;sv&quot;: &quot;Ej avverkningar&quot;,
+        &quot;en&quot;: &quot;No cutting&quot;
+      },
       &quot;area_ha&quot;: 1.922,
       &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Mänty&quot;,
+        &quot;sv&quot;: &quot;Tall&quot;,
+        &quot;en&quot;: &quot;Scots pine&quot;
+      },
       &quot;measurement_date&quot;: &quot;1999-11-17&quot;,
+      &quot;distance_m&quot;: 669.9,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.993297,
@@ -1007,11 +1269,32 @@
     {
       &quot;habitat_id&quot;: &quot;habitat.41956460&quot;,
       &quot;habitat_type_code&quot;: &quot;623&quot;,
+      &quot;habitat_type_label&quot;: {
+        &quot;fi&quot;: &quot;Noro&quot;,
+        &quot;sv&quot;: &quot;Rännil&quot;,
+        &quot;en&quot;: null
+      },
       &quot;habitat_subtype_code&quot;: &quot;43&quot;,
+      &quot;habitat_subtype_label&quot;: {
+        &quot;fi&quot;: &quot;Metsälain 10§ tärkeä elinympäristö&quot;,
+        &quot;sv&quot;: &quot;Viktig livsmiljö enligt SL 10§&quot;,
+        &quot;en&quot;: null
+      },
       &quot;cutting_restriction_code&quot;: &quot;9&quot;,
+      &quot;cutting_restriction_label&quot;: {
+        &quot;fi&quot;: &quot;Ei hakkuita&quot;,
+        &quot;sv&quot;: &quot;Ej avverkningar&quot;,
+        &quot;en&quot;: &quot;No cutting&quot;
+      },
       &quot;area_ha&quot;: 1.071,
       &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;main_tree_species_label&quot;: {
+        &quot;fi&quot;: &quot;Mänty&quot;,
+        &quot;sv&quot;: &quot;Tall&quot;,
+        &quot;en&quot;: &quot;Scots pine&quot;
+      },
       &quot;measurement_date&quot;: &quot;2002-09-13&quot;,
+      &quot;distance_m&quot;: 864.6,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.999257,
@@ -1030,13 +1313,39 @@
         <details><summary>Full answer from <code>query_harvest_notices_fi</code></summary>
         <pre class="ref-code"><code>{
   &quot;provenance&quot;: {
-    &quot;server_version&quot;: &quot;1.3.0&quot;,
-    &quot;retrieved_at&quot;: &quot;2026-12-08T08:58:08Z&quot;,
+    &quot;server_version&quot;: &quot;1.5.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T14:46:44Z&quot;,
     &quot;sources&quot;: [
       &quot;metsakeskus_forest_use_declarations_wfs&quot;
     ],
     &quot;request_count&quot;: 1,
     &quot;requests&quot;: null
+  },
+  &quot;result_status&quot;: &quot;truncated&quot;,
+  &quot;limitations&quot;: [
+    &quot;Searched within 1000 m of the point: a feature counts if any part of it is that close.&quot;,
+    &quot;More features match than the 10 returned. Narrow the area or raise limit before saying what is or is not there.&quot;,
+    &quot;A notice declares an intention to cut within its validity period; it does not show that cutting has happened.&quot;
+  ],
+  &quot;search_area&quot;: {
+    &quot;shape&quot;: &quot;circle&quot;,
+    &quot;centre&quot;: {
+      &quot;wgs84&quot;: {
+        &quot;lon&quot;: 29.98,
+        &quot;lat&quot;: 63.1
+      },
+      &quot;etrs_tm35fin&quot;: {
+        &quot;easting&quot;: 650387.996,
+        &quot;northing&quot;: 7000219.843
+      }
+    },
+    &quot;radius_m&quot;: 1000.0,
+    &quot;bbox_tm35fin&quot;: [
+      649387.996,
+      6999219.843,
+      651387.996,
+      7001219.843
+    ]
   },
   &quot;count&quot;: 10,
   &quot;truncated&quot;: true,
@@ -1045,48 +1354,21 @@
       &quot;notice_id&quot;: &quot;1-2026-39082&quot;,
       &quot;arrival_date&quot;: &quot;2026-03-30&quot;,
       &quot;in_force&quot;: true,
-      &quot;area_ha&quot;: 0.34,
-      &quot;cutting_purpose_code&quot;: &quot;1&quot;,
-      &quot;cutting_method_code&quot;: &quot;3&quot;,
-      &quot;stand_number&quot;: &quot;6&quot;,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.96635,
-          &quot;lat&quot;: 63.107224
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 649662.313,
-          &quot;northing&quot;: 7000992.155
-        }
-      }
-    },
-    {
-      &quot;notice_id&quot;: &quot;1-2026-39082&quot;,
-      &quot;arrival_date&quot;: &quot;2026-03-30&quot;,
-      &quot;in_force&quot;: true,
-      &quot;area_ha&quot;: 0.41,
-      &quot;cutting_purpose_code&quot;: &quot;1&quot;,
-      &quot;cutting_method_code&quot;: &quot;3&quot;,
-      &quot;stand_number&quot;: &quot;4&quot;,
-      &quot;centroid&quot;: {
-        &quot;wgs84&quot;: {
-          &quot;lon&quot;: 29.965987,
-          &quot;lat&quot;: 63.10777
-        },
-        &quot;etrs_tm35fin&quot;: {
-          &quot;easting&quot;: 649641.2,
-          &quot;northing&quot;: 7001052.16
-        }
-      }
-    },
-    {
-      &quot;notice_id&quot;: &quot;1-2026-39082&quot;,
-      &quot;arrival_date&quot;: &quot;2026-03-30&quot;,
-      &quot;in_force&quot;: true,
       &quot;area_ha&quot;: 1.17,
       &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_purpose_label&quot;: {
+        &quot;fi&quot;: &quot;Kasvatushakkuu, tasaikäinen&quot;,
+        &quot;sv&quot;: &quot;Beståndsvårdande avverkning, likåldrig skog&quot;,
+        &quot;en&quot;: &quot;Intermediate cutting, even-aged forest&quot;
+      },
       &quot;cutting_method_code&quot;: &quot;2&quot;,
+      &quot;cutting_method_label&quot;: {
+        &quot;fi&quot;: &quot;Ensiharvennus&quot;,
+        &quot;sv&quot;: &quot;Förstagallring&quot;,
+        &quot;en&quot;: &quot;First thinning&quot;
+      },
       &quot;stand_number&quot;: &quot;13&quot;,
+      &quot;distance_m&quot;: 429.6,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.972169,
@@ -1104,8 +1386,19 @@
       &quot;in_force&quot;: true,
       &quot;area_ha&quot;: 0.99,
       &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_purpose_label&quot;: {
+        &quot;fi&quot;: &quot;Kasvatushakkuu, tasaikäinen&quot;,
+        &quot;sv&quot;: &quot;Beståndsvårdande avverkning, likåldrig skog&quot;,
+        &quot;en&quot;: &quot;Intermediate cutting, even-aged forest&quot;
+      },
       &quot;cutting_method_code&quot;: &quot;2&quot;,
+      &quot;cutting_method_label&quot;: {
+        &quot;fi&quot;: &quot;Ensiharvennus&quot;,
+        &quot;sv&quot;: &quot;Förstagallring&quot;,
+        &quot;en&quot;: &quot;First thinning&quot;
+      },
       &quot;stand_number&quot;: &quot;5&quot;,
+      &quot;distance_m&quot;: 938.3,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.967758,
@@ -1123,8 +1416,19 @@
       &quot;in_force&quot;: true,
       &quot;area_ha&quot;: 2.0,
       &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_purpose_label&quot;: {
+        &quot;fi&quot;: &quot;Kasvatushakkuu, tasaikäinen&quot;,
+        &quot;sv&quot;: &quot;Beståndsvårdande avverkning, likåldrig skog&quot;,
+        &quot;en&quot;: &quot;Intermediate cutting, even-aged forest&quot;
+      },
       &quot;cutting_method_code&quot;: &quot;3&quot;,
+      &quot;cutting_method_label&quot;: {
+        &quot;fi&quot;: &quot;Harvennushakkuu&quot;,
+        &quot;sv&quot;: &quot;Gallringsavverkning&quot;,
+        &quot;en&quot;: &quot;Thinning&quot;
+      },
       &quot;stand_number&quot;: &quot;11&quot;,
+      &quot;distance_m&quot;: 678.3,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.965791,
@@ -1142,8 +1446,19 @@
       &quot;in_force&quot;: true,
       &quot;area_ha&quot;: 0.25,
       &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_purpose_label&quot;: {
+        &quot;fi&quot;: &quot;Kasvatushakkuu, tasaikäinen&quot;,
+        &quot;sv&quot;: &quot;Beståndsvårdande avverkning, likåldrig skog&quot;,
+        &quot;en&quot;: &quot;Intermediate cutting, even-aged forest&quot;
+      },
       &quot;cutting_method_code&quot;: &quot;3&quot;,
+      &quot;cutting_method_label&quot;: {
+        &quot;fi&quot;: &quot;Harvennushakkuu&quot;,
+        &quot;sv&quot;: &quot;Gallringsavverkning&quot;,
+        &quot;en&quot;: &quot;Thinning&quot;
+      },
       &quot;stand_number&quot;: &quot;15&quot;,
+      &quot;distance_m&quot;: 555.1,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.969303,
@@ -1161,8 +1476,19 @@
       &quot;in_force&quot;: true,
       &quot;area_ha&quot;: 0.17,
       &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_purpose_label&quot;: {
+        &quot;fi&quot;: &quot;Kasvatushakkuu, tasaikäinen&quot;,
+        &quot;sv&quot;: &quot;Beståndsvårdande avverkning, likåldrig skog&quot;,
+        &quot;en&quot;: &quot;Intermediate cutting, even-aged forest&quot;
+      },
       &quot;cutting_method_code&quot;: &quot;2&quot;,
+      &quot;cutting_method_label&quot;: {
+        &quot;fi&quot;: &quot;Ensiharvennus&quot;,
+        &quot;sv&quot;: &quot;Förstagallring&quot;,
+        &quot;en&quot;: &quot;First thinning&quot;
+      },
       &quot;stand_number&quot;: &quot;16&quot;,
+      &quot;distance_m&quot;: 677.1,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.967206,
@@ -1180,8 +1506,19 @@
       &quot;in_force&quot;: true,
       &quot;area_ha&quot;: 0.82,
       &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_purpose_label&quot;: {
+        &quot;fi&quot;: &quot;Kasvatushakkuu, tasaikäinen&quot;,
+        &quot;sv&quot;: &quot;Beståndsvårdande avverkning, likåldrig skog&quot;,
+        &quot;en&quot;: &quot;Intermediate cutting, even-aged forest&quot;
+      },
       &quot;cutting_method_code&quot;: &quot;2&quot;,
+      &quot;cutting_method_label&quot;: {
+        &quot;fi&quot;: &quot;Ensiharvennus&quot;,
+        &quot;sv&quot;: &quot;Förstagallring&quot;,
+        &quot;en&quot;: &quot;First thinning&quot;
+      },
       &quot;stand_number&quot;: &quot;10&quot;,
+      &quot;distance_m&quot;: 689.8,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.97015,
@@ -1199,8 +1536,19 @@
       &quot;in_force&quot;: true,
       &quot;area_ha&quot;: 0.23,
       &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_purpose_label&quot;: {
+        &quot;fi&quot;: &quot;Kasvatushakkuu, tasaikäinen&quot;,
+        &quot;sv&quot;: &quot;Beståndsvårdande avverkning, likåldrig skog&quot;,
+        &quot;en&quot;: &quot;Intermediate cutting, even-aged forest&quot;
+      },
       &quot;cutting_method_code&quot;: &quot;3&quot;,
+      &quot;cutting_method_label&quot;: {
+        &quot;fi&quot;: &quot;Harvennushakkuu&quot;,
+        &quot;sv&quot;: &quot;Gallringsavverkning&quot;,
+        &quot;en&quot;: &quot;Thinning&quot;
+      },
       &quot;stand_number&quot;: &quot;15&quot;,
+      &quot;distance_m&quot;: 571.2,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.969219,
@@ -1216,10 +1564,51 @@
       &quot;notice_id&quot;: &quot;1-2026-23256&quot;,
       &quot;arrival_date&quot;: &quot;2026-02-17&quot;,
       &quot;in_force&quot;: true,
+      &quot;area_ha&quot;: 1.08,
+      &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_purpose_label&quot;: {
+        &quot;fi&quot;: &quot;Kasvatushakkuu, tasaikäinen&quot;,
+        &quot;sv&quot;: &quot;Beståndsvårdande avverkning, likåldrig skog&quot;,
+        &quot;en&quot;: &quot;Intermediate cutting, even-aged forest&quot;
+      },
+      &quot;cutting_method_code&quot;: &quot;2&quot;,
+      &quot;cutting_method_label&quot;: {
+        &quot;fi&quot;: &quot;Ensiharvennus&quot;,
+        &quot;sv&quot;: &quot;Förstagallring&quot;,
+        &quot;en&quot;: &quot;First thinning&quot;
+      },
+      &quot;stand_number&quot;: &quot;5&quot;,
+      &quot;distance_m&quot;: 934.9,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.96779,
+          &quot;lat&quot;: 63.107527
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649733.399,
+          &quot;northing&quot;: 7001029.26
+        }
+      }
+    },
+    {
+      &quot;notice_id&quot;: &quot;1-2026-23256&quot;,
+      &quot;arrival_date&quot;: &quot;2026-02-17&quot;,
+      &quot;in_force&quot;: true,
       &quot;area_ha&quot;: 2.05,
       &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_purpose_label&quot;: {
+        &quot;fi&quot;: &quot;Kasvatushakkuu, tasaikäinen&quot;,
+        &quot;sv&quot;: &quot;Beståndsvårdande avverkning, likåldrig skog&quot;,
+        &quot;en&quot;: &quot;Intermediate cutting, even-aged forest&quot;
+      },
       &quot;cutting_method_code&quot;: &quot;3&quot;,
+      &quot;cutting_method_label&quot;: {
+        &quot;fi&quot;: &quot;Harvennushakkuu&quot;,
+        &quot;sv&quot;: &quot;Gallringsavverkning&quot;,
+        &quot;en&quot;: &quot;Thinning&quot;
+      },
       &quot;stand_number&quot;: &quot;11&quot;,
+      &quot;distance_m&quot;: 676.6,
       &quot;centroid&quot;: {
         &quot;wgs84&quot;: {
           &quot;lon&quot;: 29.965796,
@@ -1228,6 +1617,36 @@
         &quot;etrs_tm35fin&quot;: {
           &quot;easting&quot;: 649651.544,
           &quot;northing&quot;: 7000620.333
+        }
+      }
+    },
+    {
+      &quot;notice_id&quot;: &quot;1-2026-23256&quot;,
+      &quot;arrival_date&quot;: &quot;2026-02-17&quot;,
+      &quot;in_force&quot;: true,
+      &quot;area_ha&quot;: 0.74,
+      &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_purpose_label&quot;: {
+        &quot;fi&quot;: &quot;Kasvatushakkuu, tasaikäinen&quot;,
+        &quot;sv&quot;: &quot;Beståndsvårdande avverkning, likåldrig skog&quot;,
+        &quot;en&quot;: &quot;Intermediate cutting, even-aged forest&quot;
+      },
+      &quot;cutting_method_code&quot;: &quot;2&quot;,
+      &quot;cutting_method_label&quot;: {
+        &quot;fi&quot;: &quot;Ensiharvennus&quot;,
+        &quot;sv&quot;: &quot;Förstagallring&quot;,
+        &quot;en&quot;: &quot;First thinning&quot;
+      },
+      &quot;stand_number&quot;: &quot;10&quot;,
+      &quot;distance_m&quot;: 693.2,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.970169,
+          &quot;lat&quot;: 63.105301
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649864.821,
+          &quot;northing&quot;: 7000787.018
         }
       }
     }
@@ -1251,25 +1670,52 @@
         <ul>
           <li>Groundwater areas: none.</li>
           <li>Flood mapping covering the area — sea: Helsingin ja Espoon meritulvakartta.</li>
-          <li>1/20-year sea flood: depth 1 - 2 m.</li>
-          <li>1/100-year sea flood: depth 1 - 2 m.</li>
-          <li>1/1000-year sea flood: depth 2 - 3 m.</li>
+          <li>1/20-year sea flood: depth 1 - 2 m, 0.5 - 1 m.</li>
+          <li>1/100-year sea flood: depth 1 - 2 m, 0.5 - 1 m.</li>
+          <li>1/1000-year sea flood: depth 2 - 3 m, 1 - 2 m.</li>
           <li>Significant flood risk area: Helsingin ja Espoon rannikkoalue.</li>
+          <li>Result status: <code>found</code>.</li>
+          <li>No river flood hazard map covers this area, so river flood exposure here is unknown (SYKE maps only selected areas).</li>
           <li>Nearest FMI station 0.8 km away: snow depth 0 cm; daily mean 3–6.8 °C and 13.2 mm precipitation over 7 days.</li>
         </ul>
 
-        <p class="muted">Recorded 2026-12-08T08:58:08Z with fi-geo-mcp 1.3.0, no API
+        <p class="muted">Recorded 2026-12-08T14:46:45Z with fi-geo-mcp 1.5.0, no API
         key. Sources: <a href="./datasets.html#fmi_open_data_wfs">fmi_open_data_wfs</a>, <a href="./datasets.html#syke_groundwater_flood_wfs">syke_groundwater_flood_wfs</a>.</p>
         <details><summary>Full answer from <code>query_groundwater_flood_fi</code></summary>
         <pre class="ref-code"><code>{
   &quot;provenance&quot;: {
-    &quot;server_version&quot;: &quot;1.3.0&quot;,
-    &quot;retrieved_at&quot;: &quot;2026-12-08T08:58:08Z&quot;,
+    &quot;server_version&quot;: &quot;1.5.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T14:46:45Z&quot;,
     &quot;sources&quot;: [
       &quot;syke_groundwater_flood_wfs&quot;
     ],
     &quot;request_count&quot;: 16,
     &quot;requests&quot;: null
+  },
+  &quot;result_status&quot;: &quot;found&quot;,
+  &quot;limitations&quot;: [
+    &quot;Searched within 300 m of the point: a feature counts if any part of it is that close.&quot;,
+    &quot;No river flood hazard map covers this area, so river flood exposure here is unknown (SYKE maps only selected areas).&quot;
+  ],
+  &quot;search_area&quot;: {
+    &quot;shape&quot;: &quot;circle&quot;,
+    &quot;centre&quot;: {
+      &quot;wgs84&quot;: {
+        &quot;lon&quot;: 24.9526,
+        &quot;lat&quot;: 60.1694
+      },
+      &quot;etrs_tm35fin&quot;: {
+        &quot;easting&quot;: 386397.313,
+        &quot;northing&quot;: 6672038.199
+      }
+    },
+    &quot;radius_m&quot;: 300.0,
+    &quot;bbox_tm35fin&quot;: [
+      386097.313,
+      6671738.199,
+      386697.313,
+      6672338.199
+    ]
   },
   &quot;groundwater_areas&quot;: [],
   &quot;groundwater_truncated&quot;: false,
@@ -1303,7 +1749,8 @@
       &quot;return_period_years&quot;: 20,
       &quot;intersects&quot;: true,
       &quot;depth_classes&quot;: [
-        &quot;1 - 2 m&quot;
+        &quot;1 - 2 m&quot;,
+        &quot;0.5 - 1 m&quot;
       ],
       &quot;protected_by_structures&quot;: false
     },
@@ -1312,7 +1759,8 @@
       &quot;return_period_years&quot;: 100,
       &quot;intersects&quot;: true,
       &quot;depth_classes&quot;: [
-        &quot;1 - 2 m&quot;
+        &quot;1 - 2 m&quot;,
+        &quot;0.5 - 1 m&quot;
       ],
       &quot;protected_by_structures&quot;: false
     },
@@ -1321,7 +1769,8 @@
       &quot;return_period_years&quot;: 1000,
       &quot;intersects&quot;: true,
       &quot;depth_classes&quot;: [
-        &quot;2 - 3 m&quot;
+        &quot;2 - 3 m&quot;,
+        &quot;1 - 2 m&quot;
       ],
       &quot;protected_by_structures&quot;: false
     }
@@ -1340,8 +1789,8 @@
         <details><summary>Full answer from <code>get_ground_conditions_fi</code></summary>
         <pre class="ref-code"><code>{
   &quot;provenance&quot;: {
-    &quot;server_version&quot;: &quot;1.3.0&quot;,
-    &quot;retrieved_at&quot;: &quot;2026-12-08T08:58:09Z&quot;,
+    &quot;server_version&quot;: &quot;1.5.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T14:46:45Z&quot;,
     &quot;sources&quot;: [
       &quot;fmi_open_data_wfs&quot;
     ],
@@ -1440,52 +1889,52 @@
   ],
   &quot;forecast&quot;: [
     {
-      &quot;time&quot;: &quot;2026-12-08T12:00:00Z&quot;,
-      &quot;temperature_c&quot;: 1.4,
-      &quot;precipitation_mm_per_h&quot;: 0.0,
-      &quot;wind_speed_ms&quot;: 6.05
-    },
-    {
       &quot;time&quot;: &quot;2026-12-08T18:00:00Z&quot;,
-      &quot;temperature_c&quot;: 1.8,
+      &quot;temperature_c&quot;: 1.7,
       &quot;precipitation_mm_per_h&quot;: 0.0,
-      &quot;wind_speed_ms&quot;: 7.86
+      &quot;wind_speed_ms&quot;: 7.01
     },
     {
       &quot;time&quot;: &quot;2026-12-09T00:00:00Z&quot;,
-      &quot;temperature_c&quot;: 0.8,
+      &quot;temperature_c&quot;: 1.0,
       &quot;precipitation_mm_per_h&quot;: 0.0,
-      &quot;wind_speed_ms&quot;: 6.61
+      &quot;wind_speed_ms&quot;: 7.13
     },
     {
       &quot;time&quot;: &quot;2026-12-09T06:00:00Z&quot;,
-      &quot;temperature_c&quot;: -1.1,
+      &quot;temperature_c&quot;: -0.8,
       &quot;precipitation_mm_per_h&quot;: 0.0,
-      &quot;wind_speed_ms&quot;: 4.47
+      &quot;wind_speed_ms&quot;: 4.62
     },
     {
       &quot;time&quot;: &quot;2026-12-09T12:00:00Z&quot;,
-      &quot;temperature_c&quot;: -1.4,
+      &quot;temperature_c&quot;: -0.8,
       &quot;precipitation_mm_per_h&quot;: 0.0,
-      &quot;wind_speed_ms&quot;: 3.47
+      &quot;wind_speed_ms&quot;: 3.13
     },
     {
       &quot;time&quot;: &quot;2026-12-09T18:00:00Z&quot;,
-      &quot;temperature_c&quot;: -2.1,
+      &quot;temperature_c&quot;: -1.7,
       &quot;precipitation_mm_per_h&quot;: 0.0,
-      &quot;wind_speed_ms&quot;: 2.44
+      &quot;wind_speed_ms&quot;: 2.22
     },
     {
       &quot;time&quot;: &quot;2026-12-10T00:00:00Z&quot;,
-      &quot;temperature_c&quot;: -0.8,
+      &quot;temperature_c&quot;: 1.0,
       &quot;precipitation_mm_per_h&quot;: 0.0,
-      &quot;wind_speed_ms&quot;: 2.56
+      &quot;wind_speed_ms&quot;: 4.73
     },
     {
       &quot;time&quot;: &quot;2026-12-10T06:00:00Z&quot;,
-      &quot;temperature_c&quot;: 0.6,
+      &quot;temperature_c&quot;: 0.8,
       &quot;precipitation_mm_per_h&quot;: 0.0,
-      &quot;wind_speed_ms&quot;: 8.09
+      &quot;wind_speed_ms&quot;: 7.56
+    },
+    {
+      &quot;time&quot;: &quot;2026-12-10T12:00:00Z&quot;,
+      &quot;temperature_c&quot;: 0.7,
+      &quot;precipitation_mm_per_h&quot;: 0.0,
+      &quot;wind_speed_ms&quot;: 8.08
     }
   ],
   &quot;notes&quot;: [

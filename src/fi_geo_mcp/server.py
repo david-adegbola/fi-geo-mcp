@@ -6,6 +6,7 @@ import argparse
 import datetime
 import functools
 import inspect
+import json
 import sys
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
@@ -18,7 +19,7 @@ from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import CallToolResult, ListToolsResult, TextContent, ToolAnnotations
-from pydantic import BaseModel, Field
+from pydantic import AnyHttpUrl, BaseModel, Field
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
@@ -356,6 +357,31 @@ class HttpOptions:
         }
 
 
+def _compact_json_text(result: Any) -> Any:
+    """Re-serialize JSON text content without indentation.
+
+    The SDK renders each answer as indented JSON text, which is what most clients pass to
+    the model; compact JSON carries the same data in about 30% fewer tokens. Text that is
+    not JSON (errors, notices) and structuredContent are left as they are.
+    """
+    if not isinstance(result, CallToolResult):
+        return result
+    content: list[Any] = []
+    for block in result.content:
+        if isinstance(block, TextContent):
+            try:
+                data = json.loads(block.text)
+            except ValueError:
+                pass
+            else:
+                if isinstance(data, (dict, list)):
+                    compact = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+                    block = block.model_copy(update={"text": compact})
+        content.append(block)
+    result.content = content
+    return result
+
+
 class FiGeoMCPServer(MCPServer):
     """MCPServer that always applies fi-geo-mcp's HTTP transport policy.
 
@@ -398,7 +424,7 @@ class FiGeoMCPServer(MCPServer):
                 ],
                 is_error=True,
             )
-        return await super()._handle_call_tool(ctx, params)
+        return _compact_json_text(await super()._handle_call_tool(ctx, params))
 
     def streamable_http_app(self, **overrides: Any) -> Any:
         # The fixed policy wins over caller (or SDK runner) defaults.
@@ -451,8 +477,8 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
             audience=cfg.auth0_audience,
         )
         auth_settings = AuthSettings(
-            issuer_url=cfg.auth0_issuer_url,
-            resource_server_url=cfg.mcp_resource_url,
+            issuer_url=AnyHttpUrl(cfg.auth0_issuer_url),
+            resource_server_url=AnyHttpUrl(cfg.mcp_resource_url),
             validate_token_resource=True,
         )
 

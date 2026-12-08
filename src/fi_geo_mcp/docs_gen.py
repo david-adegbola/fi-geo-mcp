@@ -340,13 +340,17 @@ def _tool_sources(sources: list[dict[str, Any]]) -> dict[str, list[dict[str, Any
 
 
 async def _collect_tools() -> tuple[dict[str, Any], dict[str, Any]]:
+    from mcp.types import CallToolResult
+
     from fi_geo_mcp.server import create_server
 
-    server = create_server(Settings(_env_file=None, nls_api_key=None))
+    # _env_file is a pydantic-settings init argument that mypy cannot see.
+    server = create_server(Settings(_env_file=None, nls_api_key=None))  # type: ignore[call-arg]
     tools = {tool.name: tool for tool in await server.list_tools()}
     answers = {}
     for name in EXAMPLE_ANSWER_TOOLS:
         result = await server.call_tool(name, EXAMPLE_CALLS[name])
+        assert isinstance(result, CallToolResult), name
         answers[name] = result.structured_content
     return tools, answers
 
@@ -887,6 +891,24 @@ def _summ_weather(r: dict[str, Any], lang: str = "en") -> list[str]:
     ]
 
 
+def _summarise(tool: str, r: dict[str, Any], lang: str = "en") -> list[str]:
+    """Tool-specific findings, then what the result establishes (area tools only).
+
+    Limitations come from the server in English, so translated pages show the status only;
+    the generic "Searched within N m" line is left out because the call shows the radius.
+    """
+    lines = _SUMMARIES[tool](r, lang)
+    if r.get("result_status"):
+        lines.append(TEMPLATES[lang]["status"].format(status=r["result_status"]))
+        if lang == "en":
+            lines += [
+                item
+                for item in r.get("limitations") or []
+                if not item.startswith("Searched within")
+            ]
+    return lines
+
+
 _SUMMARIES = {
     "get_site_constraints_fi": _summ_constraints,
     "query_soil_fi": _summ_soil,
@@ -915,7 +937,7 @@ def render_examples(recordings: list[dict[str, Any]]) -> dict[str, str]:
         findings = "\n".join(
             f"          <li>{_inline(line)}</li>"
             for st in rec["steps"]
-            for line in _SUMMARIES[st["tool"]](st["result"])
+            for line in _summarise(st["tool"], st["result"])
         )
         provs = [st["result"].get("provenance") or {} for st in rec["steps"]]
         sources = sorted({src for pv in provs for src in pv.get("sources", [])})
@@ -1005,7 +1027,7 @@ def render_examples_translated(recordings: list[dict[str, Any]], lang: str) -> s
         findings = "\n".join(
             f"          <li>{_inline(line)}</li>"
             for st in rec["steps"]
-            for line in _SUMMARIES[st["tool"]](st["result"], lang)
+            for line in _summarise(st["tool"], st["result"], lang)
         )
         provs = [st["result"].get("provenance") or {} for st in rec["steps"]]
         sources = sorted({src for pv in provs for src in pv.get("sources", [])})

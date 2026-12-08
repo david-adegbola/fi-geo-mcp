@@ -29,7 +29,7 @@ async def handle_query_soil_fi(
         polygons, truncated = await client.query_soil(area=area, scale=req.scale, limit=req.limit)
     except FiGeoError as exc:
         return exc.to_response()
-    counts = Counter(p.surface_soil_class for p in polygons)
+    counts: Counter[str] = Counter(p.surface_soil_class for p in polygons)
     unmapped = counts.get("unmapped", 0)
     all_unmapped = bool(polygons) and unmapped == len(polygons)
     no_20k_coverage = req.scale == "20k" and not polygons

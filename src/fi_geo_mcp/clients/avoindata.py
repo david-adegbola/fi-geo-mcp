@@ -37,7 +37,8 @@ class AvoindataClient(BaseSpatialClient):
         raw = result.get("results")
         if not isinstance(raw, list):
             raise UpstreamParseError("avoindata.suomi.fi response is missing a 'results' list.")
-        total = result.get("count") if isinstance(result.get("count"), int) else len(raw)
+        count = result.get("count")
+        total = count if isinstance(count, int) else len(raw)
         datasets = [
             _parse_dataset(item, lang=lang, base_url=self._base_url)
             for item in raw[:limit]
@@ -62,7 +63,8 @@ def _translated(value: Any, lang: str) -> str | None:
 
 def _parse_dataset(item: dict[str, Any], *, lang: str, base_url: str) -> DatasetSummary:
     name = str(item.get("name") or item.get("id") or "unknown")
-    org = item.get("organization") if isinstance(item.get("organization"), dict) else {}
+    org_raw = item.get("organization")
+    org: dict[str, Any] = org_raw if isinstance(org_raw, dict) else {}
     resources = [r for r in item.get("resources") or [] if isinstance(r, dict)]
     formats = sorted({f for r in resources if (f := str(r.get("format") or "").strip())})
     urls = [str(r["url"]) for r in resources if str(r.get("url") or "").startswith("https://")]

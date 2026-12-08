@@ -1,4 +1,4 @@
-.PHONY: help build build-runtime docs eval-live eval-meaning eval-agent test test-integration lint format check run run-stdio run-http run-prod stop-prod shell clean
+.PHONY: help build build-runtime docs eval-live eval-meaning eval-agent test test-integration lint lint-docs format typecheck check run run-stdio run-http run-prod stop-prod shell clean
 
 COMPOSE := docker compose
 SERVICE := fi-geo-mcp
@@ -32,7 +32,13 @@ format: ## Auto-format code with ruff inside Docker
 	$(COMPOSE) run --rm --no-deps $(SERVICE) ruff check --fix src tests examples evals
 	$(COMPOSE) run --rm --no-deps $(SERVICE) ruff format src tests examples evals
 
-check: lint test ## Run full lint + test verification inside Docker
+lint-docs: ## Lint Markdown (README, docs/, CHANGELOG) with markdownlint inside Docker
+	docker run --rm -v "$(CURDIR):/w:ro" -w /w -e npm_config_cache=/tmp/npm node:22-slim npx -y markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"
+
+typecheck: ## Run mypy on src inside Docker
+	$(COMPOSE) run --rm --no-deps $(SERVICE) mypy src
+
+check: lint lint-docs typecheck test ## Run lint, type check and tests inside Docker
 
 eval-live: ## Run the 30 eval questions' reference calls against the live providers (uses keys from .env/.env.local)
 	$(COMPOSE) run --rm --no-deps -T $(SERVICE) python evals/run.py live
@@ -40,8 +46,8 @@ eval-live: ## Run the 30 eval questions' reference calls against the live provid
 eval-meaning: ## Check that live answers mean the right thing (status, limitations, distances, labels)
 	$(COMPOSE) run --rm --no-deps -T $(SERVICE) python evals/run.py meaning
 
-eval-agent: ## Ask Claude the 30 eval questions and score its tool calls (needs ANTHROPIC_API_KEY; costs credits)
-	$(COMPOSE) run --rm --no-deps -T -e ANTHROPIC_API_KEY $(SERVICE) sh -c "pip install -q --root-user-action=ignore 'anthropic>=1,<2' && python evals/run.py agent"
+eval-agent: ## Ask Claude the 30 eval questions and score its tool calls (needs ANTHROPIC_API_KEY or OPENROUTER_API_KEY; costs credits)
+	$(COMPOSE) run --rm --no-deps -T -e ANTHROPIC_API_KEY -e OPENROUTER_API_KEY $(SERVICE) sh -c "pip install -q --root-user-action=ignore 'anthropic>=1,<2' && python evals/run.py agent"
 
 docs: ## Regenerate site/tools.html and site/datasets.html from the live schemas and catalogue
 	$(COMPOSE) run --rm --no-deps $(SERVICE) python -m fi_geo_mcp.docs_gen site

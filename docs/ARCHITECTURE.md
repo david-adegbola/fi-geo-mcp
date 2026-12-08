@@ -5,6 +5,7 @@
 `fi-geo-mcp` is a containerized Python Model Context Protocol (MCP) server that gives AI agents structured, reliable access to Finnish open spatial data and Finnish coordinate reference system (CRS) transformations.
 
 **v1 Scope (Unified 1.0.0):**
+
 - Offline, deterministic CRS transformations between `EPSG:3067` (ETRS-TM35FIN) and `EPSG:4326` (WGS84) using `pyproj`.
 - Live open-data spatial queries against Finnish public spatial APIs:
   - **NLS Geocoding API v2** (Pelias-compatible `/search` and `/reverse`).
@@ -17,7 +18,7 @@
 
 ## 2. High-Level Architecture
 
-```
+```text
 +-------------------------------------------------------------+
 |  MCP Client (Claude Desktop / Cursor / Windsurf / Agent)    |
 +---------------------------+---------------------------------+
@@ -138,6 +139,7 @@ Finnish spatial data overwhelmingly uses **ETRS-TM35FIN (`EPSG:3067`)**, whereas
 | **Streamable HTTP** | `streamable-http` | Long-running containerized service, multi-agent / network clients, or Kubernetes/cloud deployment. | `make run-http` -> listens on `0.0.0.0:8000` inside the container (`/mcp` endpoint); a non-Docker install binds `127.0.0.1` unless `--host` says otherwise |
 
 **Critical `stdio` Discipline:**
+
 - When running in `stdio` mode, **nothing** except JSON-RPC MCP frames may be written to `stdout`.
 - All application logging is configured strictly to `stderr` using Python's `logging` module with a secret-redacting filter.
 
@@ -187,6 +189,7 @@ All spatial providers share the same clean extension pattern inside v1:
 | **Chosen:** Range reads of `https://www.nic.funet.fi/index/geodata/luke/vmi/2023/{theme}_vmi1x_1923.tif` (listed in Luke's INSPIRE Atom feed `kartta.luke.fi/inspireatom/MVMI-2023.xml`) | Each file is one nationwide ~1.9 GB little-endian tiled TIFF: 42240 x 73472 px, 16 m, EPSG:3067, origin (57632, 7778304), uint16, LZW without predictor, 512 x 512 tiles. The server answers `Range` with 206. |
 
 How it works (`clients/luke.py`):
+
 - The first 128 KiB of each theme file (IFD, GeoTIFF tags and the tile offset and byte-count tables) is fetched once and cached in memory; the layout is checked (16-bit, one band, LZW, predictor 1, square pixels, tiepoint at the origin) and anything else fails with `UPSTREAM_PARSE_ERROR`.
 - For a point, the pixel window (1-9 px) is mapped to tiles; each touched tile is fetched with one Range request (≤ 2 MiB) and LZW-decoded in a worker thread only up to the last needed pixel.
 - 14 themes are read per call (land class, FRA class, site main class, site fertility, age, height, diameter, basal area, canopy cover, total and four species volumes): about 15-30 small requests, ~2 s cold and < 1 s once headers are cached.

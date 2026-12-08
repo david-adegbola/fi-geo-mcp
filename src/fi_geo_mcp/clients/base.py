@@ -27,6 +27,9 @@ from fi_geo_mcp.schemas.common import DualCoordinate, SupportedCRS
 logger = logging.getLogger("fi_geo_mcp.clients")
 MAX_UPSTREAM_RESPONSE_BYTES = 8 * 1024 * 1024
 
+# Query parameters as httpx accepts them: a mapping, or (name, value) pairs for repeated keys.
+QueryPairs = list[tuple[str, str | int | float | bool | None]]
+
 
 def extract_geometry_centroid(
     geometry: dict[str, Any] | None, *, crs: SupportedCRS = "EPSG:3067"
@@ -275,7 +278,7 @@ class BaseSpatialClient:
         method: str,
         url: str,
         *,
-        params: dict[str, Any] | list[tuple[str, str]] | None = None,
+        params: dict[str, Any] | QueryPairs | None = None,
         json_body: dict[str, Any] | None = None,
         form: dict[str, str] | None = None,
         headers: dict[str, str] | None = None,

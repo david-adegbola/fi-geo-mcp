@@ -68,3 +68,25 @@ async def test_stdio_and_plain_urls_list_every_tool() -> None:
     for ctx in (_ctx(None), _ctx("")):
         listed = await server._handle_list_tools(ctx, None)
         assert len(listed.tools) == len(TOOL_INPUT_MODELS)
+
+
+def test_json_answers_are_sent_compact_and_other_text_is_untouched() -> None:
+    import json
+
+    from mcp.types import CallToolResult, TextContent
+
+    from fi_geo_mcp.server import _compact_json_text
+
+    data = {"name": "Senaatintori", "items": [1, 2], "note": "ääkköset"}
+    result = CallToolResult(
+        content=[
+            TextContent(type="text", text=json.dumps(data, indent=2, ensure_ascii=False)),
+            TextContent(type="text", text="Upstream timed out."),
+        ],
+        structured_content=data,
+    )
+    out = _compact_json_text(result)
+    assert out.content[0].text == '{"name":"Senaatintori","items":[1,2],"note":"ääkköset"}'
+    assert json.loads(out.content[0].text) == data
+    assert out.content[1].text == "Upstream timed out."
+    assert out.structured_content == data
