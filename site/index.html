@@ -164,7 +164,11 @@
                     <span class="code-label" id="i-vs-label">Or from a terminal</span>
                     <button class="copy-btn" type="button" data-copy="i-vs-code" hidden>Copy</button>
                   </div>
-                  <pre class="code-block" aria-labelledby="i-vs-label"><code id="i-vs-code">code --add-mcp '{"name":"fi-geo-mcp","command":"uvx","args":["fi-geo-mcp"]}'</code></pre>
+                  <pre class="code-block" aria-labelledby="i-vs-label"><code id="i-vs-code">code --add-mcp '{
+  "name": "fi-geo-mcp",
+  "command": "uvx",
+  "args": ["fi-geo-mcp"]
+}'</code></pre>
                 </div>
               </div>
             </div>
@@ -325,7 +329,7 @@
             <div class="code-head">
               <span class="code-label" id="result-label">Structured result (trimmed)</span>
             </div>
-            <pre class="code-block" aria-labelledby="result-label"><code>{
+            <pre class="code-block code-block-wrap" aria-labelledby="result-label"><code>{
   "count": 1,
   "results": [{
     "name": "Kirkkokatu 1",
@@ -531,7 +535,8 @@
                     <span class="code-label" id="cc-remote-label">Claude Code</span>
                     <button class="copy-btn" type="button" data-copy="cc-remote-code" hidden>Copy</button>
                   </div>
-                  <pre class="code-block" aria-labelledby="cc-remote-label"><code id="cc-remote-code">claude mcp add --transport http fi-geo-mcp https://your-mcp-host/mcp \
+                  <pre class="code-block" aria-labelledby="cc-remote-label"><code id="cc-remote-code">claude mcp add --transport http fi-geo-mcp \
+  https://your-mcp-host/mcp \
   --header "X-NLS-API-Key: your-nls-key"</code></pre>
                 </div>
                 <div class="code-panel">
