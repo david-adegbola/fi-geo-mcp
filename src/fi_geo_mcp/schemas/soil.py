@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate
+from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate, NetworkOutput
 
 GTK_ATTRIBUTION = (
     "Contains data from the Geological Survey of Finland (GTK) superficial deposits map "
@@ -66,7 +66,7 @@ class SoilPolygon(BaseModel):
     )
 
 
-class QuerySoilOutput(BaseModel):
+class QuerySoilOutput(NetworkOutput):
     scale: SoilScale
     count: int
     truncated: bool

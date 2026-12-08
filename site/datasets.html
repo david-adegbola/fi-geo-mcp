@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dataset reference · fi-geo-mcp</title>
+  <meta name="description" content="Provider, update cadence, resolution, coordinate system, accuracy, known gaps and citation text for every dataset fi-geo-mcp queries.">
+  <meta name="theme-color" content="#0B1F33">
+  <link rel="canonical" href="https://david-adegbola.github.io/fi-geo-mcp/datasets.html">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="fi-geo-mcp">
+  <meta property="og:title" content="Dataset reference · fi-geo-mcp">
+  <meta property="og:description" content="Provider, update cadence, resolution, coordinate system, accuracy, known gaps and citation text for every dataset fi-geo-mcp queries.">
+  <meta property="og:url" content="https://david-adegbola.github.io/fi-geo-mcp/datasets.html">
+  <meta property="og:image" content="https://david-adegbola.github.io/fi-geo-mcp/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>fi-geo-mcp</span>
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a href="./start.html">Start</a></li>
+          <li><a href="./examples.html">Examples</a></li>
+          <li><a href="./tools.html">Tools</a></li>
+          <li><a href="./datasets.html" aria-current="page">Datasets</a></li>
+          <li><a href="./limits.html">Limits & privacy</a></li>
+          <li><a href="./#glossary">Glossary</a></li>
+          <li><a href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="section" aria-labelledby="ds-title">
+      <div class="container">
+        <p class="eyebrow">Reference · 15 datasets</p>
+        <h1 id="ds-title">Dataset reference</h1>
+        <p class="section-intro">
+          Where each answer comes from: provider, freshness, resolution, coordinate system,
+          accuracy, known gaps and how to cite it. Facts come from the providers' own pages,
+          linked under each dataset; where a provider does not say, this page says so.
+          Replace <code>{date}</code> in a citation with the month and year from the answer's
+          <code>provenance.retrieved_at</code>.
+        </p>
+        <ul class="next-list">
+          <li><a href="#nls_geocoding_v2">NLS Geocoding API v2 (Pelias)</a> — National Land Survey of Finland (Maanmittauslaitos)</li>
+          <li><a href="#nls_geographic_names_v1">NLS Geographic Names OGC API - Features v1 (Nimistorekisteri)</a> — National Land Survey of Finland (Maanmittauslaitos)</li>
+          <li><a href="#metsakeskus_forest_stands_wfs">Metsakeskus Open Forest Stands WFS v1</a> — Finnish Forest Centre (Suomen metsakeskus)</li>
+          <li><a href="#metsakeskus_forest_use_declarations_wfs">Metsakeskus Open Forest-Use Declarations WFS v1</a> — Finnish Forest Centre (Suomen metsakeskus)</li>
+          <li><a href="#metsakeskus_habitats_wfs">Metsakeskus Open Valuable Forest Habitats WFS v1</a> — Finnish Forest Centre (Suomen metsakeskus)</li>
+          <li><a href="#museovirasto_protected_sites_wfs">Museovirasto Protected Cultural Heritage WFS (rajapinta_suojellut)</a> — Finnish Heritage Agency (Museovirasto)</li>
+          <li><a href="#fmi_open_data_wfs">FMI Open Data WFS (daily observations, HARMONIE point forecast)</a> — Finnish Meteorological Institute (Ilmatieteen laitos)</li>
+          <li><a href="#avoindata_ckan">avoindata.suomi.fi CKAN API (package_search)</a> — Digital and Population Data Services Agency (avoindata.suomi.fi)</li>
+          <li><a href="#gtk_maapera_wfs">GTK Superficial Deposits (Maaperä) ArcGIS REST</a> — Geological Survey of Finland (GTK)</li>
+          <li><a href="#nls_cadastral_parcels_v3">NLS Cadastral Register open parcels (kiinteisto-avoin OGC API - Features)</a> — National Land Survey of Finland (Maanmittauslaitos)</li>
+          <li><a href="#nls_elevation_model_2m_wcs">NLS Elevation model 2 m, WCS 2.0.1 (korkeusmalli_2m)</a> — National Land Survey of Finland (Maanmittauslaitos)</li>
+          <li><a href="#luke_mvmi_2023_geotiff">Luke Multi-source National Forest Inventory 2023 raster maps (MS-NFI)</a> — Natural Resources Institute Finland (Luke)</li>
+          <li><a href="#copernicus_statistical_api">Copernicus Data Space Sentinel Hub Statistical API (Sentinel-2 L2A)</a> — European Union Copernicus Data Space Ecosystem</li>
+          <li><a href="#syke_protected_sites_wfs">SYKE INSPIRE Protected Sites / Natura 2000 WFS</a> — Finnish Environment Institute (SYKE)</li>
+          <li><a href="#syke_groundwater_flood_wfs">SYKE INSPIRE Groundwater (GE), Flood Hazard (NZ) and Hydrography (HY) WFS</a> — Finnish Environment Institute (SYKE)</li>
+        </ul>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="nls_geocoding_v2">
+      <div class="container">
+        <p class="eyebrow">National Land Survey of Finland (Maanmittauslaitos)</p>
+        <h2 id="nls_geocoding_v2">NLS Geocoding API v2 (Pelias)</h2>
+        <dl class="ref-facts">
+          <dt>Contents</dt><dd>Pelias geocoder over NLS address and geographic-name data; each result names its source (for example <code>addresses</code> or <code>geographic-names</code>).</dd>
+          <dt>Update cadence</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Vintage</dt><dd>Live service.</dd>
+          <dt>Resolution / scale</dt><dd>Point locations (address points and place-name points).</dd>
+          <dt>Coordinate system</dt><dd>Returned as WGS84 lon/lat; the tool adds EPSG:3067.</dd>
+          <dt>Accuracy</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Licence</dt><dd>CC BY 4.0</dd>
+          <dt>Key needed</dt><dd>Yes — your own key (NLS_API_KEY)</dd>
+          <dt>Used by</dt><dd><a href="./tools.html#geocode_place_fi"><code>geocode_place_fi</code></a>, <a href="./tools.html#reverse_geocode_fi"><code>reverse_geocode_fi</code></a></dd>
+          <dt>Endpoint</dt><dd><code>https://avoin-paikkatieto.maanmittauslaitos.fi/geocoding/v2/pelias/</code></dd>
+          <dt>Provider docs</dt><dd><a href="https://www.maanmittauslaitos.fi/en/opendata-licence-cc40" rel="noopener">www.maanmittauslaitos.fi</a></dd>
+        </dl>
+        <h3>Known limits</h3><ul><li>Results are ranked by text match: several places can share a name, and the tool flags same-name results so you can confirm the right one.</li></ul>
+        <h3>How to cite</h3>
+        <p class="cite">Contains data from the National Land Survey of Finland, Geocoding service, {date}. CC BY 4.0.</p>
+        <p class="muted">Attribution shown in answers: Contains data from the National Land Survey of Finland (Maanmittauslaitos), CC BY 4.0.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="nls_geographic_names_v1">
+      <div class="container">
+        <p class="eyebrow">National Land Survey of Finland (Maanmittauslaitos)</p>
+        <h2 id="nls_geographic_names_v1">NLS Geographic Names OGC API - Features v1 (Nimistorekisteri)</h2>
+        <dl class="ref-facts">
+          <dt>Contents</dt><dd>Geographic Names Register: about 800,000 named places with place type, location and spellings checked by the Institute for the Languages of Finland.</dd>
+          <dt>Update cadence</dt><dd>OGC API Features service updated once a day.</dd>
+          <dt>Vintage</dt><dd>Live register.</dd>
+          <dt>Resolution / scale</dt><dd>Point per named place.</dd>
+          <dt>Coordinate system</dt><dd>EPSG:3067 (ETRS89 / TM35FIN).</dd>
+          <dt>Accuracy</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Licence</dt><dd>CC BY 4.0</dd>
+          <dt>Key needed</dt><dd>Yes — your own key (NLS_API_KEY)</dd>
+          <dt>Used by</dt><dd><a href="./tools.html#query_geographic_names_fi"><code>query_geographic_names_fi</code></a></dd>
+          <dt>Endpoint</dt><dd><code>https://avoin-paikkatieto.maanmittauslaitos.fi/geographic-names/features/v1/</code></dd>
+          <dt>Provider docs</dt><dd><a href="https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/geographic-names" rel="noopener">www.maanmittauslaitos.fi</a> · <a href="https://www.maanmittauslaitos.fi/en/opendata-licence-cc40" rel="noopener">www.maanmittauslaitos.fi</a></dd>
+        </dl>
+        
+        <h3>How to cite</h3>
+        <p class="cite">Contains data from the National Land Survey of Finland, Geographic names, {date}. CC BY 4.0.</p>
+        <p class="muted">Attribution shown in answers: Contains data from the National Land Survey of Finland (Maanmittauslaitos) Geographic Names Register, CC BY 4.0.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="metsakeskus_forest_stands_wfs">
+      <div class="container">
+        <p class="eyebrow">Finnish Forest Centre (Suomen metsakeskus)</p>
+        <h2 id="metsakeskus_forest_stands_wfs">Metsakeskus Open Forest Stands WFS v1</h2>
+        <dl class="ref-facts">
+          <dt>Contents</dt><dd>Forest stand data for Finland&#x27;s private forests: area, main tree species, site fertility, development class, age, height and volume per stand.</dd>
+          <dt>Update cadence</dt><dd>Timber data updated yearly at stand level.</dd>
+          <dt>Vintage</dt><dd>Varies by stand; the inventory date is not returned by the open WFS.</dd>
+          <dt>Resolution / scale</dt><dd>Stand polygons.</dd>
+          <dt>Coordinate system</dt><dd>EPSG:3067 (ETRS89 / TM35FIN).</dd>
+          <dt>Accuracy</dt><dd>Produced mainly by remote sensing (laser scanning and aerial imagery) with field measurements; no accuracy figure is published for the open data.</dd>
+          <dt>Licence</dt><dd>CC BY 4.0</dd>
+          <dt>Key needed</dt><dd>No</dd>
+          <dt>Used by</dt><dd><a href="./tools.html#query_forest_stands_fi"><code>query_forest_stands_fi</code></a></dd>
+          <dt>Endpoint</dt><dd><code>https://avoin.metsakeskus.fi/rajapinnat/v1/stand/ows</code></dd>
+          <dt>Provider docs</dt><dd><a href="https://www.metsakeskus.fi/fi/metsa-ja-luontotieto/tiedon-tuotanto-yllapito-ja-yhteentoimivuus/metsa-ja-luontotiedon-kayttajalle" rel="noopener">www.metsakeskus.fi</a></dd>
+        </dl>
+        <h3>Known limits</h3><ul><li>Private forests only; state-owned forests are not included.</li><li>Species, fertility and development class are returned as Metsäkeskus codes.</li><li>Since 17.9.2026 stand data and habitat stands are separate datasets; the provider is moving its REST delivery to GeoJSON and ends XML delivery by July 2027.</li></ul>
+        <h3>How to cite</h3>
+        <p class="cite">Contains Finnish Forest Centre forest stand data {date}. CC BY 4.0.</p>
+        <p class="muted">Attribution shown in answers: Contains open forest resource data from the Finnish Forest Centre (Suomen metsakeskus), CC BY 4.0.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="metsakeskus_forest_use_declarations_wfs">
+      <div class="container">
+        <p class="eyebrow">Finnish Forest Centre (Suomen metsakeskus)</p>
+        <h2 id="metsakeskus_forest_use_declarations_wfs">Metsakeskus Open Forest-Use Declarations WFS v1</h2>
+        <dl class="ref-facts">
+          <dt>Contents</dt><dd>Forest use declarations: notices of planned felling filed under the Forest Act.</dd>
+          <dt>Update cadence</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Vintage</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Resolution / scale</dt><dd>Declared area polygons.</dd>
+          <dt>Coordinate system</dt><dd>EPSG:3067 (ETRS89 / TM35FIN).</dd>
+          <dt>Accuracy</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Licence</dt><dd>CC BY 4.0</dd>
+          <dt>Key needed</dt><dd>No</dd>
+          <dt>Used by</dt><dd><a href="./tools.html#query_harvest_notices_fi"><code>query_harvest_notices_fi</code></a></dd>
+          <dt>Endpoint</dt><dd><code>https://avoin.metsakeskus.fi/rajapinnat/v1/forestusedeclaration/ows</code></dd>
+          <dt>Provider docs</dt><dd><a href="https://www.metsakeskus.fi/fi/metsa-ja-luontotieto/rajapinnat-ja-paikkatietoaineistot/paikkatietoaineistot" rel="noopener">www.metsakeskus.fi</a></dd>
+        </dl>
+        <h3>Known limits</h3><ul><li>A declaration shows a planned harvest, not that the felling took place.</li></ul>
+        <h3>How to cite</h3>
+        <p class="cite">Contains Finnish Forest Centre forest use declaration data {date}. CC BY 4.0.</p>
+        <p class="muted">Attribution shown in answers: Contains open forest resource data from the Finnish Forest Centre (Suomen metsakeskus), CC BY 4.0.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="metsakeskus_habitats_wfs">
+      <div class="container">
+        <p class="eyebrow">Finnish Forest Centre (Suomen metsakeskus)</p>
+        <h2 id="metsakeskus_habitats_wfs">Metsakeskus Open Valuable Forest Habitats WFS v1</h2>
+        <dl class="ref-facts">
+          <dt>Contents</dt><dd>Especially important habitats under Forest Act section 10, as recorded by the Finnish Forest Centre.</dd>
+          <dt>Update cadence</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Vintage</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Resolution / scale</dt><dd>Habitat polygons.</dd>
+          <dt>Coordinate system</dt><dd>EPSG:3067 (ETRS89 / TM35FIN).</dd>
+          <dt>Accuracy</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Licence</dt><dd>CC BY 4.0</dd>
+          <dt>Key needed</dt><dd>No</dd>
+          <dt>Used by</dt><dd><a href="./tools.html#query_key_habitats_fi"><code>query_key_habitats_fi</code></a>, <a href="./tools.html#get_site_constraints_fi"><code>get_site_constraints_fi</code></a></dd>
+          <dt>Endpoint</dt><dd><code>https://avoin.metsakeskus.fi/rajapinnat/v1/habitat/ows</code></dd>
+          <dt>Provider docs</dt><dd><a href="https://www.metsakeskus.fi/fi/metsan-kaytto-ja-omistus/metsien-suojelu-ja-elinymparistojen-hoito/metsalain-erityisen-tarkeat-elinymparistot" rel="noopener">www.metsakeskus.fi</a></dd>
+        </dl>
+        <h3>Known limits</h3><ul><li>Covers habitats the Forest Centre has recorded; an unrecorded habitat can still meet the legal criteria on the ground.</li></ul>
+        <h3>How to cite</h3>
+        <p class="cite">Contains Finnish Forest Centre habitat data {date}. CC BY 4.0.</p>
+        <p class="muted">Attribution shown in answers: Contains open forest resource data from the Finnish Forest Centre (Suomen metsakeskus), CC BY 4.0.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="museovirasto_protected_sites_wfs">
+      <div class="container">
+        <p class="eyebrow">Finnish Heritage Agency (Museovirasto)</p>
+        <h2 id="museovirasto_protected_sites_wfs">Museovirasto Protected Cultural Heritage WFS (rajapinta_suojellut)</h2>
+        <dl class="ref-facts">
+          <dt>Contents</dt><dd>Protected cultural heritage: ancient monuments, other heritage sites, nationally significant built environments (RKY), protected buildings and World Heritage sites, as points, lines and areas (11 layers).</dd>
+          <dt>Update cadence</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Vintage</dt><dd>Live register.</dd>
+          <dt>Resolution / scale</dt><dd>Site points, lines and areas.</dd>
+          <dt>Coordinate system</dt><dd>EPSG:3067 (ETRS89 / TM35FIN).</dd>
+          <dt>Accuracy</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Licence</dt><dd>CC BY 4.0</dd>
+          <dt>Key needed</dt><dd>No</dd>
+          <dt>Used by</dt><dd><a href="./tools.html#query_heritage_sites_fi"><code>query_heritage_sites_fi</code></a>, <a href="./tools.html#get_site_constraints_fi"><code>get_site_constraints_fi</code></a></dd>
+          <dt>Endpoint</dt><dd><code>https://geoserver.museovirasto.fi/geoserver/rajapinta_suojellut/wfs</code></dd>
+          <dt>Provider docs</dt><dd><a href="https://www.kyppi.fi/" rel="noopener">www.kyppi.fi</a></dd>
+        </dl>
+        <h3>Known limits</h3><ul><li>Only registered sites: absence from the register does not prove there is no heritage on the ground.</li><li>The server&#x27;s own area filter returns sites far outside the request; the tool keeps only features that intersect your area.</li><li>A layer that fails is skipped and named in <code>warnings</code>.</li></ul>
+        <h3>How to cite</h3>
+        <p class="cite">Contains Finnish Heritage Agency cultural environment data {date}. CC BY 4.0.</p>
+        <p class="muted">Attribution shown in answers: Contains data from the Finnish Heritage Agency (Museovirasto) cultural environment register, CC BY 4.0.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="fmi_open_data_wfs">
+      <div class="container">
+        <p class="eyebrow">Finnish Meteorological Institute (Ilmatieteen laitos)</p>
+        <h2 id="fmi_open_data_wfs">FMI Open Data WFS (daily observations, HARMONIE point forecast)</h2>
+        <dl class="ref-facts">
+          <dt>Contents</dt><dd>Daily station observations (snow depth, mean/min/max temperature, precipitation) and the HARMONIE surface point forecast.</dd>
+          <dt>Update cadence</dt><dd>Continuously updated service.</dd>
+          <dt>Vintage</dt><dd>Observations: recent days. Forecast: about 50 hours ahead by default.</dd>
+          <dt>Resolution / scale</dt><dd>Nearest weather station (observations); model point (forecast).</dd>
+          <dt>Coordinate system</dt><dd>WGS84 lon/lat.</dd>
+          <dt>Accuracy</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Licence</dt><dd>CC BY 4.0</dd>
+          <dt>Key needed</dt><dd>No</dd>
+          <dt>Used by</dt><dd><a href="./tools.html#get_ground_conditions_fi"><code>get_ground_conditions_fi</code></a></dd>
+          <dt>Endpoint</dt><dd><code>https://opendata.fmi.fi/wfs</code></dd>
+          <dt>Provider docs</dt><dd><a href="https://en.ilmatieteenlaitos.fi/open-data" rel="noopener">en.ilmatieteenlaitos.fi</a> · <a href="https://en.ilmatieteenlaitos.fi/open-data-licence" rel="noopener">en.ilmatieteenlaitos.fi</a></dd>
+        </dl>
+        <h3>Known limits</h3><ul><li>The nearest station can be tens of kilometres away and may not report every parameter.</li></ul>
+        <h3>How to cite</h3>
+        <p class="cite">Contains Finnish Meteorological Institute open data {date}. CC BY 4.0.</p>
+        <p class="muted">Attribution shown in answers: Contains open data from the Finnish Meteorological Institute (Ilmatieteen laitos), CC BY 4.0.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="avoindata_ckan">
+      <div class="container">
+        <p class="eyebrow">Digital and Population Data Services Agency (avoindata.suomi.fi)</p>
+        <h2 id="avoindata_ckan">avoindata.suomi.fi CKAN API (package_search)</h2>
+        <dl class="ref-facts">
+          <dt>Contents</dt><dd>Catalogue of Finnish open datasets (metadata only, not the data itself).</dd>
+          <dt>Update cadence</dt><dd>Live catalogue.</dd>
+          <dt>Vintage</dt><dd>Live catalogue.</dd>
+          <dt>Resolution / scale</dt><dd>Not applicable.</dd>
+          <dt>Coordinate system</dt><dd>Not applicable.</dd>
+          <dt>Accuracy</dt><dd>Not applicable.</dd>
+          <dt>Licence</dt><dd>CC BY 4.0 (catalogue metadata); each dataset&#x27;s own license applies</dd>
+          <dt>Key needed</dt><dd>No</dd>
+          <dt>Used by</dt><dd><a href="./tools.html#search_datasets_fi"><code>search_datasets_fi</code></a></dd>
+          <dt>Endpoint</dt><dd><code>https://avoindata.suomi.fi/data/api/3/action/package_search</code></dd>
+          <dt>Provider docs</dt><dd><a href="https://avoindata.suomi.fi/" rel="noopener">avoindata.suomi.fi</a></dd>
+        </dl>
+        <h3>Known limits</h3><ul><li>Each dataset has its own licence; check it before reuse.</li></ul>
+        <h3>How to cite</h3>
+        <p class="cite">Dataset metadata from avoindata.suomi.fi, retrieved {date}. CC BY 4.0.</p>
+        <p class="muted">Attribution shown in answers: Dataset metadata from the Finnish open data portal avoindata.suomi.fi (CC BY 4.0). Each dataset&#x27;s own license applies to its data.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="gtk_maapera_wfs">
+      <div class="container">
+        <p class="eyebrow">Geological Survey of Finland (GTK)</p>
+        <h2 id="gtk_maapera_wfs">GTK Superficial Deposits (Maaperä) ArcGIS REST</h2>
+        <dl class="ref-facts">
+          <dt>Contents</dt><dd>Superficial deposits (soil) map: surface and base soil type per polygon, and landform at 1:20 000.</dd>
+          <dt>Update cadence</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Vintage</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Resolution / scale</dt><dd>Two scales: 1:200 000 (nationwide, layer 49) and 1:20 000 (layer 44).</dd>
+          <dt>Coordinate system</dt><dd>EPSG:3067 (ETRS89 / TM35FIN).</dd>
+          <dt>Accuracy</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Licence</dt><dd>CC BY 4.0</dd>
+          <dt>Key needed</dt><dd>No</dd>
+          <dt>Used by</dt><dd><a href="./tools.html#query_soil_fi"><code>query_soil_fi</code></a></dd>
+          <dt>Endpoint</dt><dd><code>https://gtkdata.gtk.fi/arcgis/rest/services/Rajapinnat/GTK_Maapera_WFS/MapServer</code></dd>
+          <dt>Provider docs</dt><dd><a href="https://www.gtk.fi/en/open-licence/" rel="noopener">www.gtk.fi</a></dd>
+        </dl>
+        <h3>Known limits</h3><ul><li>Built-up land is often unmapped (code 195602, Kartoittamaton); the tool classes it <code>unmapped</code>.</li><li>Map polygons generalise the ground; check site investigations before building.</li></ul>
+        <h3>How to cite</h3>
+        <p class="cite">Contains Geological Survey of Finland superficial deposits data {date}.</p>
+        <p class="muted">Attribution shown in answers: Contains data from the Geological Survey of Finland (GTK) superficial deposits map (Maaperä), CC BY 4.0.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="nls_cadastral_parcels_v3">
+      <div class="container">
+        <p class="eyebrow">National Land Survey of Finland (Maanmittauslaitos)</p>
+        <h2 id="nls_cadastral_parcels_v3">NLS Cadastral Register open parcels (kiinteisto-avoin OGC API - Features)</h2>
+        <dl class="ref-facts">
+          <dt>Contents</dt><dd>Cadastral index map (open data): parcel boundaries, boundary markers and property identifiers of real property units.</dd>
+          <dt>Update cadence</dt><dd>Register changes reach the interface every night.</dd>
+          <dt>Vintage</dt><dd>Live register.</dd>
+          <dt>Resolution / scale</dt><dd>Scale 1:5 000.</dd>
+          <dt>Coordinate system</dt><dd>EPSG:3067 (ETRS89 / TM35FIN).</dd>
+          <dt>Accuracy</dt><dd>Boundaries can be inaccurate where boundary markers have no exact coordinates.</dd>
+          <dt>Licence</dt><dd>CC BY 4.0</dd>
+          <dt>Key needed</dt><dd>Yes — your own key (NLS_API_KEY)</dd>
+          <dt>Used by</dt><dd><a href="./tools.html#lookup_property_fi"><code>lookup_property_fi</code></a></dd>
+          <dt>Endpoint</dt><dd><code>https://avoin-paikkatieto.maanmittauslaitos.fi/kiinteisto-avoin/simple-features/v3/</code></dd>
+          <dt>Provider docs</dt><dd><a href="https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/cadastral-index-map-vector" rel="noopener">www.maanmittauslaitos.fi</a> · <a href="https://www.maanmittauslaitos.fi/en/opendata-licence-cc40" rel="noopener">www.maanmittauslaitos.fi</a></dd>
+        </dl>
+        <h3>Known limits</h3><ul><li>Owner names and other personal data are not part of the open data; the tool returns none.</li><li>Copyright is held by the National Land Survey and the municipalities.</li></ul>
+        <h3>How to cite</h3>
+        <p class="cite">Contains data from the National Land Survey of Finland, Cadastral index map, {date}. CC BY 4.0.</p>
+        <p class="muted">Attribution shown in answers: Contains data from the National Land Survey of Finland (Maanmittauslaitos) Cadastral Register, CC BY 4.0.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="nls_elevation_model_2m_wcs">
+      <div class="container">
+        <p class="eyebrow">National Land Survey of Finland (Maanmittauslaitos)</p>
+        <h2 id="nls_elevation_model_2m_wcs">NLS Elevation model 2 m, WCS 2.0.1 (korkeusmalli_2m)</h2>
+        <dl class="ref-facts">
+          <dt>Contents</dt><dd>Ground-surface elevation above sea level from airborne laser scanning.</dd>
+          <dt>Update cadence</dt><dd>Updated as needed from the previous season&#x27;s laser scanning; about 40,000 km² are added each year.</dd>
+          <dt>Vintage</dt><dd>Varies by area (scanning year differs across Finland).</dd>
+          <dt>Resolution / scale</dt><dd>2 m × 2 m grid.</dd>
+          <dt>Coordinate system</dt><dd>EPSG:3067 (ETRS89 / TM35FIN).</dd>
+          <dt>Height system</dt><dd>N2000 (EPSG:3900).</dd>
+          <dt>Accuracy</dt><dd>Class I (spring scanning, manually checked): 0.3 m on average. Class II (summer scanning): 0.3–1 m depending on vegetation.</dd>
+          <dt>Licence</dt><dd>CC BY 4.0</dd>
+          <dt>Key needed</dt><dd>Yes — your own key (NLS_API_KEY)</dd>
+          <dt>Used by</dt><dd><a href="./tools.html#get_terrain_fi"><code>get_terrain_fi</code></a></dd>
+          <dt>Endpoint</dt><dd><code>https://avoin-karttakuva.maanmittauslaitos.fi/ortokuvat-ja-korkeusmallit/wcs/v2</code></dd>
+          <dt>Provider docs</dt><dd><a href="https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/elevation-model-2-m" rel="noopener">www.maanmittauslaitos.fi</a> · <a href="https://www.maanmittauslaitos.fi/en/opendata-licence-cc40" rel="noopener">www.maanmittauslaitos.fi</a></dd>
+        </dl>
+        <h3>Known limits</h3><ul><li>Not available in parts of the outer archipelago and along the eastern border.</li><li>Some areas were updated with data less accurate than laser scanning.</li></ul>
+        <h3>How to cite</h3>
+        <p class="cite">Contains data from the National Land Survey of Finland, Elevation model 2 m, {date}. CC BY 4.0.</p>
+        <p class="muted">Attribution shown in answers: Contains data from the National Land Survey of Finland (Maanmittauslaitos) Elevation model 2 m, CC BY 4.0.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="luke_mvmi_2023_geotiff">
+      <div class="container">
+        <p class="eyebrow">Natural Resources Institute Finland (Luke)</p>
+        <h2 id="luke_mvmi_2023_geotiff">Luke Multi-source National Forest Inventory 2023 raster maps (MS-NFI)</h2>
+        <dl class="ref-facts">
+          <dt>Contents</dt><dd>Multi-source National Forest Inventory 2023: 44 raster themes (land class, site fertility, age, height, diameter, basal area, canopy cover, volume and biomass by species) from NFI field plots and Sentinel-2 imagery.</dd>
+          <dt>Update cadence</dt><dd>New products planned yearly or every two years.</dd>
+          <dt>Vintage</dt><dd>Field data updated to 31 July 2023; 51,051 NFI plots; Sentinel-2 imagery from 2021–2023.</dd>
+          <dt>Resolution / scale</dt><dd>16 m × 16 m pixels.</dd>
+          <dt>Coordinate system</dt><dd>EPSG:3067 (ETRS-TM35FIN).</dd>
+          <dt>Accuracy</dt><dd>Pixel-level errors are high and fall as the area grows. Example average pixel errors (MS-NFI 2019): total volume 87 m³/ha in southern and 50 m³/ha in northern Finland; land class about 94 % correct; site fertility class about 55 %.</dd>
+          <dt>Licence</dt><dd>CC BY 4.0</dd>
+          <dt>Key needed</dt><dd>No</dd>
+          <dt>Used by</dt><dd><a href="./tools.html#get_forest_inventory_fi"><code>get_forest_inventory_fi</code></a></dd>
+          <dt>Endpoint</dt><dd><code>https://www.nic.funet.fi/index/geodata/luke/vmi/2023/</code></dd>
+          <dt>Provider docs</dt><dd><a href="https://www.nic.funet.fi/index/geodata/luke/vmi/2023/README-2023.txt" rel="noopener">www.nic.funet.fi</a></dd>
+        </dl>
+        <h3>Known limits</h3><ul><li>Use for areas, not single trees or exact stand values.</li><li>Nodata 32766 (could not be computed, e.g. clouds) and 32767 (not forest land).</li></ul>
+        <h3>How to cite</h3>
+        <p class="cite">©Natural Resources Institute Finland, 2023. The Multi-source National Forest Inventory Raster Maps of 2023. CC BY 4.0.</p>
+        <p class="muted">Attribution shown in answers: ©Natural Resources Institute Finland, 2023. The Multi-source National Forest Inventory Raster Maps of 2023 (MS-NFI), CC BY 4.0.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="copernicus_statistical_api">
+      <div class="container">
+        <p class="eyebrow">European Union Copernicus Data Space Ecosystem</p>
+        <h2 id="copernicus_statistical_api">Copernicus Data Space Sentinel Hub Statistical API (Sentinel-2 L2A)</h2>
+        <dl class="ref-facts">
+          <dt>Contents</dt><dd>Sentinel-2 L2A surface reflectance; the tool computes NDVI from bands B04 and B08.</dd>
+          <dt>Update cadence</dt><dd>New scenes every 2–3 days at Finnish latitudes (5-day revisit).</dd>
+          <dt>Vintage</dt><dd>The date range you request.</dd>
+          <dt>Resolution / scale</dt><dd>10 m (B04, B08).</dd>
+          <dt>Coordinate system</dt><dd>Request area in WGS84; statistics are per area.</dd>
+          <dt>Accuracy</dt><dd>Cloud, shadow and snow pixels are masked using the scene classification (SCL 3, 8, 9, 10, 11); scenes above your cloud limit are skipped.</dd>
+          <dt>Licence</dt><dd>Copernicus Sentinel data terms (free, full and open; attribution)</dd>
+          <dt>Key needed</dt><dd>Yes — your own key (client credentials)</dd>
+          <dt>Used by</dt><dd><a href="./tools.html#get_vegetation_index_fi"><code>get_vegetation_index_fi</code></a></dd>
+          <dt>Endpoint</dt><dd><code>https://sh.dataspace.copernicus.eu/api/v1/statistics</code></dd>
+          <dt>Provider docs</dt><dd><a href="https://documentation.dataspace.copernicus.eu/Data/SentinelMissions/Sentinel2.html" rel="noopener">documentation.dataspace.copernicus.eu</a> · <a href="https://documentation.dataspace.copernicus.eu/Quotas.html" rel="noopener">documentation.dataspace.copernicus.eu</a></dd>
+        </dl>
+        <h3>Known limits</h3><ul><li>Needs your own Copernicus Data Space OAuth client.</li><li>Snow and low sun leave few usable scenes in winter.</li></ul>
+        <h3>How to cite</h3>
+        <p class="cite">Contains modified Copernicus Sentinel data {date}.</p>
+        <p class="muted">Attribution shown in answers: Contains modified Copernicus Sentinel data, processed by the Copernicus Data Space Ecosystem.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="syke_protected_sites_wfs">
+      <div class="container">
+        <p class="eyebrow">Finnish Environment Institute (SYKE)</p>
+        <h2 id="syke_protected_sites_wfs">SYKE INSPIRE Protected Sites / Natura 2000 WFS</h2>
+        <dl class="ref-facts">
+          <dt>Contents</dt><dd>Nature conservation and wilderness areas (state-owned, private, wilderness) and Natura 2000 sites (SAC, SPA, proposed).</dd>
+          <dt>Update cadence</dt><dd>Source register changes nightly; the INSPIRE service the tool reads is updated twice a year.</dd>
+          <dt>Vintage</dt><dd>Up to about six months behind the national register.</dd>
+          <dt>Resolution / scale</dt><dd>Scale 1:20 000.</dd>
+          <dt>Coordinate system</dt><dd>EPSG:3067 (ETRS89 / TM35FIN).</dd>
+          <dt>Accuracy</dt><dd>Boundaries after 1997 digitised to match numeric cadastral maps.</dd>
+          <dt>Licence</dt><dd>CC BY 4.0</dd>
+          <dt>Key needed</dt><dd>No</dd>
+          <dt>Used by</dt><dd><a href="./tools.html#query_protected_areas_fi"><code>query_protected_areas_fi</code></a>, <a href="./tools.html#get_site_constraints_fi"><code>get_site_constraints_fi</code></a></dd>
+          <dt>Endpoint</dt><dd><code>https://paikkatiedot.ymparisto.fi/geoserver/inspire_ps/wfs</code></dd>
+          <dt>Provider docs</dt><dd><a href="https://metatieto.ymparisto.fi/geonetwork/srv/api/records/%7BC8FC4A42-A2C3-40C4-92CD-2299C688514E%7D" rel="noopener">metatieto.ymparisto.fi</a> · <a href="https://www.syke.fi/fi/ymparistotieto/kayttolupa-ja-vastuut" rel="noopener">www.syke.fi</a></dd>
+        </dl>
+        <h3>Known limits</h3><ul><li>Åland is not included.</li><li>Areas can overlap (for example a nature reserve inside a Natura 2000 site).</li><li>Data originates from Metsähallitus.</li></ul>
+        <h3>How to cite</h3>
+        <p class="cite">Luonnonsuojelu- ja erämaa-alueet / Source: Syke, Metsähallitus, {date}.</p>
+        <p class="muted">Attribution shown in answers: Contains open environmental data from the Finnish Environment Institute (SYKE), CC BY 4.0.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="syke_groundwater_flood_wfs">
+      <div class="container">
+        <p class="eyebrow">Finnish Environment Institute (SYKE)</p>
+        <h2 id="syke_groundwater_flood_wfs">SYKE INSPIRE Groundwater (GE), Flood Hazard (NZ) and Hydrography (HY) WFS</h2>
+        <dl class="ref-facts">
+          <dt>Contents</dt><dd>Classified groundwater areas, flood hazard zones for river and sea floods (1/20, 1/100 and 1/1000-year), the extent of flood mapping, significant flood risk areas and the watercourse network.</dd>
+          <dt>Update cadence</dt><dd>Groundwater areas weekly and flood hazard zones on scheduled releases in the national downloads; the INSPIRE service&#x27;s cadence is not stated.</dd>
+          <dt>Vintage</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Resolution / scale</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Coordinate system</dt><dd>EPSG:3067 (ETRS89 / TM35FIN).</dd>
+          <dt>Accuracy</dt><dd class="muted">Not stated by the provider.</dd>
+          <dt>Licence</dt><dd>CC BY 4.0</dd>
+          <dt>Key needed</dt><dd>No</dd>
+          <dt>Used by</dt><dd><a href="./tools.html#query_groundwater_flood_fi"><code>query_groundwater_flood_fi</code></a>, <a href="./tools.html#get_site_constraints_fi"><code>get_site_constraints_fi</code></a></dd>
+          <dt>Endpoint</dt><dd><code>https://paikkatiedot.ymparisto.fi/geoserver/</code></dd>
+          <dt>Provider docs</dt><dd><a href="https://www.syke.fi/fi-FI/Avoin_tieto/Paikkatietoaineistot" rel="noopener">www.syke.fi</a> · <a href="https://www.syke.fi/fi/ymparistotieto/kayttolupa-ja-vastuut" rel="noopener">www.syke.fi</a></dd>
+        </dl>
+        <h3>Known limits</h3><ul><li>Flood zones exist only where flooding has been mapped; the tool reports whether your area lies inside mapped coverage, so &#x27;no zone&#x27; outside it means unknown.</li></ul>
+        <h3>How to cite</h3>
+        <p class="cite">Pohjavesialueet; Tulvavaaravyöhykkeet / Source: Syke, {date}.</p>
+        <p class="muted">Attribution shown in answers: Contains open environmental data from the Finnish Environment Institute (SYKE), CC BY 4.0.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Data attribution:</strong> Contains open data from the National Land Survey of Finland, the Finnish Forest Centre, Natural Resources Institute Finland (Luke), the Finnish Environment Institute (SYKE), the Finnish Heritage Agency, the Geological Survey of Finland (GTK) and the Finnish Meteorological Institute, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, and modified Copernicus Sentinel data.
+      </p>
+      <p class="muted">
+        Generated from the server's live schemas by <code>python -m fi_geo_mcp.docs_gen</code>.
+        Open-source software under the MIT License.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -52,7 +52,7 @@
         "name": "fi-geo-mcp",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Linux, macOS, Windows (Docker)",
-        "softwareVersion": "1.2.0",
+        "softwareVersion": "1.3.0",
         "programmingLanguage": "Python",
         "license": "https://opensource.org/licenses/MIT",
         "author": {
@@ -83,6 +83,7 @@
           <li><a href="#ask">Examples</a></li>
           <li><a href="#tools">Tools</a></li>
           <li><a href="#connect">Connect</a></li>
+          <li><a href="./datasets.html">Datasets</a></li>
           <li><a href="#glossary">Glossary</a></li>
           <li><a href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">GitHub</a></li>
         </ul>
@@ -178,6 +179,10 @@
           give coordinates or a well-known place; every tool also accepts a point and a radius.
           New here? <a href="./start.html">Start in 5 minutes</a>.
         </p>
+        <p>
+          See full recorded runs, with tool calls, answers and maps, on the
+          <a href="./examples.html">worked examples</a> page.
+        </p>
         <div class="ask-grid">
           <div class="ask-group">
             <h3 id="ask-home">Home and plot</h3>
@@ -229,6 +234,10 @@
         <p class="section-intro">
           All twenty-three tools are read-only and idempotent, and publish a typed output schema.
           Area tools take a <a href="#g-bbox">bounding box</a> or a point with a radius; areas outside Finland are rejected before any network request.
+        </p>
+        <p>
+          Full parameters, limits and example calls: <a href="./tools.html">tool reference</a>.
+          Freshness, accuracy and citation for each source: <a href="./datasets.html">dataset reference</a>.
         </p>
         <ul class="tool-list">
           <li class="tool">
@@ -603,7 +612,7 @@ make build &amp;&amp; make check</code></pre>
       </p>
       <p class="muted">
         Developed by <a href="https://dmadegbola.me" rel="noopener">David Adegbola</a>.
-        Open-source software under the MIT License. Version 1.2.0.
+        Open-source software under the MIT License. Version 1.3.0.
       </p>
     </div>
   </footer>

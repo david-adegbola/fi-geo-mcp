@@ -77,6 +77,10 @@ Terms such as bbox, EPSG:3067, RKY or MS-NFI are explained in the [glossary](htt
   - `flood_soil_check_fi` (`location`, `radius_m`) — flood zones, groundwater, soil, elevation, snow and weather.
   - `property_map_fi` (`property_id`) — property parcels, constraints and an SVG map (NLS key).
 
+### Toolsets and answer size
+- **Toolsets:** load only what a task needs. `core` (place search, coordinates, catalogue) is always on; add `forest`, `environment`, `property` or `analysis`. Set `FI_GEO_TOOLSETS=forest,environment` in the server's environment, or over HTTP append `?toolsets=forest,environment` to the MCP URL. Unset means all 23 tools.
+- **Provenance:** every networked answer carries `provenance` (server version, retrieval time, source ids, request count). Pass `response_format: "detailed"` to any networked tool to also get each upstream request URL and status, for citing or repeating the query.
+
 ---
 
 ## Connecting Your MCP Client
@@ -253,10 +257,14 @@ fi-geo-mcp --transport streamable-http --host 0.0.0.0 --port 8000
 Health check in HTTP mode:
 ```bash
 curl -sf http://localhost:8000/health
-# {"status":"ok","service":"fi-geo-mcp","version":"1.2.0"}
+# {"status":"ok","service":"fi-geo-mcp","version":"1.3.0"}
 ```
 
 ---
+
+## How to cite
+
+Cite the software with [`CITATION.cff`](./CITATION.cff) (GitHub shows it under **Cite this repository**), and cite each data source your answer came from: the [dataset reference](https://david-adegbola.github.io/fi-geo-mcp/datasets.html) gives citation text per source, and every networked answer's `provenance` lists its sources and retrieval date. Per-call limits, upstream quotas, logging and the versioning promise are on the [limits and privacy page](https://david-adegbola.github.io/fi-geo-mcp/limits.html); every tool's parameters are in the [tool reference](https://david-adegbola.github.io/fi-geo-mcp/tools.html).
 
 ## Author, Contributing & Licensing
 

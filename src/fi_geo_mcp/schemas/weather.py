@@ -6,7 +6,7 @@ import math
 
 from pydantic import BaseModel, Field, model_validator
 
-from fi_geo_mcp.schemas.common import DualCoordinate, SupportedCRS
+from fi_geo_mcp.schemas.common import DualCoordinate, NetworkOutput, SupportedCRS
 
 FMI_ATTRIBUTION = (
     "Contains open data from the Finnish Meteorological Institute (Ilmatieteen laitos), CC BY 4.0."
@@ -60,7 +60,7 @@ class ObservationStation(BaseModel):
     distance_km: float = Field(..., description="Distance from the query point in km.")
 
 
-class GetGroundConditionsOutput(BaseModel):
+class GetGroundConditionsOutput(NetworkOutput):
     query_coordinates: DualCoordinate
     station: ObservationStation | None = Field(
         default=None, description="Nearest FMI station with daily observations, if any."

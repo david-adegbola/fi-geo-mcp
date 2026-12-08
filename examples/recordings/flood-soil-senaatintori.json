@@ -1,0 +1,255 @@
+{
+  "id": "flood-soil-senaatintori",
+  "title": "Flood and groundwater check in central Helsinki",
+  "question": "Is Senaatintori in Helsinki inside a mapped flood zone or a groundwater area, and what were the recent weather and snow conditions nearby?",
+  "steps": [
+    {
+      "tool": "query_groundwater_flood_fi",
+      "arguments": {
+        "around": {
+          "x": 24.9526,
+          "y": 60.1694,
+          "radius_m": 300
+        }
+      },
+      "result": {
+        "provenance": {
+          "server_version": "1.3.0",
+          "retrieved_at": "2026-12-08T08:58:08Z",
+          "sources": [
+            "syke_groundwater_flood_wfs"
+          ],
+          "request_count": 16,
+          "requests": null
+        },
+        "groundwater_areas": [],
+        "groundwater_truncated": false,
+        "flood_mapped": {
+          "sea": "Helsingin ja Espoon meritulvakartta"
+        },
+        "flood_zones": [
+          {
+            "flood_type": "river",
+            "return_period_years": 20,
+            "intersects": false,
+            "depth_classes": [],
+            "protected_by_structures": false
+          },
+          {
+            "flood_type": "river",
+            "return_period_years": 100,
+            "intersects": false,
+            "depth_classes": [],
+            "protected_by_structures": false
+          },
+          {
+            "flood_type": "river",
+            "return_period_years": 1000,
+            "intersects": false,
+            "depth_classes": [],
+            "protected_by_structures": false
+          },
+          {
+            "flood_type": "sea",
+            "return_period_years": 20,
+            "intersects": true,
+            "depth_classes": [
+              "1 - 2 m"
+            ],
+            "protected_by_structures": false
+          },
+          {
+            "flood_type": "sea",
+            "return_period_years": 100,
+            "intersects": true,
+            "depth_classes": [
+              "1 - 2 m"
+            ],
+            "protected_by_structures": false
+          },
+          {
+            "flood_type": "sea",
+            "return_period_years": 1000,
+            "intersects": true,
+            "depth_classes": [
+              "2 - 3 m"
+            ],
+            "protected_by_structures": false
+          }
+        ],
+        "flood_risk_areas": [
+          {
+            "name": "Helsingin ja Espoon rannikkoalue",
+            "significance": "Merkittävä tulvariskialue",
+            "flood_types": "meritulva"
+          }
+        ],
+        "warnings": [],
+        "attribution": "Contains open environmental data from the Finnish Environment Institute (SYKE), CC BY 4.0."
+      }
+    },
+    {
+      "tool": "get_ground_conditions_fi",
+      "arguments": {
+        "x": 24.9526,
+        "y": 60.1694,
+        "days": 7
+      },
+      "result": {
+        "provenance": {
+          "server_version": "1.3.0",
+          "retrieved_at": "2026-12-08T08:58:09Z",
+          "sources": [
+            "fmi_open_data_wfs"
+          ],
+          "request_count": 2,
+          "requests": null
+        },
+        "query_coordinates": {
+          "wgs84": {
+            "lon": 24.9526,
+            "lat": 60.1694
+          },
+          "etrs_tm35fin": {
+            "easting": 386397.313,
+            "northing": 6672038.199
+          }
+        },
+        "station": {
+          "location": {
+            "wgs84": {
+              "lon": 24.94459,
+              "lat": 60.17523
+            },
+            "etrs_tm35fin": {
+              "easting": 385973.172,
+              "northing": 6672701.086
+            }
+          },
+          "distance_km": 0.8
+        },
+        "latest_snow_depth_cm": 0.0,
+        "daily_observations": [
+          {
+            "date": "2026-12-01",
+            "snow_depth_cm": 0.0,
+            "mean_temp_c": 5.6,
+            "min_temp_c": 3.3,
+            "max_temp_c": 6.3,
+            "precipitation_mm": 2.5
+          },
+          {
+            "date": "2026-12-02",
+            "snow_depth_cm": 0.0,
+            "mean_temp_c": 6.8,
+            "min_temp_c": 6.2,
+            "max_temp_c": 7.1,
+            "precipitation_mm": 10.6
+          },
+          {
+            "date": "2026-12-03",
+            "snow_depth_cm": 0.0,
+            "mean_temp_c": 4.8,
+            "min_temp_c": 2.6,
+            "max_temp_c": 7.1,
+            "precipitation_mm": 0.0
+          },
+          {
+            "date": "2026-12-04",
+            "snow_depth_cm": 0.0,
+            "mean_temp_c": 3.0,
+            "min_temp_c": 0.4,
+            "max_temp_c": 4.3,
+            "precipitation_mm": 0.0
+          },
+          {
+            "date": "2026-12-05",
+            "snow_depth_cm": 0.0,
+            "mean_temp_c": 3.5,
+            "min_temp_c": 0.4,
+            "max_temp_c": 6.2,
+            "precipitation_mm": 0.1
+          },
+          {
+            "date": "2026-12-06",
+            "snow_depth_cm": 0.0,
+            "mean_temp_c": 4.5,
+            "min_temp_c": 3.0,
+            "max_temp_c": 5.9,
+            "precipitation_mm": 0.0
+          },
+          {
+            "date": "2026-12-07",
+            "snow_depth_cm": 0.0,
+            "mean_temp_c": 3.7,
+            "min_temp_c": 2.7,
+            "max_temp_c": 5.6,
+            "precipitation_mm": 0.0
+          },
+          {
+            "date": "2026-12-08",
+            "snow_depth_cm": 0.0,
+            "mean_temp_c": null,
+            "min_temp_c": null,
+            "max_temp_c": null,
+            "precipitation_mm": null
+          }
+        ],
+        "forecast": [
+          {
+            "time": "2026-12-08T12:00:00Z",
+            "temperature_c": 1.4,
+            "precipitation_mm_per_h": 0.0,
+            "wind_speed_ms": 6.05
+          },
+          {
+            "time": "2026-12-08T18:00:00Z",
+            "temperature_c": 1.8,
+            "precipitation_mm_per_h": 0.0,
+            "wind_speed_ms": 7.86
+          },
+          {
+            "time": "2026-12-09T00:00:00Z",
+            "temperature_c": 0.8,
+            "precipitation_mm_per_h": 0.0,
+            "wind_speed_ms": 6.61
+          },
+          {
+            "time": "2026-12-09T06:00:00Z",
+            "temperature_c": -1.1,
+            "precipitation_mm_per_h": 0.0,
+            "wind_speed_ms": 4.47
+          },
+          {
+            "time": "2026-12-09T12:00:00Z",
+            "temperature_c": -1.4,
+            "precipitation_mm_per_h": 0.0,
+            "wind_speed_ms": 3.47
+          },
+          {
+            "time": "2026-12-09T18:00:00Z",
+            "temperature_c": -2.1,
+            "precipitation_mm_per_h": 0.0,
+            "wind_speed_ms": 2.44
+          },
+          {
+            "time": "2026-12-10T00:00:00Z",
+            "temperature_c": -0.8,
+            "precipitation_mm_per_h": 0.0,
+            "wind_speed_ms": 2.56
+          },
+          {
+            "time": "2026-12-10T06:00:00Z",
+            "temperature_c": 0.6,
+            "precipitation_mm_per_h": 0.0,
+            "wind_speed_ms": 8.09
+          }
+        ],
+        "notes": [
+          "Soil frost is not available in FMI open data; infer ground bearing capacity from snow depth and temperature history."
+        ],
+        "attribution": "Contains open data from the Finnish Meteorological Institute (Ilmatieteen laitos), CC BY 4.0."
+      }
+    }
+  ]
+}

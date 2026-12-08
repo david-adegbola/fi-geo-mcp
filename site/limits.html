@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Limits, privacy and versioning · fi-geo-mcp</title>
+  <meta name="description" content="Per-call limits, upstream quotas, what fi-geo-mcp logs and sends, how keys are handled, and the versioning promise.">
+  <meta name="theme-color" content="#0B1F33">
+  <link rel="canonical" href="https://david-adegbola.github.io/fi-geo-mcp/limits.html">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="fi-geo-mcp">
+  <meta property="og:title" content="Limits, privacy and versioning · fi-geo-mcp">
+  <meta property="og:description" content="Per-call limits, upstream quotas, what fi-geo-mcp logs and sends, how keys are handled, and the versioning promise.">
+  <meta property="og:url" content="https://david-adegbola.github.io/fi-geo-mcp/limits.html">
+  <meta property="og:image" content="https://david-adegbola.github.io/fi-geo-mcp/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>fi-geo-mcp</span>
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a href="./start.html">Start</a></li>
+          <li><a href="./examples.html">Examples</a></li>
+          <li><a href="./tools.html">Tools</a></li>
+          <li><a href="./datasets.html">Datasets</a></li>
+          <li><a href="./limits.html" aria-current="page">Limits & privacy</a></li>
+          <li><a href="./#glossary">Glossary</a></li>
+          <li><a href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="section" aria-labelledby="lp-title">
+      <div class="container">
+        <p class="eyebrow">Reference</p>
+        <h1 id="lp-title">Limits, privacy and versioning</h1>
+        <p class="section-intro">
+          What a single call can return, which quotas belong to you, what the server logs and
+          keeps, and what changes between versions. The numbers on this page are read from the
+          server's code when the page is generated.
+        </p>
+      </div>
+    </section>
+    <section class="section section-sheet" aria-labelledby="limits">
+      <div class="container">
+        <h2 id="limits">Limits per call</h2>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>What</th><th>Limit</th></tr></thead>
+          <tbody>
+            <tr><td>Rows per list</td><td><code>limit</code> up to 25 per call (10 per category in <code>get_site_constraints_fi</code>); <code>truncated: true</code> tells you there is more.</td></tr>
+            <tr><td>Point + radius</td><td><code>around.radius_m</code> up to 5,000 m.</td></tr>
+            <tr><td>Property parcels</td><td>Up to 50 parcels per call.</td></tr>
+            <tr><td>Terrain area</td><td>Bounding box sides up to 10 km.</td></tr>
+            <tr><td>Vegetation index</td><td>Area up to 25 km², 1000 vertices, 366 days per request.</td></tr>
+            <tr><td>Geometry operations</td><td>Up to 5,000 input vertices; buffers up to 5,000 m.</td></tr>
+            <tr><td>Maps and exports</td><td>Up to 500 features, 20,000 vertices and 2 MB of output.</td></tr>
+            <tr><td>Upstream response</td><td>Responses over 8 MB are refused (<code>UPSTREAM_RESPONSE_TOO_LARGE</code>).</td></tr>
+            <tr><td>Upstream timeout</td><td>15 s per request by default (<code>NLS_TIMEOUT_SECONDS</code>).</td></tr>
+            <tr><td>HTTP request body</td><td>Up to 4 MB (streamable HTTP).</td></tr>
+          </tbody>
+        </table></div>
+        <h2 id="quotas">Upstream quotas</h2>
+        <p>Keys are always yours, so quotas count against your own account, never a shared one.</p>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Provider</th><th>Quota</th></tr></thead>
+          <tbody>
+            <tr><td>National Land Survey</td><td>Limits apply to your personal key and are set by NLS. When NLS answers HTTP 429 the tool returns <code>RATE_LIMITED</code> with <code>retry_after_seconds</code>.</td></tr>
+            <tr><td>Copernicus Data Space</td><td>Per account: 10,000 requests and 10,000 processing units a month, 300 a minute, shared by all Sentinel Hub APIs (Copernicus quota page).</td></tr>
+            <tr><td>FMI, SYKE, Metsäkeskus, Museovirasto, GTK, Luke, avoindata</td><td>Open services without a key; no published per-user quota. Heavy use can still be throttled upstream.</td></tr>
+          </tbody>
+        </table></div>
+        <p>The server does not retry failed requests on its own, except one retry of a
+        heritage layer that rejects the page-size parameter.</p>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="privacy">
+      <div class="container">
+        <h2 id="privacy">Privacy and security</h2>
+        <h3>Your keys</h3>
+        <ul>
+          <li>Locally (stdio) your NLS key and Copernicus client are read from the server's
+          environment. Over HTTP each caller sends them as request headers
+          (<code>X-NLS-API-Key</code>, <code>X-Copernicus-Client-Id</code>,
+          <code>X-Copernicus-Client-Secret</code>), and they are used only for that request.</li>
+          <li>The server never falls back to a key of its own unless the operator explicitly
+          starts it with <code>--allow-env-key-fallback</code>.</li>
+          <li>Keys are sent to NLS in the Authorization header, not in URLs, and are replaced
+          with <code>[REDACTED]</code> in error messages, logs and <code>provenance</code>.</li>
+        </ul>
+        <h3>What is logged</h3>
+        <ul>
+          <li>Logs go to standard error only. For each upstream request they record the
+          operation name, HTTP status and duration.</li>
+          <li>For a failed call they record the tool name and its error message (secrets
+          removed); for invalid arguments, only the names of the rejected fields.</li>
+          <li>Request URLs, coordinates, search text and keys are not logged. The server keeps
+          no database and stores nothing between calls.</li>
+        </ul>
+        <h3>What leaves your machine</h3>
+        <ul>
+          <li>Each tool call sends the area or place you asked about to the provider that
+          holds the data (listed per tool on the <a href="./tools.html">tool reference</a>).
+          Those providers see the request and your IP address, under their own terms.</li>
+          <li>Offline tools (coordinate transforms, geometry, maps, export, CRS reference)
+          make no network requests.</li>
+        </ul>
+        <h3>No personal data</h3>
+        <ul>
+          <li>Property lookups return parcel boundaries and identifiers only. Owner names and
+          contact details are not part of the open data and are never returned.</li>
+          <li>Metsäkeskus open data contains no forest owner personal or contact data.</li>
+        </ul>
+        <p>Please report a security issue privately to the maintainer through
+        <a href="https://dmadegbola.me" rel="noopener">dmadegbola.me</a>, not in a public
+        issue.</p>
+      </div>
+    </section>
+    <section class="section section-sheet" aria-labelledby="versioning">
+      <div class="container">
+        <h2 id="versioning">Versioning</h2>
+        <p>fi-geo-mcp follows <a href="https://semver.org/" rel="noopener">Semantic
+        Versioning</a>. The public interface is the tool names, their parameters and their
+        returned fields, the resources and the prompts.</p>
+        <ul>
+          <li><strong>Patch</strong> (1.2.x): fixes only; no interface change.</li>
+          <li><strong>Minor</strong> (1.x): new tools, new optional parameters and new returned
+          fields. Existing tools, required parameters and fields are not removed or renamed,
+          and their meaning does not change.</li>
+          <li><strong>Major</strong> (2.0): anything that could break a saved workflow. A
+          deprecation is announced in the changelog at least one minor release before
+          removal.</li>
+          <li>Upstream providers change their data and services on their own schedule. When a
+          provider breaks a tool, the fix ships as a patch and the
+          <a href="https://github.com/david-adegbola/fi-geo-mcp/blob/main/CHANGELOG.md"
+          rel="noopener">changelog</a> says what changed in the answers.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Data attribution:</strong> Contains open data from the National Land Survey of Finland, the Finnish Forest Centre, Natural Resources Institute Finland (Luke), the Finnish Environment Institute (SYKE), the Finnish Heritage Agency, the Geological Survey of Finland (GTK) and the Finnish Meteorological Institute, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, and modified Copernicus Sentinel data.
+      </p>
+      <p class="muted">
+        Generated from the server's live schemas by <code>python -m fi_geo_mcp.docs_gen</code>.
+        Open-source software under the MIT License.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -21,6 +21,7 @@ from fi_geo_mcp.errors import (
     UpstreamTimeoutError,
     redact_secrets,
 )
+from fi_geo_mcp.provenance import record_request
 from fi_geo_mcp.schemas.common import DualCoordinate, SupportedCRS
 
 logger = logging.getLogger("fi_geo_mcp.clients")
@@ -291,6 +292,12 @@ class BaseSpatialClient:
                 method, url, params=params, json=json_body, data=form, headers=headers, auth=auth
             ) as response:
                 status = response.status_code
+                record_request(
+                    operation=operation,
+                    method=method,
+                    url=redact_secrets(str(response.request.url), active_secret),
+                    status=status,
+                )
 
                 if status in (401, 403):
                     raise UpstreamAuthError(

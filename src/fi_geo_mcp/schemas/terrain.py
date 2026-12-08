@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-from fi_geo_mcp.schemas.common import BBoxInput, DualCoordinate, SupportedCRS
+from fi_geo_mcp.schemas.common import BBoxInput, DualCoordinate, NetworkOutput, SupportedCRS
 
 NLS_ELEVATION_ATTRIBUTION = (
     "Contains data from the National Land Survey of Finland (Maanmittauslaitos) "
@@ -93,7 +93,7 @@ class AreaTerrain(BaseModel):
     )
 
 
-class GetTerrainOutput(BaseModel):
+class GetTerrainOutput(NetworkOutput):
     mode: Literal["point", "area"]
     point: PointTerrain | None = None
     area: AreaTerrain | None = None

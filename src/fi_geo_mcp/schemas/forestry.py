@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate
+from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate, NetworkOutput
 
 METSAKESKUS_ATTRIBUTION = (
     "Contains open forest resource data from the Finnish Forest Centre "
@@ -82,7 +82,7 @@ class HarvestNotice(BaseModel):
     )
 
 
-class QueryHarvestNoticesOutput(BaseModel):
+class QueryHarvestNoticesOutput(NetworkOutput):
     count: int
     truncated: bool
     notices: list[HarvestNotice]
@@ -121,14 +121,14 @@ class KeyHabitat(BaseModel):
     )
 
 
-class QueryKeyHabitatsOutput(BaseModel):
+class QueryKeyHabitatsOutput(NetworkOutput):
     count: int
     truncated: bool
     habitats: list[KeyHabitat]
     attribution: str = Field(default=METSAKESKUS_ATTRIBUTION)
 
 
-class QueryForestStandsOutput(BaseModel):
+class QueryForestStandsOutput(NetworkOutput):
     count: int
     truncated: bool
     stands: list[ForestStandSummary]

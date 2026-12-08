@@ -2,6 +2,20 @@
 
 All notable changes to `fi-geo-mcp` are documented in this file.
 
+## [1.3.0] - 2026-12-08
+### Added
+- **Provenance in answers:** every networked tool result carries `provenance` with the server version, retrieval time, source ids and the upstream requests made (URL, status, repeat count; credentials redacted).
+- **`response_format`** on every networked tool: `concise` (default) returns a provenance summary; `detailed` adds each upstream request.
+- **Toolsets:** `FI_GEO_TOOLSETS` env setting and `?toolsets=` HTTP URL parameter (`core` always on, plus `forest`, `environment`, `property`, `analysis`).
+- **Tool reference** (`site/tools.html`): parameters, limits, returned fields and an example call for every tool, generated from the live schemas (`make docs`); a test fails when it is stale.
+- **Dataset reference** (`site/datasets.html` and `reference` in `fi-geo://sources`): provider, update cadence, vintage, resolution, CRS and height system, accuracy, known limits and citation text per source, taken from provider documentation; unstated facts are marked as such.
+- **Limits, privacy and versioning page** (`site/limits.html`): per-call caps read from the code, upstream quotas, what is logged and sent, key handling, and the Semantic Versioning promise.
+- **`CITATION.cff`** for software citation; release notes describe enabling a Zenodo DOI per release.
+- **Worked examples** (`site/examples.html`): three recorded key-free runs (plot screening, forest check, flood and weather) with tool calls, summarised and full answers, and SVG maps; `examples/replay.py` re-records them from the live server.
+
+### Fixed
+- `fi-geo://sources` now lists `get_site_constraints_fi` under the heritage and key-habitat sources it queries.
+
 ## [1.2.0] - 2026-12-08
 ### Added
 - **Point and radius input:** the eight area tools accept `around={x, y, radius_m}` (WGS84 or EPSG:3067, up to 5 km) instead of a bbox.

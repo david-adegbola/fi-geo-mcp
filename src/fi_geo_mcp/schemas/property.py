@@ -7,7 +7,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
 
-from fi_geo_mcp.schemas.common import DualCoordinate, SupportedCRS
+from fi_geo_mcp.schemas.common import DualCoordinate, NetworkOutput, SupportedCRS
 
 NLS_CADASTRAL_ATTRIBUTION = (
     "Contains data from the National Land Survey of Finland (Maanmittauslaitos) "
@@ -67,7 +67,7 @@ class Parcel(BaseModel):
     )
 
 
-class LookupPropertyOutput(BaseModel):
+class LookupPropertyOutput(NetworkOutput):
     found: bool
     property_id: str | None = Field(default=None, description="14-digit property ID.")
     property_id_display: str | None = Field(

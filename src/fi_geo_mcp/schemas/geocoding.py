@@ -7,7 +7,13 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from fi_geo_mcp.schemas.common import BBoxInput, DualCoordinate, SupportedCRS, WGS84Point
+from fi_geo_mcp.schemas.common import (
+    BBoxInput,
+    DualCoordinate,
+    NetworkOutput,
+    SupportedCRS,
+    WGS84Point,
+)
 
 GeocodeSource = Literal[
     "geographic-names",
@@ -107,7 +113,7 @@ class GeocodeMatch(BaseModel):
     coordinates: DualCoordinate
 
 
-class GeocodePlaceOutput(BaseModel):
+class GeocodePlaceOutput(NetworkOutput):
     query: str
     count: int
     results: list[GeocodeMatch]
@@ -156,7 +162,7 @@ class ReverseGeocodeMatch(GeocodeMatch):
     )
 
 
-class ReverseGeocodeOutput(BaseModel):
+class ReverseGeocodeOutput(NetworkOutput):
     query_coordinates: DualCoordinate
     count: int
     results: list[ReverseGeocodeMatch]

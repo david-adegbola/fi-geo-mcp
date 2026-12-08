@@ -73,15 +73,24 @@ def test_quickstart_page_exists_and_is_in_sitemap() -> None:
 
 
 def test_internal_links_point_to_existing_anchors() -> None:
-    pages = {
-        name: (SITE_DIR / name).read_text(encoding="utf-8") for name in ("index.html", "start.html")
-    }
+    pages = {path.name: path.read_text(encoding="utf-8") for path in SITE_DIR.glob("*.html")}
     ids = {name: set(re.findall(r'\bid="([^"]+)"', html)) for name, html in pages.items()}
     for name, html in pages.items():
         for href in re.findall(r'href="([^"]+)"', html):
             if href.startswith("#"):
                 assert href[1:] in ids[name], f"{name}: broken link {href}"
-            elif href.startswith("./#"):
-                assert href[3:] in ids["index.html"], f"{name}: broken link {href}"
-            elif href.startswith("./") and href.endswith(".html"):
-                assert (SITE_DIR / href[2:]).exists(), f"{name}: missing page {href}"
+            elif href.startswith("./") and not href.startswith("./assets/"):
+                target, _, anchor = href[2:].partition("#")
+                target = target or "index.html"
+                if not target.endswith(".html"):
+                    continue
+                assert target in pages, f"{name}: missing page {href}"
+                if anchor:
+                    assert anchor in ids[target], f"{name}: broken link {href}"
+
+
+def test_every_page_is_in_the_sitemap() -> None:
+    sitemap = (SITE_DIR / "sitemap.xml").read_text(encoding="utf-8")
+    for path in SITE_DIR.glob("*.html"):
+        if path.name != "index.html":
+            assert f"/{path.name}</loc>" in sitemap, path.name

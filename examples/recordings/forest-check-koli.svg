@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="865" viewBox="0 0 720 865" font-family="sans-serif">
+<rect width="720" height="865" fill="#ffffff"/>
+<rect y="30" width="720" height="799" fill="#f4f1ea"/>
+<text x="10" y="21" font-size="16" font-weight="bold">Forest stands within 500 m (label: volume m³/ha)</text>
+<path d="M65.8,701.2 L664.8,701.2 L664.8,102.2 L65.8,102.2 L65.8,701.2 Z" fill="#1b7837" fill-opacity="0.3" stroke="#1b7837" stroke-width="1.5" fill-rule="evenodd"/>
+<circle cx="59.7" cy="228.4" r="4.5" fill="#2166ac" stroke="#fff" stroke-width="1"/>
+<circle cx="120.1" cy="302.8" r="4.5" fill="#b2182b" stroke="#fff" stroke-width="1"/>
+<circle cx="38.8" cy="66.3" r="4.5" fill="#e08214" stroke="#fff" stroke-width="1"/>
+<circle cx="53.9" cy="187.1" r="4.5" fill="#762a83" stroke="#fff" stroke-width="1"/>
+<circle cx="129.9" cy="207.9" r="4.5" fill="#35978f" stroke="#fff" stroke-width="1"/>
+<circle cx="41.6" cy="783.1" r="4.5" fill="#1b7837" stroke="#fff" stroke-width="1"/>
+<circle cx="68.6" cy="617.6" r="4.5" fill="#2166ac" stroke="#fff" stroke-width="1"/>
+<circle cx="32.7" cy="470.1" r="4.5" fill="#b2182b" stroke="#fff" stroke-width="1"/>
+<circle cx="176.0" cy="697.4" r="4.5" fill="#e08214" stroke="#fff" stroke-width="1"/>
+<circle cx="187.6" cy="518.1" r="4.5" fill="#762a83" stroke="#fff" stroke-width="1"/>
+<circle cx="181.3" cy="396.5" r="4.5" fill="#35978f" stroke="#fff" stroke-width="1"/>
+<circle cx="178.4" cy="668.9" r="4.5" fill="#1b7837" stroke="#fff" stroke-width="1"/>
+<circle cx="141.4" cy="362.7" r="4.5" fill="#2166ac" stroke="#fff" stroke-width="1"/>
+<circle cx="36.8" cy="386.3" r="4.5" fill="#b2182b" stroke="#fff" stroke-width="1"/>
+<circle cx="66.4" cy="310.7" r="4.5" fill="#e08214" stroke="#fff" stroke-width="1"/>
+<circle cx="167.0" cy="279.9" r="4.5" fill="#762a83" stroke="#fff" stroke-width="1"/>
+<circle cx="194.7" cy="466.5" r="4.5" fill="#35978f" stroke="#fff" stroke-width="1"/>
+<circle cx="687.3" cy="289.0" r="4.5" fill="#1b7837" stroke="#fff" stroke-width="1"/>
+<circle cx="52.2" cy="665.8" r="4.5" fill="#2166ac" stroke="#fff" stroke-width="1"/>
+<circle cx="144.6" cy="792.8" r="4.5" fill="#b2182b" stroke="#fff" stroke-width="1"/>
+<circle cx="41.2" cy="717.2" r="4.5" fill="#e08214" stroke="#fff" stroke-width="1"/>
+<circle cx="99.9" cy="616.3" r="4.5" fill="#762a83" stroke="#fff" stroke-width="1"/>
+<circle cx="171.0" cy="645.6" r="4.5" fill="#35978f" stroke="#fff" stroke-width="1"/>
+<text x="365.3" y="394.7" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">Search area (500 m)</text>
+<text x="59.7" y="221.4" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">211 m³/ha</text>
+<text x="120.1" y="295.8" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">240 m³/ha</text>
+<text x="38.8" y="59.3" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">180 m³/ha</text>
+<text x="53.9" y="180.1" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">107 m³/ha</text>
+<text x="129.9" y="200.9" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">247 m³/ha</text>
+<text x="41.6" y="776.1" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">173 m³/ha</text>
+<text x="68.6" y="610.6" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">227 m³/ha</text>
+<text x="32.7" y="463.1" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">201 m³/ha</text>
+<text x="176.0" y="690.4" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">9 m³/ha</text>
+<text x="187.6" y="511.1" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">154 m³/ha</text>
+<text x="181.3" y="389.5" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">143 m³/ha</text>
+<text x="178.4" y="661.9" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">116 m³/ha</text>
+<text x="141.4" y="355.7" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">102 m³/ha</text>
+<text x="36.8" y="379.3" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">35 m³/ha</text>
+<text x="66.4" y="303.7" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">179 m³/ha</text>
+<text x="167.0" y="272.9" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">178 m³/ha</text>
+<text x="194.7" y="459.5" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">200 m³/ha</text>
+<text x="687.3" y="282.0" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">294 m³/ha</text>
+<text x="52.2" y="658.8" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">122 m³/ha</text>
+<text x="144.6" y="785.8" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">197 m³/ha</text>
+<text x="41.2" y="710.2" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">121 m³/ha</text>
+<text x="99.9" y="609.3" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">151 m³/ha</text>
+<text x="171.0" y="638.6" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">135 m³/ha</text>
+<path d="M700,40 L694,56 L700,52 L706,56 Z" fill="#222"/>
+<text x="700" y="70" font-size="11" text-anchor="middle">N</text>
+<rect x="10" y="837.0" width="119.8" height="5" fill="#222"/>
+<text x="133.8" y="843.0" font-size="11">200 m</text>
+<text x="10" y="859" font-size="10" fill="#444">Projection ETRS-TM35FIN (EPSG:3067). Rendered by fi-geo-mcp.</text>
+</svg>
