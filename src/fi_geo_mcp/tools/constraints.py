@@ -6,7 +6,7 @@ from collections.abc import Awaitable
 from typing import Any
 
 from fi_geo_mcp.clients.metsakeskus import MetsakeskusClient
-from fi_geo_mcp.clients.museovirasto import MuseovirastoClient
+from fi_geo_mcp.clients.museovirasto import MuseovirastoClient, buffer_zone_note
 from fi_geo_mcp.clients.syke import SykeClient
 from fi_geo_mcp.errors import FiGeoError, ToolErrorResponse
 from fi_geo_mcp.schemas.constraints import (
@@ -107,6 +107,8 @@ async def handle_get_site_constraints_fi(
             + ", ".join(truncated)
             + ". The flags are still right; the lists are not complete."
         )
+    if buffer_note := buffer_zone_note(lists["heritage_sites"]):
+        notes.append(buffer_note)
     flags = SiteConstraintFlags(
         protected_area=present("protected_areas"),
         key_habitat=present("key_habitats"),

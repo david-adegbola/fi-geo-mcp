@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fi_geo_mcp.clients.museovirasto import MuseovirastoClient
+from fi_geo_mcp.clients.museovirasto import MuseovirastoClient, buffer_zone_note
 from fi_geo_mcp.errors import FiGeoError, ToolErrorResponse
 from fi_geo_mcp.schemas.heritage import QueryHeritageSitesInput, QueryHeritageSitesOutput
 from fi_geo_mcp.tools._common import Assessment, parse_input, search_area
@@ -31,6 +31,8 @@ async def handle_query_heritage_sites_fi(
             + ", ".join(result.truncated_categories)
             + ". Query those categories one at a time, or a smaller area, to list them all."
         )
+    if buffer_note := buffer_zone_note(result.sites):
+        notes.append(buffer_note)
     assessment = Assessment(
         area=area,
         found=len(result.sites),

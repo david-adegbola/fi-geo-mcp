@@ -15,16 +15,43 @@
       },
       "result": {
         "provenance": {
-          "server_version": "1.3.0",
-          "retrieved_at": "2026-12-08T08:58:04Z",
+          "server_version": "1.4.0",
+          "retrieved_at": "2026-12-08T14:31:06Z",
           "sources": [
             "metsakeskus_habitats_wfs",
             "museovirasto_protected_sites_wfs",
             "syke_groundwater_flood_wfs",
             "syke_protected_sites_wfs"
           ],
-          "request_count": 24,
+          "request_count": 26,
           "requests": null
+        },
+        "result_status": "truncated",
+        "limitations": [
+          "Searched within 300 m of the point: a feature counts if any part of it is that close.",
+          "More features match than were returned. Narrow the area or raise limit before saying what is or is not there.",
+          "Layers with more items than the 10 listed per layer: heritage_sites. The flags are still right; the lists are not complete.",
+          "World Heritage buffer zone (buffer_zone: true) for Suomenlinna: the protected surroundings, not the site itself; its distance_m is to the buffer zone, and the site can be kilometres further away."
+        ],
+        "search_area": {
+          "shape": "circle",
+          "centre": {
+            "wgs84": {
+              "lon": 24.9526,
+              "lat": 60.1694
+            },
+            "etrs_tm35fin": {
+              "easting": 386397.313,
+              "northing": 6672038.199
+            }
+          },
+          "radius_m": 300.0,
+          "bbox_tm35fin": [
+            386097.313,
+            6671738.199,
+            386697.313,
+            6672338.199
+          ]
         },
         "searched_bbox_tm35fin": [
           386097.313,
@@ -53,6 +80,11 @@
             "municipality": "Helsinki",
             "register_url": "https://www.kyppi.fi/to.aspx?id=112.1000006099",
             "geometry_kind": "area",
+            "geometry_kinds": [
+              "area",
+              "point"
+            ],
+            "distance_m": 0.0,
             "centroid": {
               "wgs84": {
                 "lon": 24.954478,
@@ -62,27 +94,8 @@
                 "easting": 386502.461,
                 "northing": 6672065.735
               }
-            }
-          },
-          {
-            "site_id": "1000006099",
-            "name": "Vironniemen Helsingin vanha asemakaava-alue",
-            "category": "ancient_monument",
-            "site_type": "asuinpaikat: kaupungit",
-            "dating": "historiallinen",
-            "municipality": "Helsinki",
-            "register_url": "https://www.kyppi.fi/to.aspx?id=112.1000006099",
-            "geometry_kind": "point",
-            "centroid": {
-              "wgs84": {
-                "lon": 24.952051,
-                "lat": 60.169498
-              },
-              "etrs_tm35fin": {
-                "easting": 386367.195,
-                "northing": 6672050.026
-              }
-            }
+            },
+            "buffer_zone": false
           },
           {
             "site_id": "4628",
@@ -93,6 +106,10 @@
             "municipality": null,
             "register_url": "http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4628",
             "geometry_kind": "area",
+            "geometry_kinds": [
+              "area"
+            ],
+            "distance_m": 0.0,
             "centroid": {
               "wgs84": {
                 "lon": 24.952321,
@@ -102,7 +119,58 @@
                 "easting": 386383.711,
                 "northing": 6672099.0
               }
-            }
+            },
+            "buffer_zone": false
+          },
+          {
+            "site_id": "200136",
+            "name": "Valtioneuvoston linna",
+            "category": "protected_building",
+            "site_type": "Asetus 480/85,  ,  ,",
+            "dating": null,
+            "municipality": "Helsinki",
+            "register_url": "https://www.kyppi.fi/to.aspx?id=130.200136",
+            "geometry_kind": "point",
+            "geometry_kinds": [
+              "point"
+            ],
+            "distance_m": 68.2,
+            "centroid": {
+              "wgs84": {
+                "lon": 24.953776,
+                "lat": 60.169578
+              },
+              "etrs_tm35fin": {
+                "easting": 386463.159,
+                "northing": 6672056.025
+              }
+            },
+            "buffer_zone": false
+          },
+          {
+            "site_id": "583",
+            "name": "Suomenlinna",
+            "category": "world_heritage",
+            "site_type": "Suoja-alue",
+            "dating": null,
+            "municipality": null,
+            "register_url": "https://www.museovirasto.fi/fi/tietoa-meista/kansainvalinen-toiminta/maailmanperintokohteet-suomessa#Suomenlinna",
+            "geometry_kind": "area",
+            "geometry_kinds": [
+              "area"
+            ],
+            "distance_m": 166.1,
+            "centroid": {
+              "wgs84": {
+                "lon": 25.01649,
+                "lat": 60.146959
+              },
+              "etrs_tm35fin": {
+                "easting": 389866.56,
+                "northing": 6669431.471
+              }
+            },
+            "buffer_zone": true
           },
           {
             "site_id": "4654",
@@ -113,6 +181,10 @@
             "municipality": null,
             "register_url": "http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4654",
             "geometry_kind": "area",
+            "geometry_kinds": [
+              "area"
+            ],
+            "distance_m": 0.0,
             "centroid": {
               "wgs84": {
                 "lon": 24.949148,
@@ -122,27 +194,33 @@
                 "easting": 386204.458,
                 "northing": 6671999.912
               }
-            }
+            },
+            "buffer_zone": false
           },
           {
-            "site_id": "1549",
-            "name": "Katajanokan vanha osa",
-            "category": "built_heritage_rky",
-            "site_type": null,
+            "site_id": "200250",
+            "name": "Suomen Pankin rahamuseo (ent. Snellmaninkadun postitoimisto)",
+            "category": "protected_building",
+            "site_type": "Asetus 480/85,  ,  ,",
             "dating": null,
-            "municipality": null,
-            "register_url": "http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=1549",
-            "geometry_kind": "area",
+            "municipality": "Helsinki",
+            "register_url": "https://www.kyppi.fi/to.aspx?id=130.200250",
+            "geometry_kind": "point",
+            "geometry_kinds": [
+              "point"
+            ],
+            "distance_m": 101.5,
             "centroid": {
               "wgs84": {
-                "lon": 24.965717,
-                "lat": 60.167149
+                "lon": 24.953247,
+                "lat": 60.170252
               },
               "etrs_tm35fin": {
-                "easting": 387117.24,
-                "northing": 6671765.047
+                "easting": 386436.164,
+                "northing": 6672131.992
               }
-            }
+            },
+            "buffer_zone": false
           },
           {
             "site_id": "4631",
@@ -153,6 +231,10 @@
             "municipality": null,
             "register_url": "http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4631",
             "geometry_kind": "area",
+            "geometry_kinds": [
+              "area"
+            ],
+            "distance_m": 68.8,
             "centroid": {
               "wgs84": {
                 "lon": 24.954091,
@@ -162,27 +244,33 @@
                 "easting": 386472.855,
                 "northing": 6671805.104
               }
-            }
+            },
+            "buffer_zone": false
           },
           {
-            "site_id": "4634",
-            "name": "Suomen Pankki, Kansallisarkisto ja Säätytalo",
-            "category": "built_heritage_rky",
-            "site_type": null,
+            "site_id": "200931",
+            "name": "Helsingin tuomiokirkko",
+            "category": "protected_building",
+            "site_type": "Kirkkolaki,  ,  ,",
             "dating": null,
-            "municipality": null,
-            "register_url": "http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4634",
-            "geometry_kind": "area",
+            "municipality": "Helsinki",
+            "register_url": "https://www.kyppi.fi/to.aspx?id=130.200931",
+            "geometry_kind": "point",
+            "geometry_kinds": [
+              "point"
+            ],
+            "distance_m": 113.2,
             "centroid": {
               "wgs84": {
-                "lon": 24.953049,
-                "lat": 60.171573
+                "lon": 24.952124,
+                "lat": 60.170388
               },
               "etrs_tm35fin": {
-                "easting": 386429.743,
-                "northing": 6672279.343
+                "easting": 386374.309,
+                "northing": 6672148.989
               }
-            }
+            },
+            "buffer_zone": false
           },
           {
             "site_id": "4633",
@@ -193,6 +281,10 @@
             "municipality": null,
             "register_url": "http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4633",
             "geometry_kind": "area",
+            "geometry_kinds": [
+              "area"
+            ],
+            "distance_m": 88.6,
             "centroid": {
               "wgs84": {
                 "lon": 24.950506,
@@ -202,47 +294,33 @@
                 "easting": 386289.341,
                 "northing": 6672306.309
               }
-            }
+            },
+            "buffer_zone": false
           },
           {
-            "site_id": "4630",
-            "name": "Esplanadi-Bulevardi",
-            "category": "built_heritage_rky",
-            "site_type": null,
-            "dating": null,
-            "municipality": null,
-            "register_url": "http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4630",
-            "geometry_kind": "area",
-            "centroid": {
-              "wgs84": {
-                "lon": 24.941031,
-                "lat": 60.165896
-              },
-              "etrs_tm35fin": {
-                "easting": 385743.386,
-                "northing": 6671668.034
-              }
-            }
-          },
-          {
-            "site_id": "200190",
-            "name": "Virastotalo Kirkkokatu 14 - Snellmaninkatu 7",
+            "site_id": "200112",
+            "name": "Arppeanum",
             "category": "protected_building",
             "site_type": "Asetus 480/85,  ,  ,",
             "dating": null,
             "municipality": "Helsinki",
-            "register_url": "https://www.kyppi.fi/to.aspx?id=130.200190",
+            "register_url": "https://www.kyppi.fi/to.aspx?id=130.200112",
             "geometry_kind": "point",
+            "geometry_kinds": [
+              "point"
+            ],
+            "distance_m": 120.2,
             "centroid": {
               "wgs84": {
-                "lon": 24.953847,
-                "lat": 60.170756
+                "lon": 24.953803,
+                "lat": 60.170297
               },
               "etrs_tm35fin": {
-                "easting": 386471.158,
-                "northing": 6672186.972
+                "easting": 386467.158,
+                "northing": 6672135.991
               }
-            }
+            },
+            "buffer_zone": false
           }
         ],
         "groundwater_areas": [],
@@ -259,7 +337,8 @@
             "return_period_years": 100,
             "intersects": true,
             "depth_classes": [
-              "1 - 2 m"
+              "1 - 2 m",
+              "0.5 - 1 m"
             ],
             "protected_by_structures": false
           }
@@ -287,13 +366,38 @@
       },
       "result": {
         "provenance": {
-          "server_version": "1.3.0",
-          "retrieved_at": "2026-12-08T08:58:05Z",
+          "server_version": "1.4.0",
+          "retrieved_at": "2026-12-08T14:31:12Z",
           "sources": [
             "gtk_maapera_wfs"
           ],
           "request_count": 1,
           "requests": null
+        },
+        "result_status": "found",
+        "limitations": [
+          "Searched within 300 m of the point: a feature counts if any part of it is that close.",
+          "1 of 2 returned polygons are unmapped (kartoittamaton), typically built-up land: GTK records no soil type there, so they say nothing about the soil."
+        ],
+        "search_area": {
+          "shape": "circle",
+          "centre": {
+            "wgs84": {
+              "lon": 24.9526,
+              "lat": 60.1694
+            },
+            "etrs_tm35fin": {
+              "easting": 386397.313,
+              "northing": 6672038.199
+            }
+          },
+          "radius_m": 300.0,
+          "bbox_tm35fin": [
+            386097.313,
+            6671738.199,
+            386697.313,
+            6672338.199
+          ]
         },
         "scale": "200k",
         "count": 2,
@@ -313,6 +417,7 @@
             "is_peat": false,
             "landform": null,
             "polygon_area_ha": 2915198.24,
+            "distance_m": null,
             "centroid": null
           },
           {
@@ -324,6 +429,7 @@
             "is_peat": false,
             "landform": null,
             "polygon_area_ha": 2929.45,
+            "distance_m": null,
             "centroid": null
           }
         ],
@@ -333,6 +439,6 @@
   ],
   "map": {
     "tool": "render_map_fi",
-    "feature_count": 11
+    "feature_count": 10
   }
 }

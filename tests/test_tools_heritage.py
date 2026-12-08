@@ -182,3 +182,63 @@ async def test_heritage_drops_features_outside_bbox(
     assert [s.name for s in result.sites] == ["Haapajoki"]
     assert result.truncated is False
     assert route.calls.last.request.url.params["count"] == "201"
+
+
+def _world_heritage(oid: int, site_id: int, name: str, area_type: str, x0: int) -> dict:
+    """A maailmanperinto_alue feature shaped like the live layer's records."""
+    return {
+        "type": "Feature",
+        "id": f"maailmanperinto_alue.{oid}",
+        "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+                [[x0, 6941000], [x0 + 500, 6941000], [x0 + 500, 6941500], [x0, 6941000]]
+            ],
+        },
+        "properties": {"OBJECTID": oid, "ID": site_id, "Nimi": name, "aluetyyppi": area_type},
+    }
+
+
+async def test_world_heritage_keeps_site_buffer_zone_and_serial_parts_apart(
+    http_client: httpx.AsyncClient, respx_mock: respx.MockRouter
+) -> None:
+    """The layer reuses one ID for a site and its buffer zone, and across serial-site parts."""
+    features = [
+        _world_heritage(26, 583, "Suomenlinna", "Kohde", 641000),
+        _world_heritage(429, 583, "Suomenlinna", "Suoja-alue", 642000),
+        _world_heritage(435, 1187, "Struven ketju / Aavasaksa", "Kohde", 643000),
+        _world_heritage(438, 1187, "Struven ketju / Mustaviiri", "Kohde", 644000),
+    ]
+
+    def responder(request: httpx.Request) -> httpx.Response:
+        layer = request.url.params["typeNames"]
+        found = features if layer == "rajapinta_suojellut:maailmanperinto_alue" else []
+        return httpx.Response(200, json={"type": "FeatureCollection", "features": found})
+
+    respx_mock.get(url__startswith=WFS_URL).mock(side_effect=responder)
+    client = MuseovirastoClient(settings=Settings(), http_client=http_client)
+    result = await handle_query_heritage_sites_fi(
+        {"bbox": BBOX, "categories": ["world_heritage"]}, client=client
+    )
+
+    assert isinstance(result, QueryHeritageSitesOutput)
+    got = sorted((s.name, s.buffer_zone) for s in result.sites)
+    assert got == [
+        ("Struven ketju / Aavasaksa", False),
+        ("Struven ketju / Mustaviiri", False),
+        ("Suomenlinna", False),
+        ("Suomenlinna", True),
+    ]
+    notes = [n for n in result.limitations if "buffer zone" in n]
+    assert len(notes) == 1 and "Suomenlinna" in notes[0]
+
+
+async def test_buffer_zone_flag_is_only_for_world_heritage(
+    http_client: httpx.AsyncClient, respx_mock: respx.MockRouter
+) -> None:
+    _route(respx_mock)
+    client = MuseovirastoClient(settings=Settings(), http_client=http_client)
+    result = await handle_query_heritage_sites_fi({"bbox": BBOX}, client=client)
+    assert isinstance(result, QueryHeritageSitesOutput)
+    assert not any(s.buffer_zone for s in result.sites)
+    assert not any("buffer zone" in n for n in result.limitations)
