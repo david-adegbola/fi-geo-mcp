@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import AreaInput, NetworkOutput
+from fi_geo_mcp.schemas.common import AreaInput, AreaResult
 from fi_geo_mcp.schemas.environment import SYKE_ATTRIBUTION, ProtectedAreaSummary
 from fi_geo_mcp.schemas.forestry import METSAKESKUS_ATTRIBUTION, KeyHabitat
 from fi_geo_mcp.schemas.heritage import MUSEOVIRASTO_ATTRIBUTION, HeritageSite
@@ -19,8 +19,8 @@ class GetSiteConstraintsInput(AreaInput):
         ge=0,
         le=2000,
         description=(
-            "Optional distance in metres to widen the bbox on every side, to catch "
-            "constraints just outside the site (0-2000, default 0)."
+            "Optional distance in metres to widen the search area (bbox, or the circle's "
+            "radius) to catch constraints just outside the site (0-2000, default 0)."
         ),
     )
     limit: int = Field(
@@ -32,7 +32,11 @@ class GetSiteConstraintsInput(AreaInput):
 
 
 class SiteConstraintFlags(BaseModel):
-    """True/False per layer; null when that layer could not be checked (see warnings)."""
+    """True/False per layer; null when it could not be checked.
+
+    Null means a layer failed (see warnings) or, for flood_zone_1_100a, that no flood hazard
+    map covers the area. Null is unknown, not absent.
+    """
 
     protected_area: bool | None = None
     key_habitat: bool | None = None
@@ -42,7 +46,7 @@ class SiteConstraintFlags(BaseModel):
     watercourse: bool | None = None
 
 
-class GetSiteConstraintsOutput(NetworkOutput):
+class GetSiteConstraintsOutput(AreaResult):
     searched_bbox_tm35fin: list[float] = Field(
         ...,
         description="Searched bbox in EPSG:3067 after the buffer: [min_e, min_n, max_e, max_n].",

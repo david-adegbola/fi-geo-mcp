@@ -4,6 +4,13 @@ All notable changes to `fi-geo-mcp` are documented in this file.
 
 ## [Unreleased]
 ### Changed
+- **`around` is now a true radius.** Area tools return only features whose geometry comes within `radius_m` of the point, sorted nearest first, each with `distance_m`. Before, they searched the square centre ± radius, which reaches about 1.41 × radius at the corners. `around.shape: "square"` keeps the old behaviour. Layers fetched without geometry (flood, watercourses, current harvest notices) are filtered on the server with `DWITHIN`; the GTK soil map with an ArcGIS distance query.
+- **Heritage results are fairer and de-duplicated.**
+  - A site stored as both a point and an area is listed once, with `geometry_kinds`.
+  - `limit` is shared round-robin across categories, so one busy category no longer crowds out the rest.
+  - New fields `matched_by_category` and `truncated_categories` show where more sites exist.
+- `get_site_constraints_fi`: `flood_zone_1_100a` is now `null` (unknown) instead of `false` when no flood hazard map covers the area. When nothing else is found there, `result_status` is `not_mapped`, not `none_found`.
+- The soil query now uses EPSG:3067 throughout. Polygon centroids are unchanged.
 - **Landing page redesign**, modelled on how widely used MCP servers present themselves:
   - Install comes first: a card beside the headline with a tab for each client (Claude Code, Claude Desktop, VS Code, Cursor, Codex, other) and a copy button on every command.
   - One-click "Install in VS Code" and "Add to Cursor" links.
@@ -12,6 +19,16 @@ All notable changes to `fi-geo-mcp` are documented in this file.
   - Tools are grouped by toolset, with how to load only the ones a task needs (`FI_GEO_TOOLSETS`).
   - A new "Safety and privacy" section covers what is logged, where keys go and what providers see.
   - Tabs work with the keyboard and find-in-page. Mobile layout is fixed: no sideways scrolling, and a shorter header.
+
+### Added
+- **What a result establishes.** All eight area tools return:
+  - `result_status`: `found`, `none_found`, `not_mapped`, `partial` or `truncated`.
+  - `limitations`: plain statements of what the result does not show, such as unmapped soil, flood maps that do not cover the area, private-forest coverage, failed layers and truncation.
+  - `search_area`: the area that was actually searched.
+- The server instructions, task prompts and the limits page explain how to read these fields.
+- **Setup check:** `fi-geo-mcp --check` prints which tools work with the keys it can see, and which need a key, with where to get it. `get_data_sources_fi` returns the same report as `setup`, for this connection (over HTTP it counts the keys sent in headers).
+- **Readable forest codes and data dates.** Metsakeskus stands, harvest notices and key habitats carry labels next to each code (`main_tree_species_label`, `fertility_class_label`, `development_class_label`, `cutting_method_label`, `habitat_type_label` and others) in Finnish and Swedish from the official Metsarekisteri code lists, with English translations. Stands add `measurement_date` (when the stand was inventoried) and `tree_data_date` (the date the tree figures are projected to by growth models).
+- **Meaning checks** (`evals/meaning.json`, `make eval-meaning`): 12 realistic calls with assertions about what the answer must say: status, limitations, distances inside the circle, no duplicate heritage sites, labels, and clear missing-key errors. The three offline cases run in `make check`.
 
 ## [1.4.0] - 2026-12-08
 ### Added

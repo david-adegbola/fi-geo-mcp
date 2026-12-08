@@ -5,7 +5,7 @@ from __future__ import annotations
 from fi_geo_mcp.clients.museovirasto import MuseovirastoClient
 from fi_geo_mcp.errors import FiGeoError, ToolErrorResponse
 from fi_geo_mcp.schemas.heritage import QueryHeritageSitesInput, QueryHeritageSitesOutput
-from fi_geo_mcp.tools._common import bbox_to_tm35fin, parse_input
+from fi_geo_mcp.tools._common import Assessment, parse_input, search_area
 
 
 async def handle_query_heritage_sites_fi(
@@ -13,18 +13,42 @@ async def handle_query_heritage_sites_fi(
     *,
     client: MuseovirastoClient,
 ) -> QueryHeritageSitesOutput | ToolErrorResponse:
-    """Query protected cultural heritage sites within a Finland bbox."""
+    """Query protected cultural heritage sites within an area in Finland."""
     req = parse_input(QueryHeritageSitesInput, payload)
     if isinstance(req, ToolErrorResponse):
         return req
     try:
-        sites, truncated, warnings = await client.query_heritage_sites(
-            bbox_tm35fin=bbox_to_tm35fin(req.bbox),
-            limit=req.limit,
-            categories=req.categories,
-        )
-        return QueryHeritageSitesOutput(
-            count=len(sites), truncated=truncated, sites=sites, warnings=warnings
+        area = search_area(req)
+        result = await client.query_heritage_sites(
+            area=area, limit=req.limit, categories=req.categories
         )
     except FiGeoError as exc:
         return exc.to_response()
+    notes = []
+    if result.truncated_categories:
+        notes.append(
+            "More sites exist in: "
+            + ", ".join(result.truncated_categories)
+            + ". Query those categories one at a time, or a smaller area, to list them all."
+        )
+    assessment = Assessment(
+        area=area,
+        found=len(result.sites),
+        truncated=result.truncated,
+        limit=req.limit,
+        failed=result.warnings,
+        notes=notes,
+        none_found_note=(
+            "No site is in the Heritage Agency register here. Unregistered remains can still "
+            "turn up during ground works."
+        ),
+    )
+    return QueryHeritageSitesOutput(
+        count=len(result.sites),
+        truncated=result.truncated,
+        sites=result.sites,
+        matched_by_category=result.matched_by_category,
+        truncated_categories=result.truncated_categories,
+        warnings=result.warnings,
+        **assessment.fields(),
+    )

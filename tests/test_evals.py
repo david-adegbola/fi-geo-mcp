@@ -47,3 +47,48 @@ def test_has_results_ignores_warning_lists() -> None:
     assert evals_run.has_results({"point": {"x": 1}, "warnings": []})
     assert not evals_run.has_results({"count": 0, "results": []})
     assert not evals_run.has_results({"results": [], "notes": ["n"]})
+
+
+def test_meaning_cases_validate_and_offline_ones_pass() -> None:
+    from jsonschema import Draft202012Validator
+
+    cases = evals_run.load_meaning_cases()
+    ids = [c["id"] for c in cases]
+    assert len(ids) == len(set(ids))
+    server = evals_run.StdioServer(keep_keys=False)
+    try:
+        tools = server.tools()
+    finally:
+        server.close()
+    for case in cases:
+        assert case["tool"] in tools, case["id"]
+        validator = Draft202012Validator(tools[case["tool"]]["inputSchema"])
+        errors = list(validator.iter_errors(case["args"]))
+        assert errors == [], (case["id"], [e.message for e in errors])
+    report = evals_run.meaning(cases, offline_only=True, verbose=False)
+    assert report["total"] >= 3
+    assert [c["failures"] for c in report["cases"] if not c["passed"]] == []
+
+
+def test_assess_reads_status_distance_and_errors() -> None:
+    ok = {
+        "structuredContent": {
+            "result_status": "found",
+            "limitations": ["Searched a 500 m circle."],
+            "stands": [{"distance_m": 10.0}, {"distance_m": 600.0}],
+        }
+    }
+    failures = evals_run.assess(
+        [
+            {"status": ["found"]},
+            {"limitation": "500 m circle"},
+            {"max_distance": {"list": "stands", "max_m": 500}},
+            {"sorted_by_distance": "stands"},
+        ],
+        ok,
+    )
+    assert failures == ["max_distance: stands has [600.0] beyond 500 m"]
+    text = '{"error": "MISSING_API_KEY", "message": "x"}'
+    error = {"isError": True, "content": [{"type": "text", "text": text}]}
+    assert evals_run.assess([{"error": "MISSING_API_KEY"}], error) == []
+    assert evals_run.assess([{"status": ["found"]}], error)[0].startswith("status: tool failed")

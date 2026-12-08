@@ -302,8 +302,10 @@
         <p class="ref-title">Data Sources &amp; Licenses (resource fallback)</p>
         <p class="ref-badges"><span class="badge">offline</span> <span class="badge">no key</span></p>
         <p>Return the catalog of upstream Finnish open data sources, endpoints, API-key
-        requirements, licenses, and required attribution. Same content as the fi-geo://sources
-        resource, for clients that cannot read MCP resources. Offline; no API key required.
+        requirements, licenses, and required attribution (as the fi-geo://sources resource),
+        plus &#x27;setup&#x27;: which tools are ready with the keys this connection has and how to
+        enable the rest. Use it to answer &#x27;what can I use?&#x27; or after MISSING_API_KEY.
+        Offline; no API key required; never reveals key values.
         </p>
         <p><strong>Data:</strong> None (runs offline).</p>
         <h4>Parameters</h4>
@@ -396,6 +398,9 @@
           <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
           <tbody>
           <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>result_status</code></td><td>&quot;found&quot; | &quot;none_found&quot; | &quot;not_mapped&quot; | &quot;partial&quot; | &quot;truncated&quot;</td><td>What the result establishes. found: matching features are listed. none_found: the source covers this area and has nothing matching here. not_mapped: the source does not map this area (or part of it), so missing features are unknown, not absent. partial: some layers failed (see warnings), so the result is incomplete. truncated: more features match than were returned. Read &#x27;limitations&#x27; before drawing conclusions.</td></tr>
+          <tr><td><code>limitations</code></td><td>array of string</td><td>Plain statements of what this result does not establish (coverage gaps, truncation, failed layers, how the area was searched).</td></tr>
+          <tr><td><code>search_area</code></td><td>SearchAreaInfo</td><td>The area that was actually searched.</td></tr>
           <tr><td><code>count</code></td><td>integer</td><td></td></tr>
           <tr><td><code>truncated</code></td><td>boolean</td><td></td></tr>
           <tr><td><code>stands</code></td><td>array of ForestStandSummary</td><td></td></tr>
@@ -444,6 +449,9 @@
           <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
           <tbody>
           <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>result_status</code></td><td>&quot;found&quot; | &quot;none_found&quot; | &quot;not_mapped&quot; | &quot;partial&quot; | &quot;truncated&quot;</td><td>What the result establishes. found: matching features are listed. none_found: the source covers this area and has nothing matching here. not_mapped: the source does not map this area (or part of it), so missing features are unknown, not absent. partial: some layers failed (see warnings), so the result is incomplete. truncated: more features match than were returned. Read &#x27;limitations&#x27; before drawing conclusions.</td></tr>
+          <tr><td><code>limitations</code></td><td>array of string</td><td>Plain statements of what this result does not establish (coverage gaps, truncation, failed layers, how the area was searched).</td></tr>
+          <tr><td><code>search_area</code></td><td>SearchAreaInfo</td><td>The area that was actually searched.</td></tr>
           <tr><td><code>count</code></td><td>integer</td><td></td></tr>
           <tr><td><code>truncated</code></td><td>boolean</td><td></td></tr>
           <tr><td><code>notices</code></td><td>array of HarvestNotice</td><td></td></tr>
@@ -490,6 +498,9 @@
           <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
           <tbody>
           <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>result_status</code></td><td>&quot;found&quot; | &quot;none_found&quot; | &quot;not_mapped&quot; | &quot;partial&quot; | &quot;truncated&quot;</td><td>What the result establishes. found: matching features are listed. none_found: the source covers this area and has nothing matching here. not_mapped: the source does not map this area (or part of it), so missing features are unknown, not absent. partial: some layers failed (see warnings), so the result is incomplete. truncated: more features match than were returned. Read &#x27;limitations&#x27; before drawing conclusions.</td></tr>
+          <tr><td><code>limitations</code></td><td>array of string</td><td>Plain statements of what this result does not establish (coverage gaps, truncation, failed layers, how the area was searched).</td></tr>
+          <tr><td><code>search_area</code></td><td>SearchAreaInfo</td><td>The area that was actually searched.</td></tr>
           <tr><td><code>count</code></td><td>integer</td><td></td></tr>
           <tr><td><code>truncated</code></td><td>boolean</td><td></td></tr>
           <tr><td><code>habitats</code></td><td>array of KeyHabitat</td><td></td></tr>
@@ -674,7 +685,7 @@
           <tbody>
           <tr><td><code>bbox</code></td><td>BBoxInput</td><td>null</td><td></td><td>Bounding box within Finland (EPSG:4326 or EPSG:3067). Keep it small (under about 5 km a side). Give this or &#x27;around&#x27;, not both.</td></tr>
           <tr><td><code>around</code></td><td>AroundPoint</td><td>null</td><td></td><td>A point and radius instead of a bbox, e.g. {&quot;x&quot;: 24.95, &quot;y&quot;: 60.17, &quot;radius_m&quot;: 500} in WGS84 (lon, lat). Give this or &#x27;bbox&#x27;, not both.</td></tr>
-          <tr><td><code>buffer_m</code></td><td>integer</td><td>0</td><td>≥ 0, ≤ 2000</td><td>Optional distance in metres to widen the bbox on every side, to catch constraints just outside the site (0-2000, default 0).</td></tr>
+          <tr><td><code>buffer_m</code></td><td>integer</td><td>0</td><td>≥ 0, ≤ 2000</td><td>Optional distance in metres to widen the search area (bbox, or the circle&#x27;s radius) to catch constraints just outside the site (0-2000, default 0).</td></tr>
           <tr><td><code>limit</code></td><td>integer</td><td>5</td><td>≥ 1, ≤ 10</td><td>Maximum items returned per layer (1-10, default 5).</td></tr>
           <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
           </tbody>
@@ -684,9 +695,15 @@
           <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
           <tbody>
           <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>result_status</code></td><td>&quot;found&quot; | &quot;none_found&quot; | &quot;not_mapped&quot; | &quot;partial&quot; | &quot;truncated&quot;</td><td>What the result establishes. found: matching features are listed. none_found: the source covers this area and has nothing matching here. not_mapped: the source does not map this area (or part of it), so missing features are unknown, not absent. partial: some layers failed (see warnings), so the result is incomplete. truncated: more features match than were returned. Read &#x27;limitations&#x27; before drawing conclusions.</td></tr>
+          <tr><td><code>limitations</code></td><td>array of string</td><td>Plain statements of what this result does not establish (coverage gaps, truncation, failed layers, how the area was searched).</td></tr>
+          <tr><td><code>search_area</code></td><td>SearchAreaInfo</td><td>The area that was actually searched.</td></tr>
           <tr><td><code>searched_bbox_tm35fin</code></td><td>array of number</td><td>Searched bbox in EPSG:3067 after the buffer: [min_e, min_n, max_e, max_n].</td></tr>
           <tr><td><code>buffer_m</code></td><td>integer</td><td></td></tr>
-          <tr><td><code>flags</code></td><td>SiteConstraintFlags</td><td>True/False per layer; null when that layer could not be checked (see warnings).</td></tr>
+          <tr><td><code>flags</code></td><td>SiteConstraintFlags</td><td>True/False per layer; null when it could not be checked.
+
+Null means a layer failed (see warnings) or, for flood_zone_1_100a, that no flood hazard
+map covers the area. Null is unknown, not absent.</td></tr>
           <tr><td><code>protected_areas</code></td><td>array of ProtectedAreaSummary</td><td></td></tr>
           <tr><td><code>key_habitats</code></td><td>array of KeyHabitat</td><td></td></tr>
           <tr><td><code>heritage_sites</code></td><td>array of HeritageSite</td><td></td></tr>
@@ -737,6 +754,9 @@
           <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
           <tbody>
           <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>result_status</code></td><td>&quot;found&quot; | &quot;none_found&quot; | &quot;not_mapped&quot; | &quot;partial&quot; | &quot;truncated&quot;</td><td>What the result establishes. found: matching features are listed. none_found: the source covers this area and has nothing matching here. not_mapped: the source does not map this area (or part of it), so missing features are unknown, not absent. partial: some layers failed (see warnings), so the result is incomplete. truncated: more features match than were returned. Read &#x27;limitations&#x27; before drawing conclusions.</td></tr>
+          <tr><td><code>limitations</code></td><td>array of string</td><td>Plain statements of what this result does not establish (coverage gaps, truncation, failed layers, how the area was searched).</td></tr>
+          <tr><td><code>search_area</code></td><td>SearchAreaInfo</td><td>The area that was actually searched.</td></tr>
           <tr><td><code>count</code></td><td>integer</td><td></td></tr>
           <tr><td><code>truncated</code></td><td>boolean</td><td></td></tr>
           <tr><td><code>areas</code></td><td>array of ProtectedAreaSummary</td><td></td></tr>
@@ -776,7 +796,7 @@
           <tr><td><code>bbox</code></td><td>BBoxInput</td><td>null</td><td></td><td>Bounding box within Finland (EPSG:4326 or EPSG:3067). Keep it small (under about 5 km a side). Give this or &#x27;around&#x27;, not both.</td></tr>
           <tr><td><code>around</code></td><td>AroundPoint</td><td>null</td><td></td><td>A point and radius instead of a bbox, e.g. {&quot;x&quot;: 24.95, &quot;y&quot;: 60.17, &quot;radius_m&quot;: 500} in WGS84 (lon, lat). Give this or &#x27;bbox&#x27;, not both.</td></tr>
           <tr><td><code>categories</code></td><td>array of &quot;ancient_monument&quot; | &quot;other_heritage_site&quot; | &quot;built_heritage_rky&quot; | &quot;protected_building&quot; | &quot;world_heritage&quot;</td><td>null</td><td></td><td>Optional categories to include: ancient_monument (kiintea muinaisjaannos, protected by the Antiquities Act), other_heritage_site, built_heritage_rky (nationally significant built cultural environments), protected_building, world_heritage. Defaults to all.</td></tr>
-          <tr><td><code>limit</code></td><td>integer</td><td>10</td><td>≥ 1, ≤ 25</td><td>Maximum number of sites to return across categories (1-25, default 10).</td></tr>
+          <tr><td><code>limit</code></td><td>integer</td><td>10</td><td>≥ 1, ≤ 25</td><td>Maximum number of sites to return (1-25, default 10). The limit is shared fairly across categories, so one busy category does not crowd out the others.</td></tr>
           <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
           </tbody>
         </table></div>
@@ -785,9 +805,14 @@
           <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
           <tbody>
           <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>result_status</code></td><td>&quot;found&quot; | &quot;none_found&quot; | &quot;not_mapped&quot; | &quot;partial&quot; | &quot;truncated&quot;</td><td>What the result establishes. found: matching features are listed. none_found: the source covers this area and has nothing matching here. not_mapped: the source does not map this area (or part of it), so missing features are unknown, not absent. partial: some layers failed (see warnings), so the result is incomplete. truncated: more features match than were returned. Read &#x27;limitations&#x27; before drawing conclusions.</td></tr>
+          <tr><td><code>limitations</code></td><td>array of string</td><td>Plain statements of what this result does not establish (coverage gaps, truncation, failed layers, how the area was searched).</td></tr>
+          <tr><td><code>search_area</code></td><td>SearchAreaInfo</td><td>The area that was actually searched.</td></tr>
           <tr><td><code>count</code></td><td>integer</td><td></td></tr>
           <tr><td><code>truncated</code></td><td>boolean</td><td></td></tr>
           <tr><td><code>sites</code></td><td>array of HeritageSite</td><td></td></tr>
+          <tr><td><code>matched_by_category</code></td><td>object</td><td>Distinct sites found per category before the limit was applied. A category listed in truncated_categories may have more than this count.</td></tr>
+          <tr><td><code>truncated_categories</code></td><td>array of &quot;ancient_monument&quot; | &quot;other_heritage_site&quot; | &quot;built_heritage_rky&quot; | &quot;protected_building&quot; | &quot;world_heritage&quot;</td><td>Categories with more sites than returned. Query them one at a time with &#x27;categories&#x27; or a smaller area to see them all.</td></tr>
           <tr><td><code>warnings</code></td><td>array of string</td><td>Layers that failed upstream and were skipped; results may be incomplete.</td></tr>
           <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
           </tbody>
@@ -835,6 +860,9 @@
           <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
           <tbody>
           <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>result_status</code></td><td>&quot;found&quot; | &quot;none_found&quot; | &quot;not_mapped&quot; | &quot;partial&quot; | &quot;truncated&quot;</td><td>What the result establishes. found: matching features are listed. none_found: the source covers this area and has nothing matching here. not_mapped: the source does not map this area (or part of it), so missing features are unknown, not absent. partial: some layers failed (see warnings), so the result is incomplete. truncated: more features match than were returned. Read &#x27;limitations&#x27; before drawing conclusions.</td></tr>
+          <tr><td><code>limitations</code></td><td>array of string</td><td>Plain statements of what this result does not establish (coverage gaps, truncation, failed layers, how the area was searched).</td></tr>
+          <tr><td><code>search_area</code></td><td>SearchAreaInfo</td><td>The area that was actually searched.</td></tr>
           <tr><td><code>scale</code></td><td>&quot;200k&quot; | &quot;20k&quot;</td><td></td></tr>
           <tr><td><code>count</code></td><td>integer</td><td></td></tr>
           <tr><td><code>truncated</code></td><td>boolean</td><td></td></tr>
@@ -888,6 +916,9 @@
           <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
           <tbody>
           <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>result_status</code></td><td>&quot;found&quot; | &quot;none_found&quot; | &quot;not_mapped&quot; | &quot;partial&quot; | &quot;truncated&quot;</td><td>What the result establishes. found: matching features are listed. none_found: the source covers this area and has nothing matching here. not_mapped: the source does not map this area (or part of it), so missing features are unknown, not absent. partial: some layers failed (see warnings), so the result is incomplete. truncated: more features match than were returned. Read &#x27;limitations&#x27; before drawing conclusions.</td></tr>
+          <tr><td><code>limitations</code></td><td>array of string</td><td>Plain statements of what this result does not establish (coverage gaps, truncation, failed layers, how the area was searched).</td></tr>
+          <tr><td><code>search_area</code></td><td>SearchAreaInfo</td><td>The area that was actually searched.</td></tr>
           <tr><td><code>groundwater_areas</code></td><td>array of GroundwaterArea</td><td></td></tr>
           <tr><td><code>groundwater_truncated</code></td><td>boolean</td><td></td></tr>
           <tr><td><code>flood_mapped</code></td><td>object</td><td>Flood types (river, sea) whose hazard mapping covers the bbox, with the map name. Absent type = not mapped there, which does not mean no flood risk.</td></tr>

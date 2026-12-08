@@ -227,6 +227,7 @@
 }</code></pre>
             </div>
             <p class="step-note">In Claude Code: <code>claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- uvx fi-geo-mcp</code>. Keep the key out of files you share or commit.</p>
+            <p class="step-note">To see which tools your setup can use, run <code>NLS_API_KEY=your-nls-key uvx fi-geo-mcp --check</code>. It lists the ready tools and what each missing key would add, and never prints the key. In a chat, ask the agent to call <code>get_data_sources_fi</code>: its <code>setup</code> part gives the same list for your connection.</p>
           </li>
 
           <li>

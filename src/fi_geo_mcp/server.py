@@ -6,6 +6,7 @@ import argparse
 import datetime
 import functools
 import inspect
+import sys
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -113,6 +114,7 @@ from fi_geo_mcp.schemas.soil import QuerySoilInput, QuerySoilOutput, SoilScale
 from fi_geo_mcp.schemas.terrain import GetTerrainInput, GetTerrainOutput
 from fi_geo_mcp.schemas.vegetation import GetVegetationIndexInput, GetVegetationIndexOutput
 from fi_geo_mcp.schemas.weather import GetGroundConditionsInput, GetGroundConditionsOutput
+from fi_geo_mcp.setup_check import format_report, setup_report
 from fi_geo_mcp.tools.constraints import handle_get_site_constraints_fi
 from fi_geo_mcp.tools.crs import handle_transform_coordinates
 from fi_geo_mcp.tools.datasets import handle_search_datasets_fi
@@ -151,7 +153,11 @@ SERVER_INSTRUCTIONS = (
     "property, terrain) need the caller's own NLS API key; get_vegetation_index_fi needs "
     "the caller's own Copernicus client; all other tools need no key. Area tools take "
     "either a bbox (EPSG:4326 or EPSG:3067) or around={x, y, radius_m}, a point with a "
-    "radius in metres; around is the easy choice for 'what is near this place'. Every "
+    "radius in metres; around is the easy choice for 'what is near this place' and returns "
+    "only features within radius_m, each with its distance_m. Area results carry "
+    "result_status (found, none_found, not_mapped, partial, truncated) and limitations: "
+    "never present not_mapped, partial or truncated results as proof that something is "
+    "absent. Every "
     "result carries an attribution string from its data provider (NLS, Metsakeskus, "
     "Luke, SYKE, Museovirasto, GTK, FMI, avoindata.suomi.fi, Copernicus): always "
     "reproduce it when presenting the data."
@@ -297,6 +303,31 @@ def _resolve_copernicus_credentials(
     secret_value = cfg.copernicus_client_secret
     secret = secret_value.get_secret_value().strip() if secret_value is not None else ""
     return (cfg.copernicus_client_id or "").strip() or None, secret or None
+
+
+def _connection_setup(request: Any, settings: Settings) -> dict[str, Any]:
+    """Tool readiness for one connection: its own keys and its toolset selection.
+
+    Mirrors _resolve_nls_credentials and _resolve_copernicus_credentials: over HTTP the
+    request headers count (and the server's NLS key only with the fallback enabled); without
+    an HTTP request (stdio) the server's environment counts.
+    """
+    env = environment_credentials(settings)
+    headers = getattr(request, "headers", None)
+    if headers is not None:
+        nls = bool((headers.get("x-nls-api-key") or "").strip()) or (
+            settings.nls_allow_env_key_fallback and env["nls"]
+        )
+        copernicus = bool((headers.get("x-copernicus-client-id") or "").strip()) and bool(
+            (headers.get("x-copernicus-client-secret") or "").strip()
+        )
+    else:
+        nls, copernicus = env["nls"], env["copernicus"]
+    enabled = parse_toolsets(settings.fi_geo_toolsets, strict=False)
+    connection = _connection_toolsets(request)
+    if connection is not None:
+        enabled = connection if enabled is None else enabled & connection
+    return setup_report(available={"nls": nls, "copernicus": copernicus}, enabled_tools=enabled)
 
 
 @dataclass(frozen=True)
@@ -1129,12 +1160,18 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         structured_output=True,
     )
     @_input_schema_from(NoInput)
-    def get_data_sources_fi() -> dict[str, Any]:
+    def get_data_sources_fi(ctx: Context) -> dict[str, Any]:
         """Return the catalog of upstream Finnish open data sources, endpoints, API-key
-        requirements, licenses, and required attribution. Same content as the fi-geo://sources
-        resource, for clients that cannot read MCP resources. Offline; no API key required.
+        requirements, licenses, and required attribution (as the fi-geo://sources resource),
+        plus 'setup': which tools are ready with the keys this connection has and how to
+        enable the rest. Use it to answer 'what can I use?' or after MISSING_API_KEY.
+        Offline; no API key required; never reveals key values.
         """
-        return get_sources_data()
+        try:
+            request = ctx.request_context.request
+        except ValueError:  # called outside an MCP request (in-process use, docs, tests)
+            request = None
+        return {**get_sources_data(), "setup": _connection_setup(request, cfg)}
 
     @mcp.resource(
         CRS_REFERENCE_URI,
@@ -1262,13 +1299,39 @@ def build_cli_parser() -> argparse.ArgumentParser:
             "X-NLS-API-Key header is omitted."
         ),
     )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help=(
+            "Print which tools are ready with the keys in this environment, how to enable "
+            "the rest, then exit. Never prints key values."
+        ),
+    )
     return parser
+
+
+def environment_credentials(settings: Settings) -> dict[str, bool]:
+    """Which credentials the server's own environment provides (stdio semantics)."""
+    secret = settings.copernicus_client_secret
+    return {
+        "nls": settings.get_nls_api_key_value() is not None,
+        "copernicus": bool((settings.copernicus_client_id or "").strip())
+        and secret is not None
+        and bool(secret.get_secret_value().strip()),
+    }
 
 
 def main(argv: list[str] | None = None) -> None:
     """CLI entrypoint supporting stdio (default) and stateless streamable-http transports."""
     args = build_cli_parser().parse_args(argv)
     base_settings = Settings()
+    if args.check:
+        report = setup_report(
+            available=environment_credentials(base_settings),
+            enabled_tools=parse_toolsets(base_settings.fi_geo_toolsets, strict=True),
+        )
+        sys.stdout.write(format_report(report))
+        return
     updates: dict[str, object] = {}
     if args.transport is not None:
         updates["mcp_transport"] = args.transport
