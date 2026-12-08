@@ -112,7 +112,7 @@
             <code>EPSG:3067</code>, with its source.
           </p>
           <p class="keyless"><span class="keyless-dot" aria-hidden="true"></span><strong>17 of 23 tools work without an API key.</strong>
-            A free <a href="./start.html#step-key">NLS key</a> adds five more.</p>
+            A free <a href="./start.html#step-key">NLS key</a> adds five more, and a free Copernicus account adds the vegetation index.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="./start.html">Start in 5 minutes</a>
             <a class="btn btn-secondary" href="./examples.html">See recorded examples</a>
@@ -227,7 +227,7 @@
       <div class="container">
         <ul class="facts" aria-label="Key facts">
           <li><strong>Read-only</strong><span>No tool can change anything. Every tool is marked read-only and idempotent.</span></li>
-          <li><strong>Your key, your quota</strong><span>Keys never go into URLs or logs, and nobody shares a server-wide key.</span></li>
+          <li><strong>Unknown is not “none”</strong><span>Area answers say found, none found or <a href="#g-status">not mapped</a>, so a missing flood map never reads as “no flood risk”.</span></li>
           <li><strong>Sources in every answer</strong><span>Each result names its provider and its CC BY 4.0 credit line.</span></li>
           <li><strong>Coordinates checked first</strong><span>Swapped latitude and longitude, and areas outside Finland, are caught before any request.</span></li>
         </ul>
@@ -238,8 +238,8 @@
       <div class="container">
         <h2 id="ask-title">What you can ask</h2>
         <p class="section-intro">
-          Paste any of these into a connected client. Badges show what each needs. Without an NLS key,
-          give coordinates or a well-known place; every tool also accepts a point and a radius.
+          Paste any of these into a connected client. Badges show what each needs. Without an NLS key the
+          server cannot look up addresses, so give coordinates or a place the agent can locate itself.
         </p>
           <div class="tabs" data-tabs>
             <div class="tablist" role="tablist" aria-label="Example questions by task">
@@ -346,7 +346,7 @@
         <h2 id="tools-title">23 tools in five toolsets</h2>
         <p class="section-intro">
           All tools are read-only, return typed structured content and cap results at 25 items.
-          Area tools take a <a href="#g-bbox">bounding box</a> or a point with a radius.
+          Area tools take a point and a radius, searched as a true circle and sorted nearest first, or a <a href="#g-bbox">bounding box</a>.
           Full parameters and example calls: <a href="./tools.html">tool reference</a>.
         </p>
         <p class="toolset-tip">
@@ -409,7 +409,7 @@
                 <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Needs</th></tr></thead>
                 <tbody>
                 <tr><th scope="row"><a href="./tools.html#get_site_constraints_fi"><code>get_site_constraints_fi</code></a></th><td>Screens a site in one call for protected areas, key habitats, heritage, groundwater, flood zones and streams.</td><td><span class="badge badge-open">No key</span></td></tr>
-                <tr><th scope="row"><a href="./tools.html#query_protected_areas_fi"><code>query_protected_areas_fi</code></a></th><td>Lists <a href="#g-natura">Natura 2000</a> sites and nature conservation areas that fall inside a bounding box.</td><td><span class="badge badge-open">No key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#query_protected_areas_fi"><code>query_protected_areas_fi</code></a></th><td>Lists <a href="#g-natura">Natura 2000</a> sites and nature conservation areas in an area, nearest first, with the distance to each.</td><td><span class="badge badge-open">No key</span></td></tr>
                 <tr><th scope="row"><a href="./tools.html#query_heritage_sites_fi"><code>query_heritage_sites_fi</code></a></th><td>Lists ancient monuments, nationally significant built environments (<a href="#g-rky">RKY</a>), protected buildings and World Heritage sites.</td><td><span class="badge badge-open">No key</span></td></tr>
                 <tr><th scope="row"><a href="./tools.html#query_soil_fi"><code>query_soil_fi</code></a></th><td>Returns soil types from the national soil map, with a peat or mineral class for each polygon.</td><td><span class="badge badge-open">No key</span></td></tr>
                 <tr><th scope="row"><a href="./tools.html#query_groundwater_flood_fi"><code>query_groundwater_flood_fi</code></a></th><td>Finds groundwater areas and river or sea flood zones for 1-in-20, 1-in-100 and 1-in-1000-year floods (<a href="#g-return-period">return periods</a>).</td><td><span class="badge badge-open">No key</span></td></tr>
@@ -595,7 +595,11 @@
           <dl>
             <div id="g-bbox">
               <dt>Bounding box (bbox)</dt>
-              <dd>A rectangle given by its corners: min_x, min_y, max_x, max_y. Area tools search inside it. Instead of a bbox you can give <code>around</code>: a point and a radius in metres.</dd>
+              <dd>A rectangle given by its corners: min_x, min_y, max_x, max_y. Area tools search inside it. Instead of a bbox you can give <code>around</code>: a point and a radius in metres. It is searched as a circle, and each result carries <code>distance_m</code>.</dd>
+            </div>
+            <div id="g-status">
+              <dt>Result status</dt>
+              <dd>What an area answer establishes: <code>found</code>, <code>none_found</code> (the source covers the area and has nothing there), <code>not_mapped</code> (the source has no data there, so the answer is unknown), <code>partial</code> (a source failed) or <code>truncated</code> (more matched than were returned). <code>limitations</code> says the same in words.</dd>
             </div>
             <div id="g-crs">
               <dt>Coordinate system (CRS), EPSG code</dt>
