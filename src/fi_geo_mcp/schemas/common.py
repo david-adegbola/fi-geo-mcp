@@ -125,8 +125,10 @@ class Provenance(BaseModel):
     sources: list[str] = Field(
         default_factory=list, description="Source ids used; see fi-geo://sources."
     )
-    requests: list[UpstreamRequest] = Field(
-        default_factory=list, description="Upstream requests made for this result."
+    request_count: int = Field(default=0, description="Upstream HTTP requests made.")
+    requests: list[UpstreamRequest] | None = Field(
+        default=None,
+        description="Each upstream request (URL, status); only with response_format='detailed'.",
     )
 
 

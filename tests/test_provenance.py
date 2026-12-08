@@ -39,7 +39,7 @@ async def test_networked_result_carries_requests_and_sources(
             {"around": {"x": 641000, "y": 7001000, "crs": "EPSG:3067"}}, client=client
         )
 
-    result = await _with_provenance(tool)()
+    result = await _with_provenance(tool)(response_format="detailed")
 
     assert isinstance(result, NetworkOutput)
     prov = result.provenance
@@ -47,6 +47,7 @@ async def test_networked_result_carries_requests_and_sources(
     assert prov.server_version == __version__
     assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", prov.retrieved_at)
     assert prov.sources == ["syke_protected_sites_wfs"]
+    assert prov.request_count == len(SYKE_PROTECTED_SITES_LAYERS)
     assert len(prov.requests) == len(SYKE_PROTECTED_SITES_LAYERS)
     for req in prov.requests:
         assert req.method == "GET" and req.status == 200
@@ -65,7 +66,7 @@ async def test_nls_key_never_appears_in_provenance(
     async def tool() -> Any:
         return await handle_geocode_place_fi({"query": "Joensuu"}, client=nls_client)
 
-    result = await _with_provenance(tool)()
+    result = await _with_provenance(tool)(response_format="detailed")
 
     dumped = result.model_dump_json()
     assert result.provenance.sources == ["nls_geocoding_v2"]
@@ -92,7 +93,7 @@ async def test_concurrent_calls_keep_separate_logs() -> None:
             )
             return NetworkOutput()
 
-        return await _with_provenance(inner)()
+        return await _with_provenance(inner)(response_format="detailed")
 
     a, b = await asyncio.gather(tool("gtk_soil"), tool("syke_groundwater"))
     assert [r.operation for r in a.provenance.requests] == ["gtk_soil"]
@@ -119,3 +120,26 @@ async def test_published_output_schemas_expose_provenance_on_networked_tools_onl
             assert "provenance" not in props, tool.name
         else:
             assert "provenance" in props, tool.name
+
+
+async def test_concise_is_default_and_omits_request_list() -> None:
+    async def inner() -> NetworkOutput:
+        for _ in range(2):
+            record_request(operation="gtk_soil", method="GET", url="https://x", status=200)
+        return NetworkOutput()
+
+    prov = (await _with_provenance(inner)()).provenance
+    assert prov.requests is None
+    assert prov.request_count == 2
+    assert prov.sources == ["gtk_maapera_wfs"]
+
+
+async def test_response_format_is_published_on_networked_tools_only() -> None:
+    server = create_server(Settings(nls_api_key=None))
+    for tool in await server.list_tools():
+        props = tool.input_schema["properties"]
+        if tool.name in OFFLINE_TOOLS:
+            assert "response_format" not in props, tool.name
+        else:
+            assert props["response_format"]["enum"] == ["concise", "detailed"], tool.name
+            assert props["response_format"]["default"] == "concise"

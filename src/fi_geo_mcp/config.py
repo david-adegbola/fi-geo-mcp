@@ -117,6 +117,13 @@ class Settings(BaseSettings):
         default_factory=list,
         description="Allowed HTTP Origin header values for streamable-http.",
     )
+    fi_geo_toolsets: str | None = Field(
+        default=None,
+        description=(
+            "Comma-separated toolsets to expose (core is always on): forest, environment, "
+            "property, analysis, or all. Unset exposes every tool."
+        ),
+    )
     mcp_auth_required: bool = Field(
         default=False,
         description="Require an Auth0 bearer token for Streamable HTTP requests.",

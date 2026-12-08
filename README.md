@@ -77,6 +77,10 @@ Terms such as bbox, EPSG:3067, RKY or MS-NFI are explained in the [glossary](htt
   - `flood_soil_check_fi` (`location`, `radius_m`) — flood zones, groundwater, soil, elevation, snow and weather.
   - `property_map_fi` (`property_id`) — property parcels, constraints and an SVG map (NLS key).
 
+### Toolsets and answer size
+- **Toolsets:** load only what a task needs. `core` (place search, coordinates, catalogue) is always on; add `forest`, `environment`, `property` or `analysis`. Set `FI_GEO_TOOLSETS=forest,environment` in the server's environment, or over HTTP append `?toolsets=forest,environment` to the MCP URL. Unset means all 23 tools.
+- **Provenance:** every networked answer carries `provenance` (server version, retrieval time, source ids, request count). Pass `response_format: "detailed"` to any networked tool to also get each upstream request URL and status, for citing or repeating the query.
+
 ---
 
 ## Connecting Your MCP Client

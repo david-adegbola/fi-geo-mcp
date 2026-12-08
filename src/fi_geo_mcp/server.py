@@ -16,7 +16,7 @@ from mcp.server.auth.settings import AuthSettings
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
-from mcp.types import ToolAnnotations
+from mcp.types import CallToolResult, ListToolsResult, TextContent, ToolAnnotations
 from pydantic import BaseModel, Field
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -134,6 +134,7 @@ from fi_geo_mcp.tools.soil import handle_query_soil_fi
 from fi_geo_mcp.tools.terrain import handle_get_terrain_fi
 from fi_geo_mcp.tools.vegetation import handle_get_vegetation_index_fi
 from fi_geo_mcp.tools.weather import handle_get_ground_conditions_fi
+from fi_geo_mcp.toolsets import parse_toolsets
 
 
 def _dump(model: BaseModel | None) -> dict[str, Any] | None:
@@ -197,11 +198,40 @@ def _input_schema_from[F: Callable[..., Any]](model: type[BaseModel]) -> Callabl
     return apply
 
 
+ResponseFormat = Literal["concise", "detailed"]
+
+_RESPONSE_FORMAT_PARAM = inspect.Parameter(
+    "response_format",
+    inspect.Parameter.KEYWORD_ONLY,
+    default="concise",
+    annotation=Annotated[
+        ResponseFormat,
+        Field(
+            description=(
+                "'concise' (default) summarises provenance as sources and a request count; "
+                "'detailed' also lists every upstream request URL and status, for citing or "
+                "repeating the query."
+            )
+        ),
+    ],
+)
+
+
+def _returns_network_output(fn: Callable[..., Any]) -> bool:
+    returned = inspect.signature(fn, eval_str=True).return_annotation
+    return isinstance(returned, type) and issubclass(returned, NetworkOutput)
+
+
 def _with_provenance[F: Callable[..., Any]](fn: F) -> F:
-    """Run a tool with an upstream request log and attach it to NetworkOutput results."""
+    """Run a networked tool with an upstream request log and attach it as `provenance`.
+
+    Also publishes a `response_format` parameter that controls how much of the log is returned.
+    """
 
     @functools.wraps(fn)
-    async def wrapper(*args: Any, **kwargs: Any) -> Any:
+    async def wrapper(
+        *args: Any, response_format: ResponseFormat = "concise", **kwargs: Any
+    ) -> Any:
         retrieved_at = utc_now()
         log, token = start_log()
         try:
@@ -209,10 +239,24 @@ def _with_provenance[F: Callable[..., Any]](fn: F) -> F:
         finally:
             end_log(token)
         if isinstance(result, NetworkOutput):
-            result.provenance = build_provenance(log, retrieved_at)
+            result.provenance = build_provenance(
+                log, retrieved_at, detailed=response_format == "detailed"
+            )
         return result
 
+    signature = inspect.signature(fn, eval_str=True)
+    wrapper.__signature__ = signature.replace(  # type: ignore[attr-defined]
+        parameters=[*signature.parameters.values(), _RESPONSE_FORMAT_PARAM]
+    )
     return wrapper  # type: ignore[return-value]
+
+
+def _connection_toolsets(request: Any) -> frozenset[str] | None:
+    """Tools allowed by a `?toolsets=` query parameter on the HTTP MCP URL, or None for all."""
+    query = getattr(request, "query_params", None)
+    if query is None:
+        return None
+    return parse_toolsets(query.get("toolsets"), strict=False)
 
 
 def _unwrap_or_raise[T](result: T | ToolErrorResponse) -> T:
@@ -288,15 +332,37 @@ class FiGeoMCPServer(MCPServer):
         self.http_options = http_options
 
     def tool(self, *args: Any, **kwargs: Any) -> Callable[[Any], Any]:
-        """Register a tool whose networked results get a `provenance` record."""
+        """Register a tool; networked tools get `provenance` and a `response_format` option."""
         register = super().tool(*args, **kwargs)
 
         def decorator(fn: Any) -> Any:
-            if not inspect.iscoroutinefunction(fn):
-                return register(fn)  # sync tools are offline and make no upstream requests
-            return register(_with_provenance(fn))
+            if _returns_network_output(fn):
+                return register(_with_provenance(fn))
+            return register(fn)
 
         return decorator
+
+    async def _handle_list_tools(self, ctx: Any, params: Any) -> ListToolsResult:
+        result = await super()._handle_list_tools(ctx, params)
+        allowed = _connection_toolsets(ctx.request)
+        if allowed is not None:
+            result.tools = [tool for tool in result.tools if tool.name in allowed]
+        return result
+
+    async def _handle_call_tool(self, ctx: Any, params: Any) -> Any:
+        allowed = _connection_toolsets(ctx.request)
+        if allowed is not None and params.name not in allowed:
+            return CallToolResult(
+                content=[
+                    TextContent(
+                        type="text",
+                        text=f"Tool {params.name!r} is not in the toolsets enabled for this "
+                        "connection (see the ?toolsets= parameter).",
+                    )
+                ],
+                is_error=True,
+            )
+        return await super()._handle_call_tool(ctx, params)
 
     def streamable_http_app(self, **overrides: Any) -> Any:
         # The fixed policy wins over caller (or SDK runner) defaults.
@@ -1142,6 +1208,12 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
     def property_map_fi(property_id: str) -> str:
         """Prompt that maps a property and its constraints."""
         return prompts.property_map(property_id)
+
+    enabled = parse_toolsets(cfg.fi_geo_toolsets, strict=True)
+    if enabled is not None:
+        for tool in list(mcp._tool_manager.list_tools()):
+            if tool.name not in enabled:
+                mcp.remove_tool(tool.name)
 
     @mcp.custom_route("/health", methods=["GET"])
     async def health_check(_request: Request) -> JSONResponse:

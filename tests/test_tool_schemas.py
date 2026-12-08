@@ -95,8 +95,11 @@ async def test_published_parameters_match_input_model(
 ) -> None:
     published = published_tools[tool_name]
     expected = TOOL_INPUT_MODELS[tool_name].model_json_schema()
+    properties = dict(published["properties"])
+    # Added by the server to every networked tool; tested in test_provenance.py.
+    properties.pop("response_format", None)
 
-    assert _without_titles(published["properties"]) == _without_titles(expected["properties"])
+    assert _without_titles(properties) == _without_titles(expected["properties"])
     assert sorted(published.get("required", [])) == sorted(expected.get("required", []))
 
 

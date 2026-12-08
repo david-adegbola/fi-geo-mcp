@@ -85,10 +85,13 @@ def utc_now() -> str:
     return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def build_provenance(log: list[UpstreamRequest], retrieved_at: str) -> Provenance:
+def build_provenance(
+    log: list[UpstreamRequest], retrieved_at: str, *, detailed: bool = False
+) -> Provenance:
     return Provenance(
         server_version=__version__,
         retrieved_at=retrieved_at,
         sources=sorted({e.source_id for e in log if e.source_id}),
-        requests=log,
+        request_count=sum(e.count for e in log),
+        requests=log if detailed else None,
     )
