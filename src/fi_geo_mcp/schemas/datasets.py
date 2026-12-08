@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field, field_validator
 
+from fi_geo_mcp.schemas.common import NetworkOutput
 from fi_geo_mcp.schemas.geocoding import SupportedLang
 
 AVOINDATA_ATTRIBUTION = (
@@ -52,7 +53,7 @@ class DatasetSummary(BaseModel):
     )
 
 
-class SearchDatasetsOutput(BaseModel):
+class SearchDatasetsOutput(NetworkOutput):
     query: str
     total_matches: int = Field(..., description="Total datasets matching the query.")
     count: int

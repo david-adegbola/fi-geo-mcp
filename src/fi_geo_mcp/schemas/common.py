@@ -106,3 +106,37 @@ class AreaInput(BaseModel):
         if self.around is not None:
             self.bbox = self.around.to_bbox()
         return self
+
+
+class UpstreamRequest(BaseModel):
+    source_id: str | None = Field(
+        default=None, description="Source id in the fi-geo://sources catalogue."
+    )
+    operation: str = Field(..., description="Internal operation name, e.g. gtk_soil.")
+    method: str = Field(..., description="HTTP method.")
+    url: str = Field(..., description="Full request URL with query string; never contains keys.")
+    status: int = Field(..., description="HTTP status of the upstream response.")
+    count: int = Field(default=1, description="How many identical requests were made.")
+
+
+class Provenance(BaseModel):
+    server_version: str = Field(..., description="fi-geo-mcp version that produced the result.")
+    retrieved_at: str = Field(..., description="UTC time the tool call started (ISO 8601).")
+    sources: list[str] = Field(
+        default_factory=list, description="Source ids used; see fi-geo://sources."
+    )
+    requests: list[UpstreamRequest] = Field(
+        default_factory=list, description="Upstream requests made for this result."
+    )
+
+
+class NetworkOutput(BaseModel):
+    """Base for results of tools that query upstream services."""
+
+    provenance: Provenance | None = Field(
+        default=None,
+        description=(
+            "How this result was obtained: server version, retrieval time, and the upstream "
+            "requests made. Use it to cite or repeat the query."
+        ),
+    )

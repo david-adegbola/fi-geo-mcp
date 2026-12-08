@@ -2,6 +2,10 @@
 
 All notable changes to `fi-geo-mcp` are documented in this file.
 
+## [Unreleased]
+### Added
+- **Provenance in answers:** every networked tool result carries `provenance` with the server version, retrieval time, source ids and the upstream requests made (URL, status, repeat count; credentials redacted).
+
 ## [1.2.0] - 2026-12-08
 ### Added
 - **Point and radius input:** the eight area tools accept `around={x, y, radius_m}` (WGS84 or EPSG:3067, up to 5 km) instead of a bbox.

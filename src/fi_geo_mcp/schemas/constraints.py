@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import AreaInput
+from fi_geo_mcp.schemas.common import AreaInput, NetworkOutput
 from fi_geo_mcp.schemas.environment import SYKE_ATTRIBUTION, ProtectedAreaSummary
 from fi_geo_mcp.schemas.forestry import METSAKESKUS_ATTRIBUTION, KeyHabitat
 from fi_geo_mcp.schemas.heritage import MUSEOVIRASTO_ATTRIBUTION, HeritageSite
@@ -42,7 +42,7 @@ class SiteConstraintFlags(BaseModel):
     watercourse: bool | None = None
 
 
-class GetSiteConstraintsOutput(BaseModel):
+class GetSiteConstraintsOutput(NetworkOutput):
     searched_bbox_tm35fin: list[float] = Field(
         ...,
         description="Searched bbox in EPSG:3067 after the buffer: [min_e, min_n, max_e, max_n].",

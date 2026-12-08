@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate
+from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate, NetworkOutput
 
 MUSEOVIRASTO_ATTRIBUTION = (
     "Contains data from the Finnish Heritage Agency (Museovirasto) cultural environment "
@@ -60,7 +60,7 @@ class HeritageSite(BaseModel):
     )
 
 
-class QueryHeritageSitesOutput(BaseModel):
+class QueryHeritageSitesOutput(NetworkOutput):
     count: int
     truncated: bool
     sites: list[HeritageSite]

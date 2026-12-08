@@ -57,6 +57,23 @@ class AreaInput(BaseModel):
 
 **Area input (`bbox` or `around`).** The eight area tools (`query_forest_stands_fi`, `query_harvest_notices_fi`, `query_key_habitats_fi`, `query_protected_areas_fi`, `query_heritage_sites_fi`, `query_soil_fi`, `query_groundwater_flood_fi`, `get_site_constraints_fi`) inherit `AreaInput`: give exactly one of `bbox` or `around`, otherwise `INVALID_INPUT`. `around` becomes the EPSG:3067 square `(x ± radius_m, y ± radius_m)` before the request, so a 500 m radius searches a 1 km × 1 km square. A WGS84 point outside valid longitude/latitude ranges (often swapped axes) is rejected; a square outside Finland fails the usual Finland bounds check.
 
+### 1.2a Provenance (networked tools)
+
+Every tool that queries an upstream service returns a `provenance` object alongside its data
+(offline tools do not). It is filled by the server for each call and records what was asked of
+whom, so an answer can be cited or repeated:
+
+| Field | Meaning |
+|---|---|
+| `server_version` | `fi-geo-mcp` version that produced the result |
+| `retrieved_at` | UTC time the call started, ISO 8601 (`2026-12-08T08:24:03Z`) |
+| `sources` | Source ids used, as listed in `fi-geo://sources` |
+| `requests[]` | One entry per distinct upstream request: `source_id`, `operation`, `method`, `url` (full query string), `status`, `count` (identical repeats, e.g. raster range reads) |
+
+Request URLs never contain credentials: NLS keys travel in the Authorization header, and any
+`api-key` query value or configured secret is replaced with `[REDACTED]`. Response bodies are not
+recorded.
+
 ### 1.3 Structured Error Contract (`errors.py`)
 All MCP tools catch known validation, configuration, and upstream HTTP errors and return a consistent structured JSON error response (with MCP `isError=True` via the SDK's `ToolError` handling or structured error payload) so agents can recover or prompt the user cleanly without stack traces or secret leakage.
 

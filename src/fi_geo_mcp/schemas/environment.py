@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate
+from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate, NetworkOutput
 
 SYKE_ATTRIBUTION = (
     "Contains open environmental data from the Finnish Environment Institute (SYKE), CC BY 4.0."
@@ -32,7 +32,7 @@ class ProtectedAreaSummary(BaseModel):
     )
 
 
-class QueryProtectedAreasOutput(BaseModel):
+class QueryProtectedAreasOutput(NetworkOutput):
     count: int
     truncated: bool
     areas: list[ProtectedAreaSummary]

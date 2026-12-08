@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import functools
 import inspect
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
@@ -34,6 +35,7 @@ from fi_geo_mcp.clients.nls import NLSClient
 from fi_geo_mcp.clients.syke import SykeClient
 from fi_geo_mcp.config import Settings, configure_logging
 from fi_geo_mcp.errors import ToolErrorResponse
+from fi_geo_mcp.provenance import build_provenance, end_log, start_log, utc_now
 from fi_geo_mcp.resources import (
     CRS_REFERENCE_URI,
     SOURCES_URI,
@@ -42,7 +44,14 @@ from fi_geo_mcp.resources import (
     render_crs_reference_json,
     render_sources_json,
 )
-from fi_geo_mcp.schemas.common import AroundPoint, BBoxInput, NoInput, SupportedCRS, WGS84Point
+from fi_geo_mcp.schemas.common import (
+    AroundPoint,
+    BBoxInput,
+    NetworkOutput,
+    NoInput,
+    SupportedCRS,
+    WGS84Point,
+)
 from fi_geo_mcp.schemas.constraints import GetSiteConstraintsInput, GetSiteConstraintsOutput
 from fi_geo_mcp.schemas.crs import (
     TransformCoordinatesInput,
@@ -188,6 +197,24 @@ def _input_schema_from[F: Callable[..., Any]](model: type[BaseModel]) -> Callabl
     return apply
 
 
+def _with_provenance[F: Callable[..., Any]](fn: F) -> F:
+    """Run a tool with an upstream request log and attach it to NetworkOutput results."""
+
+    @functools.wraps(fn)
+    async def wrapper(*args: Any, **kwargs: Any) -> Any:
+        retrieved_at = utc_now()
+        log, token = start_log()
+        try:
+            result = await fn(*args, **kwargs)
+        finally:
+            end_log(token)
+        if isinstance(result, NetworkOutput):
+            result.provenance = build_provenance(log, retrieved_at)
+        return result
+
+    return wrapper  # type: ignore[return-value]
+
+
 def _unwrap_or_raise[T](result: T | ToolErrorResponse) -> T:
     """Return typed output for structuredContent or raise ToolError (isError=True)."""
     if isinstance(result, ToolErrorResponse):
@@ -259,6 +286,17 @@ class FiGeoMCPServer(MCPServer):
     def __init__(self, *, http_options: HttpOptions, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.http_options = http_options
+
+    def tool(self, *args: Any, **kwargs: Any) -> Callable[[Any], Any]:
+        """Register a tool whose networked results get a `provenance` record."""
+        register = super().tool(*args, **kwargs)
+
+        def decorator(fn: Any) -> Any:
+            if not inspect.iscoroutinefunction(fn):
+                return register(fn)  # sync tools are offline and make no upstream requests
+            return register(_with_provenance(fn))
+
+        return decorator
 
     def streamable_http_app(self, **overrides: Any) -> Any:
         # The fixed policy wins over caller (or SDK runner) defaults.

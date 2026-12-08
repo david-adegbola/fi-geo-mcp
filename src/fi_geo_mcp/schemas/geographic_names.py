@@ -6,7 +6,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
 
-from fi_geo_mcp.schemas.common import BBoxInput, DualCoordinate
+from fi_geo_mcp.schemas.common import BBoxInput, DualCoordinate, NetworkOutput
 
 NLS_NAMES_ATTRIBUTION = (
     "Contains data from the National Land Survey of Finland (Maanmittauslaitos) "
@@ -82,7 +82,7 @@ class GeographicNameFeature(BaseModel):
     coordinates: DualCoordinate
 
 
-class QueryGeographicNamesOutput(BaseModel):
+class QueryGeographicNamesOutput(NetworkOutput):
     count: int = Field(..., description="Number of features returned in this response.")
     truncated: bool = Field(
         ..., description="True if upstream indicated additional matching features beyond 'limit'."

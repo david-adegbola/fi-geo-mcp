@@ -6,7 +6,7 @@ import datetime as dt
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import SupportedCRS
+from fi_geo_mcp.schemas.common import NetworkOutput, SupportedCRS
 from fi_geo_mcp.schemas.geoprocessing import GeoJSONGeometry
 
 COPERNICUS_ATTRIBUTION = (
@@ -52,7 +52,7 @@ class NdviInterval(BaseModel):
     )
 
 
-class GetVegetationIndexOutput(BaseModel):
+class GetVegetationIndexOutput(NetworkOutput):
     area_km2: float
     start_date: str
     end_date: str

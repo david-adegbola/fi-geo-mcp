@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-from fi_geo_mcp.schemas.common import DualCoordinate, SupportedCRS
+from fi_geo_mcp.schemas.common import DualCoordinate, NetworkOutput, SupportedCRS
 
 LUKE_MVMI_ATTRIBUTION = (
     "©Natural Resources Institute Finland, 2023. The Multi-source National Forest Inventory "
@@ -64,7 +64,7 @@ class VolumeEstimates(BaseModel):
     )
 
 
-class GetForestInventoryOutput(BaseModel):
+class GetForestInventoryOutput(NetworkOutput):
     query_coordinates: DualCoordinate
     reference_year: int = Field(default=MVMI_REFERENCE_YEAR)
     pixel_size_m: int = Field(default=MVMI_PIXEL_SIZE_M)
