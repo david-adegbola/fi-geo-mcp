@@ -2,14 +2,10 @@
 
 from __future__ import annotations
 
-from pydantic import ValidationError
-
 from fi_geo_mcp.clients.nls import NLSClient
 from fi_geo_mcp.crs import (
-    assert_within_finland_bbox,
     assert_within_finland_point,
     to_dual_coordinate,
-    transform_bbox,
 )
 from fi_geo_mcp.errors import FiGeoError, ToolErrorResponse
 from fi_geo_mcp.schemas.geocoding import (
@@ -19,6 +15,7 @@ from fi_geo_mcp.schemas.geocoding import (
     ReverseGeocodeInput,
     ReverseGeocodeOutput,
 )
+from fi_geo_mcp.tools._common import bbox_to_wgs84, parse_input
 
 
 async def handle_geocode_place_fi(
@@ -30,42 +27,13 @@ async def handle_geocode_place_fi(
     allow_env_fallback: bool = True,
 ) -> GeocodePlaceOutput | ToolErrorResponse:
     """Search Finnish place names, addresses, or cadastral IDs via NLS Geocoding API v2."""
-    try:
-        req = (
-            payload
-            if isinstance(payload, GeocodePlaceInput)
-            else GeocodePlaceInput.model_validate(payload)
-        )
-    except ValidationError as exc:
-        return ToolErrorResponse(error="INVALID_INPUT", message=exc.errors()[0]["msg"])
+    req = parse_input(GeocodePlaceInput, payload)
+    if isinstance(req, ToolErrorResponse):
+        return req
 
     active_secret = api_key_override or (secret_value if allow_env_fallback else None)
     try:
-        bbox_wgs84: tuple[float, float, float, float] | None = None
-        if req.bbox is not None:
-            assert_within_finland_bbox(
-                req.bbox.min_x,
-                req.bbox.min_y,
-                req.bbox.max_x,
-                req.bbox.max_y,
-                req.bbox.crs,
-            )
-            if req.bbox.crs == "EPSG:3067":
-                bbox_wgs84 = transform_bbox(
-                    req.bbox.min_x,
-                    req.bbox.min_y,
-                    req.bbox.max_x,
-                    req.bbox.max_y,
-                    "EPSG:3067",
-                    "EPSG:4326",
-                )
-            else:
-                bbox_wgs84 = (
-                    req.bbox.min_x,
-                    req.bbox.min_y,
-                    req.bbox.max_x,
-                    req.bbox.max_y,
-                )
+        bbox_wgs84 = bbox_to_wgs84(req.bbox) if req.bbox is not None else None
 
         near_wgs84: tuple[float, float] | None = None
         if req.near is not None:
@@ -119,14 +87,9 @@ async def handle_reverse_geocode_fi(
     allow_env_fallback: bool = True,
 ) -> ReverseGeocodeOutput | ToolErrorResponse:
     """Look up nearest Finnish place/address for WGS84 or ETRS-TM35FIN coordinates."""
-    try:
-        req = (
-            payload
-            if isinstance(payload, ReverseGeocodeInput)
-            else ReverseGeocodeInput.model_validate(payload)
-        )
-    except ValidationError as exc:
-        return ToolErrorResponse(error="INVALID_INPUT", message=exc.errors()[0]["msg"])
+    req = parse_input(ReverseGeocodeInput, payload)
+    if isinstance(req, ToolErrorResponse):
+        return req
 
     active_secret = api_key_override or (secret_value if allow_env_fallback else None)
     try:

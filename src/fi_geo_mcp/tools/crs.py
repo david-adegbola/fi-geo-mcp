@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from pydantic import ValidationError
-
 from fi_geo_mcp.crs import (
     is_likely_swapped_wgs84,
     is_within_finland_bbox,
@@ -18,23 +16,16 @@ from fi_geo_mcp.schemas.crs import (
     TransformedBBox,
     TransformPointInput,
 )
+from fi_geo_mcp.tools._common import parse_input
 
 
 def handle_transform_coordinates(
     payload: TransformCoordinatesInput | dict,
 ) -> TransformCoordinatesOutput | ToolErrorResponse:
     """Validate and execute a single-point or bbox CRS transformation."""
-    try:
-        req = (
-            payload
-            if isinstance(payload, TransformCoordinatesInput)
-            else TransformCoordinatesInput.model_validate(payload)
-        )
-    except ValidationError as exc:
-        return ToolErrorResponse(
-            error="INVALID_INPUT",
-            message=exc.errors()[0]["msg"],
-        )
+    req = parse_input(TransformCoordinatesInput, payload)
+    if isinstance(req, ToolErrorResponse):
+        return req
 
     warnings: list[str] = []
     if req.source_crs == req.target_crs:

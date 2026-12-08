@@ -4,16 +4,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import ValidationError
-
 from fi_geo_mcp.clients.nls import NLSClient
-from fi_geo_mcp.crs import assert_within_finland_bbox, transform_bbox
 from fi_geo_mcp.errors import FiGeoError, ToolErrorResponse
 from fi_geo_mcp.schemas.geographic_names import (
     GeographicNameFeature,
     QueryGeographicNamesInput,
     QueryGeographicNamesOutput,
 )
+from fi_geo_mcp.tools._common import bbox_to_wgs84, parse_input
 
 
 def _build_compact_geojson(features: list[GeographicNameFeature]) -> dict[str, Any]:
@@ -47,42 +45,13 @@ async def handle_query_geographic_names_fi(
     allow_env_fallback: bool = True,
 ) -> QueryGeographicNamesOutput | ToolErrorResponse:
     """Query NLS Geographic Names OGC API Features v1 with strict bounds and result caps."""
-    try:
-        req = (
-            payload
-            if isinstance(payload, QueryGeographicNamesInput)
-            else QueryGeographicNamesInput.model_validate(payload)
-        )
-    except ValidationError as exc:
-        return ToolErrorResponse(error="INVALID_INPUT", message=exc.errors()[0]["msg"])
+    req = parse_input(QueryGeographicNamesInput, payload)
+    if isinstance(req, ToolErrorResponse):
+        return req
 
     active_secret = api_key_override or (secret_value if allow_env_fallback else None)
     try:
-        bbox_wgs84: tuple[float, float, float, float] | None = None
-        if req.bbox is not None:
-            assert_within_finland_bbox(
-                req.bbox.min_x,
-                req.bbox.min_y,
-                req.bbox.max_x,
-                req.bbox.max_y,
-                req.bbox.crs,
-            )
-            if req.bbox.crs == "EPSG:3067":
-                bbox_wgs84 = transform_bbox(
-                    req.bbox.min_x,
-                    req.bbox.min_y,
-                    req.bbox.max_x,
-                    req.bbox.max_y,
-                    "EPSG:3067",
-                    "EPSG:4326",
-                )
-            else:
-                bbox_wgs84 = (
-                    req.bbox.min_x,
-                    req.bbox.min_y,
-                    req.bbox.max_x,
-                    req.bbox.max_y,
-                )
+        bbox_wgs84 = bbox_to_wgs84(req.bbox) if req.bbox is not None else None
 
         features, truncated = await client.query_geographic_names(
             name=req.name,
