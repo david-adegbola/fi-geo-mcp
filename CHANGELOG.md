@@ -9,6 +9,8 @@ All notable changes to `fi-geo-mcp` are documented in this file.
 - **Toolsets:** `FI_GEO_TOOLSETS` env setting and `?toolsets=` HTTP URL parameter (`core` always on, plus `forest`, `environment`, `property`, `analysis`).
 - **Tool reference** (`site/tools.html`): parameters, limits, returned fields and an example call for every tool, generated from the live schemas (`make docs`); a test fails when it is stale.
 - **Dataset reference** (`site/datasets.html` and `reference` in `fi-geo://sources`): provider, update cadence, vintage, resolution, CRS and height system, accuracy, known limits and citation text per source, taken from provider documentation; unstated facts are marked as such.
+- **Limits, privacy and versioning page** (`site/limits.html`): per-call caps read from the code, upstream quotas, what is logged and sent, key handling, and the Semantic Versioning promise.
+- **`CITATION.cff`** for software citation; release notes describe enabling a Zenodo DOI per release.
 
 ### Fixed
 - `fi-geo://sources` now lists `get_site_constraints_fi` under the heritage and key-habitat sources it queries.

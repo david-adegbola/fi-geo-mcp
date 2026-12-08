@@ -84,6 +84,7 @@ _NAV = (
     ("./#ask", "Examples"),
     ("tools.html", "Tools"),
     ("datasets.html", "Datasets"),
+    ("limits.html", "Limits & privacy"),
     ("./#glossary", "Glossary"),
 )
 
@@ -472,11 +473,192 @@ def render_datasets_page() -> str:
     )
 
 
+def _rows(rows: list[tuple[str, str]]) -> str:
+    return "\n".join(
+        f"            <tr><td>{escape(a)}</td><td>{_inline(b)}</td></tr>" for a, b in rows
+    )
+
+
+def render_limits_page() -> str:
+    from fi_geo_mcp.clients.base import MAX_UPSTREAM_RESPONSE_BYTES
+    from fi_geo_mcp.config import Settings as _Settings
+    from fi_geo_mcp.schemas.geoprocessing import MAX_BUFFER_M, MAX_INPUT_VERTICES
+    from fi_geo_mcp.schemas.output import (
+        MAX_OUTPUT_CHARS,
+        MAX_OUTPUT_FEATURES,
+        MAX_OUTPUT_VERTICES,
+    )
+    from fi_geo_mcp.schemas.property import MAX_PARCELS
+    from fi_geo_mcp.schemas.terrain import MAX_TERRAIN_SIDE_M
+    from fi_geo_mcp.schemas.vegetation import MAX_NDVI_AREA_KM2, MAX_NDVI_DAYS
+    from fi_geo_mcp.server import HttpOptions
+    from fi_geo_mcp.tools.vegetation import MAX_AREA_VERTICES
+
+    mib = 1024 * 1024
+    timeout = _Settings.model_fields["nls_timeout_seconds"].default
+    caps = [
+        (
+            "Rows per list",
+            "`limit` up to 25 per call (10 per category in `get_site_constraints_fi`); "
+            "`truncated: true` tells you there is more.",
+        ),
+        ("Point + radius", "`around.radius_m` up to 5,000 m."),
+        ("Property parcels", f"Up to {MAX_PARCELS} parcels per call."),
+        ("Terrain area", f"Bounding box sides up to {MAX_TERRAIN_SIDE_M / 1000:g} km."),
+        (
+            "Vegetation index",
+            f"Area up to {MAX_NDVI_AREA_KM2:g} km², {MAX_AREA_VERTICES} vertices, "
+            f"{MAX_NDVI_DAYS} days per request.",
+        ),
+        (
+            "Geometry operations",
+            f"Up to {MAX_INPUT_VERTICES:,} input vertices; buffers up to {MAX_BUFFER_M:,} m.",
+        ),
+        (
+            "Maps and exports",
+            f"Up to {MAX_OUTPUT_FEATURES} features, {MAX_OUTPUT_VERTICES:,} "
+            f"vertices and {MAX_OUTPUT_CHARS // mib} MB of output.",
+        ),
+        (
+            "Upstream response",
+            f"Responses over {MAX_UPSTREAM_RESPONSE_BYTES // mib} MB are "
+            "refused (`UPSTREAM_RESPONSE_TOO_LARGE`).",
+        ),
+        ("Upstream timeout", f"{timeout:g} s per request by default (`NLS_TIMEOUT_SECONDS`)."),
+        (
+            "HTTP request body",
+            f"Up to {HttpOptions.max_request_body_size // mib} MB (streamable HTTP).",
+        ),
+    ]
+    quotas = [
+        (
+            "National Land Survey",
+            "Limits apply to your personal key and are set by NLS. When "
+            "NLS answers HTTP 429 the tool returns `RATE_LIMITED` with `retry_after_seconds`.",
+        ),
+        (
+            "Copernicus Data Space",
+            "Per account: 10,000 requests and 10,000 processing units a "
+            "month, 300 a minute, shared by all Sentinel Hub APIs (Copernicus quota page).",
+        ),
+        (
+            "FMI, SYKE, Metsäkeskus, Museovirasto, GTK, Luke, avoindata",
+            "Open services without "
+            "a key; no published per-user quota. Heavy use can still be throttled upstream.",
+        ),
+    ]
+    body = f"""    <section class="section" aria-labelledby="lp-title">
+      <div class="container">
+        <p class="eyebrow">Reference</p>
+        <h1 id="lp-title">Limits, privacy and versioning</h1>
+        <p class="section-intro">
+          What a single call can return, which quotas belong to you, what the server logs and
+          keeps, and what changes between versions. The numbers on this page are read from the
+          server's code when the page is generated.
+        </p>
+      </div>
+    </section>
+    <section class="section section-sheet" aria-labelledby="limits">
+      <div class="container">
+        <h2 id="limits">Limits per call</h2>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>What</th><th>Limit</th></tr></thead>
+          <tbody>
+{_rows(caps)}
+          </tbody>
+        </table></div>
+        <h2 id="quotas">Upstream quotas</h2>
+        <p>Keys are always yours, so quotas count against your own account, never a shared one.</p>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Provider</th><th>Quota</th></tr></thead>
+          <tbody>
+{_rows(quotas)}
+          </tbody>
+        </table></div>
+        <p>The server does not retry failed requests on its own, except one retry of a
+        heritage layer that rejects the page-size parameter.</p>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="privacy">
+      <div class="container">
+        <h2 id="privacy">Privacy and security</h2>
+        <h3>Your keys</h3>
+        <ul>
+          <li>Locally (stdio) your NLS key and Copernicus client are read from the server's
+          environment. Over HTTP each caller sends them as request headers
+          (<code>X-NLS-API-Key</code>, <code>X-Copernicus-Client-Id</code>,
+          <code>X-Copernicus-Client-Secret</code>), and they are used only for that request.</li>
+          <li>The server never falls back to a key of its own unless the operator explicitly
+          starts it with <code>--allow-env-key-fallback</code>.</li>
+          <li>Keys are sent to NLS in the Authorization header, not in URLs, and are replaced
+          with <code>[REDACTED]</code> in error messages, logs and <code>provenance</code>.</li>
+        </ul>
+        <h3>What is logged</h3>
+        <ul>
+          <li>Logs go to standard error only. For each upstream request they record the
+          operation name, HTTP status and duration.</li>
+          <li>For a failed call they record the tool name and its error message (secrets
+          removed); for invalid arguments, only the names of the rejected fields.</li>
+          <li>Request URLs, coordinates, search text and keys are not logged. The server keeps
+          no database and stores nothing between calls.</li>
+        </ul>
+        <h3>What leaves your machine</h3>
+        <ul>
+          <li>Each tool call sends the area or place you asked about to the provider that
+          holds the data (listed per tool on the <a href="./tools.html">tool reference</a>).
+          Those providers see the request and your IP address, under their own terms.</li>
+          <li>Offline tools (coordinate transforms, geometry, maps, export, CRS reference)
+          make no network requests.</li>
+        </ul>
+        <h3>No personal data</h3>
+        <ul>
+          <li>Property lookups return parcel boundaries and identifiers only. Owner names and
+          contact details are not part of the open data and are never returned.</li>
+          <li>Metsäkeskus open data contains no forest owner personal or contact data.</li>
+        </ul>
+        <p>Please report a security issue privately to the maintainer through
+        <a href="https://dmadegbola.me" rel="noopener">dmadegbola.me</a>, not in a public
+        issue.</p>
+      </div>
+    </section>
+    <section class="section section-sheet" aria-labelledby="versioning">
+      <div class="container">
+        <h2 id="versioning">Versioning</h2>
+        <p>fi-geo-mcp follows <a href="https://semver.org/" rel="noopener">Semantic
+        Versioning</a>. The public interface is the tool names, their parameters and their
+        returned fields, the resources and the prompts.</p>
+        <ul>
+          <li><strong>Patch</strong> (1.2.x): fixes only; no interface change.</li>
+          <li><strong>Minor</strong> (1.x): new tools, new optional parameters and new returned
+          fields. Existing tools, required parameters and fields are not removed or renamed,
+          and their meaning does not change.</li>
+          <li><strong>Major</strong> (2.0): anything that could break a saved workflow. A
+          deprecation is announced in the changelog at least one minor release before
+          removal.</li>
+          <li>Upstream providers change their data and services on their own schedule. When a
+          provider breaks a tool, the fix ships as a patch and the
+          <a href="https://github.com/david-adegbola/fi-geo-mcp/blob/main/CHANGELOG.md"
+          rel="noopener">changelog</a> says what changed in the answers.</li>
+        </ul>
+      </div>
+    </section>"""
+    return _page(
+        filename="limits.html",
+        title="Limits, privacy and versioning",
+        description=(
+            "Per-call limits, upstream quotas, what fi-geo-mcp logs and sends, how keys are "
+            "handled, and the versioning promise."
+        ),
+        body=body,
+    )
+
+
 def render_all() -> dict[str, str]:
     tools, answers = asyncio.run(_collect_tools())
     return {
         "tools.html": render_tools_page(tools, answers),
         "datasets.html": render_datasets_page(),
+        "limits.html": render_limits_page(),
     }
 
 

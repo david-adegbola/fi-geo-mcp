@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: >-
+  If you use fi-geo-mcp in research or a report, please cite it as below, and cite each
+  data source your answers came from (citation text per source:
+  https://david-adegbola.github.io/fi-geo-mcp/datasets.html).
+title: "fi-geo-mcp: Finnish open spatial data MCP server"
+type: software
+authors:
+  - given-names: David
+    family-names: Adegbola
+    website: "https://dmadegbola.me"
+version: 1.2.0
+date-released: "2026-12-08"
+license: MIT
+repository-code: "https://github.com/david-adegbola/fi-geo-mcp"
+url: "https://david-adegbola.github.io/fi-geo-mcp/"
+abstract: >-
+  A Model Context Protocol server that lets AI assistants query Finnish open spatial data
+  (National Land Survey, Finnish Forest Centre, Luke, SYKE, Finnish Heritage Agency, GTK,
+  FMI and Copernicus Sentinel-2) with typed, read-only tools and per-answer provenance.
+keywords:
+  - model-context-protocol
+  - finland
+  - gis
+  - open-data
+  - forestry
+  - epsg-3067

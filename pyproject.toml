@@ -47,7 +47,7 @@ Changelog = "https://github.com/david-adegbola/fi-geo-mcp/blob/main/CHANGELOG.md
 fi-geo-mcp = "fi_geo_mcp.server:main"
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/README.md", "/LICENSE", "/CHANGELOG.md", "/pyproject.toml"]
+include = ["/src", "/tests", "/README.md", "/LICENSE", "/CHANGELOG.md", "/CITATION.cff", "/pyproject.toml"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/fi_geo_mcp"]

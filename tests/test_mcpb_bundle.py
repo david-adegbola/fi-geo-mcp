@@ -42,3 +42,9 @@ def test_unset_or_unsubstituted_key_is_treated_as_missing(value: str) -> None:
 
 def test_real_key_is_kept() -> None:
     assert Settings(nls_api_key=" abc123 ").get_nls_api_key_value() == "abc123"
+
+
+def test_citation_file_matches_package_version() -> None:
+    cff = (Path(__file__).resolve().parents[1] / "CITATION.cff").read_text(encoding="utf-8")
+    assert f"\nversion: {__version__}\n" in cff
+    assert "date-released:" in cff and "repository-code:" in cff

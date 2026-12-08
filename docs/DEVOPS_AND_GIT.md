@@ -75,6 +75,11 @@ Before tagging, bump the version in all of these (tests fail if the bundle and p
 1. `pyproject.toml` and `src/fi_geo_mcp/__init__.py`
 2. `mcpb/manifest.json` (`version`) and `mcpb/pyproject.toml` (`version` and the `fi-geo-mcp==X.Y.Z` pin)
 3. `site/index.html` (JSON-LD `softwareVersion` and footer), the `/health` example in `README.md`
-4. `CHANGELOG.md`
+4. `CHANGELOG.md` and `CITATION.cff` (`version`, `date-released`)
+5. Run `make docs` if tools, schemas or the catalogue changed (a test fails when `site/tools.html`, `site/datasets.html` or `site/limits.html` is stale)
+
+**DOI per release (Zenodo):** once the repository owner enables it at zenodo.org → GitHub
+(one switch per repository), each published GitHub Release is archived with a DOI, using
+`CITATION.cff` for its metadata. Then add the concept DOI badge to the README.
 
 After the workflows finish, check from clean containers that `uvx fi-geo-mcp@X.Y.Z` starts, that `docker pull` works without logging in, and that the `.mcpb` asset is on the release.

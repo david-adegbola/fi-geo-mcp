@@ -262,6 +262,10 @@ curl -sf http://localhost:8000/health
 
 ---
 
+## How to cite
+
+Cite the software with [`CITATION.cff`](./CITATION.cff) (GitHub shows it under **Cite this repository**), and cite each data source your answer came from: the [dataset reference](https://david-adegbola.github.io/fi-geo-mcp/datasets.html) gives citation text per source, and every networked answer's `provenance` lists its sources and retrieval date. Per-call limits, upstream quotas, logging and the versioning promise are on the [limits and privacy page](https://david-adegbola.github.io/fi-geo-mcp/limits.html); every tool's parameters are in the [tool reference](https://david-adegbola.github.io/fi-geo-mcp/tools.html).
+
 ## Author, Contributing & Licensing
 
 - **Author:** Developed by [David Adegbola](https://dmadegbola.me)
