@@ -2,7 +2,7 @@
 
 All notable changes to `fi-geo-mcp` are documented in this file.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-08
 ### Added
 - **Provenance in answers:** every networked tool result carries `provenance` with the server version, retrieval time, source ids and the upstream requests made (URL, status, repeat count; credentials redacted).
 - **`response_format`** on every networked tool: `concise` (default) returns a provenance summary; `detailed` adds each upstream request.

@@ -257,7 +257,7 @@ fi-geo-mcp --transport streamable-http --host 0.0.0.0 --port 8000
 Health check in HTTP mode:
 ```bash
 curl -sf http://localhost:8000/health
-# {"status":"ok","service":"fi-geo-mcp","version":"1.2.0"}
+# {"status":"ok","service":"fi-geo-mcp","version":"1.3.0"}
 ```
 
 ---
