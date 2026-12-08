@@ -88,13 +88,15 @@ async def handle_get_site_constraints_fi(
     mapped_checks = [f"flood_mapped_{t}" for t in ("river", "sea")]
     flood_map_exists = any(ok.get(name) for name in mapped_checks)
     notes: list[str] = []
+    flood_unmapped = False
     if any(z.intersects for z in zones):
         flood_flag: bool | None = True
     elif len(zones) == len(flood_names) and flood_map_exists:
         flood_flag = False
     else:
         flood_flag = None
-        if all(name in ok for name in mapped_checks) and not flood_map_exists:
+        flood_unmapped = all(name in ok for name in mapped_checks) and not flood_map_exists
+        if flood_unmapped:
             notes.append(
                 "No flood hazard map covers this area, so flood_zone_1_100a is null: flood "
                 "exposure here is unknown, not ruled out."
@@ -113,11 +115,14 @@ async def handle_get_site_constraints_fi(
         flood_zone_1_100a=flood_flag,
         watercourse=present("watercourses"),
     )
+    found = sum(1 for value in flags.model_dump().values() if value)
     assessment = Assessment(
         area=area,
-        found=sum(1 for value in flags.model_dump().values() if value),
+        found=found,
         truncated=bool(truncated),
         failed=warnings,
+        # Nothing found, but flood is unknown here: not "none found".
+        not_mapped=flood_unmapped and not found,
         notes=notes,
         none_found_note=(
             "None of the checked registers has a constraint here. They do not cover "

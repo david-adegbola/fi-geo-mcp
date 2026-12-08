@@ -91,3 +91,15 @@ async def test_constraints_rejects_oversized_buffer(http_client: httpx.AsyncClie
     )
     assert isinstance(result, ToolErrorResponse)
     assert result.error == "INVALID_INPUT"
+
+
+async def test_constraints_without_flood_map_and_nothing_found_is_not_mapped(
+    http_client: httpx.AsyncClient, respx_mock: respx.MockRouter
+) -> None:
+    for host in (SYKE, METSAKESKUS, MUSEOVIRASTO):
+        respx_mock.get(url__startswith=host).mock(return_value=httpx.Response(200, json=EMPTY))
+    result = await handle_get_site_constraints_fi({"bbox": BBOX}, **_clients(http_client))
+    assert isinstance(result, GetSiteConstraintsOutput)
+    assert result.flags.flood_zone_1_100a is None
+    assert result.result_status == "not_mapped"
+    assert any("flood exposure here is unknown" in note for note in result.limitations)
