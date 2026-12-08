@@ -11,6 +11,14 @@ All notable changes to `fi-geo-mcp` are documented in this file.
   - New fields `matched_by_category` and `truncated_categories` show where more sites exist.
 - `get_site_constraints_fi`: `flood_zone_1_100a` is now `null` (unknown) instead of `false` when no flood hazard map covers the area. When nothing else is found there, `result_status` is `not_mapped`, not `none_found`.
 - The soil query now uses EPSG:3067 throughout. Polygon centroids are unchanged.
+- **Landing page redesign**, modelled on how widely used MCP servers present themselves:
+  - Install comes first: a card beside the headline with a tab for each client (Claude Code, Claude Desktop, VS Code, Cursor, Codex, other) and a copy button on every command.
+  - One-click "Install in VS Code" and "Add to Cursor" links.
+  - The page says up front that 17 of 23 tools work without a key, and offers a test question to paste.
+  - Example questions are grouped by use case in tabs, each with a link to a recorded run.
+  - Tools are grouped by toolset, with how to load only the ones a task needs (`FI_GEO_TOOLSETS`).
+  - A new "Safety and privacy" section covers what is logged, where keys go and what providers see.
+  - Tabs work with the keyboard and find-in-page. Mobile layout is fixed: no sideways scrolling, and a shorter header.
 
 ### Added
 - **What a result establishes.** All eight area tools return:
