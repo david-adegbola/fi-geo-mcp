@@ -1,18 +1,19 @@
-"""FastMCP server entrypoint for fi-geo-mcp (stdio and stateless streamable-http)."""
+"""MCP server entrypoint for fi-geo-mcp (stdio and stateless streamable-http)."""
 
 from __future__ import annotations
 
 import argparse
+import datetime
 import inspect
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import httpx
 from mcp.server.auth.settings import AuthSettings
-from mcp.server.fastmcp import Context, FastMCP
-from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.mcpserver import Context, MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
@@ -21,8 +22,14 @@ from starlette.responses import JSONResponse
 
 from fi_geo_mcp import __version__
 from fi_geo_mcp.auth import Auth0TokenVerifier
+from fi_geo_mcp.clients.avoindata import AvoindataClient
 from fi_geo_mcp.clients.base import build_async_http_client
+from fi_geo_mcp.clients.copernicus import CopernicusClient
+from fi_geo_mcp.clients.fmi import FmiClient
+from fi_geo_mcp.clients.gtk import GtkClient
+from fi_geo_mcp.clients.luke import LukeMvmiClient
 from fi_geo_mcp.clients.metsakeskus import MetsakeskusClient
+from fi_geo_mcp.clients.museovirasto import MuseovirastoClient
 from fi_geo_mcp.clients.nls import NLSClient
 from fi_geo_mcp.clients.syke import SykeClient
 from fi_geo_mcp.config import Settings, configure_logging
@@ -30,17 +37,32 @@ from fi_geo_mcp.errors import ToolErrorResponse
 from fi_geo_mcp.resources import (
     CRS_REFERENCE_URI,
     SOURCES_URI,
+    get_crs_reference_data,
+    get_sources_data,
     render_crs_reference_json,
     render_sources_json,
 )
-from fi_geo_mcp.schemas.common import BBoxInput, SupportedCRS, WGS84Point
+from fi_geo_mcp.schemas.common import BBoxInput, NoInput, SupportedCRS, WGS84Point
+from fi_geo_mcp.schemas.constraints import GetSiteConstraintsInput, GetSiteConstraintsOutput
 from fi_geo_mcp.schemas.crs import (
     TransformCoordinatesInput,
     TransformCoordinatesOutput,
     TransformPointInput,
 )
+from fi_geo_mcp.schemas.datasets import SearchDatasetsInput, SearchDatasetsOutput
 from fi_geo_mcp.schemas.environment import QueryProtectedAreasInput, QueryProtectedAreasOutput
-from fi_geo_mcp.schemas.forestry import QueryForestStandsInput, QueryForestStandsOutput
+from fi_geo_mcp.schemas.forest_inventory import (
+    GetForestInventoryInput,
+    GetForestInventoryOutput,
+)
+from fi_geo_mcp.schemas.forestry import (
+    QueryForestStandsInput,
+    QueryForestStandsOutput,
+    QueryHarvestNoticesInput,
+    QueryHarvestNoticesOutput,
+    QueryKeyHabitatsInput,
+    QueryKeyHabitatsOutput,
+)
 from fi_geo_mcp.schemas.geocoding import (
     GeocodePlaceInput,
     GeocodePlaceOutput,
@@ -53,19 +75,69 @@ from fi_geo_mcp.schemas.geographic_names import (
     QueryGeographicNamesInput,
     QueryGeographicNamesOutput,
 )
+from fi_geo_mcp.schemas.geoprocessing import (
+    GeoJSONGeometry,
+    GeoOperation,
+    RunGeoOperationInput,
+    RunGeoOperationOutput,
+)
+from fi_geo_mcp.schemas.heritage import (
+    HeritageCategory,
+    QueryHeritageSitesInput,
+    QueryHeritageSitesOutput,
+)
+from fi_geo_mcp.schemas.hydrology import (
+    HydrologyTheme,
+    QueryGroundwaterFloodInput,
+    QueryGroundwaterFloodOutput,
+)
+from fi_geo_mcp.schemas.output import (
+    ExportFormat,
+    ExportInput,
+    ExportOutput,
+    GeoJSONFeature,
+    RenderMapInput,
+    RenderMapOutput,
+)
+from fi_geo_mcp.schemas.property import LookupPropertyInput, LookupPropertyOutput
+from fi_geo_mcp.schemas.soil import QuerySoilInput, QuerySoilOutput, SoilScale
+from fi_geo_mcp.schemas.terrain import GetTerrainInput, GetTerrainOutput
+from fi_geo_mcp.schemas.vegetation import GetVegetationIndexInput, GetVegetationIndexOutput
+from fi_geo_mcp.schemas.weather import GetGroundConditionsInput, GetGroundConditionsOutput
+from fi_geo_mcp.tools.constraints import handle_get_site_constraints_fi
 from fi_geo_mcp.tools.crs import handle_transform_coordinates
+from fi_geo_mcp.tools.datasets import handle_search_datasets_fi
 from fi_geo_mcp.tools.environment import handle_query_protected_areas_fi
-from fi_geo_mcp.tools.forestry import handle_query_forest_stands_fi
+from fi_geo_mcp.tools.forest_inventory import handle_get_forest_inventory_fi
+from fi_geo_mcp.tools.forestry import (
+    handle_query_forest_stands_fi,
+    handle_query_harvest_notices_fi,
+    handle_query_key_habitats_fi,
+)
 from fi_geo_mcp.tools.geocoding import handle_geocode_place_fi, handle_reverse_geocode_fi
 from fi_geo_mcp.tools.geographic_names import handle_query_geographic_names_fi
+from fi_geo_mcp.tools.geoprocessing import handle_run_geo_operation_fi
+from fi_geo_mcp.tools.heritage import handle_query_heritage_sites_fi
+from fi_geo_mcp.tools.hydrology import handle_query_groundwater_flood_fi
+from fi_geo_mcp.tools.output import handle_export_fi, handle_render_map_fi
+from fi_geo_mcp.tools.property import handle_lookup_property_fi
+from fi_geo_mcp.tools.soil import handle_query_soil_fi
+from fi_geo_mcp.tools.terrain import handle_get_terrain_fi
+from fi_geo_mcp.tools.vegetation import handle_get_vegetation_index_fi
+from fi_geo_mcp.tools.weather import handle_get_ground_conditions_fi
 
 SERVER_INSTRUCTIONS = (
     "fi-geo-mcp provides Finnish open spatial data and deterministic CRS utilities. "
     "Axis order is always (x=lon, y=lat) for EPSG:4326 and (x=easting, y=northing) for "
     "EPSG:3067 (ETRS-TM35FIN). Use transform_coordinates offline without an API key. "
     "For Finnish street addresses via NLS open geocoding, prefer "
-    "sources=['interpolated-road-addresses']. Always preserve CC BY 4.0 data attribution "
-    "for NLS (Maanmittauslaitos), Metsakeskus, and SYKE outputs."
+    "sources=['interpolated-road-addresses']. NLS tools (geocoding, place names, "
+    "property, terrain) need the caller's own NLS API key; get_vegetation_index_fi needs "
+    "the caller's own Copernicus client; all other tools need no key. Many tools take a "
+    "bbox in EPSG:3067 metres: use transform_coordinates to build one from WGS84. Every "
+    "result carries an attribution string from its data provider (NLS, Metsakeskus, "
+    "Luke, SYKE, Museovirasto, GTK, FMI, avoindata.suomi.fi, Copernicus): always "
+    "reproduce it when presenting the data."
 )
 
 _OFFLINE_READONLY_ANNOTATIONS = ToolAnnotations(
@@ -86,7 +158,7 @@ _OPEN_WORLD_READONLY_ANNOTATIONS = ToolAnnotations(
 def _input_schema_from[F: Callable[..., Any]](model: type[BaseModel]) -> Callable[[F], F]:
     """Advertise a tool's parameters with the bounds and descriptions of its input model.
 
-    FastMCP derives the published input schema from the function signature, while the
+    MCPServer derives the published input schema from the function signature, while the
     handlers validate against `model`. Copying each matching field's type, constraints, and
     description into the signature keeps the schema clients see identical to what is enforced.
     """
@@ -131,6 +203,66 @@ def _resolve_nls_credentials(ctx: Context, app_ctx: AppContext) -> tuple[str | N
     return None, True
 
 
+def _resolve_copernicus_credentials(
+    ctx: Context, app_ctx: AppContext
+) -> tuple[str | None, str | None]:
+    """Caller's Copernicus OAuth client: request headers over HTTP, env only in stdio.
+
+    Over streamable-http there is deliberately no fallback to a server credential.
+    """
+    http_request = ctx.request_context.request
+    if http_request is not None and hasattr(http_request, "headers"):
+        client_id = (http_request.headers.get("x-copernicus-client-id") or "").strip()
+        secret = (http_request.headers.get("x-copernicus-client-secret") or "").strip()
+        return (client_id or None), (secret or None)
+    cfg = app_ctx.settings
+    secret_value = cfg.copernicus_client_secret
+    secret = secret_value.get_secret_value().strip() if secret_value is not None else ""
+    return (cfg.copernicus_client_id or "").strip() or None, secret or None
+
+
+@dataclass(frozen=True)
+class HttpOptions:
+    """Fixed streamable-http policy: stateless, JSON responses, capped request bodies."""
+
+    host: str
+    port: int
+    transport_security: TransportSecuritySettings
+    stateless_http: bool = True
+    json_response: bool = True
+    max_request_body_size: int = 4 * 1024 * 1024
+
+    def app_kwargs(self) -> dict[str, Any]:
+        return {
+            "host": self.host,
+            "stateless_http": self.stateless_http,
+            "json_response": self.json_response,
+            "max_request_body_size": self.max_request_body_size,
+            "transport_security": self.transport_security,
+        }
+
+
+class FiGeoMCPServer(MCPServer):
+    """MCPServer that always applies fi-geo-mcp's HTTP transport policy.
+
+    MCP SDK 2.x moved transport settings from the constructor to `run()` /
+    `streamable_http_app()`; this keeps them in one place so tests and production share them.
+    """
+
+    def __init__(self, *, http_options: HttpOptions, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.http_options = http_options
+
+    def streamable_http_app(self, **overrides: Any) -> Any:
+        # The fixed policy wins over caller (or SDK runner) defaults.
+        return super().streamable_http_app(**{**overrides, **self.http_options.app_kwargs()})
+
+    def run(self, transport: Any = "stdio", **kwargs: Any) -> None:
+        if transport == "streamable-http":
+            kwargs = {**kwargs, **self.http_options.app_kwargs(), "port": self.http_options.port}
+        super().run(transport, **kwargs)
+
+
 @dataclass
 class AppContext:
     """Lifespan-scoped shared resources injected into MCP tool handlers."""
@@ -140,10 +272,16 @@ class AppContext:
     nls_client: NLSClient
     metsakeskus_client: MetsakeskusClient
     syke_client: SykeClient
+    museovirasto_client: MuseovirastoClient
+    fmi_client: FmiClient
+    avoindata_client: AvoindataClient
+    gtk_client: GtkClient
+    copernicus_client: CopernicusClient
+    luke_client: LukeMvmiClient
 
 
-def create_server(settings: Settings | None = None) -> FastMCP:
-    """Create and wire the FastMCP server with typed tools, annotations, resources, and prompts."""
+def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
+    """Create and wire the MCP server with typed tools, annotations, resources, and prompts."""
     cfg = settings or Settings()
     logger = configure_logging(cfg)
     auth0_verifier: Auth0TokenVerifier | None = None
@@ -172,7 +310,7 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         )
 
     @asynccontextmanager
-    async def lifespan(_server: FastMCP) -> AsyncIterator[AppContext]:
+    async def lifespan(_server: MCPServer) -> AsyncIterator[AppContext]:
         logger.info("Starting fi-geo-mcp server (transport=%s)", cfg.mcp_transport)
         try:
             async with build_async_http_client(
@@ -187,31 +325,35 @@ def create_server(settings: Settings | None = None) -> FastMCP:
                     nls_client=nls_client,
                     metsakeskus_client=metsakeskus_client,
                     syke_client=syke_client,
+                    museovirasto_client=MuseovirastoClient(settings=cfg, http_client=http_client),
+                    fmi_client=FmiClient(settings=cfg, http_client=http_client),
+                    avoindata_client=AvoindataClient(settings=cfg, http_client=http_client),
+                    gtk_client=GtkClient(settings=cfg, http_client=http_client),
+                    copernicus_client=CopernicusClient(settings=cfg, http_client=http_client),
+                    luke_client=LukeMvmiClient(settings=cfg, http_client=http_client),
                 )
         finally:
             if auth0_verifier is not None:
                 await auth0_verifier.aclose()
             logger.info("Stopped fi-geo-mcp server")
 
-    mcp = FastMCP(
+    mcp = FiGeoMCPServer(
         name="fi-geo-mcp",
         instructions=SERVER_INSTRUCTIONS,
         website_url="https://david-adegbola.github.io/fi-geo-mcp/",
-        host=cfg.mcp_host,
-        port=cfg.mcp_port,
-        stateless_http=True,
-        json_response=True,
-        max_request_body_size=4 * 1024 * 1024,
-        transport_security=TransportSecuritySettings(
-            allowed_hosts=cfg.mcp_allowed_hosts,
-            allowed_origins=cfg.mcp_allowed_origins,
-        ),
+        version=__version__,
         token_verifier=auth0_verifier,
         auth=auth_settings,
         lifespan=lifespan,
+        http_options=HttpOptions(
+            host=cfg.mcp_host,
+            port=cfg.mcp_port,
+            transport_security=TransportSecuritySettings(
+                allowed_hosts=cfg.mcp_allowed_hosts,
+                allowed_origins=cfg.mcp_allowed_origins,
+            ),
+        ),
     )
-    # FastMCP doesn't expose the low-level server's version in its constructor.
-    mcp._mcp_server.version = __version__
 
     @mcp.tool(
         title="Transform Finnish Coordinates (EPSG:4326 <-> EPSG:3067)",
@@ -379,6 +521,445 @@ def create_server(settings: Settings | None = None) -> FastMCP:
         return _unwrap_or_raise(result)
 
     @mcp.tool(
+        title="Query Finnish Harvest Notices (Metsakeskus)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(QueryHarvestNoticesInput)
+    async def query_harvest_notices_fi(
+        bbox: BBoxInput,
+        ctx: Context,
+        current_only: bool = True,
+        limit: int = 10,
+    ) -> QueryHarvestNoticesOutput:
+        """Query forest-use declarations (metsankayttoilmoitukset, i.e. harvest notices) from
+        the Finnish Forest Centre (Metsakeskus) open WFS within a Finland bounding box, newest
+        first. Returns notice number, arrival date, whether it is in force, area, cutting
+        purpose/method codes, and dual-CRS centroid. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_query_harvest_notices_fi(
+            {"bbox": bbox.model_dump(), "current_only": current_only, "limit": limit},
+            client=app_ctx.metsakeskus_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Query Finnish Key Forest Habitats (Metsakeskus)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(QueryKeyHabitatsInput)
+    async def query_key_habitats_fi(
+        bbox: BBoxInput,
+        ctx: Context,
+        limit: int = 10,
+    ) -> QueryKeyHabitatsOutput:
+        """Query valuable forest habitat patches (erityisen tarkeat elinymparistot, e.g. Forest
+        Act section 10 key habitats) recorded by the Finnish Forest Centre (Metsakeskus) within
+        a Finland bounding box. These constrain harvesting. Returns habitat type and cutting
+        restriction codes, area, survey date, and dual-CRS centroid. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_query_key_habitats_fi(
+            {"bbox": bbox.model_dump(), "limit": limit},
+            client=app_ctx.metsakeskus_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Query Finnish Protected Cultural Heritage Sites (Museovirasto)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(QueryHeritageSitesInput)
+    async def query_heritage_sites_fi(
+        bbox: BBoxInput,
+        ctx: Context,
+        categories: list[HeritageCategory] | None = None,
+        limit: int = 10,
+    ) -> QueryHeritageSitesOutput:
+        """Query protected cultural heritage from the Finnish Heritage Agency (Museovirasto)
+        within a Finland bounding box: ancient monuments (protected by the Antiquities Act),
+        other heritage sites, nationally significant built cultural environments (RKY),
+        protected buildings, and World Heritage sites. Returns name, category, type, dating,
+        municipality, official register link, and dual-CRS centroid. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_query_heritage_sites_fi(
+            {"bbox": bbox.model_dump(), "categories": categories, "limit": limit},
+            client=app_ctx.museovirasto_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Ground & Weather Conditions for a Finnish Site (FMI)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(GetGroundConditionsInput)
+    async def get_ground_conditions_fi(
+        x: float,
+        y: float,
+        ctx: Context,
+        crs: SupportedCRS = "EPSG:4326",
+        days: int = 7,
+        include_forecast: bool = True,
+    ) -> GetGroundConditionsOutput:
+        """Summarise recent ground and weather conditions at a Finnish site from Finnish
+        Meteorological Institute (FMI) open data: daily snow depth, temperature, and
+        precipitation at the nearest station, plus a 48-hour point forecast. Useful for judging
+        whether forest ground can carry machinery. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_get_ground_conditions_fi(
+            {"x": x, "y": y, "crs": crs, "days": days, "include_forecast": include_forecast},
+            client=app_ctx.fmi_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Query Finnish Soil Types (GTK)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(QuerySoilInput)
+    async def query_soil_fi(
+        bbox: BBoxInput,
+        ctx: Context,
+        scale: SoilScale = "200k",
+        limit: int = 10,
+    ) -> QuerySoilOutput:
+        """Query soil types from the Geological Survey of Finland (GTK) superficial deposits
+        map within a Finland bounding box: surface and base soil type (e.g. Savi, Moreeni,
+        Saraturve), a coarse class (bedrock, till, coarse/fine grained, organic/peat, water),
+        whether it is peat, polygon area, and centroid. Use for peat vs mineral soil,
+        bearing capacity and drainage questions. Scale 200k covers all of Finland; 20k is
+        detailed but not nationwide. Results capped at 25. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_query_soil_fi(
+            {"bbox": bbox, "scale": scale, "limit": limit},
+            client=app_ctx.gtk_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Run a Geometry Operation (area, length, distance, buffer, intersection)",
+        annotations=_OFFLINE_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(RunGeoOperationInput)
+    async def run_geo_operation_fi(
+        operation: GeoOperation,
+        geometry: GeoJSONGeometry,
+        geometry_b: GeoJSONGeometry | None = None,
+        crs: SupportedCRS = "EPSG:4326",
+        buffer_m: float | None = None,
+    ) -> RunGeoOperationOutput:
+        """Run one fixed geometry operation on GeoJSON geometries in Finland, offline:
+        area (m2 and ha), length or perimeter (m), distance between two geometries (m),
+        buffer by buffer_m metres, or intersection of two geometries (with overlap area).
+        Measurements are planar in ETRS-TM35FIN. Inputs in EPSG:4326 or EPSG:3067, up to
+        5000 vertices in total; invalid polygons are repaired and noted. Use it on results
+        from other tools, e.g. the overlap of a stand with a protected area.
+        """
+        result = await handle_run_geo_operation_fi(
+            {
+                "operation": operation,
+                "geometry": geometry,
+                "geometry_b": geometry_b,
+                "crs": crs,
+                "buffer_m": buffer_m,
+            }
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Render a Static Map (SVG)",
+        annotations=_OFFLINE_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(RenderMapInput)
+    async def render_map_fi(
+        features: list[GeoJSONFeature],
+        crs: SupportedCRS = "EPSG:4326",
+        title: str | None = None,
+        label_property: str = "name",
+        attributions: list[str] | None = None,
+        width: int = 800,
+    ) -> RenderMapOutput:
+        """Render GeoJSON features in Finland (e.g. stands, protected areas, heritage sites
+        from other tools) as a standalone static SVG map in ETRS-TM35FIN, with labels, a
+        scale bar, a north arrow, and the data attributions you pass (CC BY 4.0 sources
+        require them). Offline; up to 500 features and 20000 vertices. Returns the SVG text
+        to save as a .svg file or show to the user.
+        """
+        result = await handle_render_map_fi(
+            {
+                "features": features,
+                "crs": crs,
+                "title": title,
+                "label_property": label_property,
+                "attributions": attributions,
+                "width": width,
+            }
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Export Features as GeoJSON or CSV",
+        annotations=_OFFLINE_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(ExportInput)
+    async def export_fi(
+        features: list[GeoJSONFeature],
+        crs: SupportedCRS = "EPSG:4326",
+        format: ExportFormat = "geojson",
+        output_crs: SupportedCRS = "EPSG:4326",
+        filename: str = "fi-geo-export",
+    ) -> ExportOutput:
+        """Export GeoJSON features in Finland as a GeoJSON FeatureCollection or a CSV with
+        properties and a geometry_wkt column, in EPSG:4326 or EPSG:3067. Offline; up to 500
+        features and 20000 vertices. Returns the file content, file name and MIME type so
+        the user can save it; CSV cells that look like spreadsheet formulas are escaped.
+        """
+        result = await handle_export_fi(
+            {
+                "features": features,
+                "crs": crs,
+                "format": format,
+                "output_crs": output_crs,
+                "filename": filename,
+            }
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Check Finnish Site Constraints (protected, habitat, heritage, water)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(GetSiteConstraintsInput)
+    async def get_site_constraints_fi(
+        bbox: BBoxInput,
+        ctx: Context,
+        buffer_m: int = 0,
+        limit: int = 5,
+    ) -> GetSiteConstraintsOutput:
+        """One-call screening of a Finnish site (e.g. before harvesting, drainage or
+        building) for constraints: SYKE protected areas and Natura 2000, Metsäkeskus key
+        habitats, Museovirasto protected heritage, SYKE groundwater areas, 1/100-year river
+        and sea flood zones, and watercourses. Optional buffer_m widens the search. Returns
+        true/false flags per layer plus up to `limit` items each; a failed layer gives a
+        warning and a null flag instead of failing the call. Screening only, not a legal
+        determination. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_get_site_constraints_fi(
+            {"bbox": bbox, "buffer_m": buffer_m, "limit": limit},
+            syke=app_ctx.syke_client,
+            metsakeskus=app_ctx.metsakeskus_client,
+            museovirasto=app_ctx.museovirasto_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Query Finnish Groundwater Areas & Flood Hazard (SYKE)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(QueryGroundwaterFloodInput)
+    async def query_groundwater_flood_fi(
+        bbox: BBoxInput,
+        ctx: Context,
+        include: list[HydrologyTheme] | None = None,
+        limit: int = 10,
+    ) -> QueryGroundwaterFloodOutput:
+        """Query SYKE groundwater areas and flood hazard maps within a Finland bounding box.
+        Groundwater: classified groundwater areas and recharge zones with class (1 =
+        important for water supply), status and risk, which restrict forestry chemicals,
+        drainage and earthworks. Flood: whether river and sea flood hazard mapping covers the
+        bbox, which 1/20, 1/100 and 1/1000-year flood zones intersect it (with depth
+        classes), and significant flood risk areas. Unmapped is not the same as no flood
+        risk. A failed layer is reported in warnings. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_query_groundwater_flood_fi(
+            {"bbox": bbox, "include": include, "limit": limit},
+            client=app_ctx.syke_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Look Up a Finnish Property (NLS Cadastral Register)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(LookupPropertyInput)
+    async def lookup_property_fi(
+        ctx: Context,
+        property_id: str | None = None,
+        x: float | None = None,
+        y: float | None = None,
+        crs: SupportedCRS = "EPSG:4326",
+        include_geometry: bool = False,
+        limit: int = 20,
+    ) -> LookupPropertyOutput:
+        """Look up a Finnish real-estate property (kiinteistö) in the National Land Survey
+        (NLS) open cadastral data, by property ID (e.g. 49-452-2-1321) or by a point.
+        Returns the 14-digit and hyphenated property ID, municipality code, its parcels
+        (palstat) with area in hectares and centroid, total area, and optional boundaries.
+        No owner data. Requires your own free NLS API key (X-NLS-API-Key header over HTTP).
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        header_key, allow_fallback = _resolve_nls_credentials(ctx, app_ctx)
+        result = await handle_lookup_property_fi(
+            {
+                "property_id": property_id,
+                "x": x,
+                "y": y,
+                "crs": crs,
+                "include_geometry": include_geometry,
+                "limit": limit,
+            },
+            client=app_ctx.nls_client,
+            secret_value=app_ctx.settings.get_nls_api_key_value(),
+            api_key_override=header_key,
+            allow_env_fallback=allow_fallback,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Get Terrain Elevation, Slope and Aspect in Finland (NLS)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(GetTerrainInput)
+    async def get_terrain_fi(
+        ctx: Context,
+        x: float | None = None,
+        y: float | None = None,
+        crs: SupportedCRS = "EPSG:4326",
+        bbox: BBoxInput | None = None,
+    ) -> GetTerrainOutput:
+        """Terrain summary from the NLS 2 m laser-scanned elevation model. For a point:
+        elevation (N2000), slope and aspect over 40 m, and local min/max. For a bbox (each
+        side up to 10 km): min/mean/max elevation, relief, lowest and highest points, slope
+        statistics and classes, and aspect shares. Use for drainage, building sites,
+        harvesting terrain and frost hollows. No raw raster is returned. Requires your own
+        free NLS API key (X-NLS-API-Key header over HTTP).
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        header_key, allow_fallback = _resolve_nls_credentials(ctx, app_ctx)
+        result = await handle_get_terrain_fi(
+            {
+                "x": x,
+                "y": y,
+                "crs": crs,
+                "bbox": bbox.model_dump() if bbox is not None else None,
+            },
+            client=app_ctx.nls_client,
+            secret_value=app_ctx.settings.get_nls_api_key_value(),
+            api_key_override=header_key,
+            allow_env_fallback=allow_fallback,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Get Forest Inventory Estimates at a Finnish Point (Luke MS-NFI)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(GetForestInventoryInput)
+    async def get_forest_inventory_fi(
+        x: float,
+        y: float,
+        ctx: Context,
+        crs: SupportedCRS = "EPSG:4326",
+        window_pixels: Literal[1, 3, 5, 7, 9] = 3,
+    ) -> GetForestInventoryOutput:
+        """Forest estimates for any point in Finland from the Luke Multi-source National
+        Forest Inventory 2023 rasters (16 m pixels), averaged over a small window: land
+        class, site main class (mineral soil or mire type), site fertility class, stand age,
+        mean height and diameter, basal area, canopy cover, and growing stock volume in total
+        and by pine, spruce, birch and other broad-leaved trees, with the dominant species.
+        Covers all forestry land, including private forests without stand data. Estimates
+        are satellite-based with large per-pixel errors. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_get_forest_inventory_fi(
+            {"x": x, "y": y, "crs": crs, "window_pixels": window_pixels},
+            client=app_ctx.luke_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Get Sentinel-2 Vegetation Index (NDVI) for a Finnish Area",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(GetVegetationIndexInput)
+    async def get_vegetation_index_fi(
+        area: GeoJSONGeometry,
+        start_date: datetime.date,
+        end_date: datetime.date,
+        ctx: Context,
+        crs: SupportedCRS = "EPSG:4326",
+        interval_days: int = 10,
+        max_cloud_coverage: int = 40,
+    ) -> GetVegetationIndexOutput:
+        """Sentinel-2 NDVI time series (mean, min, max, std dev per interval) for a polygon
+        in Finland of up to 25 km2 over up to 366 days, from the Copernicus Data Space
+        Statistical API, with clouds, shadows and snow masked. Use for vegetation vigour,
+        clear-cut or damage detection, and regrowth. Requires your own Copernicus Data
+        Space OAuth client in the X-Copernicus-Client-Id and X-Copernicus-Client-Secret
+        headers; it is used only for this call. Each call uses your Copernicus quota.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        client_id, client_secret = _resolve_copernicus_credentials(ctx, app_ctx)
+        result = await handle_get_vegetation_index_fi(
+            {
+                "area": area,
+                "crs": crs,
+                "start_date": start_date,
+                "end_date": end_date,
+                "interval_days": interval_days,
+                "max_cloud_coverage": max_cloud_coverage,
+            },
+            client=app_ctx.copernicus_client,
+            client_id=client_id,
+            client_secret=client_secret,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Search Finnish Open Datasets (avoindata.suomi.fi)",
+        annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(SearchDatasetsInput)
+    async def search_datasets_fi(
+        query: str,
+        ctx: Context,
+        lang: SupportedLang = "fi",
+        limit: int = 10,
+    ) -> SearchDatasetsOutput:
+        """Search the Finnish national open data catalogue (avoindata.suomi.fi) for datasets
+        and APIs, e.g. to find a source not covered by the other tools. Returns title,
+        publisher, license, formats, last-modified date, a short description, the catalogue
+        page, and publisher resource/API URLs. Metadata only: never downloads dataset
+        contents. No API key required.
+        """
+        app_ctx: AppContext = ctx.request_context.lifespan_context
+        result = await handle_search_datasets_fi(
+            {"query": query, "lang": lang, "limit": limit},
+            client=app_ctx.avoindata_client,
+        )
+        return _unwrap_or_raise(result)
+
+    @mcp.tool(
         title="Query Finnish Protected Areas & Natura 2000 (SYKE)",
         annotations=_OPEN_WORLD_READONLY_ANNOTATIONS,
         structured_output=True,
@@ -399,6 +980,32 @@ def create_server(settings: Settings | None = None) -> FastMCP:
             client=app_ctx.syke_client,
         )
         return _unwrap_or_raise(result)
+
+    @mcp.tool(
+        title="Finnish CRS Reference (resource fallback)",
+        annotations=_OFFLINE_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(NoInput)
+    def get_crs_reference_fi() -> dict[str, Any]:
+        """Return the Finnish CRS reference (EPSG:3067 and EPSG:4326 axis order, units, and
+        Finland bounds). Same content as the fi-geo://crs/reference resource, for clients
+        that cannot read MCP resources. Offline; no API key required.
+        """
+        return get_crs_reference_data()
+
+    @mcp.tool(
+        title="Data Sources & Licenses (resource fallback)",
+        annotations=_OFFLINE_READONLY_ANNOTATIONS,
+        structured_output=True,
+    )
+    @_input_schema_from(NoInput)
+    def get_data_sources_fi() -> dict[str, Any]:
+        """Return the catalog of upstream Finnish open data sources, endpoints, API-key
+        requirements, licenses, and required attribution. Same content as the fi-geo://sources
+        resource, for clients that cannot read MCP resources. Offline; no API key required.
+        """
+        return get_sources_data()
 
     @mcp.resource(
         CRS_REFERENCE_URI,
@@ -433,13 +1040,20 @@ def create_server(settings: Settings | None = None) -> FastMCP:
             "1. Locate the site using geocode_place_fi (or reverse_geocode_fi if coordinates "
             "were supplied) and report both WGS84 (EPSG:4326) and ETRS-TM35FIN (EPSG:3067) "
             "coordinates.\n"
-            "2. Construct a small ETRS-TM35FIN bounding box around the site and check:\n"
+            "2. Construct a small ETRS-TM35FIN bounding box around the site (use "
+            "transform_coordinates if you only have WGS84) and check:\n"
+            "   - Protected areas, key habitats, heritage, groundwater, flood zones and "
+            "watercourses in one call via get_site_constraints_fi\n"
+            "   - Soil and peat via query_soil_fi\n"
+            "   - Forest: query_forest_stands_fi (Metsakeskus stands) and, where there are no "
+            "stands, get_forest_inventory_fi (Luke satellite estimates)\n"
+            "   - Terrain (elevation, slope, aspect) via get_terrain_fi and the property via "
+            "lookup_property_fi, if the user has an NLS API key\n"
             "   - Nearby official place names via query_geographic_names_fi\n"
-            "   - Forest stand characteristics via query_forest_stands_fi (Metsakeskus)\n"
-            "   - Overlapping or nearby Natura 2000 / protected sites via "
-            "query_protected_areas_fi (SYKE)\n"
-            "3. Present a structured summary and include mandatory CC BY 4.0 attribution for "
-            "each data provider used."
+            "3. If a step fails because a key is missing or a source is down, say so and "
+            "continue with the others.\n"
+            "4. Present a structured summary and reproduce the attribution string of each "
+            "data provider used."
         )
 
     @mcp.custom_route("/health", methods=["GET"])

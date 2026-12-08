@@ -34,13 +34,19 @@
 - `crs.py` independently validates finite floats (`math.isfinite`), global WGS84 bounds (`-180 <= lon <= 180`, `-90 <= lat <= 90`), and Finland envelope checks before any transformation or network call.
 - `httpx.AsyncClient` enforces explicit timeouts (`connect=5s`, `read=15s`, `write=5s`, `pool=5s`) and `follow_redirects=False` (preventing redirect-based SSRF or auth-header leakage to third-party hosts).
 - Upstream JSON responses are streamed and capped at 8 MiB before parsing to bound per-response memory use.
+- FMI XML responses use the same 8 MiB cap and are rejected if they contain a DTD or entity declaration before `xml.etree` parsing.
+- `run_geo_operation_fi` accepts only a fixed `operation` enum and plain GeoJSON geometry types (no GeometryCollection, no expressions, no code); coordinates must be finite, lie in Finland, and total at most 5000 vertices across both geometries; `buffer_m` is capped at 5000 m. It never makes network calls.
+- `render_map_fi` / `export_fi` are offline, cap input at 500 features / 20000 vertices and output at 2 MiB, XML-escape every SVG text node, restrict export file names to `[A-Za-z0-9._-]`, and prefix CSV cells that start with `= + - @` (or tab/CR) with `'` to block spreadsheet formula injection.
+- `get_vegetation_index_fi` reads the caller's Copernicus client ID/secret from `X-Copernicus-Client-Id` / `X-Copernicus-Client-Secret` (stdio: env), exchanges them for a token per call, and never caches, logs or returns the secret or token; error messages are redacted with the secret. Missing credentials fail with `MISSING_API_KEY` before any network call. Area ≤ 25 km², range ≤ 366 days, ≤ 1000 vertices.
+- `lookup_property_fi` and `get_terrain_fi` use the caller's NLS key exactly like the other NLS tools (Basic auth, never in URLs, redacted from errors, no shared fallback over HTTP unless `NLS_ALLOW_ENV_KEY_FALLBACK`). Property lookups are one feature at a time with ≤ 50 parcels and no owner data, so the tool cannot be used to bulk-harvest the register. Terrain grids are capped at 200 x 200 cells (≈ 300 KB of text) and bboxes at 10 km a side; only summary statistics are returned.
+- `get_forest_inventory_fi` needs no credentials. It only issues HTTP Range requests to the fixed Luke GeoTIFF base URL (no caller-controlled URLs): a 128 KiB header per theme (cached) and at most 4 tiles of ≤ 2 MiB per theme for a ≤ 9 x 9 pixel window. A server that ignores `Range` is rejected (expects 206) and bodies stay under the 8 MiB cap. The pure-Python LZW decoder stops at the last needed pixel, caps its table at 4096 entries, rejects invalid codes, and runs in a worker thread.
 - Streamable HTTP enforces a 4 MiB request-body cap and validates `Host` and non-empty `Origin` headers against configured allowlists. Missing `Origin` is allowed for native clients.
 
 ---
 
 ## 4. Public `streamable-http` Deployment Guidance
 
-The pinned SDK (`mcp>=1.30.0,<2.0.0`) negotiates MCP protocol versions up to `2025-11-25`. MCP `2026-07-28` support requires the SDK 2.x upgrade tracked in `docs/TASKS.md` (5.1).
+The pinned SDK (`mcp>=2.3.0,<3.0.0`) serves MCP `2024-11-05` … `2025-11-25` (with `initialize`) and the stateless `2026-07-28` protocol; `tests/test_transports.py` covers both, and `tests/test_auth.py` re-verifies protected-resource metadata, `WWW-Authenticate` and RFC 8707 resource validation (`validate_token_resource=True`).
 
 - `fi-geo-mcp` runs with `stateless_http=True` and `json_response=True` so any container replica can serve requests behind a standard HTTPS load balancer with zero sticky session state.
 - Production Streamable HTTP requires `MCP_AUTH_REQUIRED=true`; its Auth0 verifier accepts only RS256 tokens with the configured issuer and API audience, using the Auth0 JWKS endpoint with bounded caching and response size.

@@ -25,6 +25,10 @@ class DualCoordinate(BaseModel):
     etrs_tm35fin: TM35FINPoint
 
 
+class NoInput(BaseModel):
+    """Input model for tools that take no arguments."""
+
+
 class BBoxInput(BaseModel):
     min_x: float = Field(..., description="Minimum X (lon for EPSG:4326, easting for EPSG:3067).")
     min_y: float = Field(..., description="Minimum Y (lat for EPSG:4326, northing for EPSG:3067).")

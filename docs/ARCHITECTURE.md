@@ -27,7 +27,7 @@
 +-------------------------------------------------------------+
 |                 fi-geo-mcp (Docker Container)               |
 |                                                             |
-|  server.py (FastMCP entrypoint, tool & resource registry)   |
+|  server.py (MCPServer entrypoint, tool & resource registry) |
 |     |                                                       |
 |     +---> tools/         (MCP tool handlers, response caps) |
 |     |       |                                               |
@@ -102,7 +102,7 @@ fi-geo-mcp/
 | `clients/base.py` | Shared async HTTP transport (`httpx.AsyncClient`), timeouts, User-Agent header, HTTP status-to-domain-error mapping, safe URL logging (redacting `api-key` if ever present). | Parse MCP tool arguments or format agent prose. |
 | `clients/nls.py` | NLS-specific URL construction, HTTP Basic Auth (`api-key` as username, empty password), and response normalization from NLS Pelias GeoJSON and OGC API Features GeoJSON. | Register MCP tools directly. |
 | `tools/` | Thin MCP tool orchestration: validate input -> check bounds -> invoke `crs.py` / `clients/` -> cap result count -> return structured Pydantic output (or structured error payload). | Construct raw URLs or manage global `httpx.AsyncClient` lifecycle. |
-| `server.py` | `FastMCP("fi-geo-mcp")` initialization, lifespan context managing shared `httpx.AsyncClient` and `NLSClient`, tool/resource registration, and transport startup (`stdio` or `streamable-http`). | Hold business logic or coordinate math. |
+| `server.py` | `FiGeoMCPServer` (an SDK `MCPServer` subclass that pins the HTTP transport policy) initialization, lifespan context managing shared `httpx.AsyncClient` and `NLSClient`, tool/resource registration, and transport startup (`stdio` or `streamable-http`). | Hold business logic or coordinate math. |
 
 ---
 
@@ -130,7 +130,7 @@ Finnish spatial data overwhelmingly uses **ETRS-TM35FIN (`EPSG:3067`)**, whereas
 
 ## 5. Transport Strategy (`stdio` vs `streamable-http`)
 
-`fi-geo-mcp` uses the official `mcp` Python SDK (`mcp.server.fastmcp.FastMCP`), supporting two transports controlled by `MCP_TRANSPORT`:
+`fi-geo-mcp` uses the official `mcp` Python SDK 2.x (`mcp.server.mcpserver.MCPServer`). SDK 2.x takes transport options in `run()` / `streamable_http_app()` rather than the constructor, so `FiGeoMCPServer` stores them once (`HttpOptions`: stateless, JSON responses, 4 MiB body cap, host/origin allow-lists) and applies them on both paths. Over HTTP it serves the `initialize` handshake for protocol `2024-11-05` … `2025-11-25` and the stateless single-exchange `2026-07-28` protocol (no handshake, no `Mcp-Session-Id`; clients send `MCP-Protocol-Version`, `Mcp-Method` and, for `tools/call`, `Mcp-Name`). Two transports are controlled by `MCP_TRANSPORT`:
 
 | Mode | `MCP_TRANSPORT` | Use Case | Docker Invocation |
 | :--- | :--- | :--- | :--- |
@@ -171,6 +171,26 @@ All spatial providers share the same clean extension pattern inside v1:
 2. **Schema & Tool Layer (`schemas/`, `tools/`):**
    - Each provider has its own schema and tool module (`tools/geocoding.py`, `tools/geographic_names.py`, `tools/forestry.py`, `tools/environment.py`), reusing `schemas/common.py` (`DualCoordinate`, `BBoxInput`) and `crs.py`.
 3. **Server Lifespan (`server.py`):**
-   - A single shared `httpx.AsyncClient` connection pool is injected into all provider clients via the FastMCP lifespan context, with per-request `X-NLS-API-Key` isolation in `streamable-http` mode.
+   - A single shared `httpx.AsyncClient` connection pool is injected into all provider clients via the server lifespan context, with per-request `X-NLS-API-Key` isolation in `streamable-http` mode.
 4. **Resources (`resources.py`):**
    - `fi-geo://sources` lists all active providers, endpoints, auth methods, and `CC BY 4.0` attributions in one unified `sources` array.
+
+## 8. Decision Record: Luke MVMI Forest Inventory Access (TASKS 6.10)
+
+**Status: decided (2026-12-08).** `get_forest_inventory_fi` reads the original 16-bit MS-NFI 2023 GeoTIFFs with HTTP Range requests and decodes tiles in pure Python. No raster dependency is added.
+
+| Path | Result |
+| --- | --- |
+| WMS `GetFeatureInfo` (`kartta.luke.fi/geoserver/MVMI/ows`) | Rejected: every MVMI layer returns `LayerNotQueryable`. |
+| WCS 2.0.1 `GetCoverage`, `format=text/plain` (e.g. `MVMI__tilavuus_1923`) | Rejected: the coverage is an 8-bit display pyramid (`swe:interval 0 255`, nil 255), not the 16-bit source. Values are rescaled per layer (species volumes sum to 58-108 more than the total), so they cannot be returned as m³/ha, dm or years. |
+| `rasterio` / `tifffile` on the GeoTIFFs | Not needed: adds a heavy native dependency for one fixed file layout. |
+| **Chosen:** Range reads of `https://www.nic.funet.fi/index/geodata/luke/vmi/2023/{theme}_vmi1x_1923.tif` (listed in Luke's INSPIRE Atom feed `kartta.luke.fi/inspireatom/MVMI-2023.xml`) | Each file is one nationwide ~1.9 GB little-endian tiled TIFF: 42240 x 73472 px, 16 m, EPSG:3067, origin (57632, 7778304), uint16, LZW without predictor, 512 x 512 tiles. The server answers `Range` with 206. |
+
+How it works (`clients/luke.py`):
+- The first 128 KiB of each theme file (IFD, GeoTIFF tags and the tile offset and byte-count tables) is fetched once and cached in memory; the layout is checked (16-bit, one band, LZW, predictor 1, square pixels, tiepoint at the origin) and anything else fails with `UPSTREAM_PARSE_ERROR`.
+- For a point, the pixel window (1-9 px) is mapped to tiles; each touched tile is fetched with one Range request (≤ 2 MiB) and LZW-decoded in a worker thread only up to the last needed pixel.
+- 14 themes are read per call (land class, FRA class, site main class, site fertility, age, height, diameter, basal area, canopy cover, total and four species volumes): about 15-30 small requests, ~2 s cold and < 1 s once headers are cached.
+- Codes 32766 (forestry land without satellite cover) and 32767 (outside forestry land, or outside Finland) are excluded from averages and drive the `status` field.
+- Verified live: at three forest points total volume equals the sum of the species volumes within rounding, which the WCS pyramid failed.
+
+If Luke moves the files, update `LUKE_MVMI_BASE_URL`; a newer inventory year needs a new file suffix and reference year.

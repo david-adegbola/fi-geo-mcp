@@ -7,12 +7,24 @@ from typing import Any
 import httpx
 
 from fi_geo_mcp.clients.base import BaseSpatialClient, extract_geometry_centroid
+from fi_geo_mcp.clients.wfs import (
+    BBoxTM35FIN,
+    fetch_wfs_features,
+    lower_props,
+    prop_date,
+    prop_float,
+    prop_str,
+)
 from fi_geo_mcp.config import Settings
 from fi_geo_mcp.errors import UpstreamParseError
-from fi_geo_mcp.schemas.forestry import ForestStandSummary
+from fi_geo_mcp.schemas.forestry import ForestStandSummary, HarvestNotice, KeyHabitat
 
 METSAKESKUS_STAND_WFS_PATH = "/rajapinnat/v1/stand/ows"
 METSAKESKUS_STAND_LAYER = "v1:stand"
+METSAKESKUS_FOREST_USE_WFS_PATH = "/rajapinnat/v1/forestusedeclaration/ows"
+METSAKESKUS_FOREST_USE_LAYER = "v1:forestusedeclaration"
+METSAKESKUS_HABITAT_WFS_PATH = "/rajapinnat/v1/habitat/ows"
+METSAKESKUS_HABITAT_LAYER = "v1:habitat"
 
 
 class MetsakeskusClient(BaseSpatialClient):
@@ -56,6 +68,76 @@ class MetsakeskusClient(BaseSpatialClient):
             raw_features
         ) > limit
         return stands, truncated
+
+    async def query_harvest_notices(
+        self,
+        *,
+        bbox_tm35fin: BBoxTM35FIN,
+        limit: int = 10,
+        current_only: bool = True,
+    ) -> tuple[list[HarvestNotice], bool]:
+        features, truncated = await fetch_wfs_features(
+            self,
+            path=METSAKESKUS_FOREST_USE_WFS_PATH,
+            layer=METSAKESKUS_FOREST_USE_LAYER,
+            bbox_tm35fin=bbox_tm35fin,
+            limit=limit,
+            operation="metsakeskus_harvest_notices",
+            extra_params={"sortBy": "DECLARATIONARRIVALDATE DESC"},
+            cql_filter="VALID_NOW=1" if current_only else None,
+        )
+        return [_parse_harvest_notice(f) for f in features], truncated
+
+    async def query_key_habitats(
+        self,
+        *,
+        bbox_tm35fin: BBoxTM35FIN,
+        limit: int = 10,
+    ) -> tuple[list[KeyHabitat], bool]:
+        features, truncated = await fetch_wfs_features(
+            self,
+            path=METSAKESKUS_HABITAT_WFS_PATH,
+            layer=METSAKESKUS_HABITAT_LAYER,
+            bbox_tm35fin=bbox_tm35fin,
+            limit=limit,
+            operation="metsakeskus_key_habitats",
+        )
+        return [_parse_key_habitat(f) for f in features], truncated
+
+
+def _parse_key_habitat(feature: dict[str, Any]) -> KeyHabitat:
+    props = lower_props(feature)
+    return KeyHabitat(
+        habitat_id=str(feature.get("id") or prop_str(props, "standnumber") or "unknown"),
+        habitat_type_code=prop_str(props, "specialfeaturecode"),
+        habitat_subtype_code=prop_str(props, "specialfeatureadditionalcode"),
+        cutting_restriction_code=prop_str(props, "cuttingrestriction"),
+        area_ha=prop_float(props, "area", ndigits=3),
+        main_tree_species=prop_str(props, "maintreespecies"),
+        measurement_date=prop_date(props, "measurementdate"),
+        centroid=extract_geometry_centroid(feature.get("geometry"), crs="EPSG:3067"),
+    )
+
+
+def _parse_harvest_notice(feature: dict[str, Any]) -> HarvestNotice:
+    props = lower_props(feature)
+    valid_now = props.get("valid_now")
+    stand = prop_str(props, "standnumber")
+    extension = prop_str(props, "standnumberextension")
+    if stand and extension and extension != "0":
+        stand = f"{stand}.{extension}"
+    return HarvestNotice(
+        notice_id=(
+            prop_str(props, "forestusedeclarationnumber") or str(feature.get("id") or "unknown")
+        ),
+        arrival_date=prop_date(props, "declarationarrivaldate"),
+        in_force=bool(valid_now) if isinstance(valid_now, (int, float)) else None,
+        area_ha=prop_float(props, "area"),
+        cutting_purpose_code=prop_str(props, "cuttingpurpose"),
+        cutting_method_code=prop_str(props, "cuttingrealizationpractice"),
+        stand_number=stand,
+        centroid=extract_geometry_centroid(feature.get("geometry"), crs="EPSG:3067"),
+    )
 
 
 def _opt_float(props: dict[str, Any], *keys: str) -> float | None:

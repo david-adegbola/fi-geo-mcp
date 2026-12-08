@@ -16,6 +16,7 @@ from fi_geo_mcp.clients.nls import GEOCODING_SEARCH_PATH
 from fi_geo_mcp.config import Settings
 from fi_geo_mcp.server import build_cli_parser, create_server
 from tests.conftest import TEST_BASE_URL
+from tests.test_tool_schemas import TOOL_INPUT_MODELS
 
 SEARCH_URL = f"{TEST_BASE_URL}{GEOCODING_SEARCH_PATH}"
 
@@ -55,6 +56,8 @@ async def test_stdio_zero_stdout_pollution_and_tool_invocation() -> None:
         stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
+        # tools/list is a single JSON-RPC line larger than asyncio's 64 KiB default.
+        limit=4 * 1024 * 1024,
     )
     assert proc.stdin is not None and proc.stdout is not None and proc.stderr is not None
 
@@ -157,7 +160,7 @@ async def test_streamable_http_health_tools_list_and_call() -> None:
         )
         assert list_resp.status_code == 200
         tools = {t["name"] for t in list_resp.json()["result"]["tools"]}
-        assert len(tools) == 6
+        assert tools == set(TOOL_INPUT_MODELS)
 
         call_resp = await client.post(
             "/mcp",
@@ -303,3 +306,73 @@ async def test_streamable_http_rejects_untrusted_host_and_origin() -> None:
             json=mcp_request,
         )
         assert bad_host.status_code == 421
+
+
+async def test_streamable_http_serves_handshake_and_stateless_protocol_versions() -> None:
+    """Older clients (initialize handshake) and 2026-07-28 clients (no handshake) both work."""
+    server = create_server(
+        Settings(nls_api_key=None, mcp_transport="streamable-http", mcp_allowed_hosts=["test"])
+    )
+    app = server.streamable_http_app()
+    call = {
+        "name": "transform_coordinates",
+        "arguments": {
+            "source_crs": "EPSG:4326",
+            "target_crs": "EPSG:3067",
+            "point": {"x": 25.0, "y": 62.0},
+        },
+    }
+
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client,
+    ):
+        for version in ("2025-06-18", "2025-11-25"):
+            init = await client.post(
+                "/mcp",
+                headers=MCP_HEADERS,
+                json={
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "initialize",
+                    "params": {
+                        "protocolVersion": version,
+                        "capabilities": {},
+                        "clientInfo": {"name": "legacy-client", "version": "1.0"},
+                    },
+                },
+            )
+            assert init.status_code == 200, init.text
+            assert init.json()["result"]["protocolVersion"] == version
+            assert "mcp-session-id" not in init.headers  # stateless server
+            legacy_call = await client.post(
+                "/mcp",
+                headers={**MCP_HEADERS, "MCP-Protocol-Version": version},
+                json={"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": call},
+            )
+            assert legacy_call.status_code == 200, legacy_call.text
+            assert legacy_call.json()["result"]["structuredContent"]["within_finland_bounds"]
+
+        modern_meta = {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {"name": "modern-client", "version": "1.0"},
+            "io.modelcontextprotocol/clientCapabilities": {},
+        }
+        modern = await client.post(
+            "/mcp",
+            headers={
+                **MCP_HEADERS,
+                "MCP-Protocol-Version": "2026-07-28",
+                "Mcp-Method": "tools/call",
+                "Mcp-Name": "transform_coordinates",
+            },
+            json={
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {**call, "_meta": modern_meta},
+            },
+        )
+        assert modern.status_code == 200, modern.text
+        assert "mcp-session-id" not in modern.headers
+        assert modern.json()["result"]["structuredContent"]["within_finland_bounds"] is True

@@ -15,10 +15,10 @@ Lean operational index for AI coding agents (Claude Code, Cursor, Windsurf). Rea
 
 ## 2. Locked Tech Stack
 - **Runtime:** Python `3.12-slim` inside Docker (non-root `appuser`).
-- **MCP SDK:** Official `mcp>=1.30.0,<2.0.0` (`FastMCP`), transports: `stdio` (default) & `streamable-http`.
-- **HTTP / Validation / Auth / CRS:** `httpx`, `pydantic` v2, `pydantic-settings`, `PyJWT` RS256 validation, `pyproj` (`always_xy=True`).
+- **MCP SDK:** Official `mcp>=2.3.0,<3.0.0` (`MCPServer`, subclassed as `FiGeoMCPServer` to pin the HTTP policy), protocol `2024-11-05` … `2026-07-28`; transports: `stdio` (default) & stateless `streamable-http`.
+- **HTTP / Validation / Auth / CRS:** `httpx`, `pydantic` v2, `pydantic-settings`, `PyJWT` RS256 validation, `pyproj` (`always_xy=True`), `shapely` 2.x (fixed geometry operations only, never user-supplied code).
 - **Testing & Linting:** `pytest`, `pytest-asyncio`, `respx`, `ruff` (line length 100).
-- **Upstream APIs (v1):** NLS Geocoding API v2 (`/geocoding/v2/pelias/`), NLS Geographic Names OGC API Features v1 (`/geographic-names/features/v1/collections/places/items`), Metsäkeskus Forest Stands WFS v1 (`/rajapinnat/v1/stand/ows`), SYKE Protected Sites WFS (`/geoserver/inspire_ps/wfs`).
+- **Upstream APIs (v1):** NLS Geocoding API v2 (`/geocoding/v2/pelias/`), NLS Geographic Names OGC API Features v1 (`/geographic-names/features/v1/collections/places/items`), Metsäkeskus Forest Stands WFS v1 (`/rajapinnat/v1/stand/ows`) & Forest-Use Declarations WFS v1 (`/rajapinnat/v1/forestusedeclaration/ows`) & Habitats WFS v1 (`/rajapinnat/v1/habitat/ows`), SYKE Protected Sites WFS (`/geoserver/inspire_ps/wfs`) & Groundwater WFS (`/geoserver/inspire_ge/wfs`) & Flood Hazard WFS (`/geoserver/inspire_nz/wfs`) & Hydrography WFS (`/geoserver/inspire_hy/wfs`), Museovirasto Protected Sites WFS (`/geoserver/rajapinta_suojellut/wfs`), FMI Open Data WFS stored queries (`opendata.fmi.fi/wfs`), avoindata.suomi.fi CKAN (`/data/api/3/action/package_search`), GTK Maaperä ArcGIS WFS (`gtkdata.gtk.fi/arcgis/services/Rajapinnat/GTK_Maapera_WFS/MapServer/WFSServer`), NLS Cadastral open parcels OGC API Features v3 (`/kiinteisto-avoin/simple-features/v3/collections/PalstanSijaintitiedot/items`), NLS 2 m elevation model WCS 2.0.1 (`avoin-karttakuva.maanmittauslaitos.fi/ortokuvat-ja-korkeusmallit/wcs/v2`, `korkeusmalli_2m`, `text/plain`), Copernicus Data Space Statistical API (`sh.dataspace.copernicus.eu/api/v1/statistics`, caller-supplied OAuth client only), Luke MS-NFI 2023 GeoTIFFs (`www.nic.funet.fi/index/geodata/luke/vmi/2023/`, HTTP Range reads, built-in LZW decoder; no raster library).
 
 ---
 

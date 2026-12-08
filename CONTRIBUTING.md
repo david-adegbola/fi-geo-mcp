@@ -63,7 +63,7 @@ src/fi_geo_mcp/
 ├── config.py         # Pydantic Settings + sys.stderr-only logging with secret redaction
 ├── errors.py         # Structured ToolErrorResponse & domain exceptions
 ├── resources.py      # Read-only MCP resources (fi-geo://crs/reference, fi-geo://sources)
-└── server.py         # FastMCP wiring, CLI flags, /health, ToolAnnotations, prompts
+└── server.py         # MCPServer wiring, CLI flags, /health, ToolAnnotations, prompts
 tests/                # Offline CRS, respx mocked client/tool, transport, docs-site & integration tests
 site/                 # Static technical documentation landing page (HTML/CSS + SEO assets)
 docs/                 # Progressive-disclosure architecture, API, legal, security & testing specs
@@ -83,7 +83,7 @@ To keep every tool predictable for AI agents and compliant with Finnish open-dat
    - Enforce a hard upper `limit` cap (`<= 25`) and require at least one spatial or text filter (no unbounded full-dataset scans).
    - Include a non-removable `attribution` field matching the provider's license (e.g., `CC BY 4.0`).
 3. **Tool Wiring (`src/fi_geo_mcp/server.py`):**
-   - Decorate with `@mcp.tool(title=..., annotations=ToolAnnotations(...), structured_output=True)` and return a typed Pydantic model so FastMCP emits `outputSchema` and `structuredContent`.
+   - Decorate with `@mcp.tool(title=..., annotations=ToolAnnotations(...), structured_output=True)` and return a typed Pydantic model so the SDK emits `outputSchema` and `structuredContent`.
    - Never accept API keys as MCP tool arguments (use env vars for `stdio` and HTTP headers for `streamable-http`).
 4. **Resources & Tests:**
    - Register the data source in `src/fi_geo_mcp/resources.py` (`fi-geo://sources`).

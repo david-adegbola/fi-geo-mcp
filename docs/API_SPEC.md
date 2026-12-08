@@ -44,7 +44,7 @@ class BBoxInput(BaseModel):
 ```
 
 ### 1.3 Structured Error Contract (`errors.py`)
-All MCP tools catch known validation, configuration, and upstream HTTP errors and return a consistent structured JSON error response (with MCP `isError=True` via FastMCP tool error handling or structured error payload) so agents can recover or prompt the user cleanly without stack traces or secret leakage.
+All MCP tools catch known validation, configuration, and upstream HTTP errors and return a consistent structured JSON error response (with MCP `isError=True` via the SDK's `ToolError` handling or structured error payload) so agents can recover or prompt the user cleanly without stack traces or secret leakage.
 
 ```python
 ErrorCode = Literal[
@@ -401,6 +401,80 @@ Queries the Metsäkeskus `v1:stand` WFS layer using a required Finland bounding 
 ### Tool 6: `query_protected_areas_fi`
 
 Queries SYKE's INSPIRE Protected Sites WFS for Natura 2000 SAC/SPA/SCI, wilderness areas, and state/private nature reserves. Each layer is queried separately with the requested Finland bounding box in `EPSG:3067`; WGS84 bounds are transformed locally. `limit` is capped at 25 (default 10); output contains `count`, `truncated`, normalized site summaries, and CC BY 4.0 attribution.
+
+### Tool 7: `get_crs_reference_fi` (resource fallback)
+
+Takes no arguments and returns the same JSON object as the `fi-geo://crs/reference` resource. Offline, read-only, no API key. Exists for clients that cannot read MCP resources.
+
+### Tool 8: `get_data_sources_fi` (resource fallback)
+
+Takes no arguments and returns the same JSON object as the `fi-geo://sources` resource, including every source's license and attribution. Offline, read-only, no API key. Exists for clients that cannot read MCP resources.
+
+### Tool 9: `query_harvest_notices_fi`
+
+Queries the Metsäkeskus forest-use declaration WFS (`v1:forestusedeclaration`, metsänkäyttöilmoitukset) within a required Finland bbox (`EPSG:4326` or `EPSG:3067`, transformed locally to `EPSG:3067`), sorted newest first by `DECLARATIONARRIVALDATE`. `current_only=true` (default) adds the server-side CQL filter `VALID_NOW=1`. `limit` is capped at 25 (default 10). Output: `count`, `truncated`, notices (`notice_id`, `arrival_date`, `in_force`, `area_ha`, `cutting_purpose_code`, `cutting_method_code`, `stand_number`, dual-CRS `centroid`), and CC BY 4.0 attribution. Codes are returned as published (Metsäkeskus metsätietostandardi code lists); no API key.
+
+### Tool 10: `query_key_habitats_fi`
+
+Queries the Metsäkeskus habitat WFS (`v1:habitat`, valuable forest habitats / erityisen tärkeät elinympäristöt) within a required Finland bbox, transformed locally to `EPSG:3067`. `limit` is capped at 25 (default 10). Output: `count`, `truncated`, habitats (`habitat_id`, `habitat_type_code`, `habitat_subtype_code`, `cutting_restriction_code`, `area_ha`, `main_tree_species`, `measurement_date`, dual-CRS `centroid`), and CC BY 4.0 attribution. Codes are returned as published (Metsäkeskus metsätietostandardi); no API key.
+
+### Tool 11: `query_heritage_sites_fi`
+
+Queries the Finnish Heritage Agency (Museovirasto) protected-sites WFS (`rajapinta_suojellut`) within a required Finland bbox, transformed locally to `EPSG:3067`. Area, point, and line layers for the requested `categories` (default all: `ancient_monument`, `other_heritage_site`, `built_heritage_rky`, `protected_building`, `world_heritage`) are queried concurrently and merged; `limit` caps the merged result at 25 (default 10). Output: `count`, `truncated`, sites (`site_id`, `name`, `category`, `site_type`, `dating`, `municipality`, `register_url`, `geometry_kind`, dual-CRS `centroid`), and CC BY 4.0 attribution. No API key.
+
+### Tool 12: `get_ground_conditions_fi`
+
+Takes a point (`x`, `y`, `crs`; must be in Finland), `days` (1-14, default 7) and `include_forecast` (default true). Queries FMI open data WFS stored queries: `fmi::observations::weather::daily::simple` (`snow,tday,tmin,tmax,rrday`) for stations within ~0.3°×0.6° of the point, widened once to ~1°×2° if empty, and picks the nearest station by great-circle distance; and `fmi::forecast::harmonie::surface::point::simple` (`temperature,precipitation1h,windspeedms`, 6-hour steps, 48 hours). FMI's `-1` values (no snow cover for `snow`, no precipitation for `rrday`) are reported as `0`. Output: `query_coordinates`, `station` (location, `distance_km`) or null, `latest_snow_depth_cm`, `daily_observations`, `forecast`, `notes`, and CC BY 4.0 attribution. FMI returns XML (BsWfs); documents containing a DTD are rejected and the 8 MiB body cap applies. Deviation from TASKS 6.4: FMI open data exposes no soil-frost observations (`fmi::observations::soil::*` returns no features), so frost is not reported; `notes` says so. No API key.
+
+### Tool 13: `search_datasets_fi`
+
+Searches dataset metadata in the avoindata.suomi.fi CKAN catalogue (`/data/api/3/action/package_search`, `q=<query>`, `rows=<limit>`). Inputs: `query` (2-200 chars), `lang` (`fi`/`sv`/`en`, default `fi`, used for translated titles/publishers and the catalogue page URL), `limit` (1-25, default 10). Output: `query`, `total_matches`, `count`, datasets (`dataset_id`, `title`, `publisher`, `license`, `formats`, `modified`, `description` truncated to 300 chars, `landing_url`, up to 5 HTTPS `resource_urls`), and attribution stating each dataset's own license applies. Metadata only; never fetches dataset contents or follows resource URLs. No API key.
+
+### Tool 14: `query_soil_fi`
+
+Takes a Finland `bbox`, `scale` (`200k` = 1:200 000 nationwide, default; `20k` = 1:20 000 detailed, not nationwide) and `limit` (1-25, default 10). Queries the GTK superficial deposits ArcGIS WFS (`gtkdata.gtk.fi/arcgis/services/Rajapinnat/GTK_Maapera_WFS/MapServer/WFSServer`, layers `maapera_200k_maalajit` / `maapera_20k_maalajit`, `outputFormat=GEOJSON`). The server only filters in EPSG:4326, so the bbox is sent as `lat,lon,lat,lon,urn:ogc:def:crs:EPSG::4326` and geometries come back as WGS84 lon/lat. Each polygon: `polygon_id`, `surface_soil` / `base_soil` (pinta-/pohjamaalaji, trailing ` RT` removed), `surface_soil_class` / `base_soil_class` from the GTK code prefix (1951 bedrock, 1952 till, 1953 coarse-grained, 1954 fine-grained, 1955 organic, 195603 water, else other), `is_peat` (organic), `landform` (20k only), `polygon_area_ha` (whole polygon, may extend beyond the bbox), dual-CRS centroid. Output adds `scale`, `count`, `truncated`, `peat_present`, `class_counts`, and CC BY 4.0 attribution. No API key.
+
+### Tool 15: `query_groundwater_flood_fi`
+
+Takes a Finland `bbox`, `include` (`groundwater`, `flood`; default both) and `limit` (1-25, default 10, groundwater areas). Queries SYKE GeoServer WFS in EPSG:3067, all layers concurrently:
+- Groundwater: `inspire_ge:GE.Groundwaterbody` → `groundwater_areas` (`area_code`, `name`, `subtype` Pohjavesialue/Muodostumisalue, `area_class` and description, `municipality`, `quantitative_status`, `chemical_status`, `at_risk`, `recharge_m3_per_day`, `area_km2`, dual-CRS centroid) and `groundwater_truncated`.
+- Flood: `inspire_nz:NZ.Tulvavaarakartoitetut_alueet_{Vesistotulva,Meritulva}` → `flood_mapped` (`river`/`sea` → map name; absent = not mapped, which is not "no risk"); `inspire_nz:NZ.Tulvavaaravyohykkeet_{Vesistotulva,Meritulva}_1_{20,100,1000}a` → `flood_zones` (`flood_type`, `return_period_years`, `intersects`, `depth_classes`, `protected_by_structures`). Per zone layer two attribute-only queries with `CQL_FILTER` on `syvsuojluokka_id` (0 dry land, 1-11 water depths, 12 behind permanent defences, 99 permanent water): depths `BETWEEN 1 AND 11` sorted `syvsuojluokka_id D` (up to 25 polygons, so the deepest class is always included; listed deepest first), and `= 12` with `count=1` for the protection flag; `inspire_nz:NZ.Merkittavat_tulvariskialueet` → `flood_risk_areas` (`name`, `significance`, `flood_types`). Flood layers request only attribute columns (`propertyName`), never geometry.
+
+A failed layer is listed in `warnings` (`<layer>: <code> - <message>`) and the other results are still returned; only if every layer fails does the tool return that error. CC BY 4.0 attribution. No API key.
+
+### Tool 16: `get_site_constraints_fi`
+
+Takes a Finland `bbox`, `buffer_m` (0-2000, default 0; widens the TM35FIN bbox on every side) and `limit` (1-10, default 5, per layer). Runs seven queries concurrently, reusing the single-layer clients: SYKE protected areas (as `query_protected_areas_fi`), Metsäkeskus key habitats (as `query_key_habitats_fi`), Museovirasto heritage (as `query_heritage_sites_fi`), SYKE groundwater areas and 1/100-year river and sea flood zones (as `query_groundwater_flood_fi`), and SYKE watercourses (`inspire_hy:HY.Network.WatercourseLink`, attributes only: `watercourse_id`, `length_m`, `wider_than_5m_length_m`, `main_basin_no`). Output: `searched_bbox_tm35fin`, `buffer_m`, `flags` (`protected_area`, `key_habitat`, `heritage_site`, `groundwater_area`, `flood_zone_1_100a`, `watercourse`: true/false, or null when the layer failed), the per-layer item lists, `truncated` (layers with more items), `warnings` (`<layer>: <code> - <message>`), and `attributions` (SYKE, Metsäkeskus, Museovirasto; CC BY 4.0). Fails only if every layer fails. Deviation from TASKS 6.6: "water bodies" uses the SYKE watercourse network (streams/rivers), because the NLS topographic lakes need an API key; the buffer widens the bbox rather than buffering geometry. Screening aid, not a legal determination.
+
+### Tool 17: `run_geo_operation_fi` (offline)
+
+Inputs: `operation` (`area`, `length`, `distance`, `buffer`, `intersection`), `geometry` and optional `geometry_b` (GeoJSON `Point`, `MultiPoint`, `LineString`, `MultiLineString`, `Polygon`, `MultiPolygon`), `crs` (`EPSG:4326` default or `EPSG:3067`), `buffer_m` (0-5000, required for `buffer`). `distance` and `intersection` require `geometry_b`. Geometries are transformed to EPSG:3067 and measured planar with shapely 2.x; invalid polygons are repaired with `make_valid` and noted. Output: `operation`, `crs`, `area_m2`/`area_ha` (area, buffer, intersection), `length_m`, `distance_m`, `intersects`, `result_geometry` (buffer/intersection, back in `crs`, rounded to 7 decimals for EPSG:4326 or 3 for EPSG:3067), `notes`. Caps: 5000 input vertices in total, finite coordinates within Finland. Never evaluates expressions or code and never calls the network (`openWorldHint=false`). Deviation from TASKS 6.7: the operation is named `intersection`.
+
+### Tool 18: `render_map_fi` (offline)
+
+Inputs: `features` (1-500 GeoJSON Features, `geometry` of the Tool 17 types, optional `properties`; at most 20000 vertices in total, all in Finland), `crs` (input, default `EPSG:4326`), `title` (≤120 chars), `label_property` (default `name`), `attributions` (≤6 strings printed on the map; pass each source tool's `attribution`), `width` (200-1600 px, default 800). Draws in ETRS-TM35FIN: polygons, lines and points in a six-colour cycle, labels at representative points, scale bar, north arrow, attribution lines. Minimum extent 500 m, 5 % padding, height capped at 1600 px. Output: `mime_type` `image/svg+xml`, `svg` (standalone document; all text XML-escaped), `width`, `height`, `feature_count`, `bbox_tm35fin`, `notes` (warns when no attributions were given). Output capped at 2 MiB.
+
+### Tool 19: `export_fi` (offline)
+
+Inputs: `features` (as Tool 18), `crs`, `format` (`geojson` default or `csv`), `output_crs` (`EPSG:4326` default or `EPSG:3067`), `filename` (stem, `^[A-Za-z0-9._-]{1,64}$`). GeoJSON: RFC 7946 FeatureCollection with the input properties (a note is added if `output_crs` is EPSG:3067). CSV: one column per property key in first-seen order (max 50), non-string values JSON-encoded, cells starting with `= + - @` or tab/CR prefixed with `'` against spreadsheet formula injection, plus `geometry_wkt` (7 decimals in EPSG:4326, 3 in EPSG:3067). Output: `format`, `mime_type`, `filename` (`<stem>.geojson|csv`), `output_crs`, `feature_count`, `content`, `notes`. Output capped at 2 MiB.
+
+Deviations from TASKS 6.14: the map is SVG (no raster or tile dependency), not PNG; export is GeoJSON or CSV, not GeoPackage, because a binary file over MCP would need base64 resources; interactive maps wait for MCP Apps (task 5.1).
+
+### Tool 20: `get_vegetation_index_fi`
+
+Inputs: `area` (GeoJSON `Polygon`/`MultiPolygon` in Finland, ≤ 25 km², ≤ 1000 vertices, valid), `crs` (default `EPSG:4326`), `start_date`, `end_date` (≤ 366 days inclusive; end clipped to today), `interval_days` (5-31, default 10), `max_cloud_coverage` (0-100 %, default 40, scene-level filter). Credentials: the caller's Copernicus Data Space OAuth client in `X-Copernicus-Client-Id` and `X-Copernicus-Client-Secret` (stdio: `COPERNICUS_CLIENT_ID` / `COPERNICUS_CLIENT_SECRET` env); missing → `MISSING_API_KEY` before any request; rejected → `UPSTREAM_AUTH_ERROR`. Flow: client-credentials token from `identity.dataspace.copernicus.eu` (per call, not cached), then `POST sh.dataspace.copernicus.eu/api/v1/statistics` with the area in EPSG:3067, `sentinel-2-l2a`, 10 m resolution, `aggregationInterval P<n>D`, and an evalscript computing NDVI = (B08-B04)/(B08+B04) with SCL 3 and 8-11 (shadow, cloud, cirrus, snow) masked. Output: `area_km2`, `start_date`, `end_date`, `intervals` (`start`, `end`, `mean`, `min`, `max`, `std_dev`, `valid_fraction`; only intervals with a cloud-free pixel), `skipped_intervals`, `notes`, Copernicus attribution. Quota: each call costs Sentinel Hub processing units from the caller's own account. Tested with mocks only (no live call in CI or during development).
+
+### Tool 21: `get_forest_inventory_fi`
+
+Inputs: `x`, `y`, `crs` (default `EPSG:4326`; point must be in Finland), `window_pixels` (1, 3, 5, 7 or 9; default 3 = 48 m square of 16 m pixels centred on the point). No API key. Source: Luke Multi-source National Forest Inventory 2023 GeoTIFFs, read with HTTP Range requests (see `docs/ARCHITECTURE.md` §8). Output: `query_coordinates` (dual CRS), `reference_year` (2023), `pixel_size_m` (16), `window_pixels`, `window_size_m`, `status` (`forestry_land`, `outside_forestry_land` for fields, built-up land, water or outside Finland, `no_satellite_cover`), `valid_pixels`, the class estimates `land_class`, `fra_class`, `site_main_class`, `site_fertility_class` (each `code`, English `label`, `share` of valid pixels; most common class in the window; fertility labels follow the mineral-soil or mire scale), `stand` (`age_years`, `mean_height_m`, `mean_diameter_cm`, `basal_area_m2_ha`, `canopy_cover_pct`), `volume_m3_ha` (`total`, `pine`, `spruce`, `birch`, `other_broadleaved`), `dominant_species` (largest volume), `notes` (per-pixel error warning) and the Luke attribution. Continuous values are means over valid pixels; codes 32766 and 32767 are excluded. Upstream failures map to the usual `UPSTREAM_*` errors; an unexpected file layout gives `UPSTREAM_PARSE_ERROR`.
+
+### Tool 22: `lookup_property_fi`
+
+Requires the caller's NLS API key (`X-NLS-API-Key` over HTTP, `NLS_API_KEY` in stdio), sent as HTTP Basic auth; missing → `MISSING_API_KEY`. Inputs: either `property_id` (hyphenated `49-452-2-1321`, parts zero-padded to 3-3-4-4, or 14 digits; otherwise `INVALID_INPUT`) or a point `x`, `y` with `crs` (default `EPSG:4326`, must be in Finland); `include_geometry` (default false); `limit` (1-50 parcels, default 20). Source: `kiinteisto-avoin/simple-features/v3/collections/PalstanSijaintitiedot/items` in EPSG:3067. By ID: `kiinteistotunnus=<14 digits>`. By point: parcels in a ±1 m bbox, the one covering the point gives the property ID, then all its parcels are fetched. Output: `found`, `property_id`, `property_id_display`, `municipality_code`, `query_coordinates`, `parcel_count`, `total_area_ha`, `truncated`, `parcels` (`area_ha` planar in EPSG:3067, `centroid` dual CRS, `contains_query_point`, optional WGS84 `geometry`), `register_date` (`meta.rekisteritilannepvm`), `notes`, NLS cadastral attribution. No owner, valuation or building data (not in the open service).
+
+### Tool 23: `get_terrain_fi`
+
+Requires the caller's NLS API key, as Tool 22. Inputs: a point (`x`, `y`, `crs`) or a `bbox` (each side ≤ 10 km, else `INVALID_INPUT` before any request). Source: WCS 2.0.1 `GetCoverage` on `ortokuvat-ja-korkeusmallit/wcs/v2`, `coverageId=korkeusmalli_2m`, `format=text/plain` (ESRI ASCII grid, nil `-9999`), `subset=E(..)`, `subset=N(..)` in EPSG:3067, snapped to the cell grid. Point: a 40 m window at 2 m; `elevation_m` (bilinear), `slope_deg` and `aspect_deg` from a least-squares plane over the window (`aspect_direction` N…NW or `flat` below 1°), `local_min_m`, `local_max_m`. Area: cell size is the smallest of 2, 4, 8, 16, 32 or 64 m giving ≤ 200 cells a side (`scaleFactor` 1/2ⁿ; other factors return duplicated values); output `resolution_m`, `cell_count`, `valid_fraction`, elevation min/mean/max, `relief_m`, `lowest_point`/`highest_point` (dual CRS), slope mean/p90/max (Horn's method), `slope_classes` (flat < 2°, gentle 2-5, moderate 5-15, steep 15-30, very_steep ≥ 30), `aspect_shares` (8 directions, cells ≥ 2°). Heights are N2000. Output: `mode` (`point`/`area`), `point` or `area`, `notes`, NLS elevation attribution. No raw raster is returned.
 
 ---
 

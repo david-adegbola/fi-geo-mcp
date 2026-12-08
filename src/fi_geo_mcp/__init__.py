@@ -1,3 +1,3 @@
 """fi-geo-mcp: Open-source MCP server for Finnish open spatial data."""
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"

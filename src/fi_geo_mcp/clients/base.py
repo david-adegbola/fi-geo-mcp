@@ -30,7 +30,10 @@ MAX_UPSTREAM_RESPONSE_BYTES = 8 * 1024 * 1024
 def extract_geometry_centroid(
     geometry: dict[str, Any] | None, *, crs: SupportedCRS = "EPSG:3067"
 ) -> DualCoordinate | None:
-    """Compute a planar centroid from Point/Polygon/MultiPolygon GeoJSON."""
+    """Compute a planar centroid from Point/Polygon/MultiPolygon GeoJSON.
+
+    MultiPoint/LineString/MultiLineString fall back to the mean of their vertices.
+    """
     if not isinstance(geometry, dict):
         return None
     gtype = geometry.get("type")
@@ -45,6 +48,14 @@ def extract_geometry_centroid(
         polygons = [coords]
     elif gtype == "MultiPolygon":
         polygons = coords
+    elif gtype in ("MultiPoint", "LineString", "MultiLineString"):
+        vertices = coords if gtype != "MultiLineString" else [p for line in coords for p in line]
+        points = [_finite_xy(v) for v in vertices if isinstance(v, list)]
+        if not points or any(p is None for p in points):
+            return None
+        xs = [p[0] for p in points if p is not None]
+        ys = [p[1] for p in points if p is not None]
+        return to_dual_coordinate(sum(xs) / len(xs), sum(ys) / len(ys), crs)
     else:
         return None
 
@@ -155,6 +166,9 @@ def _parse_retry_after(header_value: str | None) -> int | None:
     return None
 
 
+_DEFAULT_AUTH_HINT = "Verify that NLS_API_KEY is valid and active in NLS OmaTili."
+
+
 class BaseSpatialClient:
     """Reusable base class for NLS, Metsakeskus, and SYKE spatial API clients."""
 
@@ -178,17 +192,109 @@ class BaseSpatialClient:
         operation: str = "upstream_get",
         secret_value_override: str | None = None,
     ) -> dict[str, Any]:
-        url = f"{self._base_url}{path}"
+        body, status = await self._get_bytes(
+            path,
+            params=params,
+            auth=auth,
+            operation=operation,
+            secret_value_override=secret_value_override,
+        )
+        try:
+            payload = json.loads(body)
+        except ValueError as exc:
+            raise UpstreamParseError(
+                f"Upstream API returned invalid JSON during {operation}.",
+                details={"upstream_status": status, "operation": operation},
+            ) from exc
+
+        if not isinstance(payload, dict):
+            raise UpstreamParseError(
+                f"Upstream API returned unexpected JSON root type during {operation}.",
+                details={"upstream_status": status, "operation": operation},
+            )
+        return payload
+
+    async def _get_bytes(
+        self,
+        path: str,
+        *,
+        params: dict[str, Any] | None = None,
+        auth: httpx.Auth | None = None,
+        operation: str = "upstream_get",
+        secret_value_override: str | None = None,
+    ) -> tuple[bytes, int]:
+        """GET a 2xx upstream body (size-capped) and return it with the HTTP status."""
+        return await self._request_bytes(
+            "GET",
+            f"{self._base_url}{path}",
+            params=params,
+            auth=auth,
+            operation=operation,
+            secret_value_override=secret_value_override,
+        )
+
+    async def _post_json(
+        self,
+        url: str,
+        *,
+        json_body: dict[str, Any] | None = None,
+        form: dict[str, str] | None = None,
+        headers: dict[str, str] | None = None,
+        operation: str = "upstream_post",
+        secret_value_override: str | None = None,
+        auth_hint: str = _DEFAULT_AUTH_HINT,
+    ) -> dict[str, Any]:
+        """POST JSON or form data to an absolute URL and return the JSON object response."""
+        body, status = await self._request_bytes(
+            "POST",
+            url,
+            json_body=json_body,
+            form=form,
+            headers=headers,
+            operation=operation,
+            secret_value_override=secret_value_override,
+            auth_hint=auth_hint,
+        )
+        try:
+            payload = json.loads(body)
+        except ValueError as exc:
+            raise UpstreamParseError(
+                f"Upstream API returned invalid JSON during {operation}.",
+                details={"upstream_status": status, "operation": operation},
+            ) from exc
+        if not isinstance(payload, dict):
+            raise UpstreamParseError(
+                f"Upstream API returned unexpected JSON root type during {operation}.",
+                details={"upstream_status": status, "operation": operation},
+            )
+        return payload
+
+    async def _request_bytes(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: dict[str, Any] | list[tuple[str, str]] | None = None,
+        json_body: dict[str, Any] | None = None,
+        form: dict[str, str] | None = None,
+        headers: dict[str, str] | None = None,
+        auth: httpx.Auth | None = None,
+        operation: str = "upstream_get",
+        secret_value_override: str | None = None,
+        auth_hint: str = _DEFAULT_AUTH_HINT,
+    ) -> tuple[bytes, int]:
+        """Send a request and return a 2xx body (size-capped) with the HTTP status."""
         active_secret = secret_value_override or self._secret_value
         start = time.monotonic()
         try:
-            async with self._http.stream("GET", url, params=params, auth=auth) as response:
+            async with self._http.stream(
+                method, url, params=params, json=json_body, data=form, headers=headers, auth=auth
+            ) as response:
                 status = response.status_code
 
                 if status in (401, 403):
                     raise UpstreamAuthError(
-                        "Upstream API rejected authentication (HTTP 401/403). "
-                        "Verify that NLS_API_KEY is valid and active in NLS OmaTili.",
+                        f"Upstream API rejected authentication (HTTP 401/403). {auth_hint}",
                         details={"upstream_status": status},
                     )
 
@@ -256,18 +362,4 @@ class BaseSpatialClient:
 
         elapsed_ms = int((time.monotonic() - start) * 1000)
         logger.info("operation=%s status=%d elapsed_ms=%d", operation, status, elapsed_ms)
-
-        try:
-            payload = json.loads(body)
-        except ValueError as exc:
-            raise UpstreamParseError(
-                f"Upstream API returned invalid JSON during {operation}.",
-                details={"upstream_status": status, "operation": operation},
-            ) from exc
-
-        if not isinstance(payload, dict):
-            raise UpstreamParseError(
-                f"Upstream API returned unexpected JSON root type during {operation}.",
-                details={"upstream_status": status, "operation": operation},
-            )
-        return payload
+        return bytes(body), status

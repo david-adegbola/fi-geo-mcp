@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>fi-geo-mcp: Finnish open spatial data for AI agents over MCP</title>
-  <meta name="description" content="Open-source MCP server for Finnish spatial data: NLS geocoding and place names, Metsäkeskus forest stands, SYKE Natura 2000 areas and offline EPSG:3067 math.">
+  <meta name="description" content="Open-source MCP server for Finnish spatial data: NLS geocoding, Metsäkeskus forests, SYKE protected areas and flood zones, heritage, soil, weather, NDVI, maps and EPSG:3067 math.">
   <meta name="theme-color" content="#0B1F33">
   <link rel="canonical" href="https://david-adegbola.github.io/fi-geo-mcp/">
 
@@ -19,7 +19,7 @@
   <meta property="og:site_name" content="fi-geo-mcp">
   <meta property="og:locale" content="en_US">
   <meta property="og:title" content="fi-geo-mcp: Finnish open spatial data for AI agents">
-  <meta property="og:description" content="Six MCP tools for Finnish geocoding, place names, forest stands, Natura 2000 areas and EPSG:3067 conversion. Three work without an API key.">
+  <meta property="og:description" content="Twenty-three MCP tools for Finnish geocoding, property, terrain, forests, protected areas, heritage, soil, flood and groundwater, maps and EPSG:3067 conversion. Seventeen work without an API key.">
   <meta property="og:url" content="https://david-adegbola.github.io/fi-geo-mcp/">
   <meta property="og:image" content="https://david-adegbola.github.io/fi-geo-mcp/assets/og-image.png">
   <meta property="og:image:type" content="image/png">
@@ -30,7 +30,7 @@
   <!-- X / Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="fi-geo-mcp: Finnish open spatial data for AI agents">
-  <meta name="twitter:description" content="Six MCP tools for Finnish geocoding, place names, forest stands, Natura 2000 areas and EPSG:3067 conversion, over stdio or HTTP.">
+  <meta name="twitter:description" content="Twenty-three MCP tools for Finnish geocoding, property, terrain, forests, protected areas, heritage, soil, flood and groundwater, maps and EPSG:3067 conversion, over stdio or HTTP.">
   <meta name="twitter:image" content="https://david-adegbola.github.io/fi-geo-mcp/assets/og-image.png">
 
   <link rel="stylesheet" href="./styles.css">
@@ -52,7 +52,7 @@
         "name": "fi-geo-mcp",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Linux, macOS, Windows (Docker)",
-        "softwareVersion": "1.0.0",
+        "softwareVersion": "1.1.0",
         "programmingLanguage": "Python",
         "license": "https://opensource.org/licenses/MIT",
         "author": {
@@ -62,7 +62,7 @@
         },
         "url": "https://david-adegbola.github.io/fi-geo-mcp/",
         "codeRepository": "https://github.com/david-adegbola/fi-geo-mcp",
-        "description": "Model Context Protocol server with Finnish CRS conversion (EPSG:3067 and EPSG:4326), NLS geocoding and Geographic Names, Metsäkeskus forest stands and SYKE protected areas."
+        "description": "Model Context Protocol server for Finnish open spatial data: CRS conversion (EPSG:3067 and EPSG:4326), NLS geocoding, place names, property parcels and elevation, Metsäkeskus forest data, Luke forest inventory, SYKE protected areas, groundwater and flood zones, Museovirasto heritage, GTK soil, FMI weather, Sentinel-2 NDVI, maps and export."
       }
     ]
   }
@@ -96,9 +96,9 @@
           <p class="eyebrow">Open-source MCP server · Python · Docker</p>
           <h1 id="hero-title">Finnish open spatial data for AI agents</h1>
           <p class="lead">
-            Six read-only tools that let Claude, Cursor or any MCP client geocode Finnish addresses,
-            look up official place names, check forest stands and Natura 2000 areas, and convert
-            between <code>EPSG:4326</code> and <code>EPSG:3067</code>.
+            Twenty-three read-only tools that let Claude, Cursor or any MCP client geocode Finnish addresses, look up properties and terrain,
+            check forest stands and inventory estimates, harvest notices, protected areas, heritage sites, soil, groundwater and
+            flood zones, draw maps, and convert between <code>EPSG:4326</code> and <code>EPSG:3067</code>.
           </p>
           <p class="lead">
             Swapped latitude and longitude are caught before any request is sent. Every answer
@@ -108,7 +108,7 @@
             <a class="btn btn-primary" href="#connect">Connect an MCP client</a>
             <a class="btn btn-secondary" href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">View source on GitHub</a>
           </div>
-          <p class="hero-note">Three tools need no API key. The NLS tools use a free personal key from OmaTili.</p>
+          <p class="hero-note">Seventeen tools need no API key. The five NLS tools use a free personal key from OmaTili; the NDVI tool uses your own Copernicus account.</p>
         </div>
 
         <figure class="stamp" aria-labelledby="stamp-caption">
@@ -172,7 +172,7 @@
       <div class="container">
         <h2 id="tools-title">Tools, resources and prompt</h2>
         <p class="section-intro">
-          All six tools are read-only and idempotent, and publish a typed output schema.
+          All twenty-three tools are read-only and idempotent, and publish a typed output schema.
           Bounding boxes outside Finland are rejected before any network request.
         </p>
         <ul class="tool-list">
@@ -197,14 +197,99 @@
             <p>Searches about 800,000 official place names in Finnish, Swedish and Sámi by spelling, area or place type.</p>
           </li>
           <li class="tool">
+            <span class="badge">NLS · API key</span>
+            <h3><code>lookup_property_fi</code></h3>
+            <p>Finds a property by ID or by point and returns its parcels, areas and boundaries. No owner data.</p>
+          </li>
+          <li class="tool">
+            <span class="badge badge-open">No API key · avoindata.suomi.fi</span>
+            <h3><code>search_datasets_fi</code></h3>
+            <p>Searches the national open data catalogue for datasets and APIs, returning publisher, licence, formats and links.</p>
+          </li>
+          <li class="tool">
             <span class="badge badge-open">No API key · Metsäkeskus</span>
             <h3><code>query_forest_stands_fi</code></h3>
             <p>Lists forest stands in an area with size, main tree species, site fertility, age, height and timber volume.</p>
           </li>
           <li class="tool">
+            <span class="badge badge-open">No API key · Metsäkeskus</span>
+            <h3><code>query_harvest_notices_fi</code></h3>
+            <p>Lists forest-use declarations (harvest notices) with cutting method, dates and area.</p>
+          </li>
+          <li class="tool">
+            <span class="badge badge-open">No API key · Metsäkeskus</span>
+            <h3><code>query_key_habitats_fi</code></h3>
+            <p>Lists Forest Act key habitats and other valuable habitats, with any cutting restrictions.</p>
+          </li>
+          <li class="tool">
+            <span class="badge badge-open">No API key · Luke</span>
+            <h3><code>get_forest_inventory_fi</code></h3>
+            <p>Estimates tree height, age, volume by species and site class at any forest point, from national inventory maps.</p>
+          </li>
+          <li class="tool">
             <span class="badge badge-open">No API key · SYKE</span>
             <h3><code>query_protected_areas_fi</code></h3>
             <p>Lists Natura 2000 sites and nature conservation areas that fall inside a bounding box.</p>
+          </li>
+          <li class="tool">
+            <span class="badge badge-open">No API key · Museovirasto</span>
+            <h3><code>query_heritage_sites_fi</code></h3>
+            <p>Lists ancient monuments, nationally significant built environments, protected buildings and World Heritage sites.</p>
+          </li>
+          <li class="tool">
+            <span class="badge badge-open">No API key · GTK</span>
+            <h3><code>query_soil_fi</code></h3>
+            <p>Returns soil types from the national soil map, with a peat or mineral class for each polygon.</p>
+          </li>
+          <li class="tool">
+            <span class="badge badge-open">No API key · SYKE</span>
+            <h3><code>query_groundwater_flood_fi</code></h3>
+            <p>Finds groundwater areas and river or sea flood zones for 1-in-20, 1-in-100 and 1-in-1000-year floods.</p>
+          </li>
+          <li class="tool">
+            <span class="badge badge-open">No API key · combined</span>
+            <h3><code>get_site_constraints_fi</code></h3>
+            <p>Screens a site in one call for protected areas, key habitats, heritage, groundwater, flood zones and streams.</p>
+          </li>
+          <li class="tool">
+            <span class="badge badge-open">No API key · FMI</span>
+            <h3><code>get_ground_conditions_fi</code></h3>
+            <p>Reports snow depth and daily weather from the nearest station, plus a 48-hour forecast.</p>
+          </li>
+          <li class="tool">
+            <span class="badge badge-open">No API key · offline</span>
+            <h3><code>run_geo_operation_fi</code></h3>
+            <p>Measures area, length or distance, or builds a buffer or intersection, for GeoJSON in Finland.</p>
+          </li>
+          <li class="tool">
+            <span class="badge">NLS · API key</span>
+            <h3><code>get_terrain_fi</code></h3>
+            <p>Summarises elevation, slope and aspect at a point or across an area, from the 2 m laser-scanned model.</p>
+          </li>
+          <li class="tool">
+            <span class="badge">Copernicus · your own account</span>
+            <h3><code>get_vegetation_index_fi</code></h3>
+            <p>Returns a Sentinel-2 NDVI time series for a field or stand, with clouds masked.</p>
+          </li>
+          <li class="tool">
+            <span class="badge badge-open">No API key · offline</span>
+            <h3><code>render_map_fi</code></h3>
+            <p>Draws features as a static SVG map with labels, scale bar and data attributions.</p>
+          </li>
+          <li class="tool">
+            <span class="badge badge-open">No API key · offline</span>
+            <h3><code>export_fi</code></h3>
+            <p>Exports features as GeoJSON or as CSV with a WKT geometry column.</p>
+          </li>
+          <li class="tool">
+            <span class="badge badge-open">No API key · offline</span>
+            <h3><code>get_crs_reference_fi</code></h3>
+            <p>Returns the coordinate system reference resource, for clients without resource support.</p>
+          </li>
+          <li class="tool">
+            <span class="badge badge-open">No API key · offline</span>
+            <h3><code>get_data_sources_fi</code></h3>
+            <p>Returns the data sources and licences resource, for clients without resource support.</p>
           </li>
         </ul>
 
@@ -217,7 +302,7 @@
             </div>
             <div>
               <dt><code>fi-geo://sources</code></dt>
-              <dd>Every upstream API, its authentication method and its CC BY 4.0 attribution.</dd>
+              <dd>Every upstream API, its authentication method, licence and required attribution.</dd>
             </div>
             <div>
               <dt><code>site_spatial_brief_fi</code></dt>
@@ -279,7 +364,7 @@
         <div class="connect-grid">
           <article class="connect-card" aria-labelledby="local-title">
             <h3 id="local-title">Local, over stdio</h3>
-            <p>Best for one person in Claude Code, Cursor, VS Code, Windsurf or Claude Desktop.</p>
+            <p>Best for one person in Claude Code, Cursor, VS Code, Windsurf or Claude Desktop. Needs <a href="https://docs.astral.sh/uv/" rel="noopener">uv</a> for <code>uvx</code>, or Docker for the JSON example.</p>
 
             <div class="code-panel">
               <div class="code-head">
@@ -298,7 +383,7 @@
   "mcpServers": {
     "fi-geo-mcp": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "-e", "NLS_API_KEY", "fi-geo-mcp:runtime"],
+      "args": ["run", "-i", "--rm", "-e", "NLS_API_KEY", "ghcr.io/david-adegbola/fi-geo-mcp:latest"],
       "env": { "NLS_API_KEY": "your-nls-key" }
     }
   }
@@ -308,7 +393,7 @@
 
           <article class="connect-card" aria-labelledby="remote-title">
             <h3 id="remote-title">Remote, over streamable HTTP</h3>
-            <p>Best for teams. Each person sends their own NLS key in a header, so nobody uses up the host's quota. Public hosted URL is TBD; self-host with <code>make run-http</code> and substitute your host below.</p>
+            <p>Best for teams. Each person sends their own NLS key in a header, so nobody uses up the host's quota. <strong>There is no public hosted endpoint yet.</strong> Self-host with <code>docker run -p 8000:8000 ghcr.io/david-adegbola/fi-geo-mcp:latest --transport streamable-http</code> and replace <code>your-mcp-host</code> below with your own host.</p>
 
             <div class="code-panel">
               <div class="code-head">
@@ -389,7 +474,7 @@ make build &amp;&amp; make check</code></pre>
       </p>
       <p class="muted">
         Developed by <a href="https://dmadegbola.me" rel="noopener">David Adegbola</a>.
-        Open-source software under the MIT License. Version 1.0.0.
+        Open-source software under the MIT License. Version 1.1.0.
       </p>
     </div>
   </footer>

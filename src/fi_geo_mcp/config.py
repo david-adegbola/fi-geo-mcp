@@ -25,6 +25,27 @@ class Settings(BaseSettings):
         default=None,
         description="Personal NLS Open Data API key (OmaTili). Optional for offline CRS tools.",
     )
+    copernicus_client_id: str | None = Field(
+        default=None,
+        description=(
+            "Copernicus Data Space OAuth client ID for stdio use only. Over HTTP each caller "
+            "sends X-Copernicus-Client-Id / X-Copernicus-Client-Secret; this is never shared."
+        ),
+    )
+    copernicus_client_secret: SecretStr | None = Field(
+        default=None, description="Copernicus Data Space OAuth client secret (stdio only)."
+    )
+    copernicus_token_url: str = Field(
+        default=(
+            "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/"
+            "openid-connect/token"
+        ),
+        description="Copernicus Data Space OAuth token endpoint.",
+    )
+    copernicus_statistics_url: str = Field(
+        default="https://sh.dataspace.copernicus.eu/api/v1/statistics",
+        description="Copernicus Data Space Sentinel Hub Statistical API endpoint.",
+    )
     nls_allow_env_key_fallback: bool = Field(
         default=False,
         description=(
@@ -36,9 +57,36 @@ class Settings(BaseSettings):
         default="https://avoin-paikkatieto.maanmittauslaitos.fi",
         description="Base URL for National Land Survey of Finland open APIs.",
     )
+    nls_karttakuva_base_url: str = Field(
+        default="https://avoin-karttakuva.maanmittauslaitos.fi",
+        description="Base URL for NLS open raster services (elevation model WCS).",
+    )
     metsakeskus_base_url: str = Field(
         default="https://avoin.metsakeskus.fi",
         description="Base URL for Finnish Forest Centre (Metsakeskus) open WFS APIs.",
+    )
+    avoindata_base_url: str = Field(
+        default="https://avoindata.suomi.fi",
+        description="Base URL for the avoindata.suomi.fi CKAN open data catalogue.",
+    )
+    gtk_base_url: str = Field(
+        default="https://gtkdata.gtk.fi",
+        description="Base URL for Geological Survey of Finland (GTK) open WFS services.",
+    )
+    luke_mvmi_base_url: str = Field(
+        default="https://www.nic.funet.fi/index/geodata/luke/vmi/2023",
+        description=(
+            "Directory of the Luke Multi-source NFI 2023 GeoTIFFs ({theme}_vmi1x_1923.tif), "
+            "read with HTTP Range requests."
+        ),
+    )
+    fmi_base_url: str = Field(
+        default="https://opendata.fmi.fi",
+        description="Base URL for Finnish Meteorological Institute (FMI) open data WFS.",
+    )
+    museovirasto_base_url: str = Field(
+        default="https://geoserver.museovirasto.fi",
+        description="Base URL for Finnish Heritage Agency (Museovirasto) open WFS APIs.",
     )
     syke_base_url: str = Field(
         default="https://paikkatiedot.ymparisto.fi",

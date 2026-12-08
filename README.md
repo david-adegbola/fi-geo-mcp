@@ -1,6 +1,6 @@
 # `fi-geo-mcp` — Finland Open-Data Spatial MCP Server
 
-An open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server in Python that gives AI agents structured, license-compliant access to Finnish open spatial data—covering the **National Land Survey of Finland (Maanmittauslaitos / NLS)**, **Finnish Forest Centre (Metsäkeskus)**, **Finnish Environment Institute (SYKE)**, and deterministic Finnish CRS transformations (`EPSG:3067` <-> `EPSG:4326`).
+An open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server in Python that gives AI agents structured, license-compliant access to Finnish open spatial data—covering the **National Land Survey of Finland (NLS)**, **Finnish Forest Centre (Metsäkeskus)**, **Natural Resources Institute Finland (Luke)**, **Finnish Environment Institute (SYKE)**, **Finnish Heritage Agency (Museovirasto)**, **Geological Survey of Finland (GTK)**, **Finnish Meteorological Institute (FMI)**, the national open data catalogue **avoindata.suomi.fi** and **Copernicus Sentinel-2**, plus offline Finnish CRS transformations (`EPSG:3067` <-> `EPSG:4326`), geometry operations, SVG maps and export.
 
 Supports **both** standard MCP transports (`stdio` and stateless `streamable-http`), typed `outputSchema` / `structuredContent`, `ToolAnnotations`, per-request `X-NLS-API-Key` header passthrough, and a `/health` endpoint for Docker/OCI deployments.
 
@@ -9,12 +9,39 @@ Supports **both** standard MCP transports (`stdio` and stateless `streamable-htt
 ## Tools, Resources & Prompts
 
 ### MCP Tools (all read-only, idempotent, typed `outputSchema`)
+
+**Locate**
 - **`transform_coordinates`** *(offline, no API key)* — Single-point & densified (`densify_pts=21`) bounding-box transforms between `EPSG:4326` (WGS84) and `EPSG:3067` (ETRS-TM35FIN), with Finland envelope checks and swapped-axis hints.
 - **`geocode_place_fi`** *(NLS Geocoding API v2)* — Search Finnish place names, street addresses (`sources=["interpolated-road-addresses"]`), cadastral IDs, or TM35 map sheets. Returns ranked candidates with dual coordinates (`WGS84` + `ETRS-TM35FIN`), municipality, source, confidence, and an ambiguity flag. Use `region` as context, `bbox` to restrict the area, or `near` to prioritize nearby candidates.
 - **`reverse_geocode_fi`** *(NLS Geocoding API v2)* — Look up the nearest Finnish address/place from `EPSG:4326` or `EPSG:3067` coordinates within Finland.
 - **`query_geographic_names_fi`** *(NLS OGC API Features v1)* — Query the ~800,000-entry Geographic Names Register (`Nimistörekisteri`) by spelling, bounding box, or `placeType`, capped (`<= 25`) with optional compact GeoJSON.
-- **`query_forest_stands_fi`** *(Metsäkeskus WFS 2.0.0, no API key)* — Query open Finnish forest stands by bounding box for area, tree species, fertility/development class, age, height, timber volume, and dual-CRS centroid.
-- **`query_protected_areas_fi`** *(SYKE INSPIRE WFS 2.0.0, no API key)* — Query Finnish Natura 2000 & nature conservation areas by bounding box.
+- **`lookup_property_fi`** *(NLS cadastral register; your NLS API key)* — A property by ID (`49-452-2-1321`) or by point: its parcels with area and centroid, optional boundaries. No owner data.
+- **`search_datasets_fi`** *(avoindata.suomi.fi, no API key)* — Search the national open data catalogue for datasets and APIs; metadata only.
+
+**Forest**
+- **`query_forest_stands_fi`** *(Metsäkeskus WFS, no API key)* — Forest stands by bounding box: area, tree species, fertility/development class, age, height, timber volume, dual-CRS centroid.
+- **`query_harvest_notices_fi`** *(Metsäkeskus WFS, no API key)* — Forest-use declarations (harvest notices) with cutting method, dates and area.
+- **`query_key_habitats_fi`** *(Metsäkeskus WFS, no API key)* — Forest Act key habitats and other valuable habitats with cutting restrictions.
+- **`get_forest_inventory_fi`** *(Luke MS-NFI 2023, no API key)* — Satellite-based forest estimates at any point (16 m pixels, small window): land and site class, age, height, diameter, basal area, canopy cover, volume by species. Covers forests without stand data.
+
+**Context**
+- **`query_protected_areas_fi`** *(SYKE WFS, no API key)* — Natura 2000 and nature conservation areas.
+- **`query_heritage_sites_fi`** *(Museovirasto WFS, no API key)* — Ancient monuments, RKY areas, protected buildings and World Heritage sites.
+- **`query_soil_fi`** *(GTK WFS, no API key)* — Soil type polygons (1:200 000 nationwide or 1:20 000), with a peat/mineral class.
+- **`query_groundwater_flood_fi`** *(SYKE WFS, no API key)* — Groundwater areas and river/sea flood hazard zones (1/20, 1/100, 1/1000 years).
+- **`get_site_constraints_fi`** *(SYKE, Metsäkeskus, Museovirasto; no API key)* — One-call screening of protected areas, key habitats, heritage, groundwater, flood zones and watercourses, with per-layer warnings.
+- **`get_ground_conditions_fi`** *(FMI open data, no API key)* — Nearest-station snow depth and daily weather, plus a 48-hour forecast.
+
+**Analyse**
+- **`run_geo_operation_fi`** *(offline)* — Area, length, distance, buffer or intersection on GeoJSON in Finland (planar EPSG:3067).
+- **`get_terrain_fi`** *(NLS 2 m elevation model; your NLS API key)* — Elevation, slope and aspect at a point, or relief, slope classes and aspect shares over a bbox up to 10 km a side. No raw raster.
+- **`get_vegetation_index_fi`** *(Copernicus Data Space; your own OAuth client)* — Sentinel-2 NDVI time series for a polygon up to 25 km², clouds masked. Send `X-Copernicus-Client-Id` / `X-Copernicus-Client-Secret`.
+
+**Output**
+- **`render_map_fi`** *(offline)* — Static SVG map of GeoJSON features with labels, scale bar and attributions.
+- **`export_fi`** *(offline)* — GeoJSON or CSV (with WKT) export of features.
+- **`get_crs_reference_fi`**, **`get_data_sources_fi`** *(offline)* — The two resources below as tools, for clients without resource support.
+
 
 ### MCP Resources & Prompts
 - **`fi-geo://crs/reference`** — Offline Finnish CRS reference (`EPSG:3067`, `EPSG:4326`, bounds, axis order).
@@ -25,19 +52,19 @@ Supports **both** standard MCP transports (`stdio` and stateless `streamable-htt
 
 ## Connecting Your MCP Client
 
-Obtain a free personal NLS API key at [omatili.maanmittauslaitos.fi](https://omatili.maanmittauslaitos.fi/) (needed only for the 3 NLS tools; CRS, Metsäkeskus, and SYKE tools work without a key).
+Obtain a free personal NLS API key at [omatili.maanmittauslaitos.fi](https://omatili.maanmittauslaitos.fi/) (needed only for the 5 NLS tools: geocoding, reverse geocoding, geographic names, property lookup and terrain; all other tools except NDVI work without a key).
 
 ### Option A — Local (`stdio`)
 
-Run locally via **`uvx fi-geo-mcp`** (once published to PyPI) or **Docker** (`docker run -i --rm`). Logs go strictly to `stderr`; `stdout` carries only JSON-RPC frames.
+Run locally with **`uvx fi-geo-mcp`** (from PyPI; needs [uv](https://docs.astral.sh/uv/)) or with **Docker** using the published image `ghcr.io/david-adegbola/fi-geo-mcp:latest`. Logs go strictly to `stderr`; `stdout` carries only JSON-RPC frames.
 
 #### Claude Code (`claude mcp add`)
 ```bash
 # Via uvx
 claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- uvx fi-geo-mcp
 
-# Via Docker (100% zero host Python dependencies)
-claude mcp add fi-geo-mcp -- docker run -i --rm -e NLS_API_KEY=your-nls-key fi-geo-mcp:runtime
+# Via Docker (no Python needed on your machine)
+claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- docker run -i --rm -e NLS_API_KEY ghcr.io/david-adegbola/fi-geo-mcp:latest
 ```
 
 #### Cursor (`.cursor/mcp.json`)
@@ -52,7 +79,7 @@ claude mcp add fi-geo-mcp -- docker run -i --rm -e NLS_API_KEY=your-nls-key fi-g
         "--rm",
         "-e",
         "NLS_API_KEY",
-        "fi-geo-mcp:runtime"
+        "ghcr.io/david-adegbola/fi-geo-mcp:latest"
       ],
       "env": {
         "NLS_API_KEY": "your-nls-key"
@@ -97,10 +124,13 @@ claude mcp add fi-geo-mcp -- docker run -i --rm -e NLS_API_KEY=your-nls-key fi-g
         "run",
         "-i",
         "--rm",
-        "--env-file",
-        "/absolute/path/to/fi-geo-mcp/.env.local",
-        "fi-geo-mcp:runtime"
-      ]
+        "-e",
+        "NLS_API_KEY",
+        "ghcr.io/david-adegbola/fi-geo-mcp:latest"
+      ],
+      "env": {
+        "NLS_API_KEY": "your-nls-key"
+      }
     }
   }
 }
@@ -110,7 +140,9 @@ claude mcp add fi-geo-mcp -- docker run -i --rm -e NLS_API_KEY=your-nls-key fi-g
 
 ### Option B — Remote (`streamable-http`)
 
-Connect to the public `streamable-http` endpoint at `https://fi-geo.dmadegbola.me/mcp` once deployed, or run `make run-http` to self-host on port `8000`. Public HTTP requires Auth0 bearer authentication; your NLS key is a separate optional **`X-NLS-API-Key`** header so each caller can use their own quota. The VS Code Copilot example below is configured for the pre-registered Auth0 OAuth client; other clients must support pre-registered OAuth clients or be separately configured for this Auth0 tenant.
+> **Not live yet.** The hosted endpoint `https://fi-geo.dmadegbola.me/mcp` is not deployed, so the examples below do not work against it today. To use HTTP now, self-host (`make run-http`, or `docker run -p 8000:8000 ghcr.io/david-adegbola/fi-geo-mcp:latest --transport streamable-http`) and replace the URL with your own host. That command answers on `http://localhost:8000/mcp`; to serve another host name, add `-e MCP_ALLOWED_HOSTS='["your-host:8000"]'` (DNS-rebinding protection rejects unknown `Host` headers with 421).
+
+Once the hosted endpoint is live: Public HTTP requires Auth0 bearer authentication; your NLS key is a separate optional **`X-NLS-API-Key`** header so each caller can use their own quota. The VS Code Copilot example below is configured for the pre-registered Auth0 OAuth client; other clients must support pre-registered OAuth clients or be separately configured for this Auth0 tenant.
 
 #### Claude Code (`claude mcp add`)
 ```bash
@@ -173,7 +205,7 @@ make run-stdio               # run MCP server over stdio inside Docker
 make run-http                # run stateless streamable-http on :8000 (/mcp + /health)
 ```
 
-CLI flags (also supported inside `fi-geo-mcp:runtime`):
+CLI flags (the same flags work as arguments to the Docker image):
 ```bash
 fi-geo-mcp --transport stdio
 fi-geo-mcp --transport streamable-http --host 0.0.0.0 --port 8000
@@ -183,7 +215,7 @@ fi-geo-mcp --transport streamable-http --host 0.0.0.0 --port 8000
 Health check in HTTP mode:
 ```bash
 curl -sf http://localhost:8000/health
-# {"status":"ok","service":"fi-geo-mcp","version":"1.0.0"}
+# {"status":"ok","service":"fi-geo-mcp","version":"1.1.0"}
 ```
 
 ---

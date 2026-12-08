@@ -16,6 +16,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from fi_geo_mcp.auth import Auth0TokenVerifier
 from fi_geo_mcp.config import Settings
 from fi_geo_mcp.server import create_server
+from tests.test_tool_schemas import TOOL_INPUT_MODELS
 
 ISSUER_URL = "https://dmadegbola.eu.auth0.com/"
 AUDIENCE = "https://fi-geo.dmadegbola.me/mcp"
@@ -118,7 +119,7 @@ async def test_streamable_http_requires_a_valid_auth0_bearer_token(
             json=request,
         )
         assert accepted.status_code == 200
-        assert len(accepted.json()["result"]["tools"]) == 6
+        assert len(accepted.json()["result"]["tools"]) == len(TOOL_INPUT_MODELS)
 
         wrong_audience = await client.post(
             "/mcp",
