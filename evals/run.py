@@ -2,6 +2,7 @@
 
     docker compose run --rm --no-deps -T fi-geo-mcp python evals/run.py check
     docker compose run --rm --no-deps -T fi-geo-mcp python evals/run.py live
+    docker compose run --rm --no-deps -T fi-geo-mcp python evals/run.py meaning
     docker compose run --rm --no-deps -T fi-geo-mcp sh -c \
         "pip install -q 'anthropic>=1,<2' && python evals/run.py agent"
 
@@ -10,6 +11,9 @@ check  Offline. Every reference call validates against the tool's published inpu
        of `make check` (tests/test_evals.py), so a schema change that breaks a question fails CI.
 live   Runs every reference call against the real providers and reports which fail or come
        back empty. Steps marked `needs` are skipped when that key is not in the environment.
+meaning Runs evals/meaning.json: calls whose answers must say the right thing (status, limitations,
+       distances, labels, missing-key errors). --offline runs only the cases that need no
+       network; those also run in `make check`.
 agent  Gives each question to Claude with the server's tools and scores whether it called the
        expected tools near the expected place. Needs ANTHROPIC_API_KEY (or an `ant auth login`
        profile); costs API credits.
@@ -25,6 +29,7 @@ import math
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
@@ -33,6 +38,7 @@ from jsonschema import Draft202012Validator
 
 EVALS_DIR = Path(__file__).resolve().parent
 QUESTIONS_FILE = EVALS_DIR / "questions.json"
+MEANING_FILE = EVALS_DIR / "meaning.json"
 RESULTS_DIR = EVALS_DIR / "results"
 DEFAULT_TOLERANCE_KM = 2.0
 META_LISTS = {"warnings", "notes", "limitations", "truncated_categories"}  # describe, not data
@@ -58,6 +64,8 @@ class StdioServer:
             stderr=subprocess.DEVNULL,
             text=True,
             env=env,
+            # Settings also reads .env files from the working directory: start elsewhere.
+            cwd=None if keep_keys else tempfile.gettempdir(),
         )
         self._next_id = 0
         self.request(
@@ -223,6 +231,137 @@ def live(questions: list[dict[str, Any]], server: StdioServer) -> dict[str, Any]
     return {"counts": counts, "steps": rows}
 
 
+def load_meaning_cases() -> list[dict[str, Any]]:
+    return json.loads(MEANING_FILE.read_text(encoding="utf-8"))["cases"]
+
+
+_MISSING = object()
+
+
+def get_path(data: Any, path: str) -> Any:
+    """Follow a dotted path through dicts; _MISSING when any step is absent."""
+    for part in path.split("."):
+        if not isinstance(data, dict) or part not in data:
+            return _MISSING
+        data = data[part]
+    return data
+
+
+def error_code(result: dict[str, Any]) -> str | None:
+    """The ToolErrorResponse code inside an isError result's text, if any."""
+    text = result_text(result)
+    start = text.find("{")
+    if start < 0:
+        return None
+    try:
+        return json.loads(text[start:]).get("error")
+    except (json.JSONDecodeError, AttributeError):
+        return None
+
+
+def assess(expect: list[dict[str, Any]], result: dict[str, Any]) -> list[str]:
+    """Check one tool result against a case's `expect` list; returns the failures."""
+    failures: list[str] = []
+    data = result.get("structuredContent") or {}
+    is_error = bool(result.get("isError"))
+    for check_ in expect:
+        ((kind, arg),) = check_.items()
+        if kind == "error":
+            got = error_code(result) if is_error else None
+            if got != arg:
+                failures.append(f"error: expected {arg}, got {got or 'a normal answer'}")
+            continue
+        if is_error:
+            failures.append(f"{kind}: tool failed: {result_text(result)[:160]}")
+            break
+        if kind == "status":
+            if data.get("result_status") not in arg:
+                failures.append(f"status: {data.get('result_status')} not in {arg}")
+        elif kind == "limitation":
+            if not any(arg in note for note in data.get("limitations", [])):
+                failures.append(f"limitation: none mentions {arg!r}")
+        elif kind == "equals":
+            got = get_path(data, arg["path"])
+            if got != arg["value"]:
+                got_text = "missing" if got is _MISSING else repr(got)
+                failures.append(f"equals: {arg['path']} is {got_text}, expected {arg['value']!r}")
+        elif kind == "nonempty":
+            if not get_path(data, arg) or get_path(data, arg) is _MISSING:
+                failures.append(f"nonempty: {arg} is empty")
+        elif kind == "contains":
+            got = get_path(data, arg["path"])
+            if not isinstance(got, list) or arg["value"] not in got:
+                failures.append(f"contains: {arg['path']} lacks {arg['value']!r}")
+        elif kind == "unique":
+            keys = [tuple(item.get(k) for k in arg["keys"]) for item in data.get(arg["list"], [])]
+            if len(keys) != len(set(keys)):
+                failures.append(f"unique: duplicate {arg['keys']} in {arg['list']}")
+        elif kind == "max_distance":
+            far = [
+                item.get("distance_m")
+                for item in data.get(arg["list"], [])
+                if item.get("distance_m") is None or item["distance_m"] > arg["max_m"]
+            ]
+            if far:
+                limit = arg["max_m"]
+                failures.append(f"max_distance: {arg['list']} has {far[:3]} beyond {limit} m")
+        elif kind == "sorted_by_distance":
+            distances = [item.get("distance_m") for item in data.get(arg, [])]
+            if None in distances or distances != sorted(distances):
+                failures.append(f"sorted_by_distance: {arg} not nearest first")
+        elif kind == "all_have":
+            items = data.get(arg["list"], [])
+            lacking = sum(get_path(i, arg["field"]) in (None, "", _MISSING) for i in items)
+            if lacking:
+                what = f"{arg['list']} lack {arg['field']}"
+                failures.append(f"all_have: {lacking}/{len(items)} {what}")
+        elif kind == "all_null":
+            items = data.get(arg["list"], [])
+            if any(item.get(arg["field"]) is not None for item in items):
+                failures.append(f"all_null: some {arg['list']} have {arg['field']}")
+        else:
+            failures.append(f"unknown check {kind}")
+    return failures
+
+
+def meaning(
+    cases: list[dict[str, Any]], *, offline_only: bool, verbose: bool = True
+) -> dict[str, Any]:
+    """Run each meaning case on a server with or without the keys it asks for."""
+    servers: dict[bool, StdioServer] = {}
+    rows = []
+    try:
+        for case in cases:
+            if offline_only and not case.get("offline"):
+                continue
+            keep = case.get("keys", "env") != "none"
+            if keep not in servers:
+                servers[keep] = StdioServer(keep_keys=keep)
+            started = time.monotonic()
+            result = servers[keep].call(case["tool"], case["args"])
+            failures = assess(case["expect"], result)
+            seconds = round(time.monotonic() - started, 2)
+            rows.append(
+                {
+                    "id": case["id"],
+                    "tool": case["tool"],
+                    "passed": not failures,
+                    "seconds": seconds,
+                    "failures": failures,
+                }
+            )
+            if verbose:
+                mark = "PASS" if not failures else "FAIL"
+                print(f"{case['id']} {case['tool']:28} {mark} {seconds:6.2f}s", flush=True)
+                for failure in failures:
+                    print(f"    {failure}", flush=True)
+    finally:
+        for server in servers.values():
+            server.close()
+    passed = sum(row["passed"] for row in rows)
+    return {"passed": passed, "total": len(rows), "cases": rows}
+
+
 def score(q: dict[str, Any], calls: list[dict[str, Any]]) -> dict[str, Any]:
     """Did the agent call each expected tool (or an allowed alternative) near the expected place?"""
     missing, far = [], []
@@ -348,19 +487,27 @@ def agent(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("mode", choices=["check", "live", "agent"])
+    parser.add_argument("mode", choices=["check", "live", "agent", "meaning"])
     parser.add_argument("--only", help="Comma-separated question ids, e.g. q01,q09")
     parser.add_argument("--model", default="claude-opus-5-5")
     parser.add_argument(
         "--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"]
     )
     parser.add_argument("--max-turns", type=int, default=8)
+    parser.add_argument(
+        "--offline", action="store_true", help="meaning: only the cases that need no network"
+    )
     parser.add_argument("--no-save", action="store_true", help="Print the summary only")
     args = parser.parse_args(argv)
 
+    wanted = set(args.only.split(",")) if args.only else None
+    if args.mode == "meaning":
+        cases = [c for c in load_meaning_cases() if wanted is None or c["id"] in wanted]
+        report = meaning(cases, offline_only=args.offline)
+        return finish(report, args, failed=report["passed"] < report["total"])
+
     questions = load_questions()
-    if args.only:
-        wanted = set(args.only.split(","))
+    if wanted is not None:
         questions = [q for q in questions if q["id"] in wanted]
 
     server = StdioServer(keep_keys=args.mode != "check")
@@ -376,17 +523,20 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         server.close()
 
+    return finish(report, args, failed=args.mode == "check" and bool(report["problems"]))
+
+
+def finish(report: dict[str, Any], args: argparse.Namespace, *, failed: bool) -> int:
+    """Print the summary, save results for live runs, and return the exit code."""
     report = {"server_version": server_version(), "mode": args.mode, **report}
-    summary = {k: v for k, v in report.items() if k not in ("steps", "questions")}
+    summary = {k: v for k, v in report.items() if k not in ("steps", "questions", "cases")}
     print(json.dumps(summary, indent=2, ensure_ascii=False))
-    if not args.no_save and args.mode != "check":
+    if not args.no_save and args.mode != "check" and not getattr(args, "offline", False):
         RESULTS_DIR.mkdir(exist_ok=True)
         out = RESULTS_DIR / f"{report['server_version']}-{args.mode}.json"
         out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"wrote {out.relative_to(EVALS_DIR.parent)}")
-    if args.mode == "check":
-        return 1 if report["problems"] else 0
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

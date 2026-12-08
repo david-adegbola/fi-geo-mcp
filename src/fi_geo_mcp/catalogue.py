@@ -112,7 +112,10 @@ DATASET_REFERENCE: dict[str, dict[str, Any]] = {
             "fertility, development class, age, height and volume per stand."
         ),
         "update_cadence": "Timber data updated yearly at stand level.",
-        "vintage": "Varies by stand; the inventory date is not returned by the open WFS.",
+        "vintage": (
+            "Varies by stand: each stand has its inventory date (measurement_date, sometimes "
+            "decades old) and the date its tree values are grown forward to (tree_data_date)."
+        ),
         "resolution": "Stand polygons.",
         "crs": "EPSG:3067 (ETRS89 / TM35FIN).",
         "accuracy": (
@@ -121,7 +124,8 @@ DATASET_REFERENCE: dict[str, dict[str, Any]] = {
         ),
         "limitations": [
             "Private forests only; state-owned forests are not included.",
-            "Species, fertility and development class are returned as Metsäkeskus codes.",
+            "Species, fertility and development class are Metsäkeskus codes; each comes with "
+            "its official Finnish and Swedish label and an English translation.",
             "Since 17.9.2026 stand data and habitat stands are separate datasets; the provider "
             "is moving its REST delivery to GeoJSON and ends XML delivery by July 2027.",
         ],

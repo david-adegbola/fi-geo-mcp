@@ -9,7 +9,7 @@ All notable changes to `fi-geo-mcp` are documented in this file.
   - A site stored as both a point and an area is listed once, with `geometry_kinds`.
   - `limit` is shared round-robin across categories, so one busy category no longer crowds out the rest.
   - New fields `matched_by_category` and `truncated_categories` show where more sites exist.
-- `get_site_constraints_fi`: `flood_zone_1_100a` is now `null` (unknown) instead of `false` when no flood hazard map covers the area.
+- `get_site_constraints_fi`: `flood_zone_1_100a` is now `null` (unknown) instead of `false` when no flood hazard map covers the area. When nothing else is found there, `result_status` is `not_mapped`, not `none_found`.
 - The soil query now uses EPSG:3067 throughout. Polygon centroids are unchanged.
 
 ### Added
@@ -18,6 +18,9 @@ All notable changes to `fi-geo-mcp` are documented in this file.
   - `limitations`: plain statements of what the result does not show, such as unmapped soil, flood maps that do not cover the area, private-forest coverage, failed layers and truncation.
   - `search_area`: the area that was actually searched.
 - The server instructions, task prompts and the limits page explain how to read these fields.
+- **Setup check:** `fi-geo-mcp --check` prints which tools work with the keys it can see, and which need a key, with where to get it. `get_data_sources_fi` returns the same report as `setup`, for this connection (over HTTP it counts the keys sent in headers).
+- **Readable forest codes and data dates.** Metsakeskus stands, harvest notices and key habitats carry labels next to each code (`main_tree_species_label`, `fertility_class_label`, `development_class_label`, `cutting_method_label`, `habitat_type_label` and others) in Finnish and Swedish from the official Metsarekisteri code lists, with English translations. Stands add `measurement_date` (when the stand was inventoried) and `tree_data_date` (the date the tree figures are projected to by growth models).
+- **Meaning checks** (`evals/meaning.json`, `make eval-meaning`): 12 realistic calls with assertions about what the answer must say: status, limitations, distances inside the circle, no duplicate heritage sites, labels, and clear missing-key errors. The three offline cases run in `make check`.
 
 ## [1.4.0] - 2026-12-08
 ### Added
