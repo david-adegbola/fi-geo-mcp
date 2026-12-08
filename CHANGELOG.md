@@ -4,6 +4,8 @@ All notable changes to `fi-geo-mcp` are documented in this file.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-08
+
 ### Changed
 
 - **`around` is now a true radius.** Area tools return only features whose geometry comes within `radius_m` of the point, sorted nearest first, each with `distance_m`. Before, they searched the square centre ± radius, which reaches about 1.41 × radius at the corners. `around.shape: "square"` keeps the old behaviour. Layers fetched without geometry (flood, watercourses, current harvest notices) are filtered on the server with `DWITHIN`; the GTK soil map with an ArcGIS distance query.

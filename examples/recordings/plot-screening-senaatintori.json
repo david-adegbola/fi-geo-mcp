@@ -15,8 +15,8 @@
       },
       "result": {
         "provenance": {
-          "server_version": "1.4.0",
-          "retrieved_at": "2026-12-08T14:31:06Z",
+          "server_version": "1.5.0",
+          "retrieved_at": "2026-12-08T14:46:40Z",
           "sources": [
             "metsakeskus_habitats_wfs",
             "museovirasto_protected_sites_wfs",
@@ -366,8 +366,8 @@
       },
       "result": {
         "provenance": {
-          "server_version": "1.4.0",
-          "retrieved_at": "2026-12-08T14:31:12Z",
+          "server_version": "1.5.0",
+          "retrieved_at": "2026-12-08T14:46:41Z",
           "sources": [
             "gtk_maapera_wfs"
           ],

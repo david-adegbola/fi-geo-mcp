@@ -9,7 +9,7 @@ authors:
   - given-names: David
     family-names: Adegbola
     website: "https://dmadegbola.me"
-version: 1.4.0
+version: 1.5.0
 date-released: "2026-12-08"
 license: MIT
 doi: "10.5281/zenodo.24969296"

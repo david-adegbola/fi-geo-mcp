@@ -15,8 +15,8 @@
       },
       "result": {
         "provenance": {
-          "server_version": "1.4.0",
-          "retrieved_at": "2026-12-08T14:31:13Z",
+          "server_version": "1.5.0",
+          "retrieved_at": "2026-12-08T14:46:42Z",
           "sources": [
             "metsakeskus_forest_stands_wfs"
           ],
@@ -595,8 +595,8 @@
       },
       "result": {
         "provenance": {
-          "server_version": "1.4.0",
-          "retrieved_at": "2026-12-08T14:31:13Z",
+          "server_version": "1.5.0",
+          "retrieved_at": "2026-12-08T14:46:43Z",
           "sources": [
             "luke_mvmi_2023_geotiff"
           ],
@@ -671,8 +671,8 @@
       },
       "result": {
         "provenance": {
-          "server_version": "1.4.0",
-          "retrieved_at": "2026-12-08T14:31:16Z",
+          "server_version": "1.5.0",
+          "retrieved_at": "2026-12-08T14:46:44Z",
           "sources": [
             "metsakeskus_habitats_wfs"
           ],
@@ -802,8 +802,8 @@
       },
       "result": {
         "provenance": {
-          "server_version": "1.4.0",
-          "retrieved_at": "2026-12-08T14:31:17Z",
+          "server_version": "1.5.0",
+          "retrieved_at": "2026-12-08T14:46:44Z",
           "sources": [
             "metsakeskus_forest_use_declarations_wfs"
           ],

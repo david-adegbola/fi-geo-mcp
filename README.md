@@ -277,7 +277,7 @@ Health check in HTTP mode:
 
 ```bash
 curl -sf http://localhost:8000/health
-# {"status":"ok","service":"fi-geo-mcp","version":"1.4.0"}
+# {"status":"ok","service":"fi-geo-mcp","version":"1.5.0"}
 ```
 
 ---

@@ -14,8 +14,8 @@
       },
       "result": {
         "provenance": {
-          "server_version": "1.4.0",
-          "retrieved_at": "2026-12-08T14:31:17Z",
+          "server_version": "1.5.0",
+          "retrieved_at": "2026-12-08T14:46:45Z",
           "sources": [
             "syke_groundwater_flood_wfs"
           ],
@@ -125,8 +125,8 @@
       },
       "result": {
         "provenance": {
-          "server_version": "1.4.0",
-          "retrieved_at": "2026-12-08T14:31:17Z",
+          "server_version": "1.5.0",
+          "retrieved_at": "2026-12-08T14:46:45Z",
           "sources": [
             "fmi_open_data_wfs"
           ],
