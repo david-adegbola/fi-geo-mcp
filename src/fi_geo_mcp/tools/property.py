@@ -69,7 +69,6 @@ async def handle_lookup_property_fi(
     if isinstance(req, ToolErrorResponse):
         return req
     active_secret = api_key_override or (secret_value if allow_env_fallback else None)
-    auth = {"api_key_override": api_key_override, "allow_env_fallback": allow_env_fallback}
     notes: list[str] = []
     query_point: Point | None = None
     query_coordinates = None
@@ -90,23 +89,28 @@ async def handle_lookup_property_fi(
                     northing + POINT_SEARCH_M,
                 ),
                 limit=10,
-                **auth,
+                api_key_override=api_key_override,
+                allow_env_fallback=allow_env_fallback,
             )
             hits = [
                 f
                 for f in nearby
                 if (g := _feature_geometry(f)) is not None and g.covers(query_point)
             ]
-            pid = _feature_pid(hits[0]) if hits else None
-            if pid is None:
+            found_pid = _feature_pid(hits[0]) if hits else None
+            if found_pid is None:
                 return LookupPropertyOutput(
                     found=False,
                     query_coordinates=query_coordinates,
                     register_date=register_date,
                     notes=["No registered parcel contains this point."],
                 )
+            pid = found_pid
         features, truncated, register_date = await client.property_parcels(
-            property_id=pid, limit=req.limit, **auth
+            property_id=pid,
+            limit=req.limit,
+            api_key_override=api_key_override,
+            allow_env_fallback=allow_env_fallback,
         )
     except FiGeoError as exc:
         return exc.to_response(active_secret)

@@ -18,7 +18,7 @@ from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import CallToolResult, ListToolsResult, TextContent, ToolAnnotations
-from pydantic import BaseModel, Field
+from pydantic import AnyHttpUrl, BaseModel, Field
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
@@ -451,8 +451,8 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
             audience=cfg.auth0_audience,
         )
         auth_settings = AuthSettings(
-            issuer_url=cfg.auth0_issuer_url,
-            resource_server_url=cfg.mcp_resource_url,
+            issuer_url=AnyHttpUrl(cfg.auth0_issuer_url),
+            resource_server_url=AnyHttpUrl(cfg.mcp_resource_url),
             validate_token_resource=True,
         )
 

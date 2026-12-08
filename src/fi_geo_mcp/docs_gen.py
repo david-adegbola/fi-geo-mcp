@@ -340,13 +340,17 @@ def _tool_sources(sources: list[dict[str, Any]]) -> dict[str, list[dict[str, Any
 
 
 async def _collect_tools() -> tuple[dict[str, Any], dict[str, Any]]:
+    from mcp.types import CallToolResult
+
     from fi_geo_mcp.server import create_server
 
-    server = create_server(Settings(_env_file=None, nls_api_key=None))
+    # _env_file is a pydantic-settings init argument that mypy cannot see.
+    server = create_server(Settings(_env_file=None, nls_api_key=None))  # type: ignore[call-arg]
     tools = {tool.name: tool for tool in await server.list_tools()}
     answers = {}
     for name in EXAMPLE_ANSWER_TOOLS:
         result = await server.call_tool(name, EXAMPLE_CALLS[name])
+        assert isinstance(result, CallToolResult), name
         answers[name] = result.structured_content
     return tools, answers
 
