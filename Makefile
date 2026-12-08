@@ -1,4 +1,4 @@
-.PHONY: help build build-runtime docs eval-live eval-meaning eval-agent test test-integration lint lint-docs format typecheck check run run-stdio run-http run-prod stop-prod shell clean
+.PHONY: help build build-runtime docs eval-live eval-meaning eval-agent test test-integration lint lint-docs format typecheck check run run-stdio run-http run-prod stop-prod shell clean linkedin-screenshots
 
 COMPOSE := docker compose
 SERVICE := fi-geo-mcp
@@ -66,3 +66,6 @@ shell: ## Open an interactive bash shell inside the Docker container
 clean: ## Remove stopped containers and local build/test caches
 	$(COMPOSE) down --remove-orphans
 	rm -rf .pytest_cache .ruff_cache
+
+linkedin-screenshots: ## Capture the three LinkedIn PNGs inside the Playwright Docker image
+	docker compose -f docker-compose.screenshots.yml run --build --rm linkedin-capture
