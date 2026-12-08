@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from fi_geo_mcp import __version__
+from fi_geo_mcp import __version__, prompts
 from fi_geo_mcp.auth import Auth0TokenVerifier
 from fi_geo_mcp.clients.avoindata import AvoindataClient
 from fi_geo_mcp.clients.base import build_async_http_client
@@ -1053,33 +1053,57 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
     @mcp.prompt(
         title="Finnish Site Spatial Brief",
         description=(
-            "Generate a structured spatial brief (dual CRS, nearby places, forest stands, "
-            "and Natura 2000 protected areas) for a Finnish location."
+            "Structured spatial brief for a Finnish location: coordinates, constraints, soil, "
+            "forest, terrain, property and place names."
         ),
     )
     def site_spatial_brief_fi(location: str, radius_km: float = 1.0) -> str:
         """Build a step-by-step agent prompt for analyzing any location in Finland."""
-        return (
-            f"Create a concise spatial brief for '{location}' in Finland "
-            f"(search radius ~{radius_km} km):\n"
-            "1. Locate the site using geocode_place_fi (or reverse_geocode_fi if coordinates "
-            "were supplied) and report both WGS84 (EPSG:4326) and ETRS-TM35FIN (EPSG:3067) "
-            "coordinates.\n"
-            "2. Using around={x, y, radius_m} with the site point and the radius above "
-            "(radius_km * 1000, at most 5000 m), check:\n"
-            "   - Protected areas, key habitats, heritage, groundwater, flood zones and "
-            "watercourses in one call via get_site_constraints_fi\n"
-            "   - Soil and peat via query_soil_fi\n"
-            "   - Forest: query_forest_stands_fi (Metsakeskus stands) and, where there are no "
-            "stands, get_forest_inventory_fi (Luke satellite estimates)\n"
-            "   - Terrain (elevation, slope, aspect) via get_terrain_fi and the property via "
-            "lookup_property_fi, if the user has an NLS API key\n"
-            "   - Nearby official place names via query_geographic_names_fi\n"
-            "3. If a step fails because a key is missing or a source is down, say so and "
-            "continue with the others.\n"
-            "4. Present a structured summary and reproduce the attribution string of each "
-            "data provider used."
-        )
+        return prompts.site_spatial_brief(location, radius_km)
+
+    @mcp.prompt(
+        title="Plot Screening (Finland)",
+        description=(
+            "Desk screening of a plot for building or land use: protected areas, habitats, "
+            "heritage, groundwater, flood zones, soil, terrain and property."
+        ),
+    )
+    def plot_screening_fi(location: str, radius_m: float = 300) -> str:
+        """Prompt for a plot screening around a place name or coordinates."""
+        return prompts.plot_screening(location, radius_m)
+
+    @mcp.prompt(
+        title="Forest Check (Finland)",
+        description=(
+            "What grows at a place: stands, satellite forest estimates, key habitats, "
+            "harvest notices and protected areas."
+        ),
+    )
+    def forest_check_fi(location: str, radius_m: float = 500) -> str:
+        """Prompt for a forest description around a place name or coordinates."""
+        return prompts.forest_check(location, radius_m)
+
+    @mcp.prompt(
+        title="Flood and Soil Check (Finland)",
+        description=(
+            "Flood zones, groundwater areas, soil and peat, elevation and current ground "
+            "conditions at a place."
+        ),
+    )
+    def flood_soil_check_fi(location: str, radius_m: float = 300) -> str:
+        """Prompt for a water and ground-conditions check."""
+        return prompts.flood_soil_check(location, radius_m)
+
+    @mcp.prompt(
+        title="Property to Map (Finland)",
+        description=(
+            "Look up a property by ID (e.g. 49-452-2-1321), screen it and draw it on a map. "
+            "Needs an NLS API key."
+        ),
+    )
+    def property_map_fi(property_id: str) -> str:
+        """Prompt that maps a property and its constraints."""
+        return prompts.property_map(property_id)
 
     @mcp.custom_route("/health", methods=["GET"])
     async def health_check(_request: Request) -> JSONResponse:

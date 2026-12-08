@@ -510,3 +510,19 @@ Requires the caller's NLS API key, as Tool 22. Inputs: a point (`x`, `y`, `crs`)
   - `nls_geographic_names_v1`: `https://avoin-paikkatieto.maanmittauslaitos.fi/geographic-names/features/v1/`, requires `NLS_API_KEY`, license `CC BY 4.0`.
   - `metsakeskus_forest_stands_wfs`: `https://avoin.metsakeskus.fi/rajapinnat/v1/stand/ows`, no API key required, license `CC BY 4.0`.
   - `syke_protected_sites_wfs`: `https://paikkatiedot.ymparisto.fi/geoserver/inspire_ps/wfs`, no API key required, license `CC BY 4.0`.
+
+---
+
+## 4. MCP Prompts
+
+Prompts are plain-text task recipes (`src/fi_geo_mcp/prompts.py`) that clients show as slash commands. Each names only real tools, tells the agent to carry on when a key is missing, and ends with a sources list built from the tools' attribution strings. Radii are clamped to the 1-5000 m range of `around` (§1.2).
+
+| Prompt | Arguments | Tools it chains |
+| --- | --- | --- |
+| `site_spatial_brief_fi` | `location`, `radius_km` (1.0) | geocode/reverse geocode, `get_site_constraints_fi`, `query_soil_fi`, forest stands and inventory, terrain, property, place names |
+| `plot_screening_fi` | `location`, `radius_m` (300) | `get_site_constraints_fi`, `query_soil_fi`, `get_terrain_fi`, `lookup_property_fi` |
+| `forest_check_fi` | `location`, `radius_m` (500) | `query_forest_stands_fi`, `get_forest_inventory_fi`, `query_key_habitats_fi`, `query_harvest_notices_fi`, `query_protected_areas_fi` |
+| `flood_soil_check_fi` | `location`, `radius_m` (300) | `query_groundwater_flood_fi`, `query_soil_fi`, `get_terrain_fi`, `get_ground_conditions_fi` |
+| `property_map_fi` | `property_id` | `lookup_property_fi`, `get_site_constraints_fi`, `query_soil_fi`, `render_map_fi`, `export_fi` |
+
+`location` may be a place name (geocoded with the caller's NLS key) or coordinates; without a key the prompt tells the agent to ask the user for coordinates rather than guess.

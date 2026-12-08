@@ -46,7 +46,12 @@ Supports **both** standard MCP transports (`stdio` and stateless `streamable-htt
 ### MCP Resources & Prompts
 - **`fi-geo://crs/reference`** — Offline Finnish CRS reference (`EPSG:3067`, `EPSG:4326`, bounds, axis order).
 - **`fi-geo://sources`** — Active data sources, endpoints, auth methods, and `CC BY 4.0` licenses.
-- **`site_spatial_brief_fi`** *(Prompt)* — Structured multi-tool spatial brief for any Finnish location.
+- **Prompts (slash commands in Claude Code, Claude Desktop, VS Code and others):**
+  - `site_spatial_brief_fi` (`location`, `radius_km`) — full spatial brief for a Finnish location.
+  - `plot_screening_fi` (`location`, `radius_m`) — desk screening of a plot: constraints, soil, terrain, property.
+  - `forest_check_fi` (`location`, `radius_m`) — stands, satellite estimates, key habitats, harvest notices.
+  - `flood_soil_check_fi` (`location`, `radius_m`) — flood zones, groundwater, soil, elevation, snow and weather.
+  - `property_map_fi` (`property_id`) — property parcels, constraints and an SVG map (NLS key).
 
 ---
 
