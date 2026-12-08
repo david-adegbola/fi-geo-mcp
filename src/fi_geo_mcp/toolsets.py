@@ -49,7 +49,7 @@ TOOLSET_DESCRIPTIONS: dict[str, str] = {
     "environment": "Site constraints, protected areas, heritage, soil, flood and groundwater, "
     "weather and ground conditions.",
     "property": "Cadastral parcels and terrain (NLS key needed).",
-    "analysis": "Offline geometry operations, SVG maps and GeoJSON/CSV/KML export.",
+    "analysis": "Offline geometry operations, SVG maps and GeoJSON or CSV export.",
 }
 
 

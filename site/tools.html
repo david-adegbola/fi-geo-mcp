@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tool reference · fi-geo-mcp</title>
+  <meta name="description" content="Parameters, limits, returned fields and example calls for every fi-geo-mcp tool, generated from the live MCP schemas.">
+  <meta name="theme-color" content="#0B1F33">
+  <link rel="canonical" href="https://david-adegbola.github.io/fi-geo-mcp/tools.html">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="fi-geo-mcp">
+  <meta property="og:title" content="Tool reference · fi-geo-mcp">
+  <meta property="og:description" content="Parameters, limits, returned fields and example calls for every fi-geo-mcp tool, generated from the live MCP schemas.">
+  <meta property="og:url" content="https://david-adegbola.github.io/fi-geo-mcp/tools.html">
+  <meta property="og:image" content="https://david-adegbola.github.io/fi-geo-mcp/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>fi-geo-mcp</span>
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a href="./start.html">Start</a></li>
+          <li><a href="./#ask">Examples</a></li>
+          <li><a href="./tools.html" aria-current="page">Tools</a></li>
+          <li><a href="./datasets.html">Datasets</a></li>
+          <li><a href="./#glossary">Glossary</a></li>
+          <li><a href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="section" aria-labelledby="ref-title">
+      <div class="container">
+        <p class="eyebrow">Reference · 23 tools</p>
+        <h1 id="ref-title">Tool reference</h1>
+        <p class="section-intro">
+          Every tool's parameters, limits and returned fields, generated from the schemas the
+          server publishes. All tools are read-only. Networked tools also accept
+          <code>response_format</code> and return <code>provenance</code>; see
+          <a href="./datasets.html">Datasets</a> for where each answer comes from.
+        </p>
+        <ul class="next-list">
+          <li><a href="#set-core">core</a> — Place search, coordinate transforms, CRS reference, source list, dataset search.</li>
+          <li><a href="#set-forest">forest</a> — Forest stands, harvest notices, key habitats, MS-NFI inventory, vegetation index.</li>
+          <li><a href="#set-environment">environment</a> — Site constraints, protected areas, heritage, soil, flood and groundwater, weather and ground conditions.</li>
+          <li><a href="#set-property">property</a> — Cadastral parcels and terrain (NLS key needed).</li>
+          <li><a href="#set-analysis">analysis</a> — Offline geometry operations, SVG maps and GeoJSON or CSV export.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="section section-sheet" aria-labelledby="set-core">
+      <div class="container">
+        <p class="eyebrow">Toolset</p>
+        <h2 id="set-core">core</h2>
+        <p class="section-intro">Place search, coordinate transforms, CRS reference, source list, dataset search.</p>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="geocode_place_fi">
+      <div class="container">
+        <h3 id="geocode_place_fi"><code>geocode_place_fi</code></h3>
+        <p class="ref-title">Geocode Finnish Place or Address (NLS)</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">key needed</span></p>
+        <p>Search Finnish place names, street addresses, or cadastral identifiers using
+        the National Land Survey of Finland (NLS) Geocoding API v2. Returns normalized
+        results with both WGS84 (EPSG:4326) and ETRS-TM35FIN (EPSG:3067) coordinates,
+        municipality, source layer, match confidence, and an ambiguity flag. For ambiguous
+        names, use region as search context, bbox to restrict the area, or near to prioritize
+        nearby candidates.
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#nls_geocoding_v2">NLS Geocoding API v2 (Pelias)</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>query</code></td><td>string</td><td>required</td><td>min length 2, max length 200</td><td>Finnish place name, street address, or cadastral ID (e.g. &#x27;Joensuu&#x27;, &#x27;Mannerheimintie 1, Helsinki&#x27;).</td></tr>
+          <tr><td><code>sources</code></td><td>array of &quot;geographic-names&quot; | &quot;addresses&quot; | &quot;interpolated-road-addresses&quot; | &quot;cadastral-units&quot; | &quot;mapsheets-tm35&quot;</td><td>null</td><td></td><td>Optional NLS data sources to restrict search. Defaults to all NLS geocoding sources.</td></tr>
+          <tr><td><code>region</code></td><td>string</td><td>null</td><td>max length 100</td><td>Optional region or administrative context appended to the search query (e.g. &#x27;Pohjois-Karjala&#x27;). This helps rank matches but is not a strict filter.</td></tr>
+          <tr><td><code>bbox</code></td><td>BBoxInput</td><td>null</td><td></td><td>Optional strict search bounds within Finland (EPSG:4326 or EPSG:3067). Use this to exclude same-name places outside a region.</td></tr>
+          <tr><td><code>near</code></td><td>WGS84Point</td><td>null</td><td></td><td>Optional approximate WGS84 location to prioritize nearby matches. This ranks results but does not exclude farther matches.</td></tr>
+          <tr><td><code>lang</code></td><td>&quot;fi&quot; | &quot;sv&quot; | &quot;en&quot;</td><td>&quot;fi&quot;</td><td></td><td>Preferred language for place labels (&#x27;fi&#x27;, &#x27;sv&#x27;, or &#x27;en&#x27;).</td></tr>
+          <tr><td><code>limit</code></td><td>integer</td><td>5</td><td>≥ 1, ≤ 25</td><td>Maximum number of results to return (1-25, default 5).</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>query</code></td><td>string</td><td></td></tr>
+          <tr><td><code>count</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>results</code></td><td>array of GeocodeMatch</td><td></td></tr>
+          <tr><td><code>ambiguous</code></td><td>boolean</td><td>True when multiple exact-name results resolve to different locations. Narrow the search with bbox or near before selecting a result.</td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;geocode_place_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;query&quot;: &quot;Senaatintori, Helsinki&quot;,
+    &quot;limit&quot;: 3
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="reverse_geocode_fi">
+      <div class="container">
+        <h3 id="reverse_geocode_fi"><code>reverse_geocode_fi</code></h3>
+        <p class="ref-title">Reverse Geocode Finnish Coordinates (NLS)</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">key needed</span></p>
+        <p>Look up the nearest Finnish address or named place for a given coordinate pair
+        using the NLS Geocoding API v2. Accepts either WGS84 (EPSG:4326, x=lon, y=lat)
+        or ETRS-TM35FIN (EPSG:3067, x=easting, y=northing) coordinates within Finland.
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#nls_geocoding_v2">NLS Geocoding API v2 (Pelias)</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>x</code></td><td>number</td><td>required</td><td></td><td>Longitude (EPSG:4326) or Easting in meters (EPSG:3067).</td></tr>
+          <tr><td><code>y</code></td><td>number</td><td>required</td><td></td><td>Latitude (EPSG:4326) or Northing in meters (EPSG:3067).</td></tr>
+          <tr><td><code>crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td>&quot;EPSG:4326&quot;</td><td></td><td>CRS of input coordinates.</td></tr>
+          <tr><td><code>radius_km</code></td><td>number</td><td>1.0</td><td>≥ 0.05, ≤ 20.0</td><td>Search radius in kilometers (0.05-20.0, default 1.0).</td></tr>
+          <tr><td><code>sources</code></td><td>array of &quot;geographic-names&quot; | &quot;addresses&quot; | &quot;interpolated-road-addresses&quot; | &quot;cadastral-units&quot; | &quot;mapsheets-tm35&quot;</td><td>null</td><td></td><td>Optional NLS sources to search (e.g. [&#x27;addresses&#x27;, &#x27;geographic-names&#x27;]).</td></tr>
+          <tr><td><code>lang</code></td><td>&quot;fi&quot; | &quot;sv&quot; | &quot;en&quot;</td><td>&quot;fi&quot;</td><td></td><td>Preferred label language (&#x27;fi&#x27;, &#x27;sv&#x27;, &#x27;en&#x27;).</td></tr>
+          <tr><td><code>limit</code></td><td>integer</td><td>3</td><td>≥ 1, ≤ 10</td><td>Maximum number of nearest results (1-10, default 3).</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>query_coordinates</code></td><td>DualCoordinate</td><td></td></tr>
+          <tr><td><code>count</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>results</code></td><td>array of ReverseGeocodeMatch</td><td></td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;reverse_geocode_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;x&quot;: 24.9526,
+    &quot;y&quot;: 60.1694,
+    &quot;limit&quot;: 3
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="query_geographic_names_fi">
+      <div class="container">
+        <h3 id="query_geographic_names_fi"><code>query_geographic_names_fi</code></h3>
+        <p class="ref-title">Query NLS Geographic Names Register</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">key needed</span></p>
+        <p>Query the National Land Survey of Finland (NLS) Geographic Names Register
+        (Nimistorekisteri, ~800,000 named places) via OGC API - Features v1. Filter by
+        exact spelling, bounding box (WGS84 or ETRS-TM35FIN), and/or NLS placeType code.
+        Returns concise, agent-friendly summaries capped to prevent context-window bloat.
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#nls_geographic_names_v1">NLS Geographic Names OGC API - Features v1 (Nimistorekisteri)</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>name</code></td><td>string</td><td>null</td><td>min length 1, max length 150</td><td>Place name spelling to filter by (e.g. &#x27;Pielinen&#x27;, &#x27;Koli&#x27;, &#x27;Saimaa&#x27;).</td></tr>
+          <tr><td><code>bbox</code></td><td>BBoxInput</td><td>null</td><td></td><td>Optional spatial bounding box (EPSG:4326 or EPSG:3067) within Finland.</td></tr>
+          <tr><td><code>place_type</code></td><td>string</td><td>null</td><td></td><td>Optional NLS placeType code (e.g. &#x27;3020110&#x27; for lake/jarvi, &#x27;4020110&#x27; for town/city).</td></tr>
+          <tr><td><code>limit</code></td><td>integer</td><td>10</td><td>≥ 1, ≤ 25</td><td>Maximum number of features to return (1-25, default 10).</td></tr>
+          <tr><td><code>include_geojson</code></td><td>boolean</td><td>false</td><td></td><td>If True, also include a compact GeoJSON FeatureCollection with minimal properties.</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>count</code></td><td>integer</td><td>Number of features returned in this response.</td></tr>
+          <tr><td><code>truncated</code></td><td>boolean</td><td>True if upstream indicated additional matching features beyond &#x27;limit&#x27;.</td></tr>
+          <tr><td><code>features</code></td><td>array of GeographicNameFeature</td><td></td></tr>
+          <tr><td><code>geojson</code></td><td>object</td><td>Compact GeoJSON FeatureCollection, populated only when include_geojson=True.</td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;query_geographic_names_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;name&quot;: &quot;Koli&quot;,
+    &quot;limit&quot;: 5
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="transform_coordinates">
+      <div class="container">
+        <h3 id="transform_coordinates"><code>transform_coordinates</code></h3>
+        <p class="ref-title">Transform Finnish Coordinates (EPSG:4326 &lt;-&gt; EPSG:3067)</p>
+        <p class="ref-badges"><span class="badge">offline</span> <span class="badge">no key</span></p>
+        <p>Transform a single coordinate point or a bounding box between WGS84 (EPSG:4326)
+        and Finland&#x27;s national projected system ETRS-TM35FIN (EPSG:3067).
+        Offline, deterministic, and does not require an NLS API key.
+        Provide either &#x27;point&#x27; or &#x27;bbox&#x27; (not both).
+        </p>
+        <p><strong>Data:</strong> None (runs offline).</p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>source_crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td>required</td><td></td><td>Input CRS: &#x27;EPSG:4326&#x27; or &#x27;EPSG:3067&#x27;.</td></tr>
+          <tr><td><code>target_crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td>required</td><td></td><td>Output CRS: &#x27;EPSG:4326&#x27; or &#x27;EPSG:3067&#x27;.</td></tr>
+          <tr><td><code>point</code></td><td>TransformPointInput</td><td>null</td><td></td><td>Single point to transform. Mutually exclusive with &#x27;bbox&#x27;.</td></tr>
+          <tr><td><code>bbox</code></td><td>BBoxInput</td><td>null</td><td></td><td>Bounding box to transform (its &#x27;crs&#x27; field is ignored in favor of &#x27;source_crs&#x27;). Mutually exclusive with &#x27;point&#x27;.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>source_crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td></td></tr>
+          <tr><td><code>target_crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td></td></tr>
+          <tr><td><code>point</code></td><td>TransformPointInput</td><td></td></tr>
+          <tr><td><code>bbox</code></td><td>TransformedBBox</td><td></td></tr>
+          <tr><td><code>within_finland_bounds</code></td><td>boolean</td><td>True if the input falls inside the Finland spatial envelope.</td></tr>
+          <tr><td><code>warnings</code></td><td>array of string</td><td>Non-fatal warnings (e.g., coordinates outside Finland envelope, or identical CRS).</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;transform_coordinates&quot;,
+  &quot;arguments&quot;: {
+    &quot;source_crs&quot;: &quot;EPSG:4326&quot;,
+    &quot;target_crs&quot;: &quot;EPSG:3067&quot;,
+    &quot;point&quot;: {
+      &quot;x&quot;: 24.9526,
+      &quot;y&quot;: 60.1694
+    }
+  }
+}</code></pre>
+        <p class="code-label">Answer</p>
+        <pre class="ref-code"><code>{
+  &quot;source_crs&quot;: &quot;EPSG:4326&quot;,
+  &quot;target_crs&quot;: &quot;EPSG:3067&quot;,
+  &quot;point&quot;: {
+    &quot;x&quot;: 386397.313,
+    &quot;y&quot;: 6672038.199
+  },
+  &quot;bbox&quot;: null,
+  &quot;within_finland_bounds&quot;: true,
+  &quot;warnings&quot;: []
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="get_crs_reference_fi">
+      <div class="container">
+        <h3 id="get_crs_reference_fi"><code>get_crs_reference_fi</code></h3>
+        <p class="ref-title">Finnish CRS Reference (resource fallback)</p>
+        <p class="ref-badges"><span class="badge">offline</span> <span class="badge">no key</span></p>
+        <p>Return the Finnish CRS reference (EPSG:3067 and EPSG:4326 axis order, units, and
+        Finland bounds). Same content as the fi-geo://crs/reference resource, for clients
+        that cannot read MCP resources. Offline; no API key required.
+        </p>
+        <p><strong>Data:</strong> None (runs offline).</p>
+        <h4>Parameters</h4>
+<p class="muted">No parameters.</p>
+        <h4>Returns</h4>
+<p class="muted">Free-form JSON object.</p>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;get_crs_reference_fi&quot;,
+  &quot;arguments&quot;: {}
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="get_data_sources_fi">
+      <div class="container">
+        <h3 id="get_data_sources_fi"><code>get_data_sources_fi</code></h3>
+        <p class="ref-title">Data Sources &amp; Licenses (resource fallback)</p>
+        <p class="ref-badges"><span class="badge">offline</span> <span class="badge">no key</span></p>
+        <p>Return the catalog of upstream Finnish open data sources, endpoints, API-key
+        requirements, licenses, and required attribution. Same content as the fi-geo://sources
+        resource, for clients that cannot read MCP resources. Offline; no API key required.
+        </p>
+        <p><strong>Data:</strong> None (runs offline).</p>
+        <h4>Parameters</h4>
+<p class="muted">No parameters.</p>
+        <h4>Returns</h4>
+<p class="muted">Free-form JSON object.</p>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;get_data_sources_fi&quot;,
+  &quot;arguments&quot;: {}
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="search_datasets_fi">
+      <div class="container">
+        <h3 id="search_datasets_fi"><code>search_datasets_fi</code></h3>
+        <p class="ref-title">Search Finnish Open Datasets (avoindata.suomi.fi)</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">no key</span></p>
+        <p>Search the Finnish national open data catalogue (avoindata.suomi.fi) for datasets
+        and APIs, e.g. to find a source not covered by the other tools. Returns title,
+        publisher, license, formats, last-modified date, a short description, the catalogue
+        page, and publisher resource/API URLs. Metadata only: never downloads dataset
+        contents. No API key required.
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#avoindata_ckan">avoindata.suomi.fi CKAN API (package_search)</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>query</code></td><td>string</td><td>required</td><td>min length 2, max length 200</td><td>Search words, e.g. &#x27;metsävara&#x27;, &#x27;pohjavesi&#x27;, &#x27;groundwater&#x27;.</td></tr>
+          <tr><td><code>lang</code></td><td>&quot;fi&quot; | &quot;sv&quot; | &quot;en&quot;</td><td>&quot;fi&quot;</td><td></td><td>Preferred language for titles and publisher names (&#x27;fi&#x27;, &#x27;sv&#x27;, &#x27;en&#x27;).</td></tr>
+          <tr><td><code>limit</code></td><td>integer</td><td>10</td><td>≥ 1, ≤ 25</td><td>Maximum number of datasets (1-25, default 10).</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>query</code></td><td>string</td><td></td></tr>
+          <tr><td><code>total_matches</code></td><td>integer</td><td>Total datasets matching the query.</td></tr>
+          <tr><td><code>count</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>datasets</code></td><td>array of DatasetSummary</td><td></td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;search_datasets_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;query&quot;: &quot;pohjavesi&quot;,
+    &quot;limit&quot;: 5
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section section-sheet" aria-labelledby="set-forest">
+      <div class="container">
+        <p class="eyebrow">Toolset</p>
+        <h2 id="set-forest">forest</h2>
+        <p class="section-intro">Forest stands, harvest notices, key habitats, MS-NFI inventory, vegetation index.</p>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="query_forest_stands_fi">
+      <div class="container">
+        <h3 id="query_forest_stands_fi"><code>query_forest_stands_fi</code></h3>
+        <p class="ref-title">Query Finnish Forest Stands (Metsakeskus)</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">no key</span></p>
+        <p>Query open Finnish forest stand data from the Finnish Forest Centre (Metsakeskus)
+        WFS 2.0.0 API within a Finland bounding box (EPSG:4326 or EPSG:3067). Does not
+        require an API key. Returns concise stand summaries (area, species, fertility,
+        development class, age, height, timber volume, and dual-CRS centroid).
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#metsakeskus_forest_stands_wfs">Metsakeskus Open Forest Stands WFS v1</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>bbox</code></td><td>BBoxInput</td><td>null</td><td></td><td>Bounding box within Finland (EPSG:4326 or EPSG:3067). Keep it small (under about 5 km a side). Give this or &#x27;around&#x27;, not both.</td></tr>
+          <tr><td><code>around</code></td><td>AroundPoint</td><td>null</td><td></td><td>A point and radius instead of a bbox, e.g. {&quot;x&quot;: 24.95, &quot;y&quot;: 60.17, &quot;radius_m&quot;: 500} in WGS84 (lon, lat). Give this or &#x27;bbox&#x27;, not both.</td></tr>
+          <tr><td><code>limit</code></td><td>integer</td><td>10</td><td>≥ 1, ≤ 25</td><td>Maximum number of forest stands to return (1-25, default 10).</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>count</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>truncated</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code>stands</code></td><td>array of ForestStandSummary</td><td></td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;query_forest_stands_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;around&quot;: {
+      &quot;x&quot;: 29.98,
+      &quot;y&quot;: 63.1,
+      &quot;radius_m&quot;: 500
+    },
+    &quot;limit&quot;: 10
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="query_harvest_notices_fi">
+      <div class="container">
+        <h3 id="query_harvest_notices_fi"><code>query_harvest_notices_fi</code></h3>
+        <p class="ref-title">Query Finnish Harvest Notices (Metsakeskus)</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">no key</span></p>
+        <p>Query forest-use declarations (metsankayttoilmoitukset, i.e. harvest notices) from
+        the Finnish Forest Centre (Metsakeskus) open WFS within a Finland bounding box, newest
+        first. Returns notice number, arrival date, whether it is in force, area, cutting
+        purpose/method codes, and dual-CRS centroid. No API key required.
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#metsakeskus_forest_use_declarations_wfs">Metsakeskus Open Forest-Use Declarations WFS v1</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>bbox</code></td><td>BBoxInput</td><td>null</td><td></td><td>Bounding box within Finland (EPSG:4326 or EPSG:3067). Keep it small (under about 5 km a side). Give this or &#x27;around&#x27;, not both.</td></tr>
+          <tr><td><code>around</code></td><td>AroundPoint</td><td>null</td><td></td><td>A point and radius instead of a bbox, e.g. {&quot;x&quot;: 24.95, &quot;y&quot;: 60.17, &quot;radius_m&quot;: 500} in WGS84 (lon, lat). Give this or &#x27;bbox&#x27;, not both.</td></tr>
+          <tr><td><code>current_only</code></td><td>boolean</td><td>true</td><td></td><td>If True (default), return only notices currently in force (VALID_NOW=1). If False, include historical notices.</td></tr>
+          <tr><td><code>limit</code></td><td>integer</td><td>10</td><td>≥ 1, ≤ 25</td><td>Maximum number of notices to return, newest first (1-25, default 10).</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>count</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>truncated</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code>notices</code></td><td>array of HarvestNotice</td><td></td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;query_harvest_notices_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;around&quot;: {
+      &quot;x&quot;: 29.98,
+      &quot;y&quot;: 63.1,
+      &quot;radius_m&quot;: 1000
+    }
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="query_key_habitats_fi">
+      <div class="container">
+        <h3 id="query_key_habitats_fi"><code>query_key_habitats_fi</code></h3>
+        <p class="ref-title">Query Finnish Key Forest Habitats (Metsakeskus)</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">no key</span></p>
+        <p>Query valuable forest habitat patches (erityisen tarkeat elinymparistot, e.g. Forest
+        Act section 10 key habitats) recorded by the Finnish Forest Centre (Metsakeskus) within
+        a Finland bounding box. These constrain harvesting. Returns habitat type and cutting
+        restriction codes, area, survey date, and dual-CRS centroid. No API key required.
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#metsakeskus_habitats_wfs">Metsakeskus Open Valuable Forest Habitats WFS v1</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>bbox</code></td><td>BBoxInput</td><td>null</td><td></td><td>Bounding box within Finland (EPSG:4326 or EPSG:3067). Keep it small (under about 5 km a side). Give this or &#x27;around&#x27;, not both.</td></tr>
+          <tr><td><code>around</code></td><td>AroundPoint</td><td>null</td><td></td><td>A point and radius instead of a bbox, e.g. {&quot;x&quot;: 24.95, &quot;y&quot;: 60.17, &quot;radius_m&quot;: 500} in WGS84 (lon, lat). Give this or &#x27;bbox&#x27;, not both.</td></tr>
+          <tr><td><code>limit</code></td><td>integer</td><td>10</td><td>≥ 1, ≤ 25</td><td>Maximum number of habitat patches to return (1-25, default 10).</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>count</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>truncated</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code>habitats</code></td><td>array of KeyHabitat</td><td></td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;query_key_habitats_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;around&quot;: {
+      &quot;x&quot;: 29.98,
+      &quot;y&quot;: 63.1,
+      &quot;radius_m&quot;: 1000
+    }
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="get_forest_inventory_fi">
+      <div class="container">
+        <h3 id="get_forest_inventory_fi"><code>get_forest_inventory_fi</code></h3>
+        <p class="ref-title">Get Forest Inventory Estimates at a Finnish Point (Luke MS-NFI)</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">no key</span></p>
+        <p>Forest estimates for any point in Finland from the Luke Multi-source National
+        Forest Inventory 2023 rasters (16 m pixels), averaged over a small window: land
+        class, site main class (mineral soil or mire type), site fertility class, stand age,
+        mean height and diameter, basal area, canopy cover, and growing stock volume in total
+        and by pine, spruce, birch and other broad-leaved trees, with the dominant species.
+        Covers all forestry land, including private forests without stand data. Estimates
+        are satellite-based with large per-pixel errors. No API key required.
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#luke_mvmi_2023_geotiff">Luke Multi-source National Forest Inventory 2023 raster maps (MS-NFI)</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>x</code></td><td>number</td><td>required</td><td></td><td>Longitude (EPSG:4326) or Easting in meters (EPSG:3067).</td></tr>
+          <tr><td><code>y</code></td><td>number</td><td>required</td><td></td><td>Latitude (EPSG:4326) or Northing in meters (EPSG:3067).</td></tr>
+          <tr><td><code>crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td>&quot;EPSG:4326&quot;</td><td></td><td>CRS of input coordinates.</td></tr>
+          <tr><td><code>window_pixels</code></td><td>1 | 3 | 5 | 7 | 9</td><td>3</td><td></td><td>Side of the square pixel window centred on the point (16 m pixels): 1 = one pixel, 3 = 48 m (default), up to 9 = 144 m. Larger windows average out the high per-pixel error.</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>query_coordinates</code></td><td>DualCoordinate</td><td></td></tr>
+          <tr><td><code>reference_year</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>pixel_size_m</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>window_pixels</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>window_size_m</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>status</code></td><td>&quot;forestry_land&quot; | &quot;outside_forestry_land&quot; | &quot;no_satellite_cover&quot;</td><td>forestry_land when any window pixel is forestry land; outside_forestry_land for fields, built-up land, water or points outside Finland; no_satellite_cover when the forestry land has no usable satellite image.</td></tr>
+          <tr><td><code>valid_pixels</code></td><td>integer</td><td>Window pixels with forest estimates.</td></tr>
+          <tr><td><code>land_class</code></td><td>ClassEstimate</td><td></td></tr>
+          <tr><td><code>fra_class</code></td><td>ClassEstimate</td><td>Land class by the FAO Forest Resources Assessment definition.</td></tr>
+          <tr><td><code>site_main_class</code></td><td>ClassEstimate</td><td>Mineral soil or peatland type.</td></tr>
+          <tr><td><code>site_fertility_class</code></td><td>ClassEstimate</td><td></td></tr>
+          <tr><td><code>stand</code></td><td>StandEstimates</td><td></td></tr>
+          <tr><td><code>volume_m3_ha</code></td><td>VolumeEstimates</td><td></td></tr>
+          <tr><td><code>dominant_species</code></td><td>&quot;pine&quot; | &quot;spruce&quot; | &quot;birch&quot; | &quot;other_broadleaved&quot;</td><td>Species group with the largest volume, if any volume.</td></tr>
+          <tr><td><code>notes</code></td><td>array of string</td><td></td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;get_forest_inventory_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;x&quot;: 29.98,
+    &quot;y&quot;: 63.1
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="get_vegetation_index_fi">
+      <div class="container">
+        <h3 id="get_vegetation_index_fi"><code>get_vegetation_index_fi</code></h3>
+        <p class="ref-title">Get Sentinel-2 Vegetation Index (NDVI) for a Finnish Area</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">key needed</span></p>
+        <p>Sentinel-2 NDVI time series (mean, min, max, std dev per interval) for a polygon
+        in Finland of up to 25 km2 over up to 366 days, from the Copernicus Data Space
+        Statistical API, with clouds, shadows and snow masked. Use for vegetation vigour,
+        clear-cut or damage detection, and regrowth. Requires your own Copernicus Data
+        Space OAuth client in the X-Copernicus-Client-Id and X-Copernicus-Client-Secret
+        headers; it is used only for this call. Each call uses your Copernicus quota.
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#copernicus_statistical_api">Copernicus Data Space Sentinel Hub Statistical API (Sentinel-2 L2A)</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>area</code></td><td>GeoJSONGeometry</td><td>required</td><td></td><td>Polygon or MultiPolygon in Finland, at most 25 km2 and 1000 vertices (e.g. a forest stand from query_forest_stands_fi).</td></tr>
+          <tr><td><code>start_date</code></td><td>string</td><td>required</td><td></td><td>First day (YYYY-MM-DD).</td></tr>
+          <tr><td><code>end_date</code></td><td>string</td><td>required</td><td></td><td>Last day (YYYY-MM-DD), at most 366 days after start_date.</td></tr>
+          <tr><td><code>crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td>&quot;EPSG:4326&quot;</td><td></td><td>CRS of `area`.</td></tr>
+          <tr><td><code>interval_days</code></td><td>integer</td><td>10</td><td>≥ 5, ≤ 31</td><td>Aggregation interval in days (5-31, default 10).</td></tr>
+          <tr><td><code>max_cloud_coverage</code></td><td>integer</td><td>40</td><td>≥ 0, ≤ 100</td><td>Skip Sentinel-2 scenes with more scene cloud cover than this percent.</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>area_km2</code></td><td>number</td><td></td></tr>
+          <tr><td><code>start_date</code></td><td>string</td><td></td></tr>
+          <tr><td><code>end_date</code></td><td>string</td><td></td></tr>
+          <tr><td><code>intervals</code></td><td>array of NdviInterval</td><td>Intervals with at least one cloud-free pixel.</td></tr>
+          <tr><td><code>skipped_intervals</code></td><td>integer</td><td>Intervals with no cloud-free observation (omitted).</td></tr>
+          <tr><td><code>notes</code></td><td>array of string</td><td></td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;get_vegetation_index_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;area&quot;: {
+      &quot;type&quot;: &quot;Polygon&quot;,
+      &quot;coordinates&quot;: [
+        [
+          [
+            29.97,
+            63.095
+          ],
+          [
+            29.99,
+            63.095
+          ],
+          [
+            29.99,
+            63.105
+          ],
+          [
+            29.97,
+            63.105
+          ],
+          [
+            29.97,
+            63.095
+          ]
+        ]
+      ]
+    },
+    &quot;start_date&quot;: &quot;2026-06-01&quot;,
+    &quot;end_date&quot;: &quot;2026-08-31&quot;
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section section-sheet" aria-labelledby="set-environment">
+      <div class="container">
+        <p class="eyebrow">Toolset</p>
+        <h2 id="set-environment">environment</h2>
+        <p class="section-intro">Site constraints, protected areas, heritage, soil, flood and groundwater, weather and ground conditions.</p>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="get_site_constraints_fi">
+      <div class="container">
+        <h3 id="get_site_constraints_fi"><code>get_site_constraints_fi</code></h3>
+        <p class="ref-title">Check Finnish Site Constraints (protected, habitat, heritage, water)</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">no key</span></p>
+        <p>One-call screening of a Finnish site (e.g. before harvesting, drainage or
+        building) for constraints: SYKE protected areas and Natura 2000, Metsäkeskus key
+        habitats, Museovirasto protected heritage, SYKE groundwater areas, 1/100-year river
+        and sea flood zones, and watercourses. Optional buffer_m widens the search. Returns
+        true/false flags per layer plus up to `limit` items each; a failed layer gives a
+        warning and a null flag instead of failing the call. Screening only, not a legal
+        determination. No API key required.
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#metsakeskus_habitats_wfs">Metsakeskus Open Valuable Forest Habitats WFS v1</a>, <a href="./datasets.html#museovirasto_protected_sites_wfs">Museovirasto Protected Cultural Heritage WFS (rajapinta_suojellut)</a>, <a href="./datasets.html#syke_protected_sites_wfs">SYKE INSPIRE Protected Sites / Natura 2000 WFS</a>, <a href="./datasets.html#syke_groundwater_flood_wfs">SYKE INSPIRE Groundwater (GE), Flood Hazard (NZ) and Hydrography (HY) WFS</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>bbox</code></td><td>BBoxInput</td><td>null</td><td></td><td>Bounding box within Finland (EPSG:4326 or EPSG:3067). Keep it small (under about 5 km a side). Give this or &#x27;around&#x27;, not both.</td></tr>
+          <tr><td><code>around</code></td><td>AroundPoint</td><td>null</td><td></td><td>A point and radius instead of a bbox, e.g. {&quot;x&quot;: 24.95, &quot;y&quot;: 60.17, &quot;radius_m&quot;: 500} in WGS84 (lon, lat). Give this or &#x27;bbox&#x27;, not both.</td></tr>
+          <tr><td><code>buffer_m</code></td><td>integer</td><td>0</td><td>≥ 0, ≤ 2000</td><td>Optional distance in metres to widen the bbox on every side, to catch constraints just outside the site (0-2000, default 0).</td></tr>
+          <tr><td><code>limit</code></td><td>integer</td><td>5</td><td>≥ 1, ≤ 10</td><td>Maximum items returned per layer (1-10, default 5).</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>searched_bbox_tm35fin</code></td><td>array of number</td><td>Searched bbox in EPSG:3067 after the buffer: [min_e, min_n, max_e, max_n].</td></tr>
+          <tr><td><code>buffer_m</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>flags</code></td><td>SiteConstraintFlags</td><td>True/False per layer; null when that layer could not be checked (see warnings).</td></tr>
+          <tr><td><code>protected_areas</code></td><td>array of ProtectedAreaSummary</td><td></td></tr>
+          <tr><td><code>key_habitats</code></td><td>array of KeyHabitat</td><td></td></tr>
+          <tr><td><code>heritage_sites</code></td><td>array of HeritageSite</td><td></td></tr>
+          <tr><td><code>groundwater_areas</code></td><td>array of GroundwaterArea</td><td></td></tr>
+          <tr><td><code>flood_zones_1_100a</code></td><td>array of FloodZoneExposure</td><td></td></tr>
+          <tr><td><code>watercourses</code></td><td>array of Watercourse</td><td></td></tr>
+          <tr><td><code>truncated</code></td><td>object</td><td>Layers with more items than returned.</td></tr>
+          <tr><td><code>warnings</code></td><td>array of string</td><td>Per-layer failures; other layers are still valid.</td></tr>
+          <tr><td><code>attributions</code></td><td>array of string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;get_site_constraints_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;around&quot;: {
+      &quot;x&quot;: 24.9526,
+      &quot;y&quot;: 60.1694,
+      &quot;radius_m&quot;: 300
+    }
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="query_protected_areas_fi">
+      <div class="container">
+        <h3 id="query_protected_areas_fi"><code>query_protected_areas_fi</code></h3>
+        <p class="ref-title">Query Finnish Protected Areas &amp; Natura 2000 (SYKE)</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">no key</span></p>
+        <p>Query open Finnish Natura 2000 and nature conservation protected sites from the
+        Finnish Environment Institute (SYKE) INSPIRE WFS 2.0.0 API within a Finland
+        bounding box (EPSG:4326 or EPSG:3067). Does not require an API key.
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#syke_protected_sites_wfs">SYKE INSPIRE Protected Sites / Natura 2000 WFS</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>bbox</code></td><td>BBoxInput</td><td>null</td><td></td><td>Bounding box within Finland (EPSG:4326 or EPSG:3067). Keep it small (under about 5 km a side). Give this or &#x27;around&#x27;, not both.</td></tr>
+          <tr><td><code>around</code></td><td>AroundPoint</td><td>null</td><td></td><td>A point and radius instead of a bbox, e.g. {&quot;x&quot;: 24.95, &quot;y&quot;: 60.17, &quot;radius_m&quot;: 500} in WGS84 (lon, lat). Give this or &#x27;bbox&#x27;, not both.</td></tr>
+          <tr><td><code>limit</code></td><td>integer</td><td>10</td><td>≥ 1, ≤ 25</td><td>Maximum number of protected areas to return (1-25, default 10).</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>count</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>truncated</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code>areas</code></td><td>array of ProtectedAreaSummary</td><td></td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;query_protected_areas_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;around&quot;: {
+      &quot;x&quot;: 29.98,
+      &quot;y&quot;: 63.1,
+      &quot;radius_m&quot;: 2000
+    }
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="query_heritage_sites_fi">
+      <div class="container">
+        <h3 id="query_heritage_sites_fi"><code>query_heritage_sites_fi</code></h3>
+        <p class="ref-title">Query Finnish Protected Cultural Heritage Sites (Museovirasto)</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">no key</span></p>
+        <p>Query protected cultural heritage from the Finnish Heritage Agency (Museovirasto)
+        within a Finland bounding box: ancient monuments (protected by the Antiquities Act),
+        other heritage sites, nationally significant built cultural environments (RKY),
+        protected buildings, and World Heritage sites. Returns name, category, type, dating,
+        municipality, official register link, and dual-CRS centroid. No API key required.
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#museovirasto_protected_sites_wfs">Museovirasto Protected Cultural Heritage WFS (rajapinta_suojellut)</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>bbox</code></td><td>BBoxInput</td><td>null</td><td></td><td>Bounding box within Finland (EPSG:4326 or EPSG:3067). Keep it small (under about 5 km a side). Give this or &#x27;around&#x27;, not both.</td></tr>
+          <tr><td><code>around</code></td><td>AroundPoint</td><td>null</td><td></td><td>A point and radius instead of a bbox, e.g. {&quot;x&quot;: 24.95, &quot;y&quot;: 60.17, &quot;radius_m&quot;: 500} in WGS84 (lon, lat). Give this or &#x27;bbox&#x27;, not both.</td></tr>
+          <tr><td><code>categories</code></td><td>array of &quot;ancient_monument&quot; | &quot;other_heritage_site&quot; | &quot;built_heritage_rky&quot; | &quot;protected_building&quot; | &quot;world_heritage&quot;</td><td>null</td><td></td><td>Optional categories to include: ancient_monument (kiintea muinaisjaannos, protected by the Antiquities Act), other_heritage_site, built_heritage_rky (nationally significant built cultural environments), protected_building, world_heritage. Defaults to all.</td></tr>
+          <tr><td><code>limit</code></td><td>integer</td><td>10</td><td>≥ 1, ≤ 25</td><td>Maximum number of sites to return across categories (1-25, default 10).</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>count</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>truncated</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code>sites</code></td><td>array of HeritageSite</td><td></td></tr>
+          <tr><td><code>warnings</code></td><td>array of string</td><td>Layers that failed upstream and were skipped; results may be incomplete.</td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;query_heritage_sites_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;around&quot;: {
+      &quot;x&quot;: 24.9526,
+      &quot;y&quot;: 60.1694,
+      &quot;radius_m&quot;: 300
+    }
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="query_soil_fi">
+      <div class="container">
+        <h3 id="query_soil_fi"><code>query_soil_fi</code></h3>
+        <p class="ref-title">Query Finnish Soil Types (GTK)</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">no key</span></p>
+        <p>Query soil types from the Geological Survey of Finland (GTK) superficial deposits
+        map within a Finland bounding box: surface and base soil type (e.g. Savi, Moreeni,
+        Saraturve), a coarse class (bedrock, till, coarse/fine grained, organic/peat, water),
+        whether it is peat, polygon area, and centroid. Use for peat vs mineral soil,
+        bearing capacity and drainage questions. Scale 200k covers all of Finland; 20k is
+        detailed but not nationwide. Results capped at 25. No API key required.
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#gtk_maapera_wfs">GTK Superficial Deposits (Maaperä) ArcGIS REST</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>bbox</code></td><td>BBoxInput</td><td>null</td><td></td><td>Bounding box within Finland (EPSG:4326 or EPSG:3067). Keep it small (under about 5 km a side). Give this or &#x27;around&#x27;, not both.</td></tr>
+          <tr><td><code>around</code></td><td>AroundPoint</td><td>null</td><td></td><td>A point and radius instead of a bbox, e.g. {&quot;x&quot;: 24.95, &quot;y&quot;: 60.17, &quot;radius_m&quot;: 500} in WGS84 (lon, lat). Give this or &#x27;bbox&#x27;, not both.</td></tr>
+          <tr><td><code>scale</code></td><td>&quot;200k&quot; | &quot;20k&quot;</td><td>&quot;200k&quot;</td><td></td><td>Map scale: 200k (1:200 000, covers all of Finland, generalised) or 20k (1:20 000, detailed but not nationwide; may return nothing in unmapped areas).</td></tr>
+          <tr><td><code>limit</code></td><td>integer</td><td>10</td><td>≥ 1, ≤ 25</td><td>Maximum number of soil polygons to return (1-25, default 10).</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>scale</code></td><td>&quot;200k&quot; | &quot;20k&quot;</td><td></td></tr>
+          <tr><td><code>count</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>truncated</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code>peat_present</code></td><td>boolean</td><td>True if any returned polygon is peat.</td></tr>
+          <tr><td><code>class_counts</code></td><td>object</td><td>Number of returned polygons per surface soil class.</td></tr>
+          <tr><td><code>polygons</code></td><td>array of SoilPolygon</td><td></td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;query_soil_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;around&quot;: {
+      &quot;x&quot;: 29.98,
+      &quot;y&quot;: 63.1,
+      &quot;radius_m&quot;: 500
+    }
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="query_groundwater_flood_fi">
+      <div class="container">
+        <h3 id="query_groundwater_flood_fi"><code>query_groundwater_flood_fi</code></h3>
+        <p class="ref-title">Query Finnish Groundwater Areas &amp; Flood Hazard (SYKE)</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">no key</span></p>
+        <p>Query SYKE groundwater areas and flood hazard maps within a Finland bounding box.
+        Groundwater: classified groundwater areas and recharge zones with class (1 =
+        important for water supply), status and risk, which restrict forestry chemicals,
+        drainage and earthworks. Flood: whether river and sea flood hazard mapping covers the
+        bbox, which 1/20, 1/100 and 1/1000-year flood zones intersect it (with depth
+        classes), and significant flood risk areas. Unmapped is not the same as no flood
+        risk. A failed layer is reported in warnings. No API key required.
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#syke_groundwater_flood_wfs">SYKE INSPIRE Groundwater (GE), Flood Hazard (NZ) and Hydrography (HY) WFS</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>bbox</code></td><td>BBoxInput</td><td>null</td><td></td><td>Bounding box within Finland (EPSG:4326 or EPSG:3067). Keep it small (under about 5 km a side). Give this or &#x27;around&#x27;, not both.</td></tr>
+          <tr><td><code>around</code></td><td>AroundPoint</td><td>null</td><td></td><td>A point and radius instead of a bbox, e.g. {&quot;x&quot;: 24.95, &quot;y&quot;: 60.17, &quot;radius_m&quot;: 500} in WGS84 (lon, lat). Give this or &#x27;bbox&#x27;, not both.</td></tr>
+          <tr><td><code>include</code></td><td>array of &quot;groundwater&quot; | &quot;flood&quot;</td><td>null</td><td></td><td>Themes to query: groundwater, flood. Defaults to both.</td></tr>
+          <tr><td><code>limit</code></td><td>integer</td><td>10</td><td>≥ 1, ≤ 25</td><td>Maximum number of groundwater areas to return (1-25, default 10).</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>groundwater_areas</code></td><td>array of GroundwaterArea</td><td></td></tr>
+          <tr><td><code>groundwater_truncated</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code>flood_mapped</code></td><td>object</td><td>Flood types (river, sea) whose hazard mapping covers the bbox, with the map name. Absent type = not mapped there, which does not mean no flood risk.</td></tr>
+          <tr><td><code>flood_zones</code></td><td>array of FloodZoneExposure</td><td></td></tr>
+          <tr><td><code>flood_risk_areas</code></td><td>array of FloodRiskArea</td><td></td></tr>
+          <tr><td><code>warnings</code></td><td>array of string</td><td>Per-layer failures; other results are still valid.</td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;query_groundwater_flood_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;around&quot;: {
+      &quot;x&quot;: 24.9526,
+      &quot;y&quot;: 60.1694,
+      &quot;radius_m&quot;: 300
+    }
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="get_ground_conditions_fi">
+      <div class="container">
+        <h3 id="get_ground_conditions_fi"><code>get_ground_conditions_fi</code></h3>
+        <p class="ref-title">Ground &amp; Weather Conditions for a Finnish Site (FMI)</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">no key</span></p>
+        <p>Summarise recent ground and weather conditions at a Finnish site from Finnish
+        Meteorological Institute (FMI) open data: daily snow depth, temperature, and
+        precipitation at the nearest station, plus a 48-hour point forecast. Useful for judging
+        whether forest ground can carry machinery. No API key required.
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#fmi_open_data_wfs">FMI Open Data WFS (daily observations, HARMONIE point forecast)</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>x</code></td><td>number</td><td>required</td><td></td><td>Longitude (EPSG:4326) or Easting in meters (EPSG:3067).</td></tr>
+          <tr><td><code>y</code></td><td>number</td><td>required</td><td></td><td>Latitude (EPSG:4326) or Northing in meters (EPSG:3067).</td></tr>
+          <tr><td><code>crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td>&quot;EPSG:4326&quot;</td><td></td><td>CRS of the input coordinates.</td></tr>
+          <tr><td><code>days</code></td><td>integer</td><td>7</td><td>≥ 1, ≤ 14</td><td>Days of daily observations to return, most recent last (1-14, default 7).</td></tr>
+          <tr><td><code>include_forecast</code></td><td>boolean</td><td>true</td><td></td><td>If True (default), add a 48-hour point forecast at 6-hour steps.</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>query_coordinates</code></td><td>DualCoordinate</td><td></td></tr>
+          <tr><td><code>station</code></td><td>ObservationStation</td><td>Nearest FMI station with daily observations, if any.</td></tr>
+          <tr><td><code>latest_snow_depth_cm</code></td><td>number</td><td>Most recent reported snow depth at the station (cm).</td></tr>
+          <tr><td><code>daily_observations</code></td><td>array of DailyObservation</td><td></td></tr>
+          <tr><td><code>forecast</code></td><td>array of ForecastStep</td><td></td></tr>
+          <tr><td><code>notes</code></td><td>array of string</td><td>Caveats, e.g. no nearby station. Soil frost observations are not available through FMI open data, so ground bearing must be inferred from snow and temperature.</td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;get_ground_conditions_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;x&quot;: 29.98,
+    &quot;y&quot;: 63.1,
+    &quot;days&quot;: 7
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section section-sheet" aria-labelledby="set-property">
+      <div class="container">
+        <p class="eyebrow">Toolset</p>
+        <h2 id="set-property">property</h2>
+        <p class="section-intro">Cadastral parcels and terrain (NLS key needed).</p>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="lookup_property_fi">
+      <div class="container">
+        <h3 id="lookup_property_fi"><code>lookup_property_fi</code></h3>
+        <p class="ref-title">Look Up a Finnish Property (NLS Cadastral Register)</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">key needed</span></p>
+        <p>Look up a Finnish real-estate property (kiinteistö) in the National Land Survey
+        (NLS) open cadastral data, by property ID (e.g. 49-452-2-1321) or by a point.
+        Returns the 14-digit and hyphenated property ID, municipality code, its parcels
+        (palstat) with area in hectares and centroid, total area, and optional boundaries.
+        No owner data. Requires your own free NLS API key (X-NLS-API-Key header over HTTP).
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#nls_cadastral_parcels_v3">NLS Cadastral Register open parcels (kiinteisto-avoin OGC API - Features)</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>property_id</code></td><td>string</td><td>null</td><td></td><td>Property ID (kiinteistötunnus), either in the hyphenated form &#x27;49-452-2-1321&#x27; (municipality-village-group-unit) or as 14 digits &#x27;04945200021321&#x27;. Give this or a point (x, y), not both.</td></tr>
+          <tr><td><code>x</code></td><td>number</td><td>null</td><td></td><td>Longitude (EPSG:4326) or Easting in meters (EPSG:3067).</td></tr>
+          <tr><td><code>y</code></td><td>number</td><td>null</td><td></td><td>Latitude (EPSG:4326) or Northing in meters (EPSG:3067).</td></tr>
+          <tr><td><code>crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td>&quot;EPSG:4326&quot;</td><td></td><td>CRS of x and y.</td></tr>
+          <tr><td><code>include_geometry</code></td><td>boolean</td><td>false</td><td></td><td>Include each parcel&#x27;s boundary as a GeoJSON Polygon in WGS84.</td></tr>
+          <tr><td><code>limit</code></td><td>integer</td><td>20</td><td>≥ 1, ≤ 50</td><td>Maximum number of parcels to return (1-50, default 20).</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>found</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code>property_id</code></td><td>string</td><td>14-digit property ID.</td></tr>
+          <tr><td><code>property_id_display</code></td><td>string</td><td>Hyphenated property ID, e.g. 49-452-2-1321.</td></tr>
+          <tr><td><code>municipality_code</code></td><td>string</td><td>Three-digit municipality code from the property ID.</td></tr>
+          <tr><td><code>query_coordinates</code></td><td>DualCoordinate</td><td></td></tr>
+          <tr><td><code>parcel_count</code></td><td>integer</td><td>Number of parcels (palstat) returned.</td></tr>
+          <tr><td><code>total_area_ha</code></td><td>number</td><td>Sum of returned parcel areas.</td></tr>
+          <tr><td><code>truncated</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code>parcels</code></td><td>array of Parcel</td><td></td></tr>
+          <tr><td><code>register_date</code></td><td>string</td><td>Date of the cadastral register snapshot (YYYY-MM-DD).</td></tr>
+          <tr><td><code>notes</code></td><td>array of string</td><td></td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;lookup_property_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;property_id&quot;: &quot;49-452-2-1321&quot;
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="get_terrain_fi">
+      <div class="container">
+        <h3 id="get_terrain_fi"><code>get_terrain_fi</code></h3>
+        <p class="ref-title">Get Terrain Elevation, Slope and Aspect in Finland (NLS)</p>
+        <p class="ref-badges"><span class="badge">live data</span> <span class="badge">key needed</span></p>
+        <p>Terrain summary from the NLS 2 m laser-scanned elevation model. For a point:
+        elevation (N2000), slope and aspect over 40 m, and local min/max. For a bbox (each
+        side up to 10 km): min/mean/max elevation, relief, lowest and highest points, slope
+        statistics and classes, and aspect shares. Use for drainage, building sites,
+        harvesting terrain and frost hollows. No raw raster is returned. Requires your own
+        free NLS API key (X-NLS-API-Key header over HTTP).
+        </p>
+        <p><strong>Data:</strong> <a href="./datasets.html#nls_elevation_model_2m_wcs">NLS Elevation model 2 m, WCS 2.0.1 (korkeusmalli_2m)</a></p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>x</code></td><td>number</td><td>null</td><td></td><td>Point longitude (EPSG:4326) or Easting (EPSG:3067). Give a point or bbox.</td></tr>
+          <tr><td><code>y</code></td><td>number</td><td>null</td><td></td><td>Point latitude (EPSG:4326) or Northing (EPSG:3067).</td></tr>
+          <tr><td><code>crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td>&quot;EPSG:4326&quot;</td><td></td><td>CRS of x and y.</td></tr>
+          <tr><td><code>bbox</code></td><td>BBoxInput</td><td>null</td><td></td><td>Area to summarise instead of a point; each side at most 10 km.</td></tr>
+          <tr><td><code>response_format</code></td><td>&quot;concise&quot; | &quot;detailed&quot;</td><td>&quot;concise&quot;</td><td></td><td>&#x27;concise&#x27; (default) summarises provenance as sources and a request count; &#x27;detailed&#x27; also lists every upstream request URL and status, for citing or repeating the query.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>provenance</code></td><td>Provenance</td><td>How this result was obtained: server version, retrieval time, and the upstream requests made. Use it to cite or repeat the query.</td></tr>
+          <tr><td><code>mode</code></td><td>&quot;point&quot; | &quot;area&quot;</td><td></td></tr>
+          <tr><td><code>point</code></td><td>PointTerrain</td><td></td></tr>
+          <tr><td><code>area</code></td><td>AreaTerrain</td><td></td></tr>
+          <tr><td><code>notes</code></td><td>array of string</td><td></td></tr>
+          <tr><td><code>attribution</code></td><td>string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;get_terrain_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;x&quot;: 29.98,
+    &quot;y&quot;: 63.1
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section section-sheet" aria-labelledby="set-analysis">
+      <div class="container">
+        <p class="eyebrow">Toolset</p>
+        <h2 id="set-analysis">analysis</h2>
+        <p class="section-intro">Offline geometry operations, SVG maps and GeoJSON or CSV export.</p>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="run_geo_operation_fi">
+      <div class="container">
+        <h3 id="run_geo_operation_fi"><code>run_geo_operation_fi</code></h3>
+        <p class="ref-title">Run a Geometry Operation (area, length, distance, buffer, intersection)</p>
+        <p class="ref-badges"><span class="badge">offline</span> <span class="badge">no key</span></p>
+        <p>Run one fixed geometry operation on GeoJSON geometries in Finland, offline:
+        area (m2 and ha), length or perimeter (m), distance between two geometries (m),
+        buffer by buffer_m metres, or intersection of two geometries (with overlap area).
+        Measurements are planar in ETRS-TM35FIN. Inputs in EPSG:4326 or EPSG:3067, up to
+        5000 vertices in total; invalid polygons are repaired and noted. Use it on results
+        from other tools, e.g. the overlap of a stand with a protected area.
+        </p>
+        <p><strong>Data:</strong> None (runs offline).</p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>operation</code></td><td>&quot;area&quot; | &quot;length&quot; | &quot;distance&quot; | &quot;buffer&quot; | &quot;intersection&quot;</td><td>required</td><td></td><td>area (m2/ha of polygons), length (m of lines or polygon perimeters), distance (m between geometry and geometry_b), buffer (polygon buffer_m around geometry), intersection (overlap of geometry and geometry_b, with its area).</td></tr>
+          <tr><td><code>geometry</code></td><td>GeoJSONGeometry</td><td>required</td><td></td><td>Primary GeoJSON geometry in Finland.</td></tr>
+          <tr><td><code>geometry_b</code></td><td>GeoJSONGeometry</td><td>null</td><td></td><td>Second geometry; required for distance and intersection.</td></tr>
+          <tr><td><code>crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td>&quot;EPSG:4326&quot;</td><td></td><td>CRS of the input geometries and of any returned geometry.</td></tr>
+          <tr><td><code>buffer_m</code></td><td>number</td><td>null</td><td>&gt; 0, ≤ 5000</td><td>Buffer distance in metres for operation=buffer (0-5000).</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>operation</code></td><td>&quot;area&quot; | &quot;length&quot; | &quot;distance&quot; | &quot;buffer&quot; | &quot;intersection&quot;</td><td></td></tr>
+          <tr><td><code>crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td></td></tr>
+          <tr><td><code>area_m2</code></td><td>number</td><td>Area in m2 (EPSG:3067 planar).</td></tr>
+          <tr><td><code>area_ha</code></td><td>number</td><td></td></tr>
+          <tr><td><code>length_m</code></td><td>number</td><td>Length/perimeter in metres.</td></tr>
+          <tr><td><code>distance_m</code></td><td>number</td><td>Minimum distance in metres.</td></tr>
+          <tr><td><code>intersects</code></td><td>boolean</td><td>For intersection.</td></tr>
+          <tr><td><code>result_geometry</code></td><td>object</td><td>GeoJSON result for buffer/intersection, in `crs`.</td></tr>
+          <tr><td><code>notes</code></td><td>array of string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;run_geo_operation_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;operation&quot;: &quot;area&quot;,
+    &quot;geometry&quot;: {
+      &quot;type&quot;: &quot;Polygon&quot;,
+      &quot;coordinates&quot;: [
+        [
+          [
+            29.97,
+            63.095
+          ],
+          [
+            29.99,
+            63.095
+          ],
+          [
+            29.99,
+            63.105
+          ],
+          [
+            29.97,
+            63.105
+          ],
+          [
+            29.97,
+            63.095
+          ]
+        ]
+      ]
+    }
+  }
+}</code></pre>
+        <p class="code-label">Answer</p>
+        <pre class="ref-code"><code>{
+  &quot;operation&quot;: &quot;area&quot;,
+  &quot;crs&quot;: &quot;EPSG:4326&quot;,
+  &quot;area_m2&quot;: 1125488.7,
+  &quot;area_ha&quot;: 112.5489,
+  &quot;length_m&quot;: null,
+  &quot;distance_m&quot;: null,
+  &quot;intersects&quot;: null,
+  &quot;result_geometry&quot;: null,
+  &quot;notes&quot;: []
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="render_map_fi">
+      <div class="container">
+        <h3 id="render_map_fi"><code>render_map_fi</code></h3>
+        <p class="ref-title">Render a Static Map (SVG)</p>
+        <p class="ref-badges"><span class="badge">offline</span> <span class="badge">no key</span></p>
+        <p>Render GeoJSON features in Finland (e.g. stands, protected areas, heritage sites
+        from other tools) as a standalone static SVG map in ETRS-TM35FIN, with labels, a
+        scale bar, a north arrow, and the data attributions you pass (CC BY 4.0 sources
+        require them). Offline; up to 500 features and 20000 vertices. Returns the SVG text
+        to save as a .svg file or show to the user.
+        </p>
+        <p><strong>Data:</strong> None (runs offline).</p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>features</code></td><td>array of GeoJSONFeature</td><td>required</td><td>min 1 items, max 500 items</td><td>GeoJSON features in Finland (1-500, at most 20000 vertices in total), e.g. built from other tools&#x27; results.</td></tr>
+          <tr><td><code>crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td>&quot;EPSG:4326&quot;</td><td></td><td>CRS of the input features.</td></tr>
+          <tr><td><code>title</code></td><td>string</td><td>null</td><td>max length 120</td><td>Optional map title.</td></tr>
+          <tr><td><code>label_property</code></td><td>string</td><td>&quot;name&quot;</td><td>max length 64</td><td>Feature property used as the on-map label (default name).</td></tr>
+          <tr><td><code>attributions</code></td><td>array of string</td><td>null</td><td>max 6 items</td><td>Data attributions printed on the map; pass the `attribution` text of every tool whose results are drawn (CC BY 4.0 requires it).</td></tr>
+          <tr><td><code>width</code></td><td>integer</td><td>800</td><td>≥ 200, ≤ 1600</td><td>Image width in pixels.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>mime_type</code></td><td>&quot;image/svg+xml&quot;</td><td></td></tr>
+          <tr><td><code>svg</code></td><td>string</td><td>Standalone SVG document (EPSG:3067 projection).</td></tr>
+          <tr><td><code>width</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>height</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>feature_count</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>bbox_tm35fin</code></td><td>array of number</td><td>Drawn extent [min_e, min_n, max_e, max_n].</td></tr>
+          <tr><td><code>notes</code></td><td>array of string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;render_map_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;features&quot;: [
+      {
+        &quot;type&quot;: &quot;Feature&quot;,
+        &quot;geometry&quot;: {
+          &quot;type&quot;: &quot;Polygon&quot;,
+          &quot;coordinates&quot;: [
+            [
+              [
+                29.97,
+                63.095
+              ],
+              [
+                29.99,
+                63.095
+              ],
+              [
+                29.99,
+                63.105
+              ],
+              [
+                29.97,
+                63.105
+              ],
+              [
+                29.97,
+                63.095
+              ]
+            ]
+          ]
+        },
+        &quot;properties&quot;: {
+          &quot;name&quot;: &quot;Area&quot;
+        }
+      }
+    ],
+    &quot;title&quot;: &quot;Study area&quot;
+  }
+}</code></pre>
+      </div>
+    </section>
+    <section class="section ref-tool" aria-labelledby="export_fi">
+      <div class="container">
+        <h3 id="export_fi"><code>export_fi</code></h3>
+        <p class="ref-title">Export Features as GeoJSON or CSV</p>
+        <p class="ref-badges"><span class="badge">offline</span> <span class="badge">no key</span></p>
+        <p>Export GeoJSON features in Finland as a GeoJSON FeatureCollection or a CSV with
+        properties and a geometry_wkt column, in EPSG:4326 or EPSG:3067. Offline; up to 500
+        features and 20000 vertices. Returns the file content, file name and MIME type so
+        the user can save it; CSV cells that look like spreadsheet formulas are escaped.
+        </p>
+        <p><strong>Data:</strong> None (runs offline).</p>
+        <h4>Parameters</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Limits</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>features</code></td><td>array of GeoJSONFeature</td><td>required</td><td>min 1 items, max 500 items</td><td>GeoJSON features in Finland (1-500, at most 20000 vertices in total), e.g. built from other tools&#x27; results.</td></tr>
+          <tr><td><code>crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td>&quot;EPSG:4326&quot;</td><td></td><td>CRS of the input features.</td></tr>
+          <tr><td><code>format</code></td><td>&quot;geojson&quot; | &quot;csv&quot;</td><td>&quot;geojson&quot;</td><td></td><td>geojson (RFC 7946 FeatureCollection) or csv (properties + geometry_wkt).</td></tr>
+          <tr><td><code>output_crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td>&quot;EPSG:4326&quot;</td><td></td><td>CRS of the exported coordinates (RFC 7946 GeoJSON expects EPSG:4326).</td></tr>
+          <tr><td><code>filename</code></td><td>string</td><td>&quot;fi-geo-export&quot;</td><td></td><td>File name stem (letters, digits, dot, dash, underscore).</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Returns</h4>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code>format</code></td><td>&quot;geojson&quot; | &quot;csv&quot;</td><td></td></tr>
+          <tr><td><code>mime_type</code></td><td>string</td><td></td></tr>
+          <tr><td><code>filename</code></td><td>string</td><td></td></tr>
+          <tr><td><code>output_crs</code></td><td>&quot;EPSG:4326&quot; | &quot;EPSG:3067&quot;</td><td></td></tr>
+          <tr><td><code>feature_count</code></td><td>integer</td><td></td></tr>
+          <tr><td><code>content</code></td><td>string</td><td>The exported file content as text.</td></tr>
+          <tr><td><code>notes</code></td><td>array of string</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Example</h4>
+        <p class="code-label">Call</p>
+        <pre class="ref-code"><code>{
+  &quot;name&quot;: &quot;export_fi&quot;,
+  &quot;arguments&quot;: {
+    &quot;features&quot;: [
+      {
+        &quot;type&quot;: &quot;Feature&quot;,
+        &quot;geometry&quot;: {
+          &quot;type&quot;: &quot;Polygon&quot;,
+          &quot;coordinates&quot;: [
+            [
+              [
+                29.97,
+                63.095
+              ],
+              [
+                29.99,
+                63.095
+              ],
+              [
+                29.99,
+                63.105
+              ],
+              [
+                29.97,
+                63.105
+              ],
+              [
+                29.97,
+                63.095
+              ]
+            ]
+          ]
+        },
+        &quot;properties&quot;: {
+          &quot;name&quot;: &quot;Area&quot;
+        }
+      }
+    ],
+    &quot;format&quot;: &quot;geojson&quot;
+  }
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Data attribution:</strong> Contains open data from the National Land Survey of Finland, the Finnish Forest Centre, Natural Resources Institute Finland (Luke), the Finnish Environment Institute (SYKE), the Finnish Heritage Agency, the Geological Survey of Finland (GTK) and the Finnish Meteorological Institute, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, and modified Copernicus Sentinel data.
+      </p>
+      <p class="muted">
+        Generated from the server's live schemas by <code>python -m fi_geo_mcp.docs_gen</code>.
+        Open-source software under the MIT License.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

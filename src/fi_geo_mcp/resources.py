@@ -6,6 +6,7 @@ import json
 from typing import Any
 
 from fi_geo_mcp import __version__
+from fi_geo_mcp.catalogue import DATASET_REFERENCE
 from fi_geo_mcp.crs import FINLAND_TM35FIN_BOUNDS, FINLAND_WGS84_BOUNDS
 
 CRS_REFERENCE_URI = "fi-geo://crs/reference"
@@ -66,9 +67,16 @@ def get_crs_reference_data() -> dict[str, Any]:
 
 
 def get_sources_data() -> dict[str, Any]:
-    """Return supported open spatial data sources, endpoints, and CC BY 4.0 licenses."""
+    """Return data sources with endpoints, licences and reference facts (see catalogue.py)."""
+    data = _sources_base()
+    for source in data["sources"]:
+        source["reference"] = DATASET_REFERENCE[source["id"]]
+    return data
+
+
+def _sources_base() -> dict[str, Any]:
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "server_version": __version__,
         "software_license": "MIT",
         "sources": [
@@ -145,7 +153,7 @@ def get_sources_data() -> dict[str, Any]:
                     "Contains open forest resource data from the Finnish Forest Centre "
                     "(Suomen metsakeskus), CC BY 4.0."
                 ),
-                "tools": ["query_key_habitats_fi"],
+                "tools": ["query_key_habitats_fi", "get_site_constraints_fi"],
             },
             {
                 "id": "museovirasto_protected_sites_wfs",
@@ -159,7 +167,7 @@ def get_sources_data() -> dict[str, Any]:
                     "Contains data from the Finnish Heritage Agency (Museovirasto) cultural "
                     "environment register, CC BY 4.0."
                 ),
-                "tools": ["query_heritage_sites_fi"],
+                "tools": ["query_heritage_sites_fi", "get_site_constraints_fi"],
             },
             {
                 "id": "fmi_open_data_wfs",

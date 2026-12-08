@@ -7,6 +7,11 @@ All notable changes to `fi-geo-mcp` are documented in this file.
 - **Provenance in answers:** every networked tool result carries `provenance` with the server version, retrieval time, source ids and the upstream requests made (URL, status, repeat count; credentials redacted).
 - **`response_format`** on every networked tool: `concise` (default) returns a provenance summary; `detailed` adds each upstream request.
 - **Toolsets:** `FI_GEO_TOOLSETS` env setting and `?toolsets=` HTTP URL parameter (`core` always on, plus `forest`, `environment`, `property`, `analysis`).
+- **Tool reference** (`site/tools.html`): parameters, limits, returned fields and an example call for every tool, generated from the live schemas (`make docs`); a test fails when it is stale.
+- **Dataset reference** (`site/datasets.html` and `reference` in `fi-geo://sources`): provider, update cadence, vintage, resolution, CRS and height system, accuracy, known limits and citation text per source, taken from provider documentation; unstated facts are marked as such.
+
+### Fixed
+- `fi-geo://sources` now lists `get_site_constraints_fi` under the heritage and key-habitat sources it queries.
 
 ## [1.2.0] - 2026-12-08
 ### Added

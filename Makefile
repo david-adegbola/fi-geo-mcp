@@ -1,4 +1,4 @@
-.PHONY: help build build-runtime test test-integration lint format check run run-stdio run-http run-prod stop-prod shell clean
+.PHONY: help build build-runtime docs test test-integration lint format check run run-stdio run-http run-prod stop-prod shell clean
 
 COMPOSE := docker compose
 SERVICE := fi-geo-mcp
@@ -33,6 +33,9 @@ format: ## Auto-format code with ruff inside Docker
 	$(COMPOSE) run --rm --no-deps $(SERVICE) ruff format src tests
 
 check: lint test ## Run full lint + test verification inside Docker
+
+docs: ## Regenerate site/tools.html and site/datasets.html from the live schemas and catalogue
+	$(COMPOSE) run --rm --no-deps $(SERVICE) python -m fi_geo_mcp.docs_gen site
 
 run: run-stdio ## Alias for run-stdio (default MCP transport)
 
