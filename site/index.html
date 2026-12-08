@@ -86,13 +86,14 @@
       </a>
       <nav aria-label="Primary">
         <ul class="nav-list">
-          <li><a href="./start.html">Start</a></li>
+          <li><a href="#install">Install</a></li>
           <li><a href="#ask">Examples</a></li>
           <li><a href="#tools">Tools</a></li>
-          <li><a href="#connect">Connect</a></li>
+          <li><a href="#safety">Safety</a></li>
+          <li><a href="./guides.html">Guides</a></li>
           <li><a href="./datasets.html">Datasets</a></li>
-          <li><a href="#glossary">Glossary</a></li>
           <li><a href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">GitHub</a></li>
+          <li class="nav-lang"><a href="./fi/" lang="fi" hreflang="fi" title="Suomeksi">FI</a> <a href="./sv/" lang="sv" hreflang="sv" title="På svenska">SV</a></li>
         </ul>
       </nav>
     </div>
@@ -102,39 +103,201 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">Open-source MCP server · Python · Docker</p>
+          <p class="eyebrow">Open-source MCP server · 23 read-only tools</p>
           <h1 id="hero-title">Finnish open spatial data for AI agents</h1>
           <p class="lead">
-            Twenty-three read-only tools that let Claude, Cursor or any MCP client geocode Finnish addresses, look up properties and terrain,
-            check forest stands and inventory estimates, harvest notices, protected areas, heritage sites, soil, groundwater and
-            flood zones, draw maps, and convert between <code>EPSG:4326</code> and <code>EPSG:3067</code>.
+            Give Claude, Cursor or any MCP client the official Finnish registers: addresses and
+            place names, properties and terrain, forests, protected areas, heritage sites, soil,
+            flood zones and weather. Every answer comes back in both <code>EPSG:4326</code> and
+            <code>EPSG:3067</code>, with its source.
           </p>
-          <p class="lead">
-            Swapped latitude and longitude are caught before any request is sent. Every answer
-            carries both coordinate systems and its <abbr title="Creative Commons Attribution 4.0">CC BY 4.0</abbr> source.
-          </p>
+          <p class="keyless"><span class="keyless-dot" aria-hidden="true"></span><strong>17 of 23 tools work without an API key.</strong>
+            A free <a href="./start.html#step-key">NLS key</a> adds five more.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="./start.html">Start in 5 minutes</a>
-            <a class="btn btn-secondary" href="#ask">See example questions</a>
-            <a class="btn btn-secondary" href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">View source on GitHub</a>
+            <a class="btn btn-secondary" href="./examples.html">See recorded examples</a>
           </div>
-          <p class="hero-note">Seventeen tools need no API key. The five NLS tools use a free personal key from OmaTili; the NDVI tool uses your own Copernicus account.</p>
+          <div class="try-prompt">
+            <p class="try-label" id="try-label">After installing, paste this into a new chat:</p>
+            <div class="try-box">
+              <p id="try-code">Use fi-geo-mcp to check what lies within 300 m of Senaatintori in Helsinki (60.1695 N, 24.9525 E): protected areas, heritage sites, flood zones and soil.</p>
+              <button class="copy-btn copy-btn-light" type="button" data-copy="try-code" hidden>Copy</button>
+            </div>
+          </div>
         </div>
 
-        <figure class="stamp" aria-labelledby="stamp-caption">
-          <figcaption id="stamp-caption" class="stamp-title">Senaatintori, Helsinki</figcaption>
-          <dl class="stamp-rows">
-            <div>
-              <dt>WGS84 · EPSG:4326</dt>
-              <dd>60.169520° N, 24.952548° E</dd>
+        <div class="install-card" id="install" aria-labelledby="install-title">
+          <h2 id="install-title" class="install-title">Install</h2>
+          <p class="install-sub">Runs on your machine with <a href="https://docs.astral.sh/uv/" rel="noopener">uv</a>. Pick your client:</p>
+          <div class="tabs" data-tabs>
+            <div class="tablist" role="tablist" aria-label="MCP client">
+              <button type="button" role="tab" id="install-tab-claude-code" aria-selected="true" tabindex="0">Claude Code</button>
+              <button type="button" role="tab" id="install-tab-claude-desktop" aria-selected="false" tabindex="-1">Claude Desktop</button>
+              <button type="button" role="tab" id="install-tab-vscode" aria-selected="false" tabindex="-1">VS Code</button>
+              <button type="button" role="tab" id="install-tab-cursor" aria-selected="false" tabindex="-1">Cursor</button>
+              <button type="button" role="tab" id="install-tab-codex" aria-selected="false" tabindex="-1">Codex</button>
+              <button type="button" role="tab" id="install-tab-json" aria-selected="false" tabindex="-1">Other</button>
             </div>
-            <div>
-              <dt>ETRS-TM35FIN · EPSG:3067</dt>
-              <dd>N 6 672 051.648, E 386 394.843</dd>
+            <div role="tabpanel" id="install-panel-claude-code" aria-labelledby="install-tab-claude-code">
+              <div class="tabpanel-body">
+                <div class="code-panel">
+                  <div class="code-head">
+                    <span class="code-label" id="i-cc-label">Terminal</span>
+                    <button class="copy-btn" type="button" data-copy="i-cc-code" hidden>Copy</button>
+                  </div>
+                  <pre class="code-block" aria-labelledby="i-cc-label"><code id="i-cc-code">claude mcp add fi-geo-mcp -- uvx fi-geo-mcp</code></pre>
+                </div>
+                <p class="tab-note">With a key: <code>claude mcp add fi-geo-mcp -e NLS_API_KEY=your-key -- uvx fi-geo-mcp</code></p>
+              </div>
             </div>
-          </dl>
-          <p class="stamp-foot">Output of <code>transform_coordinates</code>, computed offline</p>
-        </figure>
+            <div role="tabpanel" id="install-panel-claude-desktop" aria-labelledby="install-tab-claude-desktop" hidden="until-found">
+              <div class="tabpanel-body">
+                <a class="btn btn-primary btn-block" href="https://github.com/david-adegbola/fi-geo-mcp/releases/latest/download/fi-geo-mcp.mcpb">Download the Claude Desktop extension</a>
+                <p class="tab-note">Open the <code>.mcpb</code> file and Claude Desktop installs it. No uv needed; it asks for your NLS key, which you can leave empty.</p>
+              </div>
+            </div>
+            <div role="tabpanel" id="install-panel-vscode" aria-labelledby="install-tab-vscode" hidden="until-found">
+              <div class="tabpanel-body">
+                <a class="btn btn-primary btn-block" href="https://insiders.vscode.dev/redirect/mcp/install?name=fi-geo-mcp&amp;config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22fi-geo-mcp%22%5D%7D">Install in VS Code</a>
+                <div class="code-panel">
+                  <div class="code-head">
+                    <span class="code-label" id="i-vs-label">Or from a terminal</span>
+                    <button class="copy-btn" type="button" data-copy="i-vs-code" hidden>Copy</button>
+                  </div>
+                  <pre class="code-block" aria-labelledby="i-vs-label"><code id="i-vs-code">code --add-mcp '{"name":"fi-geo-mcp","command":"uvx","args":["fi-geo-mcp"]}'</code></pre>
+                </div>
+              </div>
+            </div>
+            <div role="tabpanel" id="install-panel-cursor" aria-labelledby="install-tab-cursor" hidden="until-found">
+              <div class="tabpanel-body">
+                <a class="btn btn-primary btn-block" href="cursor://anysphere.cursor-deeplink/mcp/install?name=fi-geo-mcp&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJmaS1nZW8tbWNwIl19">Add to Cursor</a>
+                <div class="code-panel">
+                  <div class="code-head">
+                    <span class="code-label" id="i-cu-label">Or ~/.cursor/mcp.json</span>
+                    <button class="copy-btn" type="button" data-copy="i-cu-code" hidden>Copy</button>
+                  </div>
+                  <pre class="code-block" aria-labelledby="i-cu-label"><code id="i-cu-code">{
+  "mcpServers": {
+    "fi-geo-mcp": {
+      "command": "uvx",
+      "args": ["fi-geo-mcp"]
+    }
+  }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+            <div role="tabpanel" id="install-panel-codex" aria-labelledby="install-tab-codex" hidden="until-found">
+              <div class="tabpanel-body">
+                <div class="code-panel">
+                  <div class="code-head">
+                    <span class="code-label" id="i-cx-label">Terminal</span>
+                    <button class="copy-btn" type="button" data-copy="i-cx-code" hidden>Copy</button>
+                  </div>
+                  <pre class="code-block" aria-labelledby="i-cx-label"><code id="i-cx-code">codex mcp add fi-geo-mcp -- uvx fi-geo-mcp</code></pre>
+                </div>
+                <p class="tab-note">With a key: add <code>--env NLS_API_KEY=your-key</code> before <code>--</code>.</p>
+              </div>
+            </div>
+            <div role="tabpanel" id="install-panel-json" aria-labelledby="install-tab-json" hidden="until-found">
+              <div class="tabpanel-body">
+                <div class="code-panel">
+                  <div class="code-head">
+                    <span class="code-label" id="i-js-label">Windsurf, Cline, Zed and other JSON configs</span>
+                    <button class="copy-btn" type="button" data-copy="i-js-code" hidden>Copy</button>
+                  </div>
+                  <pre class="code-block" aria-labelledby="i-js-label"><code id="i-js-code">{
+  "mcpServers": {
+    "fi-geo-mcp": {
+      "command": "uvx",
+      "args": ["fi-geo-mcp"]
+    }
+  }
+}</code></pre>
+                </div>
+                <p class="tab-note">No uv? Use <code>docker run -i --rm ghcr.io/david-adegbola/fi-geo-mcp:latest</code> as the command.</p>
+              </div>
+            </div>
+          </div>
+          <noscript><p class="tab-note">Instructions for every client are on the <a href="./start.html">quickstart page</a>.</p></noscript>
+          <p class="install-foot">The first start downloads dependencies and can take a minute. Step by step, with a test question: <a href="./start.html">quickstart</a>.</p>
+        </div>
+      </div>
+
+      <div class="container">
+        <ul class="facts" aria-label="Key facts">
+          <li><strong>Read-only</strong><span>No tool can change anything. Every tool is marked read-only and idempotent.</span></li>
+          <li><strong>Your key, your quota</strong><span>Keys never go into URLs or logs, and nobody shares a server-wide key.</span></li>
+          <li><strong>Sources in every answer</strong><span>Each result names its provider and its CC BY 4.0 credit line.</span></li>
+          <li><strong>Coordinates checked first</strong><span>Swapped latitude and longitude, and areas outside Finland, are caught before any request.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="ask" class="section section-sheet" aria-labelledby="ask-title">
+      <div class="container">
+        <h2 id="ask-title">What you can ask</h2>
+        <p class="section-intro">
+          Paste any of these into a connected client. Badges show what each needs. Without an NLS key,
+          give coordinates or a well-known place; every tool also accepts a point and a radius.
+        </p>
+          <div class="tabs" data-tabs>
+            <div class="tablist" role="tablist" aria-label="Example questions by task">
+              <button type="button" role="tab" id="ask-tab-home" aria-selected="true" tabindex="0">Home and plot</button>
+              <button type="button" role="tab" id="ask-tab-forest" aria-selected="false" tabindex="-1">Forest</button>
+              <button type="button" role="tab" id="ask-tab-nature" aria-selected="false" tabindex="-1">Nature and heritage</button>
+              <button type="button" role="tab" id="ask-tab-water" aria-selected="false" tabindex="-1">Water and terrain</button>
+              <button type="button" role="tab" id="ask-tab-maps" aria-selected="false" tabindex="-1">Maps and export</button>
+            </div>
+            <div role="tabpanel" id="ask-panel-home" aria-labelledby="ask-tab-home">
+              <div class="tabpanel-body">
+                <ul class="ask-list ask-row">
+                  <li><span class="badge badge-open">No key</span><p class="ask-q">“Screen the plot at 61.4981 N, 23.7610 E for building restrictions within 300 m.”</p><p class="ask-tools">get_site_constraints_fi, query_soil_fi</p></li>
+                  <li><span class="badge badge-open">No key</span><p class="ask-q">“Is the ground under 60.2250 N, 25.0200 E peat or clay?”</p><p class="ask-tools">query_soil_fi</p></li>
+                  <li><span class="badge">NLS key</span><p class="ask-q">“Which property is at Kirkkokatu 1, Helsinki, and how big is it?”</p><p class="ask-tools">geocode_place_fi, lookup_property_fi</p></li>
+                </ul>
+                <p class="tab-note"><a href="./examples.html#plot-screening-senaatintori">See a recorded run</a>: the tool calls, the answers and the sources.</p>
+              </div>
+            </div>
+            <div role="tabpanel" id="ask-panel-forest" aria-labelledby="ask-tab-forest" hidden="until-found">
+              <div class="tabpanel-body">
+                <ul class="ask-list ask-row">
+                  <li><span class="badge badge-open">No key</span><p class="ask-q">“Describe the forest within 500 m of 63.10 N, 29.98 E: species, age and volume.”</p><p class="ask-tools">query_forest_stands_fi, get_forest_inventory_fi</p></li>
+                  <li><span class="badge badge-open">No key</span><p class="ask-q">“Have any harvest notices been filed around Koli (63.10 N, 29.98 E)?”</p><p class="ask-tools">query_harvest_notices_fi</p></li>
+                  <li><span class="badge">Copernicus account</span><p class="ask-q">“How did the vegetation index of this field change over the summer?”</p><p class="ask-tools">get_vegetation_index_fi</p></li>
+                </ul>
+                <p class="tab-note"><a href="./examples.html#forest-check-koli">See a recorded run</a>: the tool calls, the answers and the sources.</p>
+              </div>
+            </div>
+            <div role="tabpanel" id="ask-panel-nature" aria-labelledby="ask-tab-nature" hidden="until-found">
+              <div class="tabpanel-body">
+                <ul class="ask-list ask-row">
+                  <li><span class="badge badge-open">No key</span><p class="ask-q">“Are there Natura 2000 sites within 2 km of 60.30 N, 24.50 E (Nuuksio)?”</p><p class="ask-tools">query_protected_areas_fi</p></li>
+                  <li><span class="badge badge-open">No key</span><p class="ask-q">“Which protected buildings and ancient monuments are around Senaatintori?”</p><p class="ask-tools">query_heritage_sites_fi</p></li>
+                  <li><span class="badge badge-open">No key</span><p class="ask-q">“Are there forest key habitats with cutting restrictions near my stand?”</p><p class="ask-tools">query_key_habitats_fi</p></li>
+                </ul>
+              </div>
+            </div>
+            <div role="tabpanel" id="ask-panel-water" aria-labelledby="ask-tab-water" hidden="until-found">
+              <div class="tabpanel-body">
+                <ul class="ask-list ask-row">
+                  <li><span class="badge badge-open">No key</span><p class="ask-q">“Is Kauppatori in Helsinki (60.1675 N, 24.9530 E) inside a 1-in-100-year sea flood zone?”</p><p class="ask-tools">query_groundwater_flood_fi</p></li>
+                  <li><span class="badge badge-open">No key</span><p class="ask-q">“How much snow is there in Rovaniemi right now?”</p><p class="ask-tools">get_ground_conditions_fi</p></li>
+                  <li><span class="badge">NLS key</span><p class="ask-q">“How steep is the slope at the top of Koli, and which way does it face?”</p><p class="ask-tools">get_terrain_fi</p></li>
+                </ul>
+                <p class="tab-note"><a href="./examples.html#flood-soil-senaatintori">See a recorded run</a>: the tool calls, the answers and the sources.</p>
+              </div>
+            </div>
+            <div role="tabpanel" id="ask-panel-maps" aria-labelledby="ask-tab-maps" hidden="until-found">
+              <div class="tabpanel-body">
+                <ul class="ask-list ask-row">
+                  <li><span class="badge">NLS key</span><p class="ask-q">“Draw property 49-452-2-1321 on a map with any constraints on it.”</p><p class="ask-tools">lookup_property_fi, render_map_fi</p></li>
+                  <li><span class="badge badge-open">No key</span><p class="ask-q">“Export the forest stands around 63.10 N, 29.98 E as CSV.”</p><p class="ask-tools">query_forest_stands_fi, export_fi</p></li>
+                  <li><span class="badge badge-open">No key</span><p class="ask-q">“Find open datasets about Finnish bird observations.”</p><p class="ask-tools">search_datasets_fi</p></li>
+                </ul>
+              </div>
+            </div>
+          </div>
       </div>
     </section>
 
@@ -178,192 +341,119 @@
       </div>
     </section>
 
-    <section id="ask" class="section section-sheet" aria-labelledby="ask-title">
+    <section id="tools" class="section section-sheet" aria-labelledby="tools-title">
       <div class="container">
-        <h2 id="ask-title">What you can ask</h2>
+        <h2 id="tools-title">23 tools in five toolsets</h2>
         <p class="section-intro">
-          Paste any of these into a connected client. Badges show what each needs. Without an NLS key,
-          give coordinates or a well-known place; every tool also accepts a point and a radius.
-          New here? <a href="./start.html">Start in 5 minutes</a>.
+          All tools are read-only, return typed structured content and cap results at 25 items.
+          Area tools take a <a href="#g-bbox">bounding box</a> or a point with a radius.
+          Full parameters and example calls: <a href="./tools.html">tool reference</a>.
         </p>
-        <p>
-          See full recorded runs, with tool calls, answers and maps, on the
-          <a href="./examples.html">worked examples</a> page.
+        <p class="toolset-tip">
+          <strong>Load only what a task needs.</strong> Fewer tools means less context for the model:
+          set <code>FI_GEO_TOOLSETS=forest</code> (or <code>?toolsets=forest,environment</code> on a hosted URL).
+          The core toolset is always on.
         </p>
-        <div class="ask-grid">
-          <div class="ask-group">
-            <h3 id="ask-home">Home and plot</h3>
-            <ul class="ask-list" aria-labelledby="ask-home">
-              <li><span class="badge badge-open">No key</span><p class="ask-q">“Screen the plot at 61.4981 N, 23.7610 E for building restrictions within 300 m.”</p><p class="ask-tools">get_site_constraints_fi, query_soil_fi</p></li>
-              <li><span class="badge badge-open">No key</span><p class="ask-q">“Is the ground under 60.2250 N, 25.0200 E peat or clay?”</p><p class="ask-tools">query_soil_fi</p></li>
-              <li><span class="badge">NLS key</span><p class="ask-q">“Which property is at Kirkkokatu 1, Helsinki, and how big is it?”</p><p class="ask-tools">geocode_place_fi, lookup_property_fi</p></li>
-            </ul>
-          </div>
-          <div class="ask-group">
-            <h3 id="ask-forest">Forest</h3>
-            <ul class="ask-list" aria-labelledby="ask-forest">
-              <li><span class="badge badge-open">No key</span><p class="ask-q">“Describe the forest within 500 m of 63.10 N, 29.98 E: species, age and volume.”</p><p class="ask-tools">query_forest_stands_fi, get_forest_inventory_fi</p></li>
-              <li><span class="badge badge-open">No key</span><p class="ask-q">“Have any harvest notices been filed around Koli (63.10 N, 29.98 E)?”</p><p class="ask-tools">query_harvest_notices_fi</p></li>
-              <li><span class="badge">Copernicus account</span><p class="ask-q">“How did the vegetation index of this field change over the summer?”</p><p class="ask-tools">get_vegetation_index_fi</p></li>
-            </ul>
-          </div>
-          <div class="ask-group">
-            <h3 id="ask-nature">Nature and heritage</h3>
-            <ul class="ask-list" aria-labelledby="ask-nature">
-              <li><span class="badge badge-open">No key</span><p class="ask-q">“Are there Natura 2000 sites within 2 km of 60.30 N, 24.50 E (Nuuksio)?”</p><p class="ask-tools">query_protected_areas_fi</p></li>
-              <li><span class="badge badge-open">No key</span><p class="ask-q">“Which protected buildings and ancient monuments are around Senaatintori?”</p><p class="ask-tools">query_heritage_sites_fi</p></li>
-              <li><span class="badge badge-open">No key</span><p class="ask-q">“Are there forest key habitats with cutting restrictions near my stand?”</p><p class="ask-tools">query_key_habitats_fi</p></li>
-            </ul>
-          </div>
-          <div class="ask-group">
-            <h3 id="ask-water">Water and terrain</h3>
-            <ul class="ask-list" aria-labelledby="ask-water">
-              <li><span class="badge badge-open">No key</span><p class="ask-q">“Is Kauppatori in Helsinki (60.1675 N, 24.9530 E) inside a 1-in-100-year sea flood zone?”</p><p class="ask-tools">query_groundwater_flood_fi</p></li>
-              <li><span class="badge badge-open">No key</span><p class="ask-q">“How much snow is there in Rovaniemi right now?”</p><p class="ask-tools">get_ground_conditions_fi</p></li>
-              <li><span class="badge">NLS key</span><p class="ask-q">“How steep is the slope at the top of Koli, and which way does it face?”</p><p class="ask-tools">get_terrain_fi</p></li>
-            </ul>
-          </div>
-          <div class="ask-group">
-            <h3 id="ask-maps">Maps and export</h3>
-            <ul class="ask-list" aria-labelledby="ask-maps">
-              <li><span class="badge">NLS key</span><p class="ask-q">“Draw property 49-452-2-1321 on a map with any constraints on it.”</p><p class="ask-tools">lookup_property_fi, render_map_fi</p></li>
-              <li><span class="badge badge-open">No key</span><p class="ask-q">“Export the forest stands around 63.10 N, 29.98 E as CSV.”</p><p class="ask-tools">query_forest_stands_fi, export_fi</p></li>
-              <li><span class="badge badge-open">No key</span><p class="ask-q">“Find open datasets about Finnish bird observations.”</p><p class="ask-tools">search_datasets_fi</p></li>
-            </ul>
-          </div>
+        <div class="toolsets">
+          <article class="toolset" aria-labelledby="ts-core">
+            <header class="toolset-head">
+              <h3 id="ts-core">Core <span class="toolset-count">7 tools</span></h3>
+              <code class="toolset-flag">core</code>
+            </header>
+            <p>Always on. Place search, coordinates, CRS reference, sources, dataset search.</p>
+            <div class="table-wrap">
+              <table class="toolset-table">
+                <caption class="sr-only">Core tools</caption>
+                <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Needs</th></tr></thead>
+                <tbody>
+                <tr><th scope="row"><a href="./tools.html#geocode_place_fi"><code>geocode_place_fi</code></a></th><td>Finds Finnish addresses, place names, property IDs and map sheets, with municipality, match confidence and both coordinate systems.</td><td><span class="badge">NLS key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#reverse_geocode_fi"><code>reverse_geocode_fi</code></a></th><td>Returns the nearest address or named place for a point in either coordinate system, with distance in meters.</td><td><span class="badge">NLS key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#query_geographic_names_fi"><code>query_geographic_names_fi</code></a></th><td>Searches about 800,000 official place names in Finnish, Swedish and Sámi by spelling, area or place type.</td><td><span class="badge">NLS key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#transform_coordinates"><code>transform_coordinates</code></a></th><td>Converts points and bounding boxes between <a href="#g-crs"><code>EPSG:4326</code> and <code>EPSG:3067</code></a>, and warns when an input looks like swapped latitude and longitude.</td><td><span class="badge badge-open">No key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#get_crs_reference_fi"><code>get_crs_reference_fi</code></a></th><td>Returns the coordinate system reference resource, for clients without resource support.</td><td><span class="badge badge-open">No key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#get_data_sources_fi"><code>get_data_sources_fi</code></a></th><td>Returns the data sources and licences resource, for clients without resource support.</td><td><span class="badge badge-open">No key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#search_datasets_fi"><code>search_datasets_fi</code></a></th><td>Searches the national open data catalogue for datasets and APIs, returning publisher, licence, formats and links.</td><td><span class="badge badge-open">No key</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+          <article class="toolset" aria-labelledby="ts-forest">
+            <header class="toolset-head">
+              <h3 id="ts-forest">Forest <span class="toolset-count">5 tools</span></h3>
+              <code class="toolset-flag">forest</code>
+            </header>
+            <p>Stands, harvest notices, key habitats, inventory estimates, vegetation index.</p>
+            <div class="table-wrap">
+              <table class="toolset-table">
+                <caption class="sr-only">Forest tools</caption>
+                <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Needs</th></tr></thead>
+                <tbody>
+                <tr><th scope="row"><a href="./tools.html#query_forest_stands_fi"><code>query_forest_stands_fi</code></a></th><td>Lists <a href="#g-stand">forest stands</a> in an area with size, main tree species, site fertility, age, height and timber volume.</td><td><span class="badge badge-open">No key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#query_harvest_notices_fi"><code>query_harvest_notices_fi</code></a></th><td>Lists forest-use declarations (harvest notices) with cutting method, dates and area.</td><td><span class="badge badge-open">No key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#query_key_habitats_fi"><code>query_key_habitats_fi</code></a></th><td>Lists Forest Act <a href="#g-key-habitat">key habitats</a> and other valuable habitats, with any cutting restrictions.</td><td><span class="badge badge-open">No key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#get_forest_inventory_fi"><code>get_forest_inventory_fi</code></a></th><td>Estimates tree height, age, volume by species and site class at any forest point, from national inventory maps (<a href="#g-msnfi">MS-NFI</a>).</td><td><span class="badge badge-open">No key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#get_vegetation_index_fi"><code>get_vegetation_index_fi</code></a></th><td>Returns a Sentinel-2 <a href="#g-ndvi">NDVI</a> time series for a field or stand, with clouds masked.</td><td><span class="badge">Copernicus</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+          <article class="toolset" aria-labelledby="ts-environment">
+            <header class="toolset-head">
+              <h3 id="ts-environment">Environment <span class="toolset-count">6 tools</span></h3>
+              <code class="toolset-flag">environment</code>
+            </header>
+            <p>Site constraints, protected areas, heritage, soil, flood and groundwater, weather.</p>
+            <div class="table-wrap">
+              <table class="toolset-table">
+                <caption class="sr-only">Environment tools</caption>
+                <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Needs</th></tr></thead>
+                <tbody>
+                <tr><th scope="row"><a href="./tools.html#get_site_constraints_fi"><code>get_site_constraints_fi</code></a></th><td>Screens a site in one call for protected areas, key habitats, heritage, groundwater, flood zones and streams.</td><td><span class="badge badge-open">No key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#query_protected_areas_fi"><code>query_protected_areas_fi</code></a></th><td>Lists <a href="#g-natura">Natura 2000</a> sites and nature conservation areas that fall inside a bounding box.</td><td><span class="badge badge-open">No key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#query_heritage_sites_fi"><code>query_heritage_sites_fi</code></a></th><td>Lists ancient monuments, nationally significant built environments (<a href="#g-rky">RKY</a>), protected buildings and World Heritage sites.</td><td><span class="badge badge-open">No key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#query_soil_fi"><code>query_soil_fi</code></a></th><td>Returns soil types from the national soil map, with a peat or mineral class for each polygon.</td><td><span class="badge badge-open">No key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#query_groundwater_flood_fi"><code>query_groundwater_flood_fi</code></a></th><td>Finds groundwater areas and river or sea flood zones for 1-in-20, 1-in-100 and 1-in-1000-year floods (<a href="#g-return-period">return periods</a>).</td><td><span class="badge badge-open">No key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#get_ground_conditions_fi"><code>get_ground_conditions_fi</code></a></th><td>Reports snow depth and daily weather from the nearest station, plus a 48-hour forecast.</td><td><span class="badge badge-open">No key</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+          <article class="toolset" aria-labelledby="ts-property">
+            <header class="toolset-head">
+              <h3 id="ts-property">Property <span class="toolset-count">2 tools</span></h3>
+              <code class="toolset-flag">property</code>
+            </header>
+            <p>Cadastral parcels and terrain. Needs a free NLS key.</p>
+            <div class="table-wrap">
+              <table class="toolset-table">
+                <caption class="sr-only">Property tools</caption>
+                <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Needs</th></tr></thead>
+                <tbody>
+                <tr><th scope="row"><a href="./tools.html#lookup_property_fi"><code>lookup_property_fi</code></a></th><td>Finds a property by <a href="#g-kiinteistotunnus">ID</a> or by point and returns its parcels, areas and boundaries. No owner data.</td><td><span class="badge">NLS key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#get_terrain_fi"><code>get_terrain_fi</code></a></th><td>Summarises elevation, slope and aspect at a point or across an area, from the 2 m laser-scanned model.</td><td><span class="badge">NLS key</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+          <article class="toolset" aria-labelledby="ts-analysis">
+            <header class="toolset-head">
+              <h3 id="ts-analysis">Analysis <span class="toolset-count">3 tools</span></h3>
+              <code class="toolset-flag">analysis</code>
+            </header>
+            <p>Offline geometry, SVG maps and GeoJSON or CSV export.</p>
+            <div class="table-wrap">
+              <table class="toolset-table">
+                <caption class="sr-only">Analysis tools</caption>
+                <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Needs</th></tr></thead>
+                <tbody>
+                <tr><th scope="row"><a href="./tools.html#run_geo_operation_fi"><code>run_geo_operation_fi</code></a></th><td>Measures area, length or distance, or builds a buffer or intersection, for GeoJSON in Finland.</td><td><span class="badge badge-open">No key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#render_map_fi"><code>render_map_fi</code></a></th><td>Draws features as a static SVG map with labels, scale bar and data attributions.</td><td><span class="badge badge-open">No key</span></td></tr>
+                <tr><th scope="row"><a href="./tools.html#export_fi"><code>export_fi</code></a></th><td>Exports features as GeoJSON or as CSV with a WKT geometry column.</td><td><span class="badge badge-open">No key</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
         </div>
-      </div>
-    </section>
-
-    <section id="tools" class="section" aria-labelledby="tools-title">
-      <div class="container">
-        <h2 id="tools-title">Tools, resources and prompts</h2>
-        <p class="section-intro">
-          All twenty-three tools are read-only and idempotent, and publish a typed output schema.
-          Area tools take a <a href="#g-bbox">bounding box</a> or a point with a radius; areas outside Finland are rejected before any network request.
-        </p>
-        <p>
-          Full parameters, limits and example calls: <a href="./tools.html">tool reference</a>.
-          Freshness, accuracy and citation for each source: <a href="./datasets.html">dataset reference</a>.
-        </p>
-        <ul class="tool-list">
-          <li class="tool">
-            <span class="badge badge-open">No API key · offline</span>
-            <h3><code>transform_coordinates</code></h3>
-            <p>Converts points and bounding boxes between <a href="#g-crs"><code>EPSG:4326</code> and <code>EPSG:3067</code></a>, and warns when an input looks like swapped latitude and longitude.</p>
-          </li>
-          <li class="tool">
-            <span class="badge">NLS · API key</span>
-            <h3><code>geocode_place_fi</code></h3>
-            <p>Finds Finnish addresses, place names, property IDs and map sheets, with municipality, match confidence and both coordinate systems.</p>
-          </li>
-          <li class="tool">
-            <span class="badge">NLS · API key</span>
-            <h3><code>reverse_geocode_fi</code></h3>
-            <p>Returns the nearest address or named place for a point in either coordinate system, with distance in meters.</p>
-          </li>
-          <li class="tool">
-            <span class="badge">NLS · API key</span>
-            <h3><code>query_geographic_names_fi</code></h3>
-            <p>Searches about 800,000 official place names in Finnish, Swedish and Sámi by spelling, area or place type.</p>
-          </li>
-          <li class="tool">
-            <span class="badge">NLS · API key</span>
-            <h3><code>lookup_property_fi</code></h3>
-            <p>Finds a property by <a href="#g-kiinteistotunnus">ID</a> or by point and returns its parcels, areas and boundaries. No owner data.</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · avoindata.suomi.fi</span>
-            <h3><code>search_datasets_fi</code></h3>
-            <p>Searches the national open data catalogue for datasets and APIs, returning publisher, licence, formats and links.</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · Metsäkeskus</span>
-            <h3><code>query_forest_stands_fi</code></h3>
-            <p>Lists <a href="#g-stand">forest stands</a> in an area with size, main tree species, site fertility, age, height and timber volume.</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · Metsäkeskus</span>
-            <h3><code>query_harvest_notices_fi</code></h3>
-            <p>Lists forest-use declarations (harvest notices) with cutting method, dates and area.</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · Metsäkeskus</span>
-            <h3><code>query_key_habitats_fi</code></h3>
-            <p>Lists Forest Act <a href="#g-key-habitat">key habitats</a> and other valuable habitats, with any cutting restrictions.</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · Luke</span>
-            <h3><code>get_forest_inventory_fi</code></h3>
-            <p>Estimates tree height, age, volume by species and site class at any forest point, from national inventory maps (<a href="#g-msnfi">MS-NFI</a>).</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · SYKE</span>
-            <h3><code>query_protected_areas_fi</code></h3>
-            <p>Lists <a href="#g-natura">Natura 2000</a> sites and nature conservation areas that fall inside a bounding box.</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · Museovirasto</span>
-            <h3><code>query_heritage_sites_fi</code></h3>
-            <p>Lists ancient monuments, nationally significant built environments (<a href="#g-rky">RKY</a>), protected buildings and World Heritage sites.</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · GTK</span>
-            <h3><code>query_soil_fi</code></h3>
-            <p>Returns soil types from the national soil map, with a peat or mineral class for each polygon.</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · SYKE</span>
-            <h3><code>query_groundwater_flood_fi</code></h3>
-            <p>Finds groundwater areas and river or sea flood zones for 1-in-20, 1-in-100 and 1-in-1000-year floods (<a href="#g-return-period">return periods</a>).</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · combined</span>
-            <h3><code>get_site_constraints_fi</code></h3>
-            <p>Screens a site in one call for protected areas, key habitats, heritage, groundwater, flood zones and streams.</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · FMI</span>
-            <h3><code>get_ground_conditions_fi</code></h3>
-            <p>Reports snow depth and daily weather from the nearest station, plus a 48-hour forecast.</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · offline</span>
-            <h3><code>run_geo_operation_fi</code></h3>
-            <p>Measures area, length or distance, or builds a buffer or intersection, for GeoJSON in Finland.</p>
-          </li>
-          <li class="tool">
-            <span class="badge">NLS · API key</span>
-            <h3><code>get_terrain_fi</code></h3>
-            <p>Summarises elevation, slope and aspect at a point or across an area, from the 2 m laser-scanned model.</p>
-          </li>
-          <li class="tool">
-            <span class="badge">Copernicus · your own account</span>
-            <h3><code>get_vegetation_index_fi</code></h3>
-            <p>Returns a Sentinel-2 <a href="#g-ndvi">NDVI</a> time series for a field or stand, with clouds masked.</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · offline</span>
-            <h3><code>render_map_fi</code></h3>
-            <p>Draws features as a static SVG map with labels, scale bar and data attributions.</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · offline</span>
-            <h3><code>export_fi</code></h3>
-            <p>Exports features as GeoJSON or as CSV with a WKT geometry column.</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · offline</span>
-            <h3><code>get_crs_reference_fi</code></h3>
-            <p>Returns the coordinate system reference resource, for clients without resource support.</p>
-          </li>
-          <li class="tool">
-            <span class="badge badge-open">No API key · offline</span>
-            <h3><code>get_data_sources_fi</code></h3>
-            <p>Returns the data sources and licences resource, for clients without resource support.</p>
-          </li>
-        </ul>
-
         <div class="resource-list">
           <h3>Resources and prompts</h3>
           <dl>
@@ -388,7 +478,77 @@
       </div>
     </section>
 
-    <section id="crs" class="section section-sheet" aria-labelledby="crs-title">
+    <section id="safety" class="section" aria-labelledby="safety-title">
+      <div class="container">
+        <h2 id="safety-title">Safety and privacy</h2>
+        <p class="section-intro">
+          The server only reads public registers. What it sends, logs and keeps is listed in full on the
+          <a href="./limits.html#privacy">limits and privacy</a> page.
+        </p>
+        <div class="safety-grid">
+          <article class="safety-card">
+            <h3>Nothing is written</h3>
+            <p>All 23 tools only read. There are no tools that edit, delete or post, so a misled agent cannot change data.</p>
+          </article>
+          <article class="safety-card">
+            <h3>Keys stay with their owner</h3>
+            <p>Keys go to NLS in a header, never in a URL, and show as <code>[REDACTED]</code> in errors and logs. A hosted server uses each caller's own key.</p>
+          </article>
+          <article class="safety-card">
+            <h3>Logs without your questions</h3>
+            <p>Logs hold the operation, status and duration. Coordinates, search text, URLs and keys are not logged, and nothing is stored between calls.</p>
+          </article>
+          <article class="safety-card">
+            <h3>What leaves your machine</h3>
+            <p>Each call sends the area or place you asked about to the provider that holds the data. Providers see that request and your IP address.</p>
+          </article>
+        </div>
+        <p class="connect-note">Found a security issue? Report it privately: see <a href="https://github.com/david-adegbola/fi-geo-mcp/blob/main/SECURITY.md" rel="noopener">SECURITY.md</a>.</p>
+      </div>
+    </section>
+
+    <section id="connect" class="section section-sheet" aria-labelledby="connect-title">
+      <div class="container">
+        <h2 id="connect-title">Run one server for a team</h2>
+        <p class="section-intro">
+          Over <code>streamable-http</code> one server serves everyone, and each person sends their own NLS key
+          in a header. <strong>There is no public hosted endpoint yet:</strong> host it yourself with
+          <code>docker run -p 8000:8000 ghcr.io/david-adegbola/fi-geo-mcp:latest --transport streamable-http</code>
+          behind HTTPS, as the <a href="./guides.html#team">team hosting guide</a> describes, and replace
+          <code>your-mcp-host</code> below.
+        </p>
+        <div class="connect-grid">
+                <div class="code-panel">
+                  <div class="code-head">
+                    <span class="code-label" id="cc-remote-label">Claude Code</span>
+                    <button class="copy-btn" type="button" data-copy="cc-remote-code" hidden>Copy</button>
+                  </div>
+                  <pre class="code-block" aria-labelledby="cc-remote-label"><code id="cc-remote-code">claude mcp add --transport http fi-geo-mcp https://your-mcp-host/mcp \
+  --header "X-NLS-API-Key: your-nls-key"</code></pre>
+                </div>
+                <div class="code-panel">
+                  <div class="code-head">
+                    <span class="code-label" id="json-remote-label">Cursor, Windsurf (direct HTTP)</span>
+                    <button class="copy-btn" type="button" data-copy="json-remote-code" hidden>Copy</button>
+                  </div>
+                  <pre class="code-block" aria-labelledby="json-remote-label"><code id="json-remote-code">{
+  "mcpServers": {
+    "fi-geo-mcp": {
+      "url": "https://your-mcp-host/mcp",
+      "headers": { "X-NLS-API-Key": "your-nls-key" }
+    }
+  }
+}</code></pre>
+                </div>
+        </div>
+        <p class="connect-note">
+          Clients without HTTP support: <code>npx -y mcp-remote https://your-mcp-host/mcp --header "X-NLS-API-Key:your-nls-key"</code>.
+          Free keys: <a href="https://omatili.maanmittauslaitos.fi/" rel="noopener">NLS OmaTili</a>.
+        </p>
+      </div>
+    </section>
+
+    <section id="crs" class="section" aria-labelledby="crs-title">
       <div class="container">
         <h2 id="crs-title">Coordinate systems at a glance</h2>
         <p class="section-intro">
@@ -427,7 +587,7 @@
       </div>
     </section>
 
-    <section id="glossary" class="section" aria-labelledby="glossary-title">
+    <section id="glossary" class="section section-sheet" aria-labelledby="glossary-title">
       <div class="container">
         <h2 id="glossary-title">Glossary</h2>
         <p class="section-intro">Plain-language meanings of the terms used in tool descriptions and results.</p>
@@ -490,98 +650,6 @@
       </div>
     </section>
 
-    <section id="connect" class="section section-sheet" aria-labelledby="connect-title">
-      <div class="container">
-        <h2 id="connect-title">Connect an MCP client</h2>
-        <p class="section-intro">
-          Run it on your machine over <code>stdio</code>, or point your client at a hosted
-          <code>streamable-http</code> endpoint. Logs go to <code>stderr</code>, so the
-          <code>stdio</code> stream stays clean.
-        </p>
-
-        <div class="connect-grid">
-          <article class="connect-card" aria-labelledby="local-title">
-            <h3 id="local-title">Local, over stdio</h3>
-            <p>Best for one person in Claude Code, Cursor, VS Code, Windsurf or Claude Desktop. Needs <a href="https://docs.astral.sh/uv/" rel="noopener">uv</a> for <code>uvx</code>, or Docker for the JSON example.</p>
-
-            <div class="code-panel">
-              <div class="code-head">
-                <span class="code-label" id="cc-label">Claude Code</span>
-                <button class="copy-btn" type="button" data-copy="cc-code" hidden>Copy</button>
-              </div>
-              <pre class="code-block" aria-labelledby="cc-label"><code id="cc-code">claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- uvx fi-geo-mcp</code></pre>
-            </div>
-            <p class="oneclick">
-              One click: <a href="https://github.com/david-adegbola/fi-geo-mcp/releases/latest/download/fi-geo-mcp.mcpb">Claude Desktop extension (.mcpb)</a> ·
-              <a href="https://insiders.vscode.dev/redirect/mcp/install?name=fi-geo-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22fi-geo-mcp%22%5D%7D">VS Code</a> · <a href="cursor://anysphere.cursor-deeplink/mcp/install?name=fi-geo-mcp&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJmaS1nZW8tbWNwIl19">Cursor</a>.
-              Step by step: <a href="./start.html">Start in 5 minutes</a>.
-            </p>
-
-            <div class="code-panel">
-              <div class="code-head">
-                <span class="code-label" id="json-local-label">Cursor, Windsurf, Claude Desktop</span>
-                <button class="copy-btn" type="button" data-copy="json-local-code" hidden>Copy</button>
-              </div>
-              <pre class="code-block" aria-labelledby="json-local-label"><code id="json-local-code">{
-  "mcpServers": {
-    "fi-geo-mcp": {
-      "command": "docker",
-      "args": ["run", "-i", "--rm", "-e", "NLS_API_KEY", "ghcr.io/david-adegbola/fi-geo-mcp:latest"],
-      "env": { "NLS_API_KEY": "your-nls-key" }
-    }
-  }
-}</code></pre>
-            </div>
-          </article>
-
-          <article class="connect-card" aria-labelledby="remote-title">
-            <h3 id="remote-title">Remote, over streamable HTTP</h3>
-            <p>Best for teams. Each person sends their own NLS key in a header, so nobody uses up the host's quota. <strong>There is no public hosted endpoint yet.</strong> Self-host with <code>docker run -p 8000:8000 ghcr.io/david-adegbola/fi-geo-mcp:latest --transport streamable-http</code> and replace <code>your-mcp-host</code> below with your own host.</p>
-
-            <div class="code-panel">
-              <div class="code-head">
-                <span class="code-label" id="cc-remote-label">Claude Code</span>
-                <button class="copy-btn" type="button" data-copy="cc-remote-code" hidden>Copy</button>
-              </div>
-              <pre class="code-block" aria-labelledby="cc-remote-label"><code id="cc-remote-code">claude mcp add --transport http fi-geo-mcp https://your-mcp-host/mcp \
-  --header "X-NLS-API-Key: your-nls-key"</code></pre>
-            </div>
-
-            <div class="code-panel">
-              <div class="code-head">
-                <span class="code-label" id="npx-remote-label">CLI via npx</span>
-                <button class="copy-btn" type="button" data-copy="npx-remote-code" hidden>Copy</button>
-              </div>
-              <pre class="code-block" aria-labelledby="npx-remote-label"><code id="npx-remote-code">npx -y mcp-remote https://your-mcp-host/mcp --header "X-NLS-API-Key:your-nls-key"</code></pre>
-            </div>
-
-            <div class="code-panel">
-              <div class="code-head">
-                <span class="code-label" id="json-remote-label">Direct HTTP (Cursor, Windsurf)</span>
-                <button class="copy-btn" type="button" data-copy="json-remote-code" hidden>Copy</button>
-              </div>
-              <pre class="code-block" aria-labelledby="json-remote-label"><code id="json-remote-code">{
-  "mcpServers": {
-    "fi-geo-mcp": {
-      "url": "https://your-mcp-host/mcp",
-      "headers": { "X-NLS-API-Key": "your-nls-key" }
-    }
-  }
-}</code></pre>
-            </div>
-          </article>
-        </div>
-
-        <p class="connect-note">
-          Need a key? Create one for free at
-          <a href="https://omatili.maanmittauslaitos.fi/" rel="noopener">NLS OmaTili</a>.
-          VS Code snippets and self-hosting steps are in the
-          <a href="https://github.com/david-adegbola/fi-geo-mcp#connecting-your-mcp-client" rel="noopener">README on GitHub</a>.
-        </p>
-        <p class="sr-only" role="status" id="copy-status"></p>
-      </div>
-    </section>
-
     <section id="contributing" class="section" aria-labelledby="contributing-title">
       <div class="container">
         <h2 id="contributing-title">Contribute to fi-geo-mcp</h2>
@@ -606,6 +674,7 @@ make build &amp;&amp; make check</code></pre>
         </div>
       </div>
     </section>
+    <p class="sr-only" role="status" id="copy-status"></p>
   </main>
 
   <footer class="site-footer">
@@ -628,24 +697,71 @@ make build &amp;&amp; make check</code></pre>
 
   <script>
     (() => {
-      if (!navigator.clipboard) return;
+      // Copy buttons: reveal only when the Clipboard API is available.
       const status = document.getElementById("copy-status");
-      document.querySelectorAll(".copy-btn").forEach((btn) => {
-        const target = document.getElementById(btn.dataset.copy);
-        if (!target) return;
-        const label = btn.closest(".code-panel")?.querySelector(".code-label")?.textContent ?? "code";
-        btn.setAttribute("aria-label", `Copy ${label} snippet`);
-        btn.hidden = false;
-        btn.addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText(target.textContent);
-            btn.textContent = "Copied";
-            status.textContent = `${label} snippet copied to clipboard`;
-          } catch {
-            btn.textContent = "Copy failed";
-            status.textContent = "Unable to copy. Select the text and copy it manually.";
-          }
-          setTimeout(() => { btn.textContent = "Copy"; }, 2000);
+      if (navigator.clipboard) {
+        document.querySelectorAll(".copy-btn").forEach((btn) => {
+          const target = document.getElementById(btn.dataset.copy);
+          if (!target) return;
+          const label = btn.closest(".code-panel")?.querySelector(".code-label")?.textContent
+            ?? (btn.dataset.copy === "try-code" ? "test question" : "code");
+          btn.setAttribute("aria-label", `Copy ${label}`);
+          btn.hidden = false;
+          let timer;
+          btn.addEventListener("click", async () => {
+            clearTimeout(timer);
+            try {
+              await navigator.clipboard.writeText(target.innerText.trim());
+              btn.textContent = "Copied";
+              status.textContent = `${label} copied to clipboard`;
+            } catch {
+              btn.textContent = "Copy failed";
+              status.textContent = "Unable to copy. Select the text and copy it manually.";
+            }
+            timer = setTimeout(() => { btn.textContent = "Copy"; status.textContent = ""; }, 2000);
+          });
+        });
+      }
+
+      // Fading edges on tab rows for browsers without scroll-driven animations.
+      if (!CSS.supports("animation-timeline", "scroll()")) {
+        document.querySelectorAll(".tablist").forEach((list) => {
+          const [first, last] = [list.firstElementChild, list.lastElementChild];
+          const observer = new IntersectionObserver((entries) => {
+            for (const { target, intersectionRatio } of entries) {
+              list.classList.toggle(target === first ? "more-start" : "more-end", intersectionRatio < 1);
+            }
+          }, { root: list, threshold: 1, rootMargin: "1px" });
+          observer.observe(first);
+          observer.observe(last);
+        });
+      }
+
+      // Tabs: selection follows focus; arrow keys, Home and End move between tabs.
+      document.querySelectorAll("[data-tabs]").forEach((root) => {
+        const tabs = [...root.querySelectorAll('[role="tab"]')];
+        const panels = tabs.map((tab) => root.querySelector(`[aria-labelledby="${tab.id}"]`));
+        const select = (index, focus) => {
+          tabs.forEach((tab, i) => {
+            const on = i === index;
+            tab.setAttribute("aria-selected", String(on));
+            tab.tabIndex = on ? 0 : -1;
+            if (on) panels[i].removeAttribute("hidden");
+            else panels[i].hidden = "until-found";
+          });
+          tabs[index].scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
+          if (focus) tabs[index].focus();
+        };
+        tabs.forEach((tab, i) => {
+          tab.addEventListener("click", () => select(i, false));
+          tab.addEventListener("keydown", (event) => {
+            const last = tabs.length - 1;
+            const next = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i === 0 ? last : i - 1, Home: 0, End: last }[event.key];
+            if (next === undefined) return;
+            event.preventDefault();
+            select(next, true);
+          });
+          panels[i].addEventListener("beforematch", () => select(i, false));
         });
       });
     })();

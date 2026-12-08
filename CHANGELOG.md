@@ -3,6 +3,15 @@
 All notable changes to `fi-geo-mcp` are documented in this file.
 
 ## [Unreleased]
+### Changed
+- **Landing page redesign**, modelled on how widely used MCP servers present themselves:
+  - Install comes first: a card beside the headline with a tab for each client (Claude Code, Claude Desktop, VS Code, Cursor, Codex, other) and a copy button on every command.
+  - One-click "Install in VS Code" and "Add to Cursor" links.
+  - The page says up front that 17 of 23 tools work without a key, and offers a test question to paste.
+  - Example questions are grouped by use case in tabs, each with a link to a recorded run.
+  - Tools are grouped by toolset, with how to load only the ones a task needs (`FI_GEO_TOOLSETS`).
+  - A new "Safety and privacy" section covers what is logged, where keys go and what providers see.
+  - Tabs work with the keyboard and find-in-page. Mobile layout is fixed: no sideways scrolling, and a shorter header.
 
 ## [1.4.0] - 2026-12-08
 ### Added
