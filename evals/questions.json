@@ -1,0 +1,666 @@
+{
+  "about": "Agent evaluation set for fi-geo-mcp. Each question lists the tool calls a capable agent should make; 'args' is a reference call that must validate against the published schema. See evals/README.md.",
+  "questions": [
+    {
+      "id": "q01",
+      "persona": "traveller",
+      "question": "Where is Pyynikki in Tampere? Give me its coordinates.",
+      "steps": [
+        {
+          "tool": "geocode_place_fi",
+          "args": {
+            "query": "Pyynikki, Tampere"
+          },
+          "alternatives": [
+            "query_geographic_names_fi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "persona": "analyst",
+      "question": "What is the street address at 60.1694 N, 24.9526 E?",
+      "steps": [
+        {
+          "tool": "reverse_geocode_fi",
+          "args": {
+            "x": 24.9526,
+            "y": 60.1694
+          }
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "persona": "hiker",
+      "question": "List places in Finland named Pyhäjärvi.",
+      "steps": [
+        {
+          "tool": "query_geographic_names_fi",
+          "args": {
+            "name": "Pyhäjärvi",
+            "limit": 10
+          },
+          "alternatives": [
+            "geocode_place_fi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "persona": "GIS student",
+      "question": "Convert 60.4521 N, 22.2780 E to ETRS-TM35FIN (EPSG:3067).",
+      "steps": [
+        {
+          "tool": "transform_coordinates",
+          "args": {
+            "source_crs": "EPSG:4326",
+            "target_crs": "EPSG:3067",
+            "point": {
+              "x": 22.278,
+              "y": 60.4521
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "persona": "GIS student",
+      "question": "I have TM35FIN coordinates E 385700, N 6672000. What latitude and longitude is that?",
+      "steps": [
+        {
+          "tool": "transform_coordinates",
+          "args": {
+            "source_crs": "EPSG:3067",
+            "target_crs": "EPSG:4326",
+            "point": {
+              "x": 385700,
+              "y": 6672000
+            }
+          }
+        }
+      ],
+      "point_check": false
+    },
+    {
+      "id": "q06",
+      "persona": "beginner",
+      "question": "What is EPSG:3067 and when should I use it instead of WGS84?",
+      "steps": [
+        {
+          "tool": "get_crs_reference_fi",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "persona": "researcher",
+      "question": "Which data sources does this server use, and under which licences can I reuse the data?",
+      "steps": [
+        {
+          "tool": "get_data_sources_fi",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "persona": "researcher",
+      "question": "Is there an open dataset of groundwater areas in Finland I can download?",
+      "steps": [
+        {
+          "tool": "search_datasets_fi",
+          "args": {
+            "query": "pohjavesialueet"
+          }
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "persona": "forest owner",
+      "question": "Mitä puulajeja ja minkä ikäisiä metsiköitä on 500 metrin säteellä pisteestä 63.0969 N, 29.9663 E?",
+      "steps": [
+        {
+          "tool": "query_forest_stands_fi",
+          "args": {
+            "around": {
+              "x": 29.9663,
+              "y": 63.0969,
+              "radius_m": 500
+            }
+          }
+        }
+      ],
+      "lang": "fi"
+    },
+    {
+      "id": "q10",
+      "persona": "forest owner",
+      "question": "Have any forest use declarations (harvest notices) been filed within 1 km of 63.10 N, 29.98 E?",
+      "steps": [
+        {
+          "tool": "query_harvest_notices_fi",
+          "args": {
+            "around": {
+              "x": 29.98,
+              "y": 63.1,
+              "radius_m": 1000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "persona": "ecologist",
+      "question": "Are there any key habitats (forest act special habitats) within 1 km of 63.10 N, 29.98 E?",
+      "steps": [
+        {
+          "tool": "query_key_habitats_fi",
+          "args": {
+            "around": {
+              "x": 29.98,
+              "y": 63.1,
+              "radius_m": 1000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "persona": "forest owner",
+      "question": "Estimate the growing stock volume and mean tree height at 63.10 N, 29.98 E.",
+      "steps": [
+        {
+          "tool": "get_forest_inventory_fi",
+          "args": {
+            "x": 29.98,
+            "y": 63.1
+          }
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "persona": "farmer",
+      "question": "How did the NDVI vegetation index develop from June to August 2026 for this field polygon: [[29.97,63.095],[29.99,63.095],[29.99,63.105],[29.97,63.105],[29.97,63.095]] (lon, lat)?",
+      "steps": [
+        {
+          "tool": "get_vegetation_index_fi",
+          "args": {
+            "area": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    29.97,
+                    63.095
+                  ],
+                  [
+                    29.99,
+                    63.095
+                  ],
+                  [
+                    29.99,
+                    63.105
+                  ],
+                  [
+                    29.97,
+                    63.105
+                  ],
+                  [
+                    29.97,
+                    63.095
+                  ]
+                ]
+              ]
+            },
+            "start_date": "2026-06-01",
+            "end_date": "2026-08-31"
+          },
+          "needs": "copernicus"
+        }
+      ]
+    },
+    {
+      "id": "q14",
+      "persona": "architect",
+      "question": "I'm planning a small building at Senate Square, Helsinki (60.1694 N, 24.9526 E). What planning constraints apply within 300 m?",
+      "steps": [
+        {
+          "tool": "get_site_constraints_fi",
+          "args": {
+            "around": {
+              "x": 24.9526,
+              "y": 60.1694,
+              "radius_m": 300
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q15",
+      "persona": "hiker",
+      "question": "Which nature reserves or protected areas are within 2 km of 63.10 N, 29.98 E?",
+      "steps": [
+        {
+          "tool": "query_protected_areas_fi",
+          "args": {
+            "around": {
+              "x": 29.98,
+              "y": 63.1,
+              "radius_m": 2000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q16",
+      "persona": "archaeologist",
+      "question": "Onko Porvoon vanhan kaupungin (60.395 N, 25.66 E) ympärillä kilometrin säteellä muinaisjäännöksiä?",
+      "steps": [
+        {
+          "tool": "query_heritage_sites_fi",
+          "args": {
+            "around": {
+              "x": 25.66,
+              "y": 60.395,
+              "radius_m": 1000
+            },
+            "categories": [
+              "ancient_monument"
+            ]
+          }
+        }
+      ],
+      "lang": "fi"
+    },
+    {
+      "id": "q17",
+      "persona": "tourist",
+      "question": "Is the fortress at 60.145 N, 24.988 E a UNESCO World Heritage site?",
+      "steps": [
+        {
+          "tool": "query_heritage_sites_fi",
+          "args": {
+            "around": {
+              "x": 24.988,
+              "y": 60.145,
+              "radius_m": 500
+            },
+            "categories": [
+              "world_heritage"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "q18",
+      "persona": "builder",
+      "question": "What kind of soil is at 63.10 N, 29.98 E, and is there any peat?",
+      "steps": [
+        {
+          "tool": "query_soil_fi",
+          "args": {
+            "around": {
+              "x": 29.98,
+              "y": 63.1,
+              "radius_m": 500
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q19",
+      "persona": "home buyer",
+      "question": "Is the plot at 61.49 N, 21.80 E in Pori in a flood risk area?",
+      "steps": [
+        {
+          "tool": "query_groundwater_flood_fi",
+          "args": {
+            "around": {
+              "x": 21.8,
+              "y": 61.49,
+              "radius_m": 500
+            },
+            "include": [
+              "flood"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "q20",
+      "persona": "planner",
+      "question": "Ligger punkten 60.99 N, 25.65 E i Lahtis inom ett klassat grundvattenområde?",
+      "steps": [
+        {
+          "tool": "query_groundwater_flood_fi",
+          "args": {
+            "around": {
+              "x": 25.65,
+              "y": 60.99,
+              "radius_m": 500
+            },
+            "include": [
+              "groundwater"
+            ]
+          }
+        }
+      ],
+      "lang": "sv"
+    },
+    {
+      "id": "q21",
+      "persona": "forest contractor",
+      "question": "Is the ground frozen and how much snow is there near Rovaniemi (66.50 N, 25.73 E) this week?",
+      "steps": [
+        {
+          "tool": "get_ground_conditions_fi",
+          "args": {
+            "x": 25.73,
+            "y": 66.5,
+            "days": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "q22",
+      "persona": "land buyer",
+      "question": "What is the area and municipality of the property with ID 49-452-2-1321?",
+      "steps": [
+        {
+          "tool": "lookup_property_fi",
+          "args": {
+            "property_id": "49-452-2-1321"
+          },
+          "needs": "nls"
+        }
+      ]
+    },
+    {
+      "id": "q23",
+      "persona": "land buyer",
+      "question": "Which cadastral property (kiinteistötunnus) is at 60.1694 N, 24.9526 E?",
+      "steps": [
+        {
+          "tool": "lookup_property_fi",
+          "args": {
+            "x": 24.9526,
+            "y": 60.1694
+          },
+          "needs": "nls"
+        }
+      ]
+    },
+    {
+      "id": "q24",
+      "persona": "hiker",
+      "question": "What is the elevation and slope at 63.10 N, 29.98 E?",
+      "steps": [
+        {
+          "tool": "get_terrain_fi",
+          "args": {
+            "x": 29.98,
+            "y": 63.1
+          },
+          "needs": "nls"
+        }
+      ]
+    },
+    {
+      "id": "q25",
+      "persona": "farmer",
+      "question": "What is the area in hectares of this polygon: [[29.97,63.095],[29.99,63.095],[29.99,63.105],[29.97,63.105],[29.97,63.095]] (lon, lat)?",
+      "steps": [
+        {
+          "tool": "run_geo_operation_fi",
+          "args": {
+            "operation": "area",
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    29.97,
+                    63.095
+                  ],
+                  [
+                    29.99,
+                    63.095
+                  ],
+                  [
+                    29.99,
+                    63.105
+                  ],
+                  [
+                    29.97,
+                    63.105
+                  ],
+                  [
+                    29.97,
+                    63.095
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q26",
+      "persona": "traveller",
+      "question": "How far is it in a straight line from Senate Square in Helsinki (60.1694 N, 24.9526 E) to Turku Cathedral (60.4521 N, 22.2780 E)?",
+      "steps": [
+        {
+          "tool": "run_geo_operation_fi",
+          "args": {
+            "operation": "distance",
+            "geometry": {
+              "type": "Point",
+              "coordinates": [
+                24.9526,
+                60.1694
+              ]
+            },
+            "geometry_b": {
+              "type": "Point",
+              "coordinates": [
+                22.278,
+                60.4521
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q27",
+      "persona": "teacher",
+      "question": "Draw a simple map with two points labelled Helsinki (60.1694 N, 24.9526 E) and Turku (60.4521 N, 22.2780 E).",
+      "steps": [
+        {
+          "tool": "render_map_fi",
+          "args": {
+            "features": [
+              {
+                "type": "Feature",
+                "geometry": {
+                  "type": "Point",
+                  "coordinates": [
+                    24.9526,
+                    60.1694
+                  ]
+                },
+                "properties": {
+                  "name": "Helsinki"
+                }
+              },
+              {
+                "type": "Feature",
+                "geometry": {
+                  "type": "Point",
+                  "coordinates": [
+                    22.278,
+                    60.4521
+                  ]
+                },
+                "properties": {
+                  "name": "Turku"
+                }
+              }
+            ],
+            "label_property": "name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "q28",
+      "persona": "GIS user",
+      "question": "Export this polygon as CSV in EPSG:3067 so I can open it in QGIS: [[29.97,63.095],[29.99,63.095],[29.99,63.105],[29.97,63.105],[29.97,63.095]] (lon, lat)",
+      "steps": [
+        {
+          "tool": "export_fi",
+          "args": {
+            "features": [
+              {
+                "type": "Feature",
+                "geometry": {
+                  "type": "Polygon",
+                  "coordinates": [
+                    [
+                      [
+                        29.97,
+                        63.095
+                      ],
+                      [
+                        29.99,
+                        63.095
+                      ],
+                      [
+                        29.99,
+                        63.105
+                      ],
+                      [
+                        29.97,
+                        63.105
+                      ],
+                      [
+                        29.97,
+                        63.095
+                      ]
+                    ]
+                  ]
+                },
+                "properties": {
+                  "name": "field"
+                }
+              }
+            ],
+            "format": "csv",
+            "output_crs": "EPSG:3067"
+          }
+        }
+      ]
+    },
+    {
+      "id": "q29",
+      "persona": "hiker",
+      "question": "Find Nuuksio National Park and tell me which protected areas are there.",
+      "steps": [
+        {
+          "tool": "geocode_place_fi",
+          "args": {
+            "query": "Nuuksion kansallispuisto"
+          },
+          "alternatives": [
+            "query_geographic_names_fi"
+          ]
+        },
+        {
+          "tool": "query_protected_areas_fi",
+          "args": {
+            "around": {
+              "x": 24.5,
+              "y": 60.31,
+              "radius_m": 2000
+            }
+          },
+          "tolerance_km": 10
+        }
+      ]
+    },
+    {
+      "id": "q30",
+      "persona": "forest owner",
+      "question": "Show me the forest stands within 500 m of 63.0969 N, 29.9663 E on a map.",
+      "steps": [
+        {
+          "tool": "query_forest_stands_fi",
+          "args": {
+            "around": {
+              "x": 29.9663,
+              "y": 63.0969,
+              "radius_m": 500
+            }
+          }
+        },
+        {
+          "tool": "render_map_fi",
+          "args": {
+            "features": [
+              {
+                "type": "Feature",
+                "geometry": {
+                  "type": "Polygon",
+                  "coordinates": [
+                    [
+                      [
+                        29.97,
+                        63.095
+                      ],
+                      [
+                        29.99,
+                        63.095
+                      ],
+                      [
+                        29.99,
+                        63.105
+                      ],
+                      [
+                        29.97,
+                        63.105
+                      ],
+                      [
+                        29.97,
+                        63.095
+                      ]
+                    ]
+                  ]
+                },
+                "properties": {
+                  "name": "stand"
+                }
+              }
+            ]
+          },
+          "point_check": false
+        }
+      ]
+    }
+  ]
+}

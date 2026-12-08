@@ -36,6 +36,9 @@ CMD ["python", "-m", "fi_geo_mcp.server"]
 # ---------------------------------------------------------------------------
 FROM base AS runtime
 
+# Ownership marker for the MCP Registry (must equal "name" in server.json).
+LABEL io.modelcontextprotocol.server.name="io.github.david-adegbola/fi-geo-mcp"
+
 COPY pyproject.toml ./
 
 RUN python -c "\

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suomen avoimet paikkatiedot tekoälyavustajille · fi-geo-mcp</title>
+  <meta name="description" content="fi-geo-mcp on avoimen lähdekoodin MCP-palvelin, jolla Claude, Cursor ja muut tekoälyavustajat käyttävät Suomen avoimia paikkatietoja.">
+  <meta name="theme-color" content="#0B1F33">
+  <link rel="canonical" href="https://david-adegbola.github.io/fi-geo-mcp/fi/">
+  <link rel="alternate" hreflang="en" href="https://david-adegbola.github.io/fi-geo-mcp/">
+  <link rel="alternate" hreflang="fi" href="https://david-adegbola.github.io/fi-geo-mcp/fi/">
+  <link rel="alternate" hreflang="sv" href="https://david-adegbola.github.io/fi-geo-mcp/sv/">
+  <link rel="alternate" hreflang="x-default" href="https://david-adegbola.github.io/fi-geo-mcp/">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="fi-geo-mcp">
+  <meta property="og:title" content="Suomen avoimet paikkatiedot tekoälyavustajille · fi-geo-mcp">
+  <meta property="og:description" content="fi-geo-mcp on avoimen lähdekoodin MCP-palvelin, jolla Claude, Cursor ja muut tekoälyavustajat käyttävät Suomen avoimia paikkatietoja.">
+  <meta property="og:url" content="https://david-adegbola.github.io/fi-geo-mcp/fi/">
+  <meta property="og:image" content="https://david-adegbola.github.io/fi-geo-mcp/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Siirry sisältöön</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>fi-geo-mcp</span>
+      </a>
+      <nav aria-label="Päävalikko">
+        <ul class="nav-list">
+          <li><a href="./" aria-current="page">Etusivu</a></li>
+          <li><a href="./examples.html">Esimerkit</a></li>
+          <li><a href="../start.html" lang="en">Aloitusopas (en)</a></li>
+          <li><a href="../tools.html" lang="en">Työkalut (en)</a></li>
+          <li><a href="../datasets.html" lang="en">Aineistot (en)</a></li>
+          <li><a href="../" lang="en">In English</a></li>
+          <li><a href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Avoimen lähdekoodin MCP-palvelin · Python · Docker</p>
+          <h1 id="hero-title">Suomen avoimet paikkatiedot tekoälyavustajille</h1>
+          <p class="lead">
+            23 vain lukevaa työkalua, joilla Claude, Cursor tai mikä tahansa MCP-asiakas voi hakea suomalaisia osoitteita ja paikannimiä, kiinteistöjä ja maastoa, metsikkökuvioita, metsänkäyttöilmoituksia, suojelualueita, kulttuuriperintökohteita, maaperää, pohjavesi- ja tulva-alueita, piirtää karttoja ja muuntaa koordinaatteja <code>EPSG:4326</code>- ja <code>EPSG:3067</code> -järjestelmien välillä.
+          </p>
+          <p class="lead">
+            Väärin päin annetut leveys- ja pituusasteet huomataan ennen kuin yhtään pyyntöä lähetetään. Jokainen vastaus sisältää molemmat koordinaattijärjestelmät ja aineiston lähteen.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="../start.html">Aloitusopas (englanniksi)</a>
+            <a class="btn btn-secondary" href="./examples.html">Katso esimerkit</a>
+          </div>
+          <p class="hero-note">17 työkalua toimii ilman API-avainta. Viisi Maanmittauslaitoksen työkalua tarvitsee maksuttoman henkilökohtaisen avaimen <a href="https://omatili.maanmittauslaitos.fi/" rel="noopener">OmaTilistä</a>; kasvillisuusindeksi (NDVI) käyttää omaa Copernicus-tiliäsi.</p>
+        </div>
+
+        <figure class="stamp" aria-labelledby="stamp-caption">
+          <figcaption id="stamp-caption" class="stamp-title">Senaatintori, Helsinki</figcaption>
+          <dl class="stamp-rows">
+            <div>
+              <dt>WGS84 · EPSG:4326</dt>
+              <dd>60.169520° N, 24.952548° E</dd>
+            </div>
+            <div>
+              <dt>ETRS-TM35FIN · EPSG:3067</dt>
+              <dd>N 6 672 051.648, E 386 394.843</dd>
+            </div>
+          </dl>
+          <p class="stamp-foot">Työkalun <code>transform_coordinates</code> tulos, laskettu paikallisesti</p>
+        </figure>
+      </div>
+    </section>
+
+    <section id="ask" class="section section-sheet" aria-labelledby="ask-title">
+      <div class="container">
+        <h2 id="ask-title">Mitä voit kysyä</h2>
+        <p class="section-intro">Liitä mikä tahansa näistä kysymyksistä yhdistettyyn tekoälyavustajaan. Ilman avainta anna koordinaatit tai tunnettu paikka.</p>
+        <div class="ask-grid">
+          <div class="ask-group">
+            <ul class="ask-list" aria-labelledby="ask-title">
+              <li><span class="badge badge-open">Ei avainta</span><p class="ask-q">“Selvitä rakentamisen rajoitukset 300 metrin säteellä pisteestä 61,4981 N, 23,7610 E.”</p><p class="ask-tools">get_site_constraints_fi, query_soil_fi</p></li>
+              <li><span class="badge badge-open">Ei avainta</span><p class="ask-q">“Onko maaperä pisteessä 60,2250 N, 25,0200 E turvetta vai savea?”</p><p class="ask-tools">query_soil_fi</p></li>
+              <li><span class="badge">MML-avain</span><p class="ask-q">“Mikä kiinteistö on osoitteessa Kirkkokatu 1, Helsinki, ja kuinka suuri se on?”</p><p class="ask-tools">geocode_place_fi, lookup_property_fi</p></li>
+              <li><span class="badge badge-open">Ei avainta</span><p class="ask-q">“Kuvaile metsää 500 metrin säteellä pisteestä 63,10 N, 29,98 E: puulajit, ikä ja tilavuus.”</p><p class="ask-tools">query_forest_stands_fi, get_forest_inventory_fi</p></li>
+              <li><span class="badge badge-open">Ei avainta</span><p class="ask-q">“Onko Kolin (63,10 N, 29,98 E) ympäristöön tehty metsänkäyttöilmoituksia?”</p><p class="ask-tools">query_harvest_notices_fi</p></li>
+              <li><span class="badge badge-open">Ei avainta</span><p class="ask-q">“Mitä muinaisjäännöksiä ja suojeltuja rakennuksia on Senaatintorin ympärillä?”</p><p class="ask-tools">query_heritage_sites_fi</p></li>
+              <li><span class="badge badge-open">Ei avainta</span><p class="ask-q">“Onko Helsingin Kauppatori (60,1675 N, 24,9530 E) kerran sadassa vuodessa toistuvan meritulvan alueella?”</p><p class="ask-tools">query_groundwater_flood_fi</p></li>
+              <li><span class="badge badge-open">Ei avainta</span><p class="ask-q">“Paljonko Rovaniemellä on nyt lunta?”</p><p class="ask-tools">get_ground_conditions_fi</p></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="connect" class="section" aria-labelledby="connect-title">
+      <div class="container">
+        <h2 id="connect-title">Yhdistä MCP-asiakas</h2>
+        <p class="section-intro">Palvelin ajetaan omalla koneella. Tarvitset <a href="https://docs.astral.sh/uv/" rel="noopener">uv</a>-työkalun (<code>uvx</code>). Korvaa <code>your-nls-key</code> omalla avaimellasi tai jätä se pois.</p>
+        <div class="code-panel">
+          <div class="code-head"><span class="code-label" id="cc-label">Claude Code</span></div>
+          <pre class="code-block" aria-labelledby="cc-label"><code>claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- uvx fi-geo-mcp</code></pre>
+        </div>
+        <div class="code-panel">
+          <div class="code-head">
+            <span class="code-label" id="json-label">Cursor, Windsurf, Claude Desktop</span>
+          </div>
+          <pre class="code-block" aria-labelledby="json-label"><code>{
+  "mcpServers": {
+    "fi-geo-mcp": {
+      "command": "uvx",
+      "args": ["fi-geo-mcp"],
+      "env": { "NLS_API_KEY": "your-nls-key" }
+    }
+  }
+}</code></pre>
+        </div>
+        <p>Claude Desktop yhdellä klikkauksella: <a href="https://github.com/david-adegbola/fi-geo-mcp/releases/latest/download/fi-geo-mcp.mcpb">laajennus (.mcpb)</a>.</p>
+      </div>
+    </section>
+
+    <section id="more" class="section section-sheet" aria-labelledby="more-title">
+      <div class="container">
+        <h2 id="more-title">Lisätietoa (englanniksi)</h2>
+        <ul class="next-list">
+          <li><a href="../start.html">Aloitusopas</a> askel askeleelta</li>
+          <li><a href="../tools.html">Työkalut</a>: parametrit, rajat ja palautetut kentät</li>
+          <li><a href="../datasets.html">Aineistot</a>: ajantasaisuus, tarkkuus ja viittaaminen</li>
+          <li><a href="../guides.html">Oppaat</a>: QGIS, geopandas ja palvelin tiimille</li>
+          <li><a href="../limits.html">Rajat ja tietosuoja</a>: mitä lokitetaan ja mihin tietoja lähetetään</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Aineistojen lähteet:</strong> Sisältää Maanmittauslaitoksen, Suomen metsäkeskuksen, Luonnonvarakeskuksen (Luke), Suomen ympäristökeskuksen (Syke), Museoviraston, Geologian tutkimuskeskuksen (GTK) ja Ilmatieteen laitoksen avoimia aineistoja, lisenssi <a href="https://creativecommons.org/licenses/by/4.0/deed.fi" rel="noopener">CC BY 4.0</a>, sekä muokattuja Copernicus Sentinel -aineistoja.
+      </p>
+      <p class="muted">
+        Sivu on tuotettu automaattisesti (<code>python -m fi_geo_mcp.docs_gen</code>). Avointa lähdekoodia, MIT-lisenssi. Käännös on tarkistamatta: korjaukset ovat tervetulleita <a href="https://github.com/david-adegbola/fi-geo-mcp/issues" rel="noopener">GitHubissa</a>.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

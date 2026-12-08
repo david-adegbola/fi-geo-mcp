@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guides: QGIS, geopandas and team hosting · fi-geo-mcp</title>
+  <meta name="description" content="Open fi-geo-mcp exports in QGIS and geopandas with the right coordinate system, and host one server for a team with per-person keys.">
+  <meta name="theme-color" content="#0B1F33">
+  <link rel="canonical" href="https://david-adegbola.github.io/fi-geo-mcp/guides.html">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="fi-geo-mcp">
+  <meta property="og:title" content="Guides: QGIS, geopandas and team hosting · fi-geo-mcp">
+  <meta property="og:description" content="Open fi-geo-mcp exports in QGIS and geopandas with the right coordinate system, and host one server for a team with per-person keys.">
+  <meta property="og:url" content="https://david-adegbola.github.io/fi-geo-mcp/guides.html">
+  <meta property="og:image" content="https://david-adegbola.github.io/fi-geo-mcp/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>fi-geo-mcp</span>
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a href="./start.html">Start</a></li>
+          <li><a href="./examples.html">Examples</a></li>
+          <li><a href="./tools.html">Tools</a></li>
+          <li><a href="./datasets.html">Datasets</a></li>
+          <li><a href="./guides.html" aria-current="page">Guides</a></li>
+          <li><a href="./limits.html">Limits & privacy</a></li>
+          <li><a href="./#glossary">Glossary</a></li>
+          <li><a href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="section" aria-labelledby="gd-title">
+      <div class="container">
+        <p class="eyebrow">Guides</p>
+        <h1 id="gd-title">Use the results in GIS tools, or host for a team</h1>
+        <p class="section-intro">
+          <code>export_fi</code> turns features from any tool into GeoJSON or CSV. This page
+          shows how to open those files in QGIS and geopandas without losing the coordinate
+          system, and how to run one fi-geo-mcp server for a team.
+        </p>
+        <ul class="next-list">
+          <li><a href="#crs-first">One thing to know first: which coordinate system</a></li>
+          <li><a href="#qgis">QGIS</a></li>
+          <li><a href="#geopandas">geopandas</a></li>
+          <li><a href="#team">Host one server for a team</a></li>
+        </ul>
+      </div>
+    </section>
+    <section class="section section-sheet" aria-labelledby="crs-first">
+      <div class="container">
+        <h2 id="crs-first">One thing to know first: which coordinate system</h2>
+        <p><code>export_fi</code> writes WGS84 (EPSG:4326) by default, which every GIS tool
+        reads correctly. If you ask for <code>output_crs: "EPSG:3067"</code>, the coordinates
+        are in metres (ETRS-TM35FIN), but GeoJSON has no standard way to say so: the file
+        carries no CRS tag and tools will assume WGS84 unless you tell them otherwise. The
+        answer's <code>notes</code> says this too. CSV files hold geometry as WKT text in a
+        <code>geometry_wkt</code> column, in whichever CRS you exported.</p>
+        <p><strong>Simplest:</strong> keep the default WGS84 and let the GIS tool reproject.</p>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="qgis">
+      <div class="container">
+        <h2 id="qgis">QGIS</h2>
+        <ol class="ex-calls">
+          <li>Ask your assistant to export the features, for example "export those stands
+          with <code>export_fi</code> as GeoJSON", and save the <code>content</code> as
+          <code>stands.geojson</code>.</li>
+          <li><strong>GeoJSON:</strong> drag the file onto the map, or use
+          <em>Layer ▸ Add Layer ▸ Add Vector Layer…</em>.</li>
+          <li><strong>GeoJSON exported as EPSG:3067:</strong> after adding it, right-click the
+          layer ▸ <em>Layer CRS ▸ Set Layer CRS…</em> and choose EPSG:3067.</li>
+          <li><strong>CSV:</strong> <em>Layer ▸ Add Layer ▸ Add Delimited Text Layer…</em>;
+          under <em>Geometry Definition</em> choose <em>Well known text (WKT)</em>, field
+          <code>geometry_wkt</code>, and set the geometry CRS to the one you exported
+          (EPSG:4326 by default).</li>
+          <li>For measuring in metres, set the project CRS to EPSG:3067
+          (<em>Project ▸ Properties ▸ CRS</em>); QGIS reprojects layers on the fly.</li>
+        </ol>
+        <p><code>render_map_fi</code> maps are standalone SVG files: open them in a browser
+        or edit them in Inkscape.</p>
+      </div>
+    </section>
+    <section class="section section-sheet" aria-labelledby="geopandas">
+      <div class="container">
+        <h2 id="geopandas">geopandas</h2>
+        <p>Tested on real <code>export_fi</code> output (forest stands near Koli). The
+        EPSG:3067 route and the WGS84 route give the same positions to under a millimetre.
+        The file is <a href="https://github.com/david-adegbola/fi-geo-mcp/blob/main/examples/integrations/geopandas_import.py"
+        rel="noopener"><code>examples/integrations/geopandas_import.py</code></a>.</p>
+        <pre class="ref-code"><code>import geopandas as gpd
+import pandas as pd
+
+# 1. GeoJSON from export_fi (default output_crs EPSG:4326)
+stands = gpd.read_file(&quot;stands.geojson&quot;)
+print(stands.crs, len(stands))
+
+# Reproject to metres (EPSG:3067) before measuring areas, distances or buffers
+stands_tm = stands.to_crs(3067)
+print(stands_tm.geometry.iloc[0])
+
+# 2. GeoJSON exported with output_crs=&quot;EPSG:3067&quot;: the file carries no CRS tag,
+#    so tell geopandas what the coordinates are
+stands_3067 = gpd.read_file(&quot;stands_3067.geojson&quot;).set_crs(3067, allow_override=True)
+
+# 3. CSV from export_fi: geometry is WKT in the geometry_wkt column
+df = pd.read_csv(&quot;stands.csv&quot;)
+stands_csv = gpd.GeoDataFrame(df, geometry=gpd.GeoSeries.from_wkt(df.pop(&quot;geometry_wkt&quot;)), crs=4326)
+print(stands_csv[[&quot;stand_id&quot;, &quot;volume_m3_per_ha&quot;]].head(2))</code></pre>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="team">
+      <div class="container">
+        <h2 id="team">Host one server for a team</h2>
+        <p>One container can serve a whole team over streamable HTTP. It holds no keys of its
+        own: each person sends their own NLS key (and Copernicus client, if they use the
+        vegetation index) as request headers, so quotas stay personal.</p>
+        <h3>Run it</h3>
+        <pre class="ref-code"><code>services:
+  fi-geo-mcp:
+    image: ghcr.io/david-adegbola/fi-geo-mcp:1.3
+    command: [&quot;--transport&quot;, &quot;streamable-http&quot;]
+    ports:
+      - &quot;127.0.0.1:8000:8000&quot;      # publish only to the reverse proxy
+    environment:
+      MCP_ALLOWED_HOSTS: &#x27;[&quot;mcp.example.org&quot;]&#x27;   # the host name clients use
+      FI_GEO_TOOLSETS: forest,environment        # optional; core is always on
+    restart: unless-stopped</code></pre>
+        <ul>
+          <li>Put it behind an HTTPS reverse proxy (Caddy, nginx, Traefik) and forward
+          <code>/mcp</code> and <code>/health</code>.</li>
+          <li><code>MCP_ALLOWED_HOSTS</code> must list the host name in the
+          <code>Host</code> header clients send; other host names get HTTP 421 (DNS-rebinding
+          protection).</li>
+          <li>The server is stateless (no sessions, no database), so you can run several
+          copies behind the proxy.</li>
+          <li><code>/health</code> returns the version; the image has a built-in health
+          check.</li>
+        </ul>
+        <h3>Who can reach it</h3>
+        <p>The server has no user accounts of its own. Keep it on a private network or VPN,
+        or turn on bearer-token authentication (<code>MCP_AUTH_REQUIRED=true</code> with
+        <code>AUTH0_ISSUER_URL</code>, <code>AUTH0_AUDIENCE</code> and
+        <code>MCP_RESOURCE_URL</code>); the deployment notes in
+        <a href="https://github.com/david-adegbola/fi-geo-mcp/blob/main/docs/DEPLOYMENT_HANDOFF.md"
+        rel="noopener">DEPLOYMENT_HANDOFF.md</a> walk through it. Never set
+        <code>--allow-env-key-fallback</code> on a shared server: it would let everyone use
+        the server's own key.</p>
+        <h3>Connect each person's client</h3>
+        <pre class="ref-code"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;fi-geo-mcp&quot;: {
+      &quot;type&quot;: &quot;http&quot;,
+      &quot;url&quot;: &quot;https://mcp.example.org/mcp&quot;,
+      &quot;headers&quot;: { &quot;X-NLS-API-Key&quot;: &quot;each-person&#x27;s-own-key&quot; }
+    }
+  }
+}</code></pre>
+        <p>Members can load fewer tools by adding <code>?toolsets=forest</code> to the URL;
+        see <a href="./limits.html">limits and privacy</a> for what the server logs.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Data attribution:</strong> Contains open data from the National Land Survey of Finland, the Finnish Forest Centre, Natural Resources Institute Finland (Luke), the Finnish Environment Institute (SYKE), the Finnish Heritage Agency, the Geological Survey of Finland (GTK) and the Finnish Meteorological Institute, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, and modified Copernicus Sentinel data.
+      </p>
+      <p class="muted">
+        Generated from the server's live schemas by <code>python -m fi_geo_mcp.docs_gen</code>.
+        Open-source software under the MIT License.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # `fi-geo-mcp` — Finland Open-Data Spatial MCP Server
 
+<!-- mcp-name: io.github.david-adegbola/fi-geo-mcp -->
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24969296.svg)](https://doi.org/10.5281/zenodo.24969296)
 
 An open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server in Python that gives AI agents structured, license-compliant access to Finnish open spatial data—covering the **National Land Survey of Finland (NLS)**, **Finnish Forest Centre (Metsäkeskus)**, **Natural Resources Institute Finland (Luke)**, **Finnish Environment Institute (SYKE)**, **Finnish Heritage Agency (Museovirasto)**, **Geological Survey of Finland (GTK)**, **Finnish Meteorological Institute (FMI)**, the national open data catalogue **avoindata.suomi.fi** and **Copernicus Sentinel-2**, plus offline Finnish CRS transformations (`EPSG:3067` <-> `EPSG:4326`), geometry operations, SVG maps and export.
@@ -267,6 +269,12 @@ curl -sf http://localhost:8000/health
 ## How to cite
 
 Cite the software with its DOI, [10.5281/zenodo.24969296](https://doi.org/10.5281/zenodo.24969296) (always resolves to the latest version; each release also has its own DOI on Zenodo), or with [`CITATION.cff`](./CITATION.cff) (GitHub shows it under **Cite this repository**), and cite each data source your answer came from: the [dataset reference](https://david-adegbola.github.io/fi-geo-mcp/datasets.html) gives citation text per source, and every networked answer's `provenance` lists its sources and retrieval date. Per-call limits, upstream quotas, logging and the versioning promise are on the [limits and privacy page](https://david-adegbola.github.io/fi-geo-mcp/limits.html); every tool's parameters are in the [tool reference](https://david-adegbola.github.io/fi-geo-mcp/tools.html).
+
+## Documentation
+
+- **Using fi-geo-mcp:** the [site](https://david-adegbola.github.io/fi-geo-mcp/): [quickstart](https://david-adegbola.github.io/fi-geo-mcp/start.html), [worked examples](https://david-adegbola.github.io/fi-geo-mcp/examples.html), [tool reference](https://david-adegbola.github.io/fi-geo-mcp/tools.html), [dataset reference](https://david-adegbola.github.io/fi-geo-mcp/datasets.html), [guides](https://david-adegbola.github.io/fi-geo-mcp/guides.html), [limits, privacy and versioning](https://david-adegbola.github.io/fi-geo-mcp/limits.html).
+- **Suomeksi / På svenska:** [etusivu ja esimerkit](https://david-adegbola.github.io/fi-geo-mcp/fi/) · [startsida och exempel](https://david-adegbola.github.io/fi-geo-mcp/sv/).
+- **Changing fi-geo-mcp:** [`docs/`](./docs/README.md) (architecture, API spec, testing, releases, stability rules) and [AGENTS.md](./AGENTS.md).
 
 ## Author, Contributing & Licensing
 

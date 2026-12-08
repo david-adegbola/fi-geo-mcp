@@ -69,6 +69,7 @@ A `vX.Y.Z` tag on `main` runs three workflows:
 | `release-pypi.yml` | `fi-geo-mcp` on PyPI (`uvx fi-geo-mcp`) | Trusted publishing (OIDC), environment `pypi`; fails if the tag and `pyproject.toml` version differ. |
 | `release-docker.yml` | `ghcr.io/david-adegbola/fi-geo-mcp:{X.Y.Z, X.Y, latest}` | Multi-arch `runtime` target; the package is public. |
 | `release-mcpb.yml` | `fi-geo-mcp.mcpb` on the GitHub Release | Packs `mcpb/` (uv runtime bundle that installs the PyPI package); creates the release if missing. |
+| `release-pypi.yml` → `registry` job | Entry `io.github.david-adegbola/fi-geo-mcp` in the [MCP Registry](https://registry.modelcontextprotocol.io/) | Runs after PyPI publish, waits for the GHCR image, logs in with GitHub OIDC and publishes `server.json`. Ownership is proved by the `mcp-name` comment in `README.md` (shown on PyPI) and the image `LABEL`. |
 
 Before tagging, bump the version in all of these (tests fail if the bundle and package disagree):
 
@@ -76,6 +77,9 @@ Before tagging, bump the version in all of these (tests fail if the bundle and p
 2. `mcpb/manifest.json` (`version`) and `mcpb/pyproject.toml` (`version` and the `fi-geo-mcp==X.Y.Z` pin)
 3. `site/index.html` (JSON-LD `softwareVersion` and footer), the `/health` example in `README.md`
 4. `CHANGELOG.md` and `CITATION.cff` (`version`, `date-released`)
+   and `server.json` (`version`, the PyPI package `version` and the GHCR image tag)
+6. Run `make eval-live` (every eval reference call against the real providers) and, before a
+   minor or major release, `make eval-agent`. Commit `evals/results/<version>-*.json`. See `evals/README.md`.
 5. Run `make docs` if tools, schemas or the catalogue changed (a test fails when `site/tools.html`, `site/datasets.html` or `site/limits.html` is stale)
 
 **DOI per release (Zenodo):** enabled since v1.3.1. Each published GitHub Release is archived
@@ -84,4 +88,25 @@ on Zenodo with its own version DOI, using `CITATION.cff` for its metadata. The c
 version, so it does not change per release. Releases published before Zenodo was enabled
 (v1.3.0 and earlier) have no DOI.
 
+**Directory listings:** the MCP Registry is the source of truth; clients and aggregators read
+it. Directories that need a manual submission (for example Smithery, Glama, PulseMCP, mcp.so)
+are submitted by the repository owner with their own account, pointing at the README and
+`server.json`.
+
 After the workflows finish, check from clean containers that `uvx fi-geo-mcp@X.Y.Z` starts, that `docker pull` works without logging in, and that the `.mcpb` asset is on the release.
+
+## 7. Stability rules for changes
+
+The public promise is on the [limits page](https://david-adegbola.github.io/fi-geo-mcp/limits.html#versioning)
+(Semantic Versioning). Before merging, classify the change:
+
+| Change | Release type |
+|---|---|
+| Bug fix, doc fix, upstream workaround with the same fields | patch |
+| New tool, new optional parameter, new returned field, new toolset | minor |
+| Removing or renaming a tool, parameter, field, resource or prompt; making a parameter required; changing a field's meaning or units; tightening a limit | major |
+
+- A field or tool to be removed is first marked deprecated in its description and in the
+  changelog, at least one minor release before the major release that removes it.
+- `tests/test_tool_schemas.py` pins the published input schemas to the Pydantic models;
+  a diff in `site/tools.html` after `make docs` is the quickest way to see an interface change.

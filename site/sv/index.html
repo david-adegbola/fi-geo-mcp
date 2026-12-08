@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finlands öppna geodata för AI-assistenter · fi-geo-mcp</title>
+  <meta name="description" content="fi-geo-mcp är en MCP-server med öppen källkod som låter Claude, Cursor och andra AI-assistenter använda Finlands öppna geodata.">
+  <meta name="theme-color" content="#0B1F33">
+  <link rel="canonical" href="https://david-adegbola.github.io/fi-geo-mcp/sv/">
+  <link rel="alternate" hreflang="en" href="https://david-adegbola.github.io/fi-geo-mcp/">
+  <link rel="alternate" hreflang="fi" href="https://david-adegbola.github.io/fi-geo-mcp/fi/">
+  <link rel="alternate" hreflang="sv" href="https://david-adegbola.github.io/fi-geo-mcp/sv/">
+  <link rel="alternate" hreflang="x-default" href="https://david-adegbola.github.io/fi-geo-mcp/">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="fi-geo-mcp">
+  <meta property="og:title" content="Finlands öppna geodata för AI-assistenter · fi-geo-mcp">
+  <meta property="og:description" content="fi-geo-mcp är en MCP-server med öppen källkod som låter Claude, Cursor och andra AI-assistenter använda Finlands öppna geodata.">
+  <meta property="og:url" content="https://david-adegbola.github.io/fi-geo-mcp/sv/">
+  <meta property="og:image" content="https://david-adegbola.github.io/fi-geo-mcp/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Hoppa till innehållet</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>fi-geo-mcp</span>
+      </a>
+      <nav aria-label="Huvudmeny">
+        <ul class="nav-list">
+          <li><a href="./" aria-current="page">Start</a></li>
+          <li><a href="./examples.html">Exempel</a></li>
+          <li><a href="../start.html" lang="en">Kom i gång (en)</a></li>
+          <li><a href="../tools.html" lang="en">Verktyg (en)</a></li>
+          <li><a href="../datasets.html" lang="en">Datamängder (en)</a></li>
+          <li><a href="../" lang="en">In English</a></li>
+          <li><a href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">MCP-server med öppen källkod · Python · Docker</p>
+          <h1 id="hero-title">Finlands öppna geodata för AI-assistenter</h1>
+          <p class="lead">
+            23 verktyg som bara läser data och låter Claude, Cursor eller vilken MCP-klient som helst söka finländska adresser och ortnamn, fastigheter och terräng, skogsfigurer, skogsbruksanmälningar, skyddsområden, kulturarvsobjekt, jordarter, grundvatten- och översvämningsområden, rita kartor och omvandla koordinater mellan <code>EPSG:4326</code> och <code>EPSG:3067</code>.
+          </p>
+          <p class="lead">
+            Omkastad latitud och longitud upptäcks innan någon begäran skickas. Varje svar innehåller båda koordinatsystemen och datakällan.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="../start.html">Kom i gång (på engelska)</a>
+            <a class="btn btn-secondary" href="./examples.html">Se exemplen</a>
+          </div>
+          <p class="hero-note">17 verktyg fungerar utan API-nyckel. De fem verktygen från Lantmäteriverket behöver en avgiftsfri personlig nyckel från <a href="https://omatili.maanmittauslaitos.fi/" rel="noopener">OmaTili</a>; vegetationsindexet (NDVI) använder ditt eget Copernicus-konto.</p>
+        </div>
+
+        <figure class="stamp" aria-labelledby="stamp-caption">
+          <figcaption id="stamp-caption" class="stamp-title">Senaatintori, Helsinki</figcaption>
+          <dl class="stamp-rows">
+            <div>
+              <dt>WGS84 · EPSG:4326</dt>
+              <dd>60.169520° N, 24.952548° E</dd>
+            </div>
+            <div>
+              <dt>ETRS-TM35FIN · EPSG:3067</dt>
+              <dd>N 6 672 051.648, E 386 394.843</dd>
+            </div>
+          </dl>
+          <p class="stamp-foot">Resultat av <code>transform_coordinates</code>, beräknat lokalt</p>
+        </figure>
+      </div>
+    </section>
+
+    <section id="ask" class="section section-sheet" aria-labelledby="ask-title">
+      <div class="container">
+        <h2 id="ask-title">Vad du kan fråga</h2>
+        <p class="section-intro">Klistra in någon av de här frågorna i en ansluten AI-assistent. Utan nyckel, ange koordinater eller en känd plats.</p>
+        <div class="ask-grid">
+          <div class="ask-group">
+            <ul class="ask-list" aria-labelledby="ask-title">
+              <li><span class="badge badge-open">Ingen nyckel</span><p class="ask-q">“Granska byggbegränsningar inom 300 m från punkten 61,4981 N, 23,7610 E.”</p><p class="ask-tools">get_site_constraints_fi, query_soil_fi</p></li>
+              <li><span class="badge badge-open">Ingen nyckel</span><p class="ask-q">“Är marken vid 60,2250 N, 25,0200 E torv eller lera?”</p><p class="ask-tools">query_soil_fi</p></li>
+              <li><span class="badge">LMV-nyckel</span><p class="ask-q">“Vilken fastighet ligger på Kyrkogatan 1 i Helsingfors, och hur stor är den?”</p><p class="ask-tools">geocode_place_fi, lookup_property_fi</p></li>
+              <li><span class="badge badge-open">Ingen nyckel</span><p class="ask-q">“Beskriv skogen inom 500 m från 63,10 N, 29,98 E: trädslag, ålder och volym.”</p><p class="ask-tools">query_forest_stands_fi, get_forest_inventory_fi</p></li>
+              <li><span class="badge badge-open">Ingen nyckel</span><p class="ask-q">“Har det gjorts skogsbruksanmälningar runt Koli (63,10 N, 29,98 E)?”</p><p class="ask-tools">query_harvest_notices_fi</p></li>
+              <li><span class="badge badge-open">Ingen nyckel</span><p class="ask-q">“Vilka fornlämningar och skyddade byggnader finns runt Senatstorget?”</p><p class="ask-tools">query_heritage_sites_fi</p></li>
+              <li><span class="badge badge-open">Ingen nyckel</span><p class="ask-q">“Ligger Salutorget i Helsingfors (60,1675 N, 24,9530 E) inom ett område som översvämmas av havet en gång på 100 år?”</p><p class="ask-tools">query_groundwater_flood_fi</p></li>
+              <li><span class="badge badge-open">Ingen nyckel</span><p class="ask-q">“Hur mycket snö finns det i Rovaniemi just nu?”</p><p class="ask-tools">get_ground_conditions_fi</p></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="connect" class="section" aria-labelledby="connect-title">
+      <div class="container">
+        <h2 id="connect-title">Anslut en MCP-klient</h2>
+        <p class="section-intro">Servern körs på din egen dator. Du behöver <a href="https://docs.astral.sh/uv/" rel="noopener">uv</a> (<code>uvx</code>). Ersätt <code>your-nls-key</code> med din egen nyckel eller lämna bort den.</p>
+        <div class="code-panel">
+          <div class="code-head"><span class="code-label" id="cc-label">Claude Code</span></div>
+          <pre class="code-block" aria-labelledby="cc-label"><code>claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- uvx fi-geo-mcp</code></pre>
+        </div>
+        <div class="code-panel">
+          <div class="code-head">
+            <span class="code-label" id="json-label">Cursor, Windsurf, Claude Desktop</span>
+          </div>
+          <pre class="code-block" aria-labelledby="json-label"><code>{
+  "mcpServers": {
+    "fi-geo-mcp": {
+      "command": "uvx",
+      "args": ["fi-geo-mcp"],
+      "env": { "NLS_API_KEY": "your-nls-key" }
+    }
+  }
+}</code></pre>
+        </div>
+        <p>Claude Desktop med ett klick: <a href="https://github.com/david-adegbola/fi-geo-mcp/releases/latest/download/fi-geo-mcp.mcpb">tillägg (.mcpb)</a>.</p>
+      </div>
+    </section>
+
+    <section id="more" class="section section-sheet" aria-labelledby="more-title">
+      <div class="container">
+        <h2 id="more-title">Mer information (på engelska)</h2>
+        <ul class="next-list">
+          <li><a href="../start.html">Kom i gång</a> steg för steg</li>
+          <li><a href="../tools.html">Verktyg</a>: parametrar, gränser och returnerade fält</li>
+          <li><a href="../datasets.html">Datamängder</a>: aktualitet, noggrannhet och hänvisning</li>
+          <li><a href="../guides.html">Guider</a>: QGIS, geopandas och en server för ett team</li>
+          <li><a href="../limits.html">Gränser och dataskydd</a>: vad som loggas och vart data skickas</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Datakällor:</strong> Innehåller öppna data från Lantmäteriverket, Finlands skogscentral, Naturresursinstitutet (Luke), Finlands miljöcentral (Syke), Museiverket, Geologiska forskningscentralen (GTK) och Meteorologiska institutet, licens <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" rel="noopener">CC BY 4.0</a>, samt bearbetade Copernicus Sentinel-data.
+      </p>
+      <p class="muted">
+        Sidan genereras automatiskt (<code>python -m fi_geo_mcp.docs_gen</code>). Öppen källkod, MIT-licens. Översättningen är inte granskad: rättelser tas gärna emot på <a href="https://github.com/david-adegbola/fi-geo-mcp/issues" rel="noopener">GitHub</a>.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

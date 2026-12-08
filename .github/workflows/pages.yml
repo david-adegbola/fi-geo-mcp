@@ -38,7 +38,7 @@ jobs:
           SITE_URL: ${{ vars.DOCS_SITE_URL || steps.pages.outputs.base_url }}
         run: |
           BASE_URL="${SITE_URL%/}"
-          for file in site/*.html site/robots.txt site/sitemap.xml; do
+          for file in site/*.html site/*/*.html site/robots.txt site/sitemap.xml; do
             sed -i "s|https://github.com/david-adegbola/fi-geo-mcp|${REPO_URL}|g" "$file"
             sed -i "s|https://david-adegbola.github.io/fi-geo-mcp|${BASE_URL}|g" "$file"
           done

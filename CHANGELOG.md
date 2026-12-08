@@ -4,6 +4,12 @@ All notable changes to `fi-geo-mcp` are documented in this file.
 
 ## [Unreleased]
 ### Added
+- **MCP Registry entry** `io.github.david-adegbola/fi-geo-mcp`: `server.json` (PyPI and GHCR packages, optional keys marked secret), ownership markers in the README and image label, and a release job that publishes it with GitHub OIDC after PyPI and GHCR are live.
+- **Agent evaluation set** (`evals/`): 30 realistic questions (three in Finnish or Swedish) with the tool calls they need, covering all 23 tools. `make check` validates every reference call against the published schemas; `make eval-live` runs them against the real providers (31 of 32 calls return data with 1.3.1; the Copernicus one is skipped without a key); `make eval-agent` asks Claude each question and scores which tools it called and where.
+- **Finnish and Swedish pages** (`site/fi/`, `site/sv/`): a landing page and the worked-examples gallery in each language, generated with the English pages (`make docs`), with `hreflang` links between all versions and decimal commas in the findings. The reference pages stay in English. The translations have not yet been reviewed by native speakers.
+- **Documentation map:** a "Documentation" section in the README and `docs/README.md` separate user docs (the site) from maintainer docs (`docs/`). `docs/DEVOPS_AND_GIT.md` gains stability rules: what counts as a patch, minor or major change, and one minor release of deprecation before removal. The site spec now lists the generated pages and where each one comes from.
+- **Guides page** (`site/guides.html`): opening `export_fi` output in QGIS and geopandas with the right coordinate system (snippet tested on real exports, in `examples/integrations/`), and hosting one server for a team with per-person keys.
+- **`SECURITY.md`** and private vulnerability reporting; the privacy page links to it.
 - DOI: the software is archived on Zenodo; concept DOI [10.5281/zenodo.24969296](https://doi.org/10.5281/zenodo.24969296) in the README badge, `CITATION.cff` and the site footer.
 
 ## [1.3.1] - 2026-12-08

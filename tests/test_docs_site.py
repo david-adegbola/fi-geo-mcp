@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import posixpath
 import re
 from pathlib import Path
 
@@ -72,25 +73,55 @@ def test_quickstart_page_exists_and_is_in_sitemap() -> None:
     assert "./start.html" in (SITE_DIR / "index.html").read_text(encoding="utf-8")
 
 
+def _pages() -> dict[str, str]:
+    """Every HTML page, keyed by its path under site/ (e.g. "fi/examples.html")."""
+    return {
+        path.relative_to(SITE_DIR).as_posix(): path.read_text(encoding="utf-8")
+        for path in SITE_DIR.rglob("*.html")
+    }
+
+
 def test_internal_links_point_to_existing_anchors() -> None:
-    pages = {path.name: path.read_text(encoding="utf-8") for path in SITE_DIR.glob("*.html")}
+    pages = _pages()
     ids = {name: set(re.findall(r'\bid="([^"]+)"', html)) for name, html in pages.items()}
     for name, html in pages.items():
+        folder = posixpath.dirname(name)
         for href in re.findall(r'href="([^"]+)"', html):
             if href.startswith("#"):
                 assert href[1:] in ids[name], f"{name}: broken link {href}"
-            elif href.startswith("./") and not href.startswith("./assets/"):
-                target, _, anchor = href[2:].partition("#")
-                target = target or "index.html"
-                if not target.endswith(".html"):
-                    continue
-                assert target in pages, f"{name}: missing page {href}"
-                if anchor:
-                    assert anchor in ids[target], f"{name}: broken link {href}"
+                continue
+            if not href.startswith(("./", "../")) or "/assets/" in href:
+                continue
+            path, _, anchor = href.partition("#")
+            target = posixpath.normpath(posixpath.join(folder, path))
+            if path.endswith("/") or target in (".", ""):
+                target = posixpath.join(target, "index.html").removeprefix("./")
+            if not target.endswith(".html"):
+                continue
+            assert target in pages, f"{name}: missing page {href}"
+            if anchor:
+                assert anchor in ids[target], f"{name}: broken link {href}"
 
 
 def test_every_page_is_in_the_sitemap() -> None:
     sitemap = (SITE_DIR / "sitemap.xml").read_text(encoding="utf-8")
-    for path in SITE_DIR.glob("*.html"):
-        if path.name != "index.html":
-            assert f"/{path.name}</loc>" in sitemap, path.name
+    for name in _pages():
+        loc = name.removesuffix("index.html")
+        assert f"/fi-geo-mcp/{loc}</loc>" in sitemap, name
+
+
+def test_translated_pages_declare_language_and_link_back() -> None:
+    pages = _pages()
+    for lang in ("fi", "sv"):
+        for page in ("index.html", "examples.html"):
+            html = pages[f"{lang}/{page}"]
+            assert f'<html lang="{lang}">' in html
+            english = pages[page]
+            loc = f"{lang}/{page.removesuffix('index.html')}"
+            # hreflang must be reciprocal: each version lists all the others.
+            for other in (html, english):
+                assert (
+                    f'hreflang="{lang}" href="https://david-adegbola.github.io/fi-geo-mcp/{loc}"'
+                    in other
+                )
+                assert 'hreflang="x-default"' in other
