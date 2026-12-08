@@ -78,8 +78,10 @@ Before tagging, bump the version in all of these (tests fail if the bundle and p
 4. `CHANGELOG.md` and `CITATION.cff` (`version`, `date-released`)
 5. Run `make docs` if tools, schemas or the catalogue changed (a test fails when `site/tools.html`, `site/datasets.html` or `site/limits.html` is stale)
 
-**DOI per release (Zenodo):** once the repository owner enables it at zenodo.org → GitHub
-(one switch per repository), each published GitHub Release is archived with a DOI, using
-`CITATION.cff` for its metadata. Then add the concept DOI badge to the README.
+**DOI per release (Zenodo):** enabled since v1.3.1. Each published GitHub Release is archived
+on Zenodo with its own version DOI, using `CITATION.cff` for its metadata. The concept DOI
+`10.5281/zenodo.24969296` (README badge, `CITATION.cff`, site footer) always resolves to the latest
+version, so it does not change per release. Releases published before Zenodo was enabled
+(v1.3.0 and earlier) have no DOI.
 
 After the workflows finish, check from clean containers that `uvx fi-geo-mcp@X.Y.Z` starts, that `docker pull` works without logging in, and that the `.mcpb` asset is on the release.
