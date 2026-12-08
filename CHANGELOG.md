@@ -2,6 +2,10 @@
 
 All notable changes to `fi-geo-mcp` are documented in this file.
 
+## [Unreleased]
+### Added
+- DOI: the software is archived on Zenodo; concept DOI [10.5281/zenodo.24969296](https://doi.org/10.5281/zenodo.24969296) in the README badge, `CITATION.cff` and the site footer.
+
 ## [1.3.1] - 2026-12-08
 ### Changed
 - First release archived on Zenodo, which assigns this and later releases a DOI. No code or interface changes from 1.3.0.
