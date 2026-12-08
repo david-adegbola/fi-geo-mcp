@@ -1,0 +1,122 @@
+{
+  "about": "Meaning checks: realistic calls whose answers must say the right thing, not just come back. Each case runs one tool and checks the answer with `expect` (see evals/README.md). Cases marked offline need no network and also run in `make check`.",
+  "cases": [
+    {
+      "id": "m01",
+      "about": "Built-up central Helsinki has no soil type on GTK's map: unknown, not 'no soil'.",
+      "tool": "query_soil_fi",
+      "args": {"around": {"x": 24.9526, "y": 60.1694, "radius_m": 200}, "scale": "200k"},
+      "expect": [{"status": ["not_mapped"]}, {"limitation": "unmapped (kartoittamaton)"}]
+    },
+    {
+      "id": "m02",
+      "about": "Open sea has no forest stands: none_found, with the caveat that it is not proof of no forest.",
+      "tool": "query_forest_stands_fi",
+      "args": {"around": {"x": 24.8, "y": 59.97, "radius_m": 500}},
+      "expect": [{"status": ["none_found"]}, {"limitation": "does not mean no forest"}]
+    },
+    {
+      "id": "m03",
+      "about": "Heritage around Senaatintori with a low limit: truncated, says which categories, no duplicates, all within the circle.",
+      "tool": "query_heritage_sites_fi",
+      "args": {"around": {"x": 24.9526, "y": 60.1694, "radius_m": 1000}, "limit": 5},
+      "expect": [
+        {"status": ["truncated"]},
+        {"nonempty": "truncated_categories"},
+        {"unique": {"list": "sites", "keys": ["category", "site_id"]}},
+        {"max_distance": {"list": "sites", "max_m": 1000}}
+      ]
+    },
+    {
+      "id": "m04",
+      "about": "Koli stands: a true 500 m circle, nearest first, with readable labels and data dates.",
+      "tool": "query_forest_stands_fi",
+      "args": {"around": {"x": 29.9663, "y": 63.0969, "radius_m": 500}},
+      "expect": [
+        {"status": ["found", "truncated"]},
+        {"equals": {"path": "search_area.shape", "value": "circle"}},
+        {"max_distance": {"list": "stands", "max_m": 500}},
+        {"sorted_by_distance": "stands"},
+        {"all_have": {"list": "stands", "field": "main_tree_species_label.en"}},
+        {"all_have": {"list": "stands", "field": "measurement_date"}}
+      ]
+    },
+    {
+      "id": "m05",
+      "about": "shape=square searches the bounding square and does not claim distances.",
+      "tool": "query_forest_stands_fi",
+      "args": {"around": {"x": 29.9663, "y": 63.0969, "radius_m": 500, "shape": "square"}},
+      "expect": [
+        {"equals": {"path": "search_area.shape", "value": "bbox"}},
+        {"all_null": {"list": "stands", "field": "distance_m"}}
+      ]
+    },
+    {
+      "id": "m06",
+      "about": "Inland Kainuu has no flood hazard map: flood exposure is unknown, not ruled out.",
+      "tool": "query_groundwater_flood_fi",
+      "args": {"around": {"x": 28.6, "y": 64.3, "radius_m": 300}, "include": ["flood"]},
+      "expect": [{"status": ["not_mapped"]}, {"limitation": "flood exposure here is unknown"}]
+    },
+    {
+      "id": "m07",
+      "about": "Site constraints in the same unmapped spot: flood flag null and not_mapped, not none_found.",
+      "tool": "get_site_constraints_fi",
+      "args": {"around": {"x": 28.6, "y": 64.3, "radius_m": 300}},
+      "expect": [
+        {"equals": {"path": "flags.flood_zone_1_100a", "value": null}},
+        {"status": ["not_mapped", "found"]},
+        {"limitation": "flood exposure here is unknown"}
+      ]
+    },
+    {
+      "id": "m08",
+      "about": "Current harvest notices near Koli stay inside the 3 km circle.",
+      "tool": "query_harvest_notices_fi",
+      "args": {"around": {"x": 29.98, "y": 63.1, "radius_m": 3000}},
+      "expect": [{"status": ["found", "none_found", "truncated"]}, {"max_distance": {"list": "notices", "max_m": 3000}}]
+    },
+    {
+      "id": "m09",
+      "about": "Koli National Park lies within 2 km: found, nearest first.",
+      "tool": "query_protected_areas_fi",
+      "args": {"around": {"x": 29.98, "y": 63.1, "radius_m": 2000}},
+      "expect": [{"status": ["found", "truncated"]}, {"max_distance": {"list": "areas", "max_m": 2000}}, {"sorted_by_distance": "areas"}]
+    },
+    {
+      "id": "m10",
+      "about": "Without an NLS key, property lookup fails with a clear MISSING_API_KEY, not an empty answer.",
+      "tool": "lookup_property_fi",
+      "args": {"property_id": "49-452-2-1321"},
+      "keys": "none",
+      "offline": true,
+      "expect": [{"error": "MISSING_API_KEY"}]
+    },
+    {
+      "id": "m11",
+      "about": "Without Copernicus credentials, NDVI fails with MISSING_API_KEY.",
+      "tool": "get_vegetation_index_fi",
+      "args": {
+        "area": {"type": "Polygon", "coordinates": [[[29.97, 63.095], [29.99, 63.095], [29.99, 63.105], [29.97, 63.105], [29.97, 63.095]]]},
+        "start_date": "2026-06-01",
+        "end_date": "2026-06-30"
+      },
+      "keys": "none",
+      "offline": true,
+      "expect": [{"error": "MISSING_API_KEY"}]
+    },
+    {
+      "id": "m12",
+      "about": "With no keys, the setup report names which tools work and which need a key.",
+      "tool": "get_data_sources_fi",
+      "args": {},
+      "keys": "none",
+      "offline": true,
+      "expect": [
+        {"equals": {"path": "setup.credentials.NLS API key", "value": false}},
+        {"nonempty": "setup.tools_needing_credentials"},
+        {"contains": {"path": "setup.tools_ready", "value": "query_forest_stands_fi"}}
+      ]
+    }
+  ]
+}
