@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import BBoxInput, DualCoordinate
+from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate
 
 GTK_ATTRIBUTION = (
     "Contains data from the Geological Survey of Finland (GTK) superficial deposits map "
@@ -19,14 +19,7 @@ SoilClass = Literal[
 ]
 
 
-class QuerySoilInput(BaseModel):
-    bbox: BBoxInput = Field(
-        ...,
-        description=(
-            "Required bounding box within Finland (EPSG:4326 or EPSG:3067). "
-            "Keep it small (e.g. 0.5-5 km) for fast WFS queries."
-        ),
-    )
+class QuerySoilInput(AreaInput):
     scale: SoilScale = Field(
         default="200k",
         description=(

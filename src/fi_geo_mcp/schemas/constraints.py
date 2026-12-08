@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import BBoxInput
+from fi_geo_mcp.schemas.common import AreaInput
 from fi_geo_mcp.schemas.environment import SYKE_ATTRIBUTION, ProtectedAreaSummary
 from fi_geo_mcp.schemas.forestry import METSAKESKUS_ATTRIBUTION, KeyHabitat
 from fi_geo_mcp.schemas.heritage import MUSEOVIRASTO_ATTRIBUTION, HeritageSite
@@ -13,14 +13,7 @@ from fi_geo_mcp.schemas.hydrology import FloodZoneExposure, GroundwaterArea, Wat
 SITE_CONSTRAINT_ATTRIBUTIONS = [SYKE_ATTRIBUTION, METSAKESKUS_ATTRIBUTION, MUSEOVIRASTO_ATTRIBUTION]
 
 
-class GetSiteConstraintsInput(BaseModel):
-    bbox: BBoxInput = Field(
-        ...,
-        description=(
-            "Required site bounding box within Finland (EPSG:4326 or EPSG:3067). "
-            "Keep it small (e.g. a stand or property, under 5 km)."
-        ),
-    )
+class GetSiteConstraintsInput(AreaInput):
     buffer_m: int = Field(
         default=0,
         ge=0,

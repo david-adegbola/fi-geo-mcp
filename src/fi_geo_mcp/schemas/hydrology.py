@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import BBoxInput, DualCoordinate
+from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate
 from fi_geo_mcp.schemas.environment import SYKE_ATTRIBUTION
 
 HydrologyTheme = Literal["groundwater", "flood"]
@@ -14,14 +14,7 @@ FloodType = Literal["river", "sea"]
 FloodReturnPeriod = Literal[20, 100, 1000]
 
 
-class QueryGroundwaterFloodInput(BaseModel):
-    bbox: BBoxInput = Field(
-        ...,
-        description=(
-            "Required bounding box within Finland (EPSG:4326 or EPSG:3067). "
-            "Keep it small (e.g. 0.5-5 km) for fast WFS queries."
-        ),
-    )
+class QueryGroundwaterFloodInput(AreaInput):
     include: list[HydrologyTheme] | None = Field(
         default=None,
         description="Themes to query: groundwater, flood. Defaults to both.",

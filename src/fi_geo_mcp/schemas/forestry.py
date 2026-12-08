@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import BBoxInput, DualCoordinate
+from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate
 
 METSAKESKUS_ATTRIBUTION = (
     "Contains open forest resource data from the Finnish Forest Centre "
@@ -12,14 +12,7 @@ METSAKESKUS_ATTRIBUTION = (
 )
 
 
-class QueryForestStandsInput(BaseModel):
-    bbox: BBoxInput = Field(
-        ...,
-        description=(
-            "Required bounding box within Finland (EPSG:4326 or EPSG:3067). "
-            "Keep bounding boxes small (e.g. 0.5-5 km) for fast WFS queries."
-        ),
-    )
+class QueryForestStandsInput(AreaInput):
     limit: int = Field(
         default=10,
         ge=1,
@@ -50,14 +43,7 @@ class ForestStandSummary(BaseModel):
     )
 
 
-class QueryHarvestNoticesInput(BaseModel):
-    bbox: BBoxInput = Field(
-        ...,
-        description=(
-            "Required bounding box within Finland (EPSG:4326 or EPSG:3067). "
-            "Keep it small (e.g. 0.5-5 km) for fast WFS queries."
-        ),
-    )
+class QueryHarvestNoticesInput(AreaInput):
     current_only: bool = Field(
         default=True,
         description=(
@@ -103,14 +89,7 @@ class QueryHarvestNoticesOutput(BaseModel):
     attribution: str = Field(default=METSAKESKUS_ATTRIBUTION)
 
 
-class QueryKeyHabitatsInput(BaseModel):
-    bbox: BBoxInput = Field(
-        ...,
-        description=(
-            "Required bounding box within Finland (EPSG:4326 or EPSG:3067). "
-            "Keep it small (e.g. 0.5-5 km) for fast WFS queries."
-        ),
-    )
+class QueryKeyHabitatsInput(AreaInput):
     limit: int = Field(
         default=10,
         ge=1,

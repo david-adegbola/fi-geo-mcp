@@ -41,7 +41,21 @@ class BBoxInput(BaseModel):
     max_x: float = Field(..., description="Maximum X (lon for EPSG:4326, easting for EPSG:3067).")
     max_y: float = Field(..., description="Maximum Y (lat for EPSG:4326, northing for EPSG:3067).")
     crs: SupportedCRS = Field(default="EPSG:4326", description="CRS of the bounding box.")
+
+
+class AroundPoint(BaseModel):
+    x: float          # lon (EPSG:4326) or easting (EPSG:3067)
+    y: float          # lat (EPSG:4326) or northing (EPSG:3067)
+    crs: SupportedCRS = "EPSG:4326"
+    radius_m: float = Field(default=500, gt=0, le=5000)
+
+
+class AreaInput(BaseModel):
+    bbox: BBoxInput | None = None
+    around: AroundPoint | None = None
 ```
+
+**Area input (`bbox` or `around`).** The eight area tools (`query_forest_stands_fi`, `query_harvest_notices_fi`, `query_key_habitats_fi`, `query_protected_areas_fi`, `query_heritage_sites_fi`, `query_soil_fi`, `query_groundwater_flood_fi`, `get_site_constraints_fi`) inherit `AreaInput`: give exactly one of `bbox` or `around`, otherwise `INVALID_INPUT`. `around` becomes the EPSG:3067 square `(x ± radius_m, y ± radius_m)` before the request, so a 500 m radius searches a 1 km × 1 km square. A WGS84 point outside valid longitude/latitude ranges (often swapped axes) is rejected; a square outside Finland fails the usual Finland bounds check.
 
 ### 1.3 Structured Error Contract (`errors.py`)
 All MCP tools catch known validation, configuration, and upstream HTTP errors and return a consistent structured JSON error response (with MCP `isError=True` via the SDK's `ToolError` handling or structured error payload) so agents can recover or prompt the user cleanly without stack traces or secret leakage.
