@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate, NetworkOutput
+from fi_geo_mcp.schemas.common import DISTANCE_DESCRIPTION, AreaInput, AreaResult, DualCoordinate
 
 METSAKESKUS_ATTRIBUTION = (
     "Contains open forest resource data from the Finnish Forest Centre "
@@ -38,6 +38,7 @@ class ForestStandSummary(BaseModel):
     volume_m3_per_ha: float | None = Field(
         default=None, description="Estimated timber volume (m3/ha)."
     )
+    distance_m: float | None = Field(default=None, description=DISTANCE_DESCRIPTION)
     centroid: DualCoordinate | None = Field(
         default=None, description="Representative centroid in both WGS84 and ETRS-TM35FIN."
     )
@@ -77,12 +78,13 @@ class HarvestNotice(BaseModel):
         "(Metsakeskus metsatietostandardi).",
     )
     stand_number: str | None = Field(default=None, description="Stand number in the notice.")
+    distance_m: float | None = Field(default=None, description=DISTANCE_DESCRIPTION)
     centroid: DualCoordinate | None = Field(
         default=None, description="Representative centroid in both WGS84 and ETRS-TM35FIN."
     )
 
 
-class QueryHarvestNoticesOutput(NetworkOutput):
+class QueryHarvestNoticesOutput(AreaResult):
     count: int
     truncated: bool
     notices: list[HarvestNotice]
@@ -116,19 +118,20 @@ class KeyHabitat(BaseModel):
     measurement_date: str | None = Field(
         default=None, description="Date the patch was surveyed (YYYY-MM-DD)."
     )
+    distance_m: float | None = Field(default=None, description=DISTANCE_DESCRIPTION)
     centroid: DualCoordinate | None = Field(
         default=None, description="Representative centroid in both WGS84 and ETRS-TM35FIN."
     )
 
 
-class QueryKeyHabitatsOutput(NetworkOutput):
+class QueryKeyHabitatsOutput(AreaResult):
     count: int
     truncated: bool
     habitats: list[KeyHabitat]
     attribution: str = Field(default=METSAKESKUS_ATTRIBUTION)
 
 
-class QueryForestStandsOutput(NetworkOutput):
+class QueryForestStandsOutput(AreaResult):
     count: int
     truncated: bool
     stands: list[ForestStandSummary]

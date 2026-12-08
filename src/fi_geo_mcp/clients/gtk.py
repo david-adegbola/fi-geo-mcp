@@ -7,6 +7,7 @@ from typing import Any
 
 import httpx
 
+from fi_geo_mcp.area import SearchArea
 from fi_geo_mcp.clients.base import BaseSpatialClient, extract_geometry_centroid
 from fi_geo_mcp.clients.wfs import lower_props, prop_float, prop_str
 from fi_geo_mcp.config import Settings
@@ -24,8 +25,8 @@ GTK_SOIL_LAYERS: dict[SoilScale, tuple[int, str]] = {
 # Centroids are fetched only for polygons up to this size; a centroid of a huge polygon
 # (a sea or lake basin) says nothing about the searched area and its geometry is megabytes.
 CENTROID_MAX_AREA_M2 = 25_000_000
-# Geometry for centroids is simplified to about 10 m in WGS84 degrees.
-_CENTROID_SIMPLIFY_DEG = 0.0001
+# Geometry for centroids and distances is simplified to about 10 m.
+_GEOMETRY_SIMPLIFY_M = 10
 # GTK soil codes are hierarchical: the first four digits give the main group.
 _CLASS_BY_PREFIX: dict[str, SoilClass] = {
     "1951": "bedrock",
@@ -38,28 +39,39 @@ _WATER_CODE = "195603"
 _UNMAPPED_CODE = "195602"  # Kartoittamaton (0): not mapped, often built-up land
 _TRAILING_RT = re.compile(r"\s+RT$")
 
-WGS84BBox = tuple[float, float, float, float]
-
 
 class GtkClient(BaseSpatialClient):
-    """Async client for the GTK open soil map (ArcGIS REST query, EPSG:4326; no key)."""
+    """Async client for the GTK open soil map (ArcGIS REST query, EPSG:3067; no key)."""
 
     def __init__(self, *, settings: Settings, http_client: httpx.AsyncClient) -> None:
         super().__init__(http_client=http_client, base_url=settings.gtk_base_url)
 
     async def query_soil(
-        self, *, bbox_wgs84: WGS84BBox, scale: SoilScale = "200k", limit: int = 10
+        self, *, area: SearchArea, scale: SoilScale = "200k", limit: int = 10
     ) -> tuple[list[SoilPolygon], bool]:
         layer_id, layer_name = GTK_SOIL_LAYERS[scale]
-        min_lon, min_lat, max_lon, max_lat = bbox_wgs84
         query_path = f"{GTK_MAAPERA_REST_PATH}/{layer_id}/query"
+        if area.centre is not None and area.radius_m is not None:
+            # ArcGIS tests the true distance to each polygon on the server.
+            east, north = area.centre
+            spatial: dict[str, str] = {
+                "geometry": f"{east:.2f},{north:.2f}",
+                "geometryType": "esriGeometryPoint",
+                "distance": f"{area.radius_m:.2f}",
+                "units": "esriSRUnit_Meter",
+            }
+        else:
+            min_e, min_n, max_e, max_n = area.bbox
+            spatial = {
+                "geometry": f"{min_e:.2f},{min_n:.2f},{max_e:.2f},{max_n:.2f}",
+                "geometryType": "esriGeometryEnvelope",
+            }
         payload = await self._get_json(
             query_path,
             params={
                 "f": "json",
-                "geometry": f"{min_lon:.6f},{min_lat:.6f},{max_lon:.6f},{max_lat:.6f}",
-                "geometryType": "esriGeometryEnvelope",
-                "inSR": "4326",
+                **spatial,
+                "inSR": "3067",
                 "spatialRel": "esriSpatialRelIntersects",
                 "outFields": "*",
                 "returnGeometry": "false",
@@ -73,7 +85,7 @@ class GtkClient(BaseSpatialClient):
         truncated = len(rows) > limit or bool(payload.get("exceededTransferLimit"))
         rows = rows[:limit]
 
-        centroids: dict[str, dict[str, Any]] = {}
+        geometries: dict[str, dict[str, Any]] = {}
         small_ids = [
             str(row["OBJECTID"])
             for row in rows
@@ -89,9 +101,9 @@ class GtkClient(BaseSpatialClient):
                     "objectIds": ",".join(small_ids),
                     "outFields": "OBJECTID",
                     "returnGeometry": "true",
-                    "outSR": "4326",
-                    "maxAllowableOffset": str(_CENTROID_SIMPLIFY_DEG),
-                    "geometryPrecision": "6",
+                    "outSR": "3067",
+                    "maxAllowableOffset": str(_GEOMETRY_SIMPLIFY_M),
+                    "geometryPrecision": "1",
                 },
                 operation="gtk_soil_geometry",
             )
@@ -99,11 +111,19 @@ class GtkClient(BaseSpatialClient):
             for feature in geo.get("features") or []:
                 oid = (feature.get("properties") or {}).get("OBJECTID", feature.get("id"))
                 if oid is not None and feature.get("geometry"):
-                    centroids[str(oid)] = feature["geometry"]
+                    geometries[str(oid)] = feature["geometry"]
 
-        return [
-            _parse_soil(row, layer_name, centroids.get(str(row.get("OBJECTID")))) for row in rows
-        ], truncated
+        polygons = []
+        for row in rows:
+            geometry = geometries.get(str(row.get("OBJECTID")))
+            polygon = _parse_soil(row, layer_name, geometry)
+            if geometry is not None and area.is_circle:
+                polygon.distance_m = area.locate(geometry)[1]
+            polygons.append(polygon)
+        if area.is_circle:
+            # Polygons without geometry are the large ones; they usually contain the point.
+            polygons.sort(key=lambda p: p.distance_m if p.distance_m is not None else 0.0)
+        return polygons, truncated
 
 
 def _raise_for_arcgis_error(payload: dict[str, Any], operation: str) -> None:
@@ -150,5 +170,5 @@ def _parse_soil(
         is_peat=surface_class == "organic",
         landform=None if landform in (None, "null") else landform,
         polygon_area_ha=round(area_m2 / 10_000, 2) if area_m2 is not None else None,
-        centroid=extract_geometry_centroid(geometry, crs="EPSG:4326") if geometry else None,
+        centroid=extract_geometry_centroid(geometry, crs="EPSG:3067") if geometry else None,
     )

@@ -56,14 +56,31 @@
         </p>
       </div>
     </section>
+    <section class="section" aria-labelledby="results">
+      <div class="container">
+        <h2 id="results">Reading area results</h2>
+        <p>Every area tool returns <code>result_status</code>, <code>limitations</code> (plain
+        statements of what the result does not establish) and <code>search_area</code>.</p>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>result_status</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>found</td><td>Matching features are listed.</td></tr>
+            <tr><td>none_found</td><td>The source covers the area and records nothing matching there. That is what the register holds, not a field survey.</td></tr>
+            <tr><td>not_mapped</td><td>The source does not map the area, for example unmapped built-up land on the soil map or no flood hazard map. Missing features are unknown, not absent.</td></tr>
+            <tr><td>partial</td><td>A layer failed (see <code>warnings</code>); the result is incomplete.</td></tr>
+            <tr><td>truncated</td><td>More features match than were returned. Narrow the area, pick categories or raise <code>limit</code>.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
     <section class="section section-sheet" aria-labelledby="limits">
       <div class="container">
         <h2 id="limits">Limits per call</h2>
         <div class="table-wrap"><table class="ref-table">
           <thead><tr><th>What</th><th>Limit</th></tr></thead>
           <tbody>
-            <tr><td>Rows per list</td><td><code>limit</code> up to 25 per call (10 per category in <code>get_site_constraints_fi</code>); <code>truncated: true</code> tells you there is more.</td></tr>
-            <tr><td>Point + radius</td><td><code>around.radius_m</code> up to 5,000 m.</td></tr>
+            <tr><td>Rows per list</td><td><code>limit</code> up to 25 per call (10 per layer in <code>get_site_constraints_fi</code>); <code>truncated: true</code> and <code>result_status: truncated</code> tell you there is more.</td></tr>
+            <tr><td>Point + radius</td><td><code>around.radius_m</code> up to 5,000 m. Only features within that distance count, each with <code>distance_m</code>; <code>shape: square</code> searches the square around the point instead.</td></tr>
             <tr><td>Property parcels</td><td>Up to 50 parcels per call.</td></tr>
             <tr><td>Terrain area</td><td>Bounding box sides up to 10 km.</td></tr>
             <tr><td>Vegetation index</td><td>Area up to 25 km², 1000 vertices, 366 days per request.</td></tr>

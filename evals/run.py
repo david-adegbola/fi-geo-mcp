@@ -35,7 +35,7 @@ EVALS_DIR = Path(__file__).resolve().parent
 QUESTIONS_FILE = EVALS_DIR / "questions.json"
 RESULTS_DIR = EVALS_DIR / "results"
 DEFAULT_TOLERANCE_KM = 2.0
-META_LISTS = {"warnings", "notes"}  # lists that describe an answer rather than hold data
+META_LISTS = {"warnings", "notes", "limitations", "truncated_categories"}  # describe, not data
 KEY_ENV = {"nls": "NLS_API_KEY", "copernicus": "COPERNICUS_CLIENT_ID"}
 SYSTEM_PROMPT = (
     "You help people answer questions about places in Finland. Use the tools when they help, "

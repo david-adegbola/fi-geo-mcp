@@ -546,10 +546,14 @@ def render_limits_page() -> str:
     caps = [
         (
             "Rows per list",
-            "`limit` up to 25 per call (10 per category in `get_site_constraints_fi`); "
-            "`truncated: true` tells you there is more.",
+            "`limit` up to 25 per call (10 per layer in `get_site_constraints_fi`); "
+            "`truncated: true` and `result_status: truncated` tell you there is more.",
         ),
-        ("Point + radius", "`around.radius_m` up to 5,000 m."),
+        (
+            "Point + radius",
+            "`around.radius_m` up to 5,000 m. Only features within that distance count, each "
+            "with `distance_m`; `shape: square` searches the square around the point instead.",
+        ),
         ("Property parcels", f"Up to {MAX_PARCELS} parcels per call."),
         ("Terrain area", f"Bounding box sides up to {MAX_TERRAIN_SIDE_M / 1000:g} km."),
         (
@@ -575,6 +579,25 @@ def render_limits_page() -> str:
         (
             "HTTP request body",
             f"Up to {HttpOptions.max_request_body_size // mib} MB (streamable HTTP).",
+        ),
+    ]
+    statuses = [
+        ("found", "Matching features are listed."),
+        (
+            "none_found",
+            "The source covers the area and records nothing matching there. That is what "
+            "the register holds, not a field survey.",
+        ),
+        (
+            "not_mapped",
+            "The source does not map the area, for example unmapped built-up land on the soil "
+            "map or no flood hazard map. Missing features are unknown, not absent.",
+        ),
+        ("partial", "A layer failed (see `warnings`); the result is incomplete."),
+        (
+            "truncated",
+            "More features match than were returned. Narrow the area, pick categories or "
+            "raise `limit`.",
         ),
     ]
     quotas = [
@@ -603,6 +626,19 @@ def render_limits_page() -> str:
           keeps, and what changes between versions. The numbers on this page are read from the
           server's code when the page is generated.
         </p>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="results">
+      <div class="container">
+        <h2 id="results">Reading area results</h2>
+        <p>Every area tool returns <code>result_status</code>, <code>limitations</code> (plain
+        statements of what the result does not establish) and <code>search_area</code>.</p>
+        <div class="table-wrap"><table class="ref-table">
+          <thead><tr><th>result_status</th><th>Meaning</th></tr></thead>
+          <tbody>
+{_rows(statuses)}
+          </tbody>
+        </table></div>
       </div>
     </section>
     <section class="section section-sheet" aria-labelledby="limits">

@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate, NetworkOutput
+from fi_geo_mcp.schemas.common import DISTANCE_DESCRIPTION, AreaInput, AreaResult, DualCoordinate
 
 GTK_ATTRIBUTION = (
     "Contains data from the Geological Survey of Finland (GTK) superficial deposits map "
@@ -57,6 +57,7 @@ class SoilPolygon(BaseModel):
         default=None,
         description="Area of the whole mapped polygon in hectares (may extend beyond the bbox).",
     )
+    distance_m: float | None = Field(default=None, description=DISTANCE_DESCRIPTION)
     centroid: DualCoordinate | None = Field(
         default=None,
         description=(
@@ -66,7 +67,7 @@ class SoilPolygon(BaseModel):
     )
 
 
-class QuerySoilOutput(NetworkOutput):
+class QuerySoilOutput(AreaResult):
     scale: SoilScale
     count: int
     truncated: bool

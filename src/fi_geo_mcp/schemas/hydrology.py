@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate, NetworkOutput
+from fi_geo_mcp.schemas.common import DISTANCE_DESCRIPTION, AreaInput, AreaResult, DualCoordinate
 from fi_geo_mcp.schemas.environment import SYKE_ATTRIBUTION
 
 HydrologyTheme = Literal["groundwater", "flood"]
@@ -46,6 +46,7 @@ class GroundwaterArea(BaseModel):
         default=None, description="Estimated groundwater recharge (m3/day)."
     )
     area_km2: float | None = Field(default=None, description="Area in km2.")
+    distance_m: float | None = Field(default=None, description=DISTANCE_DESCRIPTION)
     centroid: DualCoordinate | None = Field(
         default=None, description="Representative centroid in both WGS84 and ETRS-TM35FIN."
     )
@@ -87,7 +88,7 @@ class FloodRiskArea(BaseModel):
     flood_types: str | None = None
 
 
-class QueryGroundwaterFloodOutput(NetworkOutput):
+class QueryGroundwaterFloodOutput(AreaResult):
     groundwater_areas: list[GroundwaterArea] = Field(default_factory=list)
     groundwater_truncated: bool = False
     flood_mapped: dict[str, str | None] = Field(

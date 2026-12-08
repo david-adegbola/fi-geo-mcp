@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate, NetworkOutput
+from fi_geo_mcp.schemas.common import DISTANCE_DESCRIPTION, AreaInput, AreaResult, DualCoordinate
 
 SYKE_ATTRIBUTION = (
     "Contains open environmental data from the Finnish Environment Institute (SYKE), CC BY 4.0."
@@ -27,12 +27,13 @@ class ProtectedAreaSummary(BaseModel):
         default=None, description="Protection type or Natura 2000 designation (e.g., SAC, SPA)."
     )
     area_ha: float | None = Field(default=None, description="Area in hectares, if provided.")
+    distance_m: float | None = Field(default=None, description=DISTANCE_DESCRIPTION)
     centroid: DualCoordinate | None = Field(
         default=None, description="Representative centroid in both WGS84 and ETRS-TM35FIN."
     )
 
 
-class QueryProtectedAreasOutput(NetworkOutput):
+class QueryProtectedAreasOutput(AreaResult):
     count: int
     truncated: bool
     areas: list[ProtectedAreaSummary]

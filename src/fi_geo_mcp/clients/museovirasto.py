@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+from collections import Counter
+from dataclasses import dataclass, field
 from typing import Any
 
 import httpx
-from shapely.geometry import box, shape
 
+from fi_geo_mcp.area import SearchArea
 from fi_geo_mcp.clients.base import BaseSpatialClient, extract_geometry_centroid
 from fi_geo_mcp.clients.wfs import BBoxTM35FIN, fetch_wfs_features, lower_props, prop_str
 from fi_geo_mcp.config import Settings
@@ -36,6 +38,17 @@ MUSEOVIRASTO_LAYERS: tuple[tuple[HeritageCategory, str, str], ...] = (
 )
 
 
+@dataclass
+class HeritageResult:
+    """Sites chosen fairly across categories, with per-category counts and truncation."""
+
+    sites: list[HeritageSite]
+    truncated: bool
+    warnings: list[str]
+    matched_by_category: dict[str, int] = field(default_factory=dict)
+    truncated_categories: list[HeritageCategory] = field(default_factory=list)
+
+
 class MuseovirastoClient(BaseSpatialClient):
     """Async client for Museovirasto open protected-sites WFS 2.0.0 GeoJSON (no API key)."""
 
@@ -45,20 +58,25 @@ class MuseovirastoClient(BaseSpatialClient):
     async def query_heritage_sites(
         self,
         *,
-        bbox_tm35fin: BBoxTM35FIN,
+        area: SearchArea,
         limit: int = 10,
         categories: list[HeritageCategory] | None = None,
-    ) -> tuple[list[HeritageSite], bool, list[str]]:
-        """Return (sites, truncated, warnings); a failing layer is skipped with a warning."""
+    ) -> HeritageResult:
+        """Query every layer; a failing layer is skipped with a warning.
+
+        A site stored as both a point and an area is listed once. Within a category, sites
+        are ordered nearest first for a circle search (register order otherwise), and the
+        limit is filled round-robin across categories.
+        """
         wanted = set(categories) if categories else None
         layers = [entry for entry in MUSEOVIRASTO_LAYERS if wanted is None or entry[0] in wanted]
         results = await asyncio.gather(
-            *(self._fetch_layer(layer, bbox_tm35fin, limit) for _, layer, _ in layers),
+            *(self._fetch_layer(layer, area) for _, layer, _ in layers),
             return_exceptions=True,
         )
-        sites: list[HeritageSite] = []
+        merged: dict[HeritageCategory, dict[str, HeritageSite]] = {}
+        server_truncated: set[HeritageCategory] = set()
         warnings: list[str] = []
-        truncated = False
         errors: list[FiGeoError] = []
         for (category, layer, kind), result in zip(layers, results, strict=True):
             if isinstance(result, FiGeoError):
@@ -67,21 +85,49 @@ class MuseovirastoClient(BaseSpatialClient):
                 continue
             if isinstance(result, BaseException):
                 raise result
-            features, layer_truncated = result
-            truncated = truncated or layer_truncated
-            sites.extend(
-                _parse_site(feature, category=category, geometry_kind=kind) for feature in features
-            )
+            located, layer_truncated = result
+            if layer_truncated:
+                server_truncated.add(category)
+            by_id = merged.setdefault(category, {})
+            for feature, distance in located:
+                site = _parse_site(feature, category=category, geometry_kind=kind)
+                site.distance_m = distance
+                _merge_site(by_id, site)
         if errors and len(errors) == len(layers):
             raise errors[0]
-        return sites[:limit], truncated or len(sites) > limit, warnings
+
+        per_category: dict[HeritageCategory, list[HeritageSite]] = {}
+        for category, by_id in merged.items():
+            sites = list(by_id.values())
+            if area.is_circle:
+                sites.sort(key=lambda site: site.distance_m if site.distance_m is not None else 0)
+            per_category[category] = sites
+        chosen = _round_robin(per_category, limit)
+        returned = Counter(site.category for site in chosen)
+        truncated_categories = [
+            category
+            for category in per_category.keys() | server_truncated
+            if category in server_truncated
+            or returned[category] < len(per_category.get(category, []))
+        ]
+        order = [category for category, _, _ in MUSEOVIRASTO_LAYERS]
+        truncated_categories.sort(key=order.index)
+        return HeritageResult(
+            sites=chosen,
+            truncated=bool(truncated_categories),
+            warnings=warnings,
+            matched_by_category={
+                category: len(sites) for category, sites in per_category.items() if sites
+            },
+            truncated_categories=truncated_categories,
+        )
 
     async def _fetch_layer(
-        self, layer: str, bbox_tm35fin: BBoxTM35FIN, limit: int
-    ) -> tuple[list[dict[str, Any]], bool]:
-        candidates, server_truncated = await self._fetch_candidates(layer, bbox_tm35fin)
-        inside = [f for f in candidates if _intersects_bbox(f, bbox_tm35fin)]
-        return inside[:limit], len(inside) > limit or server_truncated
+        self, layer: str, area: SearchArea
+    ) -> tuple[list[tuple[dict[str, Any], float | None]], bool]:
+        candidates, server_truncated = await self._fetch_candidates(layer, area.bbox)
+        located = [(f, *area.locate(f.get("geometry"))) for f in candidates]
+        return [(f, distance) for f, inside, distance in located if inside], server_truncated
 
     async def _fetch_candidates(
         self, layer: str, bbox_tm35fin: BBoxTM35FIN
@@ -111,15 +157,43 @@ class MuseovirastoClient(BaseSpatialClient):
             )
 
 
-def _intersects_bbox(feature: dict[str, Any], bbox_tm35fin: BBoxTM35FIN) -> bool:
-    """True if the feature's EPSG:3067 geometry intersects the bbox (kept if unreadable)."""
-    geometry = feature.get("geometry")
-    if not geometry:
-        return True
-    try:
-        return bool(shape(geometry).intersects(box(*bbox_tm35fin)))
-    except (ValueError, TypeError, AttributeError, KeyError, IndexError):
-        return True
+_KIND_RANK = {"area": 0, "line": 1, "point": 2}
+
+
+def _merge_site(by_id: dict[str, HeritageSite], site: HeritageSite) -> None:
+    """Add a site, merging it with an earlier record of the same register id."""
+    existing = by_id.get(site.site_id)
+    if existing is None or site.site_id == "unknown":
+        key = site.site_id if site.site_id != "unknown" else f"unknown-{len(by_id)}"
+        site.geometry_kinds = [site.geometry_kind]
+        by_id[key] = site
+        return
+    kinds = {*existing.geometry_kinds, site.geometry_kind}
+    existing.geometry_kinds = sorted(kinds, key=_KIND_RANK.__getitem__)
+    if _KIND_RANK[site.geometry_kind] < _KIND_RANK[existing.geometry_kind]:
+        existing.geometry_kind = site.geometry_kind
+        existing.centroid = site.centroid or existing.centroid
+    distances = [d for d in (existing.distance_m, site.distance_m) if d is not None]
+    existing.distance_m = min(distances) if distances else None
+    for attr in ("site_type", "dating", "municipality", "register_url"):
+        if getattr(existing, attr) is None:
+            setattr(existing, attr, getattr(site, attr))
+
+
+def _round_robin(
+    per_category: dict[HeritageCategory, list[HeritageSite]], limit: int
+) -> list[HeritageSite]:
+    """Take one site from each category in turn until `limit` sites are chosen."""
+    queues = [list(sites) for sites in per_category.values() if sites]
+    chosen: list[HeritageSite] = []
+    while queues and len(chosen) < limit:
+        for queue in list(queues):
+            if len(chosen) >= limit:
+                break
+            chosen.append(queue.pop(0))
+            if not queue:
+                queues.remove(queue)
+    return chosen
 
 
 def _parse_site(

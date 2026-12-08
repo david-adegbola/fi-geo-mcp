@@ -43,7 +43,9 @@ def _geo_feature(fid: int) -> dict:
         "id": fid,
         "geometry": {
             "type": "Polygon",
-            "coordinates": [[[25.95, 64.78], [25.97, 64.78], [25.97, 64.79], [25.95, 64.78]]],
+            "coordinates": [
+                [[452000, 7184000], [453000, 7184000], [453000, 7185000], [452000, 7184000]]
+            ],
         },
         "properties": {"OBJECTID": fid},
     }
@@ -89,12 +91,15 @@ async def test_query_soil_parses_attributes_and_fetches_small_geometries(
     assert first["f"] == "json"
     assert first["spatialRel"] == "esriSpatialRelIntersects"
     assert first["returnGeometry"] == "false"
-    assert first["inSR"] == "4326"
+    assert first["inSR"] == "3067"
+    assert first["geometryType"] == "esriGeometryEnvelope"
     assert "resultRecordCount" not in first
-    assert first["geometry"] == "25.900000,64.750000,26.100000,64.850000"
+    min_e, min_n, max_e, max_n = (float(v) for v in first["geometry"].split(","))
+    assert 440_000 < min_e < max_e < 460_000 and 7_170_000 < min_n < max_n < 7_195_000
     # Only the small polygon's geometry is requested; the large water polygon is skipped.
     assert second["f"] == "geojson"
     assert second["objectIds"] == "1"
+    assert second["outSR"] == "3067"
 
     assert isinstance(result, QuerySoilOutput)
     assert result.truncated is True
@@ -108,7 +113,8 @@ async def test_query_soil_parses_attributes_and_fetches_small_geometries(
     assert peat.base_soil_class == "fine_grained"
     assert peat.polygon_area_ha == 220.75
     assert peat.centroid is not None
-    assert 25.9 < peat.centroid.wgs84.lon < 26.0
+    assert round(peat.centroid.etrs_tm35fin.easting) == 452667
+    assert peat.distance_m is None  # bbox search
     assert water.centroid is None
 
 
@@ -141,8 +147,7 @@ async def test_query_soil_20k_layer_and_tm35fin_bbox(
         {"bbox": {**bbox, "crs": "EPSG:3067"}, "scale": "20k"}, client=client
     )
     params = route.calls.last.request.url.params
-    lat = float(params["geometry"].split(",")[1])
-    assert 62.0 < lat < 62.3
+    assert params["geometry"] == "430000.00,6900000.00,432000.00,6902000.00"
     assert isinstance(result, QuerySoilOutput)
     assert result.count == 0 and result.peat_present is False
 
