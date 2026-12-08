@@ -1,0 +1,232 @@
+{
+  "server_version": "1.4.0",
+  "mode": "live",
+  "counts": {
+    "ok": 31,
+    "skipped": 1
+  },
+  "steps": [
+    {
+      "id": "q01",
+      "tool": "geocode_place_fi",
+      "status": "ok",
+      "seconds": 0.81,
+      "detail": ""
+    },
+    {
+      "id": "q02",
+      "tool": "reverse_geocode_fi",
+      "status": "ok",
+      "seconds": 0.1,
+      "detail": ""
+    },
+    {
+      "id": "q03",
+      "tool": "query_geographic_names_fi",
+      "status": "ok",
+      "seconds": 0.11,
+      "detail": ""
+    },
+    {
+      "id": "q04",
+      "tool": "transform_coordinates",
+      "status": "ok",
+      "seconds": 0.12,
+      "detail": ""
+    },
+    {
+      "id": "q05",
+      "tool": "transform_coordinates",
+      "status": "ok",
+      "seconds": 0.05,
+      "detail": ""
+    },
+    {
+      "id": "q06",
+      "tool": "get_crs_reference_fi",
+      "status": "ok",
+      "seconds": 0.0,
+      "detail": ""
+    },
+    {
+      "id": "q07",
+      "tool": "get_data_sources_fi",
+      "status": "ok",
+      "seconds": 0.01,
+      "detail": ""
+    },
+    {
+      "id": "q08",
+      "tool": "search_datasets_fi",
+      "status": "ok",
+      "seconds": 1.32,
+      "detail": ""
+    },
+    {
+      "id": "q09",
+      "tool": "query_forest_stands_fi",
+      "status": "ok",
+      "seconds": 1.99,
+      "detail": ""
+    },
+    {
+      "id": "q10",
+      "tool": "query_harvest_notices_fi",
+      "status": "ok",
+      "seconds": 0.72,
+      "detail": ""
+    },
+    {
+      "id": "q11",
+      "tool": "query_key_habitats_fi",
+      "status": "ok",
+      "seconds": 0.13,
+      "detail": ""
+    },
+    {
+      "id": "q12",
+      "tool": "get_forest_inventory_fi",
+      "status": "ok",
+      "seconds": 3.75,
+      "detail": ""
+    },
+    {
+      "id": "q13",
+      "tool": "get_vegetation_index_fi",
+      "status": "skipped (no copernicus key)"
+    },
+    {
+      "id": "q14",
+      "tool": "get_site_constraints_fi",
+      "status": "ok",
+      "seconds": 1.49,
+      "detail": ""
+    },
+    {
+      "id": "q15",
+      "tool": "query_protected_areas_fi",
+      "status": "ok",
+      "seconds": 0.59,
+      "detail": ""
+    },
+    {
+      "id": "q16",
+      "tool": "query_heritage_sites_fi",
+      "status": "ok",
+      "seconds": 0.17,
+      "detail": ""
+    },
+    {
+      "id": "q17",
+      "tool": "query_heritage_sites_fi",
+      "status": "ok",
+      "seconds": 0.17,
+      "detail": ""
+    },
+    {
+      "id": "q18",
+      "tool": "query_soil_fi",
+      "status": "ok",
+      "seconds": 0.44,
+      "detail": ""
+    },
+    {
+      "id": "q19",
+      "tool": "query_groundwater_flood_fi",
+      "status": "ok",
+      "seconds": 1.34,
+      "detail": ""
+    },
+    {
+      "id": "q20",
+      "tool": "query_groundwater_flood_fi",
+      "status": "ok",
+      "seconds": 0.1,
+      "detail": ""
+    },
+    {
+      "id": "q21",
+      "tool": "get_ground_conditions_fi",
+      "status": "ok",
+      "seconds": 0.49,
+      "detail": ""
+    },
+    {
+      "id": "q22",
+      "tool": "lookup_property_fi",
+      "status": "ok",
+      "seconds": 0.38,
+      "detail": ""
+    },
+    {
+      "id": "q23",
+      "tool": "lookup_property_fi",
+      "status": "ok",
+      "seconds": 0.17,
+      "detail": ""
+    },
+    {
+      "id": "q24",
+      "tool": "get_terrain_fi",
+      "status": "ok",
+      "seconds": 0.5,
+      "detail": ""
+    },
+    {
+      "id": "q25",
+      "tool": "run_geo_operation_fi",
+      "status": "ok",
+      "seconds": 0.01,
+      "detail": ""
+    },
+    {
+      "id": "q26",
+      "tool": "run_geo_operation_fi",
+      "status": "ok",
+      "seconds": 0.0,
+      "detail": ""
+    },
+    {
+      "id": "q27",
+      "tool": "render_map_fi",
+      "status": "ok",
+      "seconds": 0.0,
+      "detail": ""
+    },
+    {
+      "id": "q28",
+      "tool": "export_fi",
+      "status": "ok",
+      "seconds": 0.05,
+      "detail": ""
+    },
+    {
+      "id": "q29",
+      "tool": "geocode_place_fi",
+      "status": "ok",
+      "seconds": 0.92,
+      "detail": ""
+    },
+    {
+      "id": "q29",
+      "tool": "query_protected_areas_fi",
+      "status": "ok",
+      "seconds": 0.35,
+      "detail": ""
+    },
+    {
+      "id": "q30",
+      "tool": "query_forest_stands_fi",
+      "status": "ok",
+      "seconds": 0.44,
+      "detail": ""
+    },
+    {
+      "id": "q30",
+      "tool": "render_map_fi",
+      "status": "ok",
+      "seconds": 0.01,
+      "detail": ""
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "fi-geo-mcp",
   "display_name": "Finnish Open Spatial Data (fi-geo-mcp)",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "Finnish open spatial data for Claude: site constraints, soil, forests, heritage, flood zones, weather, maps and EPSG:3067 conversion.",
   "long_description": "23 read-only tools over Finnish open data from NLS, Metsäkeskus, Luke, SYKE, Museovirasto, GTK, FMI, avoindata.suomi.fi and Copernicus Sentinel-2. Seventeen tools need no key. Add your free NLS API key in the settings to enable geocoding by name, place names, property lookup and terrain.",
   "author": {
