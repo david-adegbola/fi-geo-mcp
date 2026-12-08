@@ -363,7 +363,6 @@ h3 {
 .connect-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  align-items: start;
   gap: var(--space-3);
   margin-block-start: var(--space-3);
 }
