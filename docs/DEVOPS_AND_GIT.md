@@ -92,3 +92,19 @@ are submitted by the repository owner with their own account, pointing at the RE
 `server.json`.
 
 After the workflows finish, check from clean containers that `uvx fi-geo-mcp@X.Y.Z` starts, that `docker pull` works without logging in, and that the `.mcpb` asset is on the release.
+
+## 7. Stability rules for changes
+
+The public promise is on the [limits page](https://david-adegbola.github.io/fi-geo-mcp/limits.html#versioning)
+(Semantic Versioning). Before merging, classify the change:
+
+| Change | Release type |
+|---|---|
+| Bug fix, doc fix, upstream workaround with the same fields | patch |
+| New tool, new optional parameter, new returned field, new toolset | minor |
+| Removing or renaming a tool, parameter, field, resource or prompt; making a parameter required; changing a field's meaning or units; tightening a limit | major |
+
+- A field or tool to be removed is first marked deprecated in its description and in the
+  changelog, at least one minor release before the major release that removes it.
+- `tests/test_tool_schemas.py` pins the published input schemas to the Pydantic models;
+  a diff in `site/tools.html` after `make docs` is the quickest way to see an interface change.

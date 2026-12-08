@@ -270,6 +270,11 @@ curl -sf http://localhost:8000/health
 
 Cite the software with its DOI, [10.5281/zenodo.24969296](https://doi.org/10.5281/zenodo.24969296) (always resolves to the latest version; each release also has its own DOI on Zenodo), or with [`CITATION.cff`](./CITATION.cff) (GitHub shows it under **Cite this repository**), and cite each data source your answer came from: the [dataset reference](https://david-adegbola.github.io/fi-geo-mcp/datasets.html) gives citation text per source, and every networked answer's `provenance` lists its sources and retrieval date. Per-call limits, upstream quotas, logging and the versioning promise are on the [limits and privacy page](https://david-adegbola.github.io/fi-geo-mcp/limits.html); every tool's parameters are in the [tool reference](https://david-adegbola.github.io/fi-geo-mcp/tools.html).
 
+## Documentation
+
+- **Using fi-geo-mcp:** the [site](https://david-adegbola.github.io/fi-geo-mcp/): [quickstart](https://david-adegbola.github.io/fi-geo-mcp/start.html), [worked examples](https://david-adegbola.github.io/fi-geo-mcp/examples.html), [tool reference](https://david-adegbola.github.io/fi-geo-mcp/tools.html), [dataset reference](https://david-adegbola.github.io/fi-geo-mcp/datasets.html), [guides](https://david-adegbola.github.io/fi-geo-mcp/guides.html), [limits, privacy and versioning](https://david-adegbola.github.io/fi-geo-mcp/limits.html).
+- **Changing fi-geo-mcp:** [`docs/`](./docs/README.md) (architecture, API spec, testing, releases, stability rules) and [AGENTS.md](./AGENTS.md).
+
 ## Author, Contributing & Licensing
 
 - **Author:** Developed by [David Adegbola](https://dmadegbola.me)
