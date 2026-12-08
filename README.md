@@ -4,6 +4,30 @@ An open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 
 
 Supports **both** standard MCP transports (`stdio` and stateless `streamable-http`), typed `outputSchema` / `structuredContent`, `ToolAnnotations`, per-request `X-NLS-API-Key` header passthrough, and a `/health` endpoint for Docker/OCI deployments.
 
+**New here?** Follow [Start in 5 minutes](https://david-adegbola.github.io/fi-geo-mcp/start.html): install uv, paste one config snippet, ask a test question, check the answer. No API key needed.
+
+## What you can ask
+
+Paste these into a connected client. *No key* = works out of the box; *NLS key* = needs a free [NLS key](https://omatili.maanmittauslaitos.fi/). Without a key, give coordinates or a well-known place; area tools accept a point with a radius.
+
+| Task | Example question | Needs |
+| --- | --- | --- |
+| Home and plot | Screen the plot at 61.4981 N, 23.7610 E for building restrictions within 300 m. | No key |
+| Home and plot | Is the ground under 60.2250 N, 25.0200 E peat or clay? | No key |
+| Home and plot | Which property is at Kirkkokatu 1, Helsinki, and how big is it? | NLS key |
+| Forest | Describe the forest within 500 m of 63.10 N, 29.98 E: species, age and volume. | No key |
+| Forest | Have any harvest notices been filed around Koli (63.10 N, 29.98 E)? | No key |
+| Forest | How did the vegetation index of this field change over the summer? | Copernicus account |
+| Nature and heritage | Are there Natura 2000 sites within 2 km of 60.30 N, 24.50 E (Nuuksio)? | No key |
+| Nature and heritage | Which protected buildings and ancient monuments are around Senaatintori? | No key |
+| Water and terrain | Is Kauppatori in Helsinki (60.1675 N, 24.9530 E) inside a 1-in-100-year sea flood zone? | No key |
+| Water and terrain | How much snow is there in Rovaniemi right now? | No key |
+| Water and terrain | How steep is the slope at the top of Koli, and which way does it face? | NLS key |
+| Maps and export | Draw property 49-452-2-1321 on a map with any constraints on it. | NLS key |
+| Maps and export | Export the forest stands around 63.10 N, 29.98 E as CSV. | No key |
+
+Terms such as bbox, EPSG:3067, RKY or MS-NFI are explained in the [glossary](https://david-adegbola.github.io/fi-geo-mcp/#glossary).
+
 ---
 
 ## Tools, Resources & Prompts

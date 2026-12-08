@@ -61,3 +61,27 @@ def test_robots_and_sitemap_have_no_placeholders() -> None:
     assert "localhost" not in robots and "example.com" not in robots
     assert "<loc>https://" in sitemap
     assert "localhost" not in sitemap and "example.com" not in sitemap
+
+
+def test_quickstart_page_exists_and_is_in_sitemap() -> None:
+    html = (SITE_DIR / "start.html").read_text(encoding="utf-8")
+    assert 'lang="en"' in html
+    assert 'rel="canonical"' in html
+    assert "uvx fi-geo-mcp" in html or '"args": ["fi-geo-mcp"]' in html
+    assert "start.html" in (SITE_DIR / "sitemap.xml").read_text(encoding="utf-8")
+    assert "./start.html" in (SITE_DIR / "index.html").read_text(encoding="utf-8")
+
+
+def test_internal_links_point_to_existing_anchors() -> None:
+    pages = {
+        name: (SITE_DIR / name).read_text(encoding="utf-8") for name in ("index.html", "start.html")
+    }
+    ids = {name: set(re.findall(r'\bid="([^"]+)"', html)) for name, html in pages.items()}
+    for name, html in pages.items():
+        for href in re.findall(r'href="([^"]+)"', html):
+            if href.startswith("#"):
+                assert href[1:] in ids[name], f"{name}: broken link {href}"
+            elif href.startswith("./#"):
+                assert href[3:] in ids["index.html"], f"{name}: broken link {href}"
+            elif href.startswith("./") and href.endswith(".html"):
+                assert (SITE_DIR / href[2:]).exists(), f"{name}: missing page {href}"
