@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Esimerkit · fi-geo-mcp</title>
+  <meta name="description" content="Tallennettuja kysymyksiä, työkalukutsuja ja vastauksia fi-geo-mcp-palvelimelta.">
+  <meta name="theme-color" content="#0B1F33">
+  <link rel="canonical" href="https://david-adegbola.github.io/fi-geo-mcp/fi/examples.html">
+  <link rel="alternate" hreflang="en" href="https://david-adegbola.github.io/fi-geo-mcp/examples.html">
+  <link rel="alternate" hreflang="fi" href="https://david-adegbola.github.io/fi-geo-mcp/fi/examples.html">
+  <link rel="alternate" hreflang="sv" href="https://david-adegbola.github.io/fi-geo-mcp/sv/examples.html">
+  <link rel="alternate" hreflang="x-default" href="https://david-adegbola.github.io/fi-geo-mcp/examples.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="fi-geo-mcp">
+  <meta property="og:title" content="Esimerkit · fi-geo-mcp">
+  <meta property="og:description" content="Tallennettuja kysymyksiä, työkalukutsuja ja vastauksia fi-geo-mcp-palvelimelta.">
+  <meta property="og:url" content="https://david-adegbola.github.io/fi-geo-mcp/fi/examples.html">
+  <meta property="og:image" content="https://david-adegbola.github.io/fi-geo-mcp/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Siirry sisältöön</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>fi-geo-mcp</span>
+      </a>
+      <nav aria-label="Päävalikko">
+        <ul class="nav-list">
+          <li><a href="./">Etusivu</a></li>
+          <li><a href="./examples.html" aria-current="page">Esimerkit</a></li>
+          <li><a href="../start.html" lang="en">Aloitusopas (en)</a></li>
+          <li><a href="../tools.html" lang="en">Työkalut (en)</a></li>
+          <li><a href="../datasets.html" lang="en">Aineistot (en)</a></li>
+          <li><a href="../" lang="en">In English</a></li>
+          <li><a href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="section" aria-labelledby="ex-title">
+      <div class="container">
+        <p class="eyebrow">Esimerkit · tallennettu oikealta palvelimelta</p>
+        <h1 id="ex-title">Esimerkit</h1>
+        <p class="section-intro">
+          Oikeita kysymyksiä, tekoälyavustajan tekemät työkalukutsut ja aineistojen tarjoajien palauttamat vastaukset, tallennettu ilman API-avainta. Vastaukset muuttuvat, kun aineistoja päivitetään. Koko vastaukset JSON-muodossa löytyvät <a href="../examples.html" lang="en">englanninkieliseltä sivulta</a>.
+        </p>
+        <ul class="next-list">
+          <li><a href="#plot-screening-senaatintori">Tontin esiselvitys Helsingin keskustassa</a></li>
+          <li><a href="#forest-check-koli">Metsätarkastelu Kolilla</a></li>
+          <li><a href="#flood-soil-senaatintori">Tulva- ja pohjavesitarkastelu Helsingin keskustassa</a></li>
+        </ul>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="plot-screening-senaatintori">
+      <div class="container">
+        <h2 id="plot-screening-senaatintori">Tontin esiselvitys Helsingin keskustassa</h2>
+        <blockquote class="ex-question"><p><strong>Kysyt:</strong>
+        Katselen tonttia Helsingin Senaatintorilla. Onko 300 metrin säteellä kulttuuriperintökohteita, suojelualueita, tulva-alueita tai pohjavesialueita, ja millainen maaperä on?</p></blockquote>
+        <h3>Avustaja kutsuu</h3>
+        <ol class="ex-calls">
+          <li><a href="../tools.html#get_site_constraints_fi" lang="en"><code>get_site_constraints_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 24.9526, &quot;y&quot;: 60.1694, &quot;radius_m&quot;: 300}, &quot;limit&quot;: 10}</code></li>
+          <li><a href="../tools.html#query_soil_fi" lang="en"><code>query_soil_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 24.9526, &quot;y&quot;: 60.1694, &quot;radius_m&quot;: 300}}</code></li>
+        </ol>
+        <h3>Mitä aineistot kertovat</h3>
+        <ul>
+          <li>Kulttuuriperintökohteita: kyllä — Vironniemen Helsingin vanha asemakaava-alue, Senaatintori ympäristöineen, Helsingin Aleksanterinkatu, Katajanokan vanha osa, Helsingin Kauppatori rajaavine rakennuksineen, Suomen Pankki, Kansallisarkisto ja Säätytalo, Helsingin yliopiston rakennukset, Esplanadi-Bulevardi, Virastotalo Kirkkokatu 14 - Snellmaninkatu 7 (kohteita on enemmän: kasvata <code>limit</code>-arvoa).</li>
+          <li>Tulva-alue (kerran 100 vuodessa, meritulva): kyllä, syvyys 1 - 2 m.</li>
+          <li>Suojelualueet: ei alueella.</li>
+          <li>Metsälain erityisen tärkeät elinympäristöt: ei alueella.</li>
+          <li>Pohjavesialueet: ei alueella.</li>
+          <li>Vesistöt: ei alueella.</li>
+          <li>Maaperäkartta (200k): 2 kuviota — vesi (1), kartoittamaton (1); turvetta: ei.</li>
+        </ul>
+        <figure class="ex-map"><img src="../examples/plot-screening-senaatintori.svg" alt="Tontin esiselvitys Helsingin keskustassa" loading="lazy"></figure>
+        <p class="muted">Tallennettu 2026-12-08T08:58:04Z fi-geo-mcp 1.3.0:llä ilman API-avainta. Lähteet: <a href="../datasets.html#gtk_maapera_wfs" lang="en">gtk_maapera_wfs</a>, <a href="../datasets.html#metsakeskus_habitats_wfs" lang="en">metsakeskus_habitats_wfs</a>, <a href="../datasets.html#museovirasto_protected_sites_wfs" lang="en">museovirasto_protected_sites_wfs</a>, <a href="../datasets.html#syke_groundwater_flood_wfs" lang="en">syke_groundwater_flood_wfs</a>, <a href="../datasets.html#syke_protected_sites_wfs" lang="en">syke_protected_sites_wfs</a>.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="forest-check-koli">
+      <div class="container">
+        <h2 id="forest-check-koli">Metsätarkastelu Kolilla</h2>
+        <blockquote class="ex-question"><p><strong>Kysyt:</strong>
+        Mitä avoimet metsätiedot kertovat metsästä 500 metrin säteellä tästä Kolin lähellä olevasta pisteestä (63,10 N, 29,98 E)? Onko alueella metsälain erityisen tärkeitä elinympäristöjä tai suunniteltuja hakkuita?</p></blockquote>
+        <h3>Avustaja kutsuu</h3>
+        <ol class="ex-calls">
+          <li><a href="../tools.html#query_forest_stands_fi" lang="en"><code>query_forest_stands_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 29.98, &quot;y&quot;: 63.1, &quot;radius_m&quot;: 500}, &quot;limit&quot;: 25}</code></li>
+          <li><a href="../tools.html#get_forest_inventory_fi" lang="en"><code>get_forest_inventory_fi</code></a> <code class="args">{&quot;x&quot;: 29.9663, &quot;y&quot;: 63.0969}</code></li>
+          <li><a href="../tools.html#query_key_habitats_fi" lang="en"><code>query_key_habitats_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 29.98, &quot;y&quot;: 63.1, &quot;radius_m&quot;: 1000}}</code></li>
+          <li><a href="../tools.html#query_harvest_notices_fi" lang="en"><code>query_harvest_notices_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 29.98, &quot;y&quot;: 63.1, &quot;radius_m&quot;: 1000}}</code></li>
+        </ol>
+        <h3>Mitä aineistot kertovat</h3>
+        <ul>
+          <li>23 metsikkökuviota, yhteensä 44,2 ha; pääpuulajit: mänty 16, koodi 29: 6, kuusi 1. Puuston tilavuus 9–294 m³/ha (mediaani 173).</li>
+          <li>MS-NFI 2023 -arvio (48 m:n ikkuna): 216 m³/ha, pääpuulaji mänty; ikä 55 vuotta, pituus 19 m; kasvupaikka tuore kangas.</li>
+          <li>Satelliittiarvioissa on suuri pikselikohtainen virhe; vertaa metsikkökuvioiden tietoihin.</li>
+          <li>Metsälain erityisen tärkeitä elinympäristöjä: 2 (3,0 ha).</li>
+          <li>Metsänkäyttöilmoituksia löytyi 10+; listatuista 10 on voimassa.</li>
+        </ul>
+        <figure class="ex-map"><img src="../examples/forest-check-koli.svg" alt="Metsätarkastelu Kolilla" loading="lazy"></figure>
+        <p class="muted">Tallennettu 2026-12-08T08:58:06Z fi-geo-mcp 1.3.0:llä ilman API-avainta. Lähteet: <a href="../datasets.html#luke_mvmi_2023_geotiff" lang="en">luke_mvmi_2023_geotiff</a>, <a href="../datasets.html#metsakeskus_forest_stands_wfs" lang="en">metsakeskus_forest_stands_wfs</a>, <a href="../datasets.html#metsakeskus_forest_use_declarations_wfs" lang="en">metsakeskus_forest_use_declarations_wfs</a>, <a href="../datasets.html#metsakeskus_habitats_wfs" lang="en">metsakeskus_habitats_wfs</a>.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="flood-soil-senaatintori">
+      <div class="container">
+        <h2 id="flood-soil-senaatintori">Tulva- ja pohjavesitarkastelu Helsingin keskustassa</h2>
+        <blockquote class="ex-question"><p><strong>Kysyt:</strong>
+        Onko Helsingin Senaatintori kartoitetulla tulva-alueella tai pohjavesialueella, ja millainen sää ja lumitilanne lähistöllä on viime aikoina ollut?</p></blockquote>
+        <h3>Avustaja kutsuu</h3>
+        <ol class="ex-calls">
+          <li><a href="../tools.html#query_groundwater_flood_fi" lang="en"><code>query_groundwater_flood_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 24.9526, &quot;y&quot;: 60.1694, &quot;radius_m&quot;: 300}}</code></li>
+          <li><a href="../tools.html#get_ground_conditions_fi" lang="en"><code>get_ground_conditions_fi</code></a> <code class="args">{&quot;x&quot;: 24.9526, &quot;y&quot;: 60.1694, &quot;days&quot;: 7}</code></li>
+        </ol>
+        <h3>Mitä aineistot kertovat</h3>
+        <ul>
+          <li>Pohjavesialueita: ei yhtään.</li>
+          <li>Aluetta kattava tulvakartoitus — meritulva: Helsingin ja Espoon meritulvakartta.</li>
+          <li>Tulva (kerran 20 vuodessa, meritulva): syvyys 1 - 2 m.</li>
+          <li>Tulva (kerran 100 vuodessa, meritulva): syvyys 1 - 2 m.</li>
+          <li>Tulva (kerran 1000 vuodessa, meritulva): syvyys 2 - 3 m.</li>
+          <li>Merkittävä tulvariskialue: Helsingin ja Espoon rannikkoalue.</li>
+          <li>Lähin Ilmatieteen laitoksen asema 0,8 km:n päässä: lumensyvyys 0 cm; vuorokauden keskilämpötila 3–6,8 °C ja sadetta 13,2 mm 7 päivän aikana.</li>
+        </ul>
+
+        <p class="muted">Tallennettu 2026-12-08T08:58:08Z fi-geo-mcp 1.3.0:llä ilman API-avainta. Lähteet: <a href="../datasets.html#fmi_open_data_wfs" lang="en">fmi_open_data_wfs</a>, <a href="../datasets.html#syke_groundwater_flood_wfs" lang="en">syke_groundwater_flood_wfs</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Aineistojen lähteet:</strong> Sisältää Maanmittauslaitoksen, Suomen metsäkeskuksen, Luonnonvarakeskuksen (Luke), Suomen ympäristökeskuksen (Syke), Museoviraston, Geologian tutkimuskeskuksen (GTK) ja Ilmatieteen laitoksen avoimia aineistoja, lisenssi <a href="https://creativecommons.org/licenses/by/4.0/deed.fi" rel="noopener">CC BY 4.0</a>, sekä muokattuja Copernicus Sentinel -aineistoja.
+      </p>
+      <p class="muted">
+        Sivu on tuotettu automaattisesti (<code>python -m fi_geo_mcp.docs_gen</code>). Avointa lähdekoodia, MIT-lisenssi. Käännös on tarkistamatta: korjaukset ovat tervetulleita <a href="https://github.com/david-adegbola/fi-geo-mcp/issues" rel="noopener">GitHubissa</a>.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

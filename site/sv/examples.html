@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exempel · fi-geo-mcp</title>
+  <meta name="description" content="Inspelade frågor, verktygsanrop och svar från fi-geo-mcp.">
+  <meta name="theme-color" content="#0B1F33">
+  <link rel="canonical" href="https://david-adegbola.github.io/fi-geo-mcp/sv/examples.html">
+  <link rel="alternate" hreflang="en" href="https://david-adegbola.github.io/fi-geo-mcp/examples.html">
+  <link rel="alternate" hreflang="fi" href="https://david-adegbola.github.io/fi-geo-mcp/fi/examples.html">
+  <link rel="alternate" hreflang="sv" href="https://david-adegbola.github.io/fi-geo-mcp/sv/examples.html">
+  <link rel="alternate" hreflang="x-default" href="https://david-adegbola.github.io/fi-geo-mcp/examples.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="fi-geo-mcp">
+  <meta property="og:title" content="Exempel · fi-geo-mcp">
+  <meta property="og:description" content="Inspelade frågor, verktygsanrop och svar från fi-geo-mcp.">
+  <meta property="og:url" content="https://david-adegbola.github.io/fi-geo-mcp/sv/examples.html">
+  <meta property="og:image" content="https://david-adegbola.github.io/fi-geo-mcp/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Hoppa till innehållet</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>fi-geo-mcp</span>
+      </a>
+      <nav aria-label="Huvudmeny">
+        <ul class="nav-list">
+          <li><a href="./">Start</a></li>
+          <li><a href="./examples.html" aria-current="page">Exempel</a></li>
+          <li><a href="../start.html" lang="en">Kom i gång (en)</a></li>
+          <li><a href="../tools.html" lang="en">Verktyg (en)</a></li>
+          <li><a href="../datasets.html" lang="en">Datamängder (en)</a></li>
+          <li><a href="../" lang="en">In English</a></li>
+          <li><a href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="section" aria-labelledby="ex-title">
+      <div class="container">
+        <p class="eyebrow">Exempel · inspelade från den riktiga servern</p>
+        <h1 id="ex-title">Exempel</h1>
+        <p class="section-intro">
+          Riktiga frågor, de verktygsanrop som AI-assistenten gör och de svar som dataleverantörerna gav, inspelade utan API-nyckel. Svaren ändras när data uppdateras. De fullständiga svaren i JSON-format finns på den <a href="../examples.html" lang="en">engelska sidan</a>.
+        </p>
+        <ul class="next-list">
+          <li><a href="#plot-screening-senaatintori">Förhandsgranskning av en tomt i centrala Helsingfors</a></li>
+          <li><a href="#forest-check-koli">Skogsgranskning vid Koli</a></li>
+          <li><a href="#flood-soil-senaatintori">Översvämnings- och grundvattenkontroll i centrala Helsingfors</a></li>
+        </ul>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="plot-screening-senaatintori">
+      <div class="container">
+        <h2 id="plot-screening-senaatintori">Förhandsgranskning av en tomt i centrala Helsingfors</h2>
+        <blockquote class="ex-question"><p><strong>Du frågar:</strong>
+        Jag tittar på en tomt vid Senatstorget i Helsingfors. Finns det kulturarvsobjekt, skyddsområden, översvämningsområden eller grundvattenområden inom 300 m, och hurdan är marken?</p></blockquote>
+        <h3>Assistenten anropar</h3>
+        <ol class="ex-calls">
+          <li><a href="../tools.html#get_site_constraints_fi" lang="en"><code>get_site_constraints_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 24.9526, &quot;y&quot;: 60.1694, &quot;radius_m&quot;: 300}, &quot;limit&quot;: 10}</code></li>
+          <li><a href="../tools.html#query_soil_fi" lang="en"><code>query_soil_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 24.9526, &quot;y&quot;: 60.1694, &quot;radius_m&quot;: 300}}</code></li>
+        </ol>
+        <h3>Vad data säger</h3>
+        <ul>
+          <li>Kulturarvsobjekt: ja — Vironniemen Helsingin vanha asemakaava-alue, Senaatintori ympäristöineen, Helsingin Aleksanterinkatu, Katajanokan vanha osa, Helsingin Kauppatori rajaavine rakennuksineen, Suomen Pankki, Kansallisarkisto ja Säätytalo, Helsingin yliopiston rakennukset, Esplanadi-Bulevardi, Virastotalo Kirkkokatu 14 - Snellmaninkatu 7 (det finns fler: höj <code>limit</code>).</li>
+          <li>Översvämningsområde (en gång på 100 år, havsöversvämning): ja, djup 1 - 2 m.</li>
+          <li>Skyddsområden: inga i området.</li>
+          <li>Särskilt viktiga livsmiljöer enligt skogslagen: inga i området.</li>
+          <li>Grundvattenområden: inga i området.</li>
+          <li>Vattendrag: inga i området.</li>
+          <li>Jordartskarta (200k): 2 figurer — vatten (1), okarterad (1); torv: nej.</li>
+        </ul>
+        <figure class="ex-map"><img src="../examples/plot-screening-senaatintori.svg" alt="Förhandsgranskning av en tomt i centrala Helsingfors" loading="lazy"></figure>
+        <p class="muted">Inspelat 2026-12-08T08:58:04Z med fi-geo-mcp 1.3.0, utan API-nyckel. Källor: <a href="../datasets.html#gtk_maapera_wfs" lang="en">gtk_maapera_wfs</a>, <a href="../datasets.html#metsakeskus_habitats_wfs" lang="en">metsakeskus_habitats_wfs</a>, <a href="../datasets.html#museovirasto_protected_sites_wfs" lang="en">museovirasto_protected_sites_wfs</a>, <a href="../datasets.html#syke_groundwater_flood_wfs" lang="en">syke_groundwater_flood_wfs</a>, <a href="../datasets.html#syke_protected_sites_wfs" lang="en">syke_protected_sites_wfs</a>.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="forest-check-koli">
+      <div class="container">
+        <h2 id="forest-check-koli">Skogsgranskning vid Koli</h2>
+        <blockquote class="ex-question"><p><strong>Du frågar:</strong>
+        Vad säger öppna skogsdata om skogen inom 500 m från den här punkten nära Koli (63,10 N, 29,98 E)? Finns det särskilt viktiga livsmiljöer eller planerade avverkningar?</p></blockquote>
+        <h3>Assistenten anropar</h3>
+        <ol class="ex-calls">
+          <li><a href="../tools.html#query_forest_stands_fi" lang="en"><code>query_forest_stands_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 29.98, &quot;y&quot;: 63.1, &quot;radius_m&quot;: 500}, &quot;limit&quot;: 25}</code></li>
+          <li><a href="../tools.html#get_forest_inventory_fi" lang="en"><code>get_forest_inventory_fi</code></a> <code class="args">{&quot;x&quot;: 29.9663, &quot;y&quot;: 63.0969}</code></li>
+          <li><a href="../tools.html#query_key_habitats_fi" lang="en"><code>query_key_habitats_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 29.98, &quot;y&quot;: 63.1, &quot;radius_m&quot;: 1000}}</code></li>
+          <li><a href="../tools.html#query_harvest_notices_fi" lang="en"><code>query_harvest_notices_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 29.98, &quot;y&quot;: 63.1, &quot;radius_m&quot;: 1000}}</code></li>
+        </ol>
+        <h3>Vad data säger</h3>
+        <ul>
+          <li>23 skogsfigurer, sammanlagt 44,2 ha; huvudträdslag: tall 16, kod 29: 6, gran 1. Virkesvolym 9–294 m³/ha (median 173).</li>
+          <li>MS-NFI 2023-uppskattning (48 m fönster): 216 m³/ha, huvudträdslag tall; ålder 55 år, höjd 19 m; växtplats frisk mo.</li>
+          <li>Satellituppskattningar har stora fel per pixel; jämför med figurdata.</li>
+          <li>Särskilt viktiga livsmiljöer: 2 registrerade (3,0 ha).</li>
+          <li>Skogsbruksanmälningar: 10+ hittades, varav 10 av de listade gäller.</li>
+        </ul>
+        <figure class="ex-map"><img src="../examples/forest-check-koli.svg" alt="Skogsgranskning vid Koli" loading="lazy"></figure>
+        <p class="muted">Inspelat 2026-12-08T08:58:06Z med fi-geo-mcp 1.3.0, utan API-nyckel. Källor: <a href="../datasets.html#luke_mvmi_2023_geotiff" lang="en">luke_mvmi_2023_geotiff</a>, <a href="../datasets.html#metsakeskus_forest_stands_wfs" lang="en">metsakeskus_forest_stands_wfs</a>, <a href="../datasets.html#metsakeskus_forest_use_declarations_wfs" lang="en">metsakeskus_forest_use_declarations_wfs</a>, <a href="../datasets.html#metsakeskus_habitats_wfs" lang="en">metsakeskus_habitats_wfs</a>.</p>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="flood-soil-senaatintori">
+      <div class="container">
+        <h2 id="flood-soil-senaatintori">Översvämnings- och grundvattenkontroll i centrala Helsingfors</h2>
+        <blockquote class="ex-question"><p><strong>Du frågar:</strong>
+        Ligger Senatstorget i Helsingfors inom ett karterat översvämningsområde eller ett grundvattenområde, och hurdant har vädret och snöläget varit i närheten på sistone?</p></blockquote>
+        <h3>Assistenten anropar</h3>
+        <ol class="ex-calls">
+          <li><a href="../tools.html#query_groundwater_flood_fi" lang="en"><code>query_groundwater_flood_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 24.9526, &quot;y&quot;: 60.1694, &quot;radius_m&quot;: 300}}</code></li>
+          <li><a href="../tools.html#get_ground_conditions_fi" lang="en"><code>get_ground_conditions_fi</code></a> <code class="args">{&quot;x&quot;: 24.9526, &quot;y&quot;: 60.1694, &quot;days&quot;: 7}</code></li>
+        </ol>
+        <h3>Vad data säger</h3>
+        <ul>
+          <li>Grundvattenområden: inga.</li>
+          <li>Översvämningskartering som täcker området — havsöversvämning: Helsingin ja Espoon meritulvakartta.</li>
+          <li>Översvämning (en gång på 20 år, havsöversvämning): djup 1 - 2 m.</li>
+          <li>Översvämning (en gång på 100 år, havsöversvämning): djup 1 - 2 m.</li>
+          <li>Översvämning (en gång på 1000 år, havsöversvämning): djup 2 - 3 m.</li>
+          <li>Område med betydande översvämningsrisk: Helsingin ja Espoon rannikkoalue.</li>
+          <li>Närmaste FMI-station 0,8 km bort: snödjup 0 cm; dygnsmedeltemperatur 3–6,8 °C och 13,2 mm nederbörd under 7 dagar.</li>
+        </ul>
+
+        <p class="muted">Inspelat 2026-12-08T08:58:08Z med fi-geo-mcp 1.3.0, utan API-nyckel. Källor: <a href="../datasets.html#fmi_open_data_wfs" lang="en">fmi_open_data_wfs</a>, <a href="../datasets.html#syke_groundwater_flood_wfs" lang="en">syke_groundwater_flood_wfs</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Datakällor:</strong> Innehåller öppna data från Lantmäteriverket, Finlands skogscentral, Naturresursinstitutet (Luke), Finlands miljöcentral (Syke), Museiverket, Geologiska forskningscentralen (GTK) och Meteorologiska institutet, licens <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" rel="noopener">CC BY 4.0</a>, samt bearbetade Copernicus Sentinel-data.
+      </p>
+      <p class="muted">
+        Sidan genereras automatiskt (<code>python -m fi_geo_mcp.docs_gen</code>). Öppen källkod, MIT-licens. Översättningen är inte granskad: rättelser tas gärna emot på <a href="https://github.com/david-adegbola/fi-geo-mcp/issues" rel="noopener">GitHub</a>.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

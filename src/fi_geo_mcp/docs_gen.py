@@ -17,6 +17,7 @@ from typing import Any
 
 from fi_geo_mcp.catalogue import NOT_STATED
 from fi_geo_mcp.config import Settings
+from fi_geo_mcp.docs_l10n import LANGS, SCENARIOS, TEMPLATES, TERMS, UI, render_home_body
 from fi_geo_mcp.resources import get_sources_data
 from fi_geo_mcp.toolsets import TOOLSET_DESCRIPTIONS, TOOLSETS
 
@@ -91,36 +92,84 @@ _NAV = (
 )
 
 
-def _page(*, filename: str, title: str, description: str, body: str) -> str:
-    nav = "\n".join(
-        f'          <li><a href="./{href.removeprefix("./")}"'
-        f"{' aria-current="page"' if href == filename else ''}>{label}</a></li>"
-        for href, label in _NAV
+# Pages that exist in Finnish and Swedish too (site/fi/, site/sv/).
+TRANSLATED_PAGES = ("index.html", "examples.html")
+
+
+def _alternates(page: str) -> str:
+    """hreflang links for a page that has Finnish and Swedish versions."""
+    path = "" if page == "index.html" else page
+    links = [("en", f"{SITE_URL}/{path}")]
+    links += [(lang, f"{SITE_URL}/{lang}/{path}") for lang in LANGS]
+    links.append(("x-default", f"{SITE_URL}/{path}"))
+    return "".join(
+        f'\n  <link rel="alternate" hreflang="{code}" href="{href}">' for code, href in links
     )
+
+
+def _page(*, filename: str, title: str, description: str, body: str, lang: str = "en") -> str:
+    """Wrap a page body in the site chrome. `filename` is relative to site/ (e.g. fi/x.html)."""
+    page = filename.rsplit("/", 1)[-1]
+    root = "./" if lang == "en" else "../"
+    if lang == "en":
+        nav_items = [
+            (f"./{href.removeprefix('./')}", label, href == filename) for href, label in _NAV
+        ]
+        nav_label, skip = "Primary", "Skip to content"
+        footer = (
+            f'{_ATTRIBUTION}\n      <p class="muted">\n        Generated from the server\'s live '
+            "schemas by <code>python -m fi_geo_mcp.docs_gen</code>.\n        Open-source "
+            "software under the MIT License.\n      </p>"
+        )
+        if page in TRANSLATED_PAGES:
+            switch = " · ".join(
+                f'<a href="./{code}/{"" if page == "index.html" else page}" lang="{code}" '
+                f'hreflang="{code}">{UI[code]["language_name"]}</a>'
+                for code in LANGS
+            )
+            footer += f'\n      <p class="muted">{switch}</p>'
+    else:
+        ui = UI[lang]
+        nav_items = [
+            (href, label, href == f"./{page}" or (href == "./" and page == "index.html"))
+            for href, label in ui["nav"]
+        ]
+        nav_label, skip = ui["nav_label"], ui["skip"]
+        footer = (
+            f"      <p>\n        {ui['attribution']}\n      </p>\n"
+            f'      <p class="muted">\n        {ui["footer"]}\n      </p>'
+        )
+    nav = "\n".join(
+        f'          <li><a href="{href}"{' aria-current="page"' if current else ""}'
+        f"{' lang="en"' if lang != 'en' and href.startswith('../') else ''}>{label}</a></li>"
+        for href, label, current in nav_items
+    )
+    canonical = filename.removesuffix("index.html")
+    alternates = _alternates(page) if page in TRANSLATED_PAGES else ""
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{lang}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{escape(title)} · fi-geo-mcp</title>
   <meta name="description" content="{escape(description)}">
   <meta name="theme-color" content="#0B1F33">
-  <link rel="canonical" href="{SITE_URL}/{filename}">
-  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
-  <link rel="manifest" href="./site.webmanifest">
+  <link rel="canonical" href="{SITE_URL}/{canonical}">{alternates}
+  <link rel="icon" type="image/svg+xml" href="{root}assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="{root}assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="{root}assets/apple-touch-icon.png">
+  <link rel="manifest" href="{root}site.webmanifest">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="fi-geo-mcp">
   <meta property="og:title" content="{escape(title)} · fi-geo-mcp">
   <meta property="og:description" content="{escape(description)}">
-  <meta property="og:url" content="{SITE_URL}/{filename}">
+  <meta property="og:url" content="{SITE_URL}/{canonical}">
   <meta property="og:image" content="{SITE_URL}/assets/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="{root}styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">{skip}</a>
 
   <header class="site-header">
     <div class="container header-inner">
@@ -128,7 +177,7 @@ def _page(*, filename: str, title: str, description: str, body: str) -> str:
         <span class="brand-mark" aria-hidden="true"></span>
         <span>fi-geo-mcp</span>
       </a>
-      <nav aria-label="Primary">
+      <nav aria-label="{nav_label}">
         <ul class="nav-list">
 {nav}
           <li><a href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">GitHub</a></li>
@@ -143,11 +192,7 @@ def _page(*, filename: str, title: str, description: str, body: str) -> str:
 
   <footer class="site-footer">
     <div class="container footer-inner">
-{_ATTRIBUTION}
-      <p class="muted">
-        Generated from the server's live schemas by <code>python -m fi_geo_mcp.docs_gen</code>.
-        Open-source software under the MIT License.
-      </p>
+{footer}
     </div>
   </footer>
 </body>
@@ -662,106 +707,147 @@ def render_limits_page() -> str:
 _SPECIES = {"1": "pine", "2": "spruce", "3": "silver birch", "4": "downy birch"}
 
 
-def _yes(flag: bool) -> str:
-    return "yes" if flag else "no"
+def _num(value: float, spec: str, lang: str) -> str:
+    """Format a number; Finnish and Swedish use a decimal comma."""
+    text = format(value, spec)
+    return text if lang == "en" else text.replace(".", ",")
 
 
-def _summ_constraints(r: dict[str, Any]) -> list[str]:
+def _term(word: str, lang: str) -> str:
+    return TERMS[lang].get(word, word)
+
+
+def _yes(flag: bool, lang: str = "en") -> str:
+    return TEMPLATES[lang]["yes" if flag else "no"]
+
+
+def _summ_constraints(r: dict[str, Any], lang: str = "en") -> list[str]:
+    t = TEMPLATES[lang]
     flags = r["flags"]
     names = list(dict.fromkeys(site["name"] for site in r["heritage_sites"]))
-    more = " (more exist: raise `limit`)" if r["truncated"].get("heritage_sites") else ""
-    lines = [f"Heritage sites: {_yes(flags['heritage_site'])} — {', '.join(names)}{more}."]
+    more = t["heritage_more"] if r["truncated"].get("heritage_sites") else ""
+    lines = [
+        t["heritage"].format(
+            flag=_yes(flags["heritage_site"], lang), names=", ".join(names), more=more
+        )
+    ]
     for zone in r["flood_zones_1_100a"]:
         if zone["intersects"]:
             lines.append(
-                f"1/100-year {zone['flood_type']} flood zone: yes, depth "
-                f"{', '.join(zone['depth_classes'])}."
+                t["flood_zone_100"].format(
+                    flood_type=_term(zone["flood_type"], lang),
+                    depths=", ".join(zone["depth_classes"]),
+                )
             )
-    for key, label in (
-        ("protected_area", "Protected areas"),
-        ("key_habitat", "Key habitats"),
-        ("groundwater_area", "Groundwater areas"),
-        ("watercourse", "Watercourses"),
-    ):
+    for key in ("protected_area", "key_habitat", "groundwater_area", "watercourse"):
         if not flags[key]:
-            lines.append(f"{label}: none in the area.")
+            lines.append(t["none_in_area"].format(label=t[f"label_{key}"]))
     return lines
 
 
-def _summ_soil(r: dict[str, Any]) -> list[str]:
-    kinds = ", ".join(f"{k} ({v})" for k, v in r["class_counts"].items())
+def _summ_soil(r: dict[str, Any], lang: str = "en") -> list[str]:
+    kinds = ", ".join(f"{_term(k, lang)} ({v})" for k, v in r["class_counts"].items())
     return [
-        f"Soil map ({r['scale']}): {r['count']} polygons — {kinds}; "
-        f"peat: {_yes(r['peat_present'])}."
+        TEMPLATES[lang]["soil"].format(
+            scale=r["scale"], count=r["count"], kinds=kinds, peat=_yes(r["peat_present"], lang)
+        )
     ]
 
 
-def _summ_stands(r: dict[str, Any]) -> list[str]:
+def _summ_stands(r: dict[str, Any], lang: str = "en") -> list[str]:
+    t = TEMPLATES[lang]
     stands = r["stands"]
     area = sum(st.get("area_ha") or 0 for st in stands)
     vols = [st["volume_m3_per_ha"] for st in stands if st.get("volume_m3_per_ha") is not None]
     species: dict[str, int] = {}
     for st in stands:
-        name = _SPECIES.get(str(st.get("main_tree_species")), f"code {st.get('main_tree_species')}")
+        code = str(st.get("main_tree_species"))
+        name = (
+            _term(_SPECIES[code], lang)
+            if code in _SPECIES
+            else t["species_code"].format(code=st.get("main_tree_species"))
+        )
         species[name] = species.get(name, 0) + 1
     ranked = sorted(species.items(), key=lambda kv: -kv[1])
-    mix = ", ".join(f"{k}: {v}" if k.startswith("code") else f"{k} {v}" for k, v in ranked)
-    line = f"{r['count']} forest stands, {area:.1f} ha in total; main species: {mix}."
+    code_word = t["species_code"].split(" ")[0]
+    mix = ", ".join(f"{k}: {v}" if k.startswith(code_word) else f"{k} {v}" for k, v in ranked)
+    line = t["stands"].format(count=r["count"], area=_num(area, ".1f", lang), mix=mix)
     if vols:
         median = sorted(vols)[len(vols) // 2]
-        line += f" Volume {min(vols):.0f}–{max(vols):.0f} m³/ha (median {median:.0f})."
+        line += t["stands_volume"].format(
+            low=_num(min(vols), ".0f", lang),
+            high=_num(max(vols), ".0f", lang),
+            median=_num(median, ".0f", lang),
+        )
     return [line]
 
 
-def _summ_inventory(r: dict[str, Any]) -> list[str]:
+def _summ_inventory(r: dict[str, Any], lang: str = "en") -> list[str]:
+    t = TEMPLATES[lang]
     if r["status"] != "forestry_land":
-        return [f"MS-NFI 2023: {r['status'].replace('_', ' ')} at this point."]
+        status = TERMS[lang].get(r["status"], r["status"].replace("_", " "))
+        return [t["inventory_status"].format(status=status)]
     st, vol = r["stand"], r["volume_m3_ha"]
     return [
-        f"MS-NFI 2023 estimate ({r['window_size_m']} m window): {vol['total']:.0f} m³/ha, "
-        f"mostly {r['dominant_species']}; age {st['age_years']:.0f} years, height "
-        f"{st['mean_height_m']:.0f} m; site {r['site_fertility_class']['label']}.",
-        "Satellite estimates carry large per-pixel errors; compare with the stand data.",
+        t["inventory"].format(
+            window=r["window_size_m"],
+            volume=_num(vol["total"], ".0f", lang),
+            species=_term(r["dominant_species"], lang),
+            age=_num(st["age_years"], ".0f", lang),
+            height=_num(st["mean_height_m"], ".0f", lang),
+            site=_term(r["site_fertility_class"]["label"], lang),
+        ),
+        t["inventory_caveat"],
     ]
 
 
-def _summ_habitats(r: dict[str, Any]) -> list[str]:
+def _summ_habitats(r: dict[str, Any], lang: str = "en") -> list[str]:
+    t = TEMPLATES[lang]
     area = sum(h.get("area_ha") or 0 for h in r["habitats"])
     return [
-        f"Key habitats: {r['count']} recorded ({area:.1f} ha)."
+        t["habitats"].format(count=r["count"], area=_num(area, ".1f", lang))
         if r["count"]
-        else "Key habitats: none recorded."
+        else t["habitats_none"]
     ]
 
 
-def _summ_notices(r: dict[str, Any]) -> list[str]:
+def _summ_notices(r: dict[str, Any], lang: str = "en") -> list[str]:
     live = sum(1 for n in r["notices"] if n.get("in_force"))
     more = "+" if r["truncated"] else ""
-    return [f"Forest use declarations: {r['count']}{more} found, {live} of the listed in force."]
+    return [TEMPLATES[lang]["notices"].format(count=r["count"], more=more, live=live)]
 
 
-def _summ_flood(r: dict[str, Any]) -> list[str]:
-    lines = [f"Groundwater areas: {len(r['groundwater_areas']) or 'none'}."]
-    mapped = ", ".join(f"{k}: {v}" for k, v in r["flood_mapped"].items()) or "none"
-    lines.append(f"Flood mapping covering the area — {mapped}.")
+def _summ_flood(r: dict[str, Any], lang: str = "en") -> list[str]:
+    t = TEMPLATES[lang]
+    lines = [t["groundwater"].format(count=len(r["groundwater_areas"]) or t["none"])]
+    mapped = ", ".join(f"{_term(k, lang)}: {v}" for k, v in r["flood_mapped"].items()) or t["none"]
+    lines.append(t["flood_mapped"].format(mapped=mapped))
     hits = [z for z in r["flood_zones"] if z["intersects"]]
     lines += [
-        f"1/{z['return_period_years']}-year {z['flood_type']} flood: "
-        f"depth {', '.join(z['depth_classes'])}."
+        t["flood_zone"].format(
+            years=z["return_period_years"],
+            flood_type=_term(z["flood_type"], lang),
+            depths=", ".join(z["depth_classes"]),
+        )
         for z in hits
     ]
-    lines += [f"Significant flood risk area: {a['name']}." for a in r["flood_risk_areas"]]
+    lines += [t["flood_risk_area"].format(name=a["name"]) for a in r["flood_risk_areas"]]
     return lines
 
 
-def _summ_weather(r: dict[str, Any]) -> list[str]:
+def _summ_weather(r: dict[str, Any], lang: str = "en") -> list[str]:
     obs = [o for o in r["daily_observations"] if o.get("mean_temp_c") is not None]
     rain = sum(o.get("precipitation_mm") or 0 for o in obs)
     temps = [o["mean_temp_c"] for o in obs]
     return [
-        f"Nearest FMI station {r['station']['distance_km']} km away: snow depth "
-        f"{r['latest_snow_depth_cm']:g} cm; daily mean {min(temps):g}–{max(temps):g} °C and "
-        f"{rain:.1f} mm precipitation over {len(obs)} days."
+        TEMPLATES[lang]["weather"].format(
+            km=_num(r["station"]["distance_km"], "", lang),
+            snow=_num(r["latest_snow_depth_cm"], "g", lang),
+            low=_num(min(temps), "g", lang),
+            high=_num(max(temps), "g", lang),
+            rain=_num(rain, ".1f", lang),
+            days=len(obs),
+        )
     ]
 
 
@@ -863,6 +949,97 @@ def render_examples(recordings: list[dict[str, Any]]) -> dict[str, str]:
         ),
         body=body,
     )
+    return files
+
+
+def render_examples_translated(recordings: list[dict[str, Any]], lang: str) -> str:
+    """The examples gallery in Finnish or Swedish: questions, calls and findings, no raw JSON."""
+    ui = UI[lang]
+    sections, toc = [], []
+    for rec in recordings:
+        rid = rec["id"]
+        text = SCENARIOS[lang][rid]
+        toc.append(f'          <li><a href="#{rid}">{escape(text["title"])}</a></li>')
+        calls = "\n".join(
+            f'          <li><a href="../tools.html#{st["tool"]}" lang="en"><code>{st["tool"]}'
+            f'</code></a> <code class="args">'
+            f"{escape(json.dumps(st['arguments'], ensure_ascii=False))}</code></li>"
+            for st in rec["steps"]
+        )
+        findings = "\n".join(
+            f"          <li>{_inline(line)}</li>"
+            for st in rec["steps"]
+            for line in _SUMMARIES[st["tool"]](st["result"], lang)
+        )
+        provs = [st["result"].get("provenance") or {} for st in rec["steps"]]
+        sources = sorted({src for pv in provs for src in pv.get("sources", [])})
+        retrieved = min((pv["retrieved_at"] for pv in provs if pv.get("retrieved_at")), default="")
+        version = next((pv["server_version"] for pv in provs if pv.get("server_version")), "")
+        source_links = ", ".join(
+            f'<a href="../datasets.html#{src}" lang="en">{src}</a>' for src in sources
+        )
+        map_html = (
+            f'        <figure class="ex-map"><img src="../examples/{rid}.svg" '
+            f'alt="{escape(text["title"])}" loading="lazy"></figure>'
+            if rec.get("svg")
+            else ""
+        )
+        recorded = ui["ex_recorded"].format(
+            retrieved=escape(retrieved), version=escape(version), sources=source_links
+        )
+        sections.append(
+            f"""    <section class="section ref-dataset" aria-labelledby="{rid}">
+      <div class="container">
+        <h2 id="{rid}">{escape(text["title"])}</h2>
+        <blockquote class="ex-question"><p><strong>{ui["ex_you_ask"]}</strong>
+        {escape(text["question"])}</p></blockquote>
+        <h3>{ui["ex_calls"]}</h3>
+        <ol class="ex-calls">
+{calls}
+        </ol>
+        <h3>{ui["ex_findings"]}</h3>
+        <ul>
+{findings}
+        </ul>
+{map_html}
+        <p class="muted">{recorded}</p>
+      </div>
+    </section>"""
+        )
+    body = f"""    <section class="section" aria-labelledby="ex-title">
+      <div class="container">
+        <p class="eyebrow">{ui["ex_eyebrow"]}</p>
+        <h1 id="ex-title">{ui["ex_title"]}</h1>
+        <p class="section-intro">
+          {ui["ex_intro"]}
+        </p>
+        <ul class="next-list">
+{chr(10).join(toc)}
+        </ul>
+      </div>
+    </section>
+{chr(10).join(sections)}"""
+    return _page(
+        filename=f"{lang}/examples.html",
+        title=ui["ex_title"],
+        description=ui["ex_description"],
+        body=body,
+        lang=lang,
+    )
+
+
+def render_translations(recordings: list[dict[str, Any]]) -> dict[str, str]:
+    """site/fi/ and site/sv/: a landing page and the examples gallery per language."""
+    files: dict[str, str] = {}
+    for lang in LANGS:
+        files[f"{lang}/index.html"] = _page(
+            filename=f"{lang}/index.html",
+            title=UI[lang]["home_title"],
+            description=UI[lang]["home_description"],
+            body=render_home_body(lang),
+            lang=lang,
+        )
+        files[f"{lang}/examples.html"] = render_examples_translated(recordings, lang)
     return files
 
 
@@ -1010,12 +1187,14 @@ def render_guides_page() -> str:
 
 def render_all() -> dict[str, str]:
     tools, answers = asyncio.run(_collect_tools())
+    recordings = load_recordings()
     return {
         "tools.html": render_tools_page(tools, answers),
         "datasets.html": render_datasets_page(),
         "limits.html": render_limits_page(),
         "guides.html": render_guides_page(),
-        **render_examples(load_recordings()),
+        **render_examples(recordings),
+        **render_translations(recordings),
     }
 
 

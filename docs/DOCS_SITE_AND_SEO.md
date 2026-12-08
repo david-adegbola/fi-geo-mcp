@@ -18,6 +18,8 @@ site/
 ├── guides.html                   # QGIS, geopandas, teams    │ (fi_geo_mcp/docs_gen.py);
 ├── examples.html                 # Worked examples           │ never edit by hand
 ├── examples/*.svg                # Maps for the examples     ┘
+├── fi/, sv/                      # Finnish and Swedish landing page + examples: GENERATED
+│                                 # from fi_geo_mcp/docs_l10n.py (hreflang links both ways)
 ├── styles.css                    # Semantic CSS custom properties (:root tokens) + responsive layout
 ├── robots.txt                    # Production crawl rules + Sitemap declaration
 ├── sitemap.xml                   # Absolute HTTPS URLs for every page (a test checks it)
@@ -31,6 +33,9 @@ site/
 - `limits.html`: code constants (caps, timeouts, body size) imported at generation time.
 - `examples.html`: `examples/recordings/` written by `examples/replay.py` against the live server.
 - `guides.html`: text in `docs_gen.py` plus the tested `examples/integrations/geopandas_import.py`.
+- `fi/`, `sv/`: strings in `docs_l10n.py`; the examples reuse the same recordings, with findings
+  rendered from per-language templates. Reference pages (tools, datasets, guides, limits) stay
+  English and the translated pages link to them. Translations need a native-speaker review.
 
 `tests/test_docs_reference.py` regenerates every page and fails if the committed copy differs;
 `tests/test_docs_site.py` checks every internal link and anchor and that each page is in the sitemap.

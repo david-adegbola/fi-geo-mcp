@@ -273,6 +273,7 @@ Cite the software with its DOI, [10.5281/zenodo.24969296](https://doi.org/10.528
 ## Documentation
 
 - **Using fi-geo-mcp:** the [site](https://david-adegbola.github.io/fi-geo-mcp/): [quickstart](https://david-adegbola.github.io/fi-geo-mcp/start.html), [worked examples](https://david-adegbola.github.io/fi-geo-mcp/examples.html), [tool reference](https://david-adegbola.github.io/fi-geo-mcp/tools.html), [dataset reference](https://david-adegbola.github.io/fi-geo-mcp/datasets.html), [guides](https://david-adegbola.github.io/fi-geo-mcp/guides.html), [limits, privacy and versioning](https://david-adegbola.github.io/fi-geo-mcp/limits.html).
+- **Suomeksi / På svenska:** [etusivu ja esimerkit](https://david-adegbola.github.io/fi-geo-mcp/fi/) · [startsida och exempel](https://david-adegbola.github.io/fi-geo-mcp/sv/).
 - **Changing fi-geo-mcp:** [`docs/`](./docs/README.md) (architecture, API spec, testing, releases, stability rules) and [AGENTS.md](./AGENTS.md).
 
 ## Author, Contributing & Licensing
