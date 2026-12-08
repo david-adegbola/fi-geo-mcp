@@ -83,7 +83,9 @@ async def test_resource_fallback_tools_return_resource_content() -> None:
     ):
         result = await server.call_tool(tool_name, {})
         assert result.is_error is not True
-        assert result.structured_content == json.loads(render())
+        content = dict(result.structured_content)
+        content.pop("setup", None)  # the tool adds this connection's setup; the resource can't
+        assert content == json.loads(render())
 
     sources = (await server.call_tool("get_data_sources_fi", {})).structured_content
     assert all(s["attribution"] for s in sources["sources"])
