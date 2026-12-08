@@ -1,0 +1,9 @@
+services:
+  linkedin-capture:
+    build:
+      context: ./scripts/linkedin_capture
+    image: fi-geo-mcp-linkedin-capture:1
+    init: true
+    volumes:
+      - .:/workspace:ro
+      - ./screenshots:/output
