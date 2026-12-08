@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+import pytest_asyncio
 from pydantic import BaseModel
 
 from fi_geo_mcp.config import Settings
@@ -31,6 +32,8 @@ from fi_geo_mcp.schemas.terrain import GetTerrainInput
 from fi_geo_mcp.schemas.vegetation import GetVegetationIndexInput
 from fi_geo_mcp.schemas.weather import GetGroundConditionsInput
 from fi_geo_mcp.server import create_server
+
+pytestmark = pytest.mark.asyncio(loop_scope="module")
 
 TOOL_INPUT_MODELS: dict[str, type[BaseModel]] = {
     "transform_coordinates": TransformCoordinatesInput,
@@ -77,7 +80,7 @@ def _without_titles(value: Any) -> Any:
     return value
 
 
-@pytest.fixture(scope="module")
+@pytest_asyncio.fixture(scope="module", loop_scope="module")
 async def published_tools() -> dict[str, dict[str, Any]]:
     server = create_server(Settings(_env_file=None))
     return {tool.name: tool.input_schema for tool in await server.list_tools()}

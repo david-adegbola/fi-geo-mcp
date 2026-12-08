@@ -6,6 +6,7 @@ import asyncio
 import base64
 import json
 import sys
+from pathlib import Path
 
 import httpx
 import respx
@@ -376,3 +377,10 @@ async def test_streamable_http_serves_handshake_and_stateless_protocol_versions(
         assert modern.status_code == 200, modern.text
         assert "mcp-session-id" not in modern.headers
         assert modern.json()["result"]["structuredContent"]["within_finland_bounds"] is True
+
+
+def test_http_binds_to_loopback_unless_told_otherwise(monkeypatch) -> None:
+    monkeypatch.delenv("MCP_HOST", raising=False)
+    assert Settings(_env_file=None).mcp_host == "127.0.0.1"
+    dockerfile = (Path(__file__).resolve().parents[1] / "Dockerfile").read_text()
+    assert "MCP_HOST=0.0.0.0" in dockerfile  # containers must still publish the port

@@ -19,6 +19,9 @@ All notable changes to `fi-geo-mcp` are documented in this file.
   - Tools are grouped by toolset, with how to load only the ones a task needs (`FI_GEO_TOOLSETS`).
   - A new "Safety and privacy" section covers what is logged, where keys go and what providers see.
   - Tabs work with the keyboard and find-in-page. Mobile layout is fixed: no sideways scrolling, and a shorter header.
+- **HTTP binds to `127.0.0.1` by default.** A `streamable-http` server started outside Docker is no longer reachable from the local network unless you pass `--host 0.0.0.0` or set `MCP_HOST`. The Docker images and `docker compose` still listen on `0.0.0.0`, so published ports work as before.
+- Container images upgrade pip to 26.2 or later (fixes known pip advisories). Development uses pytest 9.0.3 or later and pytest-asyncio 1.2 or later.
+- `docs/API_SPEC.md` is shorter: field-level contracts now live only in the schemas and the generated tool reference, and the spec keeps the shared rules and each tool's upstream behaviour.
 
 ### Added
 - **What a result establishes.** All eight area tools return:

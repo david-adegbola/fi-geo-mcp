@@ -9,6 +9,7 @@ from typing import Any
 import httpx
 
 from fi_geo_mcp.clients.base import BaseSpatialClient
+from fi_geo_mcp.clients.wfs import feature_props
 from fi_geo_mcp.config import Settings
 from fi_geo_mcp.crs import to_dual_coordinate
 from fi_geo_mcp.errors import MissingApiKeyError, UpstreamParseError
@@ -367,9 +368,7 @@ def _extract_pelias_name(raw_name: Any, fallback: str) -> str:
 
 def _parse_pelias_common(feature: dict[str, Any]) -> dict[str, Any]:
     lon, lat = _extract_point_lon_lat(feature)
-    props = feature.get("properties")
-    if not isinstance(props, dict):
-        props = {}
+    props = feature_props(feature)
 
     raw_label = props.get("label")
     label = str(raw_label) if isinstance(raw_label, str) and raw_label.strip() else ""
@@ -401,7 +400,7 @@ def _parse_pelias_match(feature: dict[str, Any]) -> GeocodeMatch:
 
 def _parse_pelias_reverse_match(feature: dict[str, Any]) -> ReverseGeocodeMatch:
     common = _parse_pelias_common(feature)
-    props = feature.get("properties") if isinstance(feature.get("properties"), dict) else {}
+    props = feature_props(feature)
     distance_raw = props.get("distance")
     # Pelias typically reports distance in kilometers; convert to meters when numeric.
     distance_m: float | None = None
@@ -412,7 +411,7 @@ def _parse_pelias_reverse_match(feature: dict[str, Any]) -> ReverseGeocodeMatch:
 
 def _parse_geographic_name_feature(feature: dict[str, Any]) -> GeographicNameFeature:
     lon, lat = _extract_point_lon_lat(feature)
-    props = feature.get("properties") if isinstance(feature.get("properties"), dict) else {}
+    props = feature_props(feature)
 
     place_id = str(feature.get("id") or props.get("placeId") or props.get("id") or "")
     names_raw = props.get("name") or props.get("names") or []

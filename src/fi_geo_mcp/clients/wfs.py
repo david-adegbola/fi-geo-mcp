@@ -117,10 +117,15 @@ def feature_distance(feature: dict[str, Any]) -> float | None:
     return value if isinstance(value, float) else None
 
 
+def feature_props(feature: dict[str, Any]) -> dict[str, Any]:
+    """A GeoJSON feature's properties, or {} when missing or malformed."""
+    raw = feature.get("properties")
+    return raw if isinstance(raw, dict) else {}
+
+
 def lower_props(feature: dict[str, Any]) -> dict[str, Any]:
     """Return a feature's properties with lower-cased keys (WFS servers vary in casing)."""
-    raw = feature.get("properties")
-    return {str(k).lower(): v for k, v in raw.items()} if isinstance(raw, dict) else {}
+    return {str(k).lower(): v for k, v in feature_props(feature).items()}
 
 
 def prop_str(props: dict[str, Any], *keys: str) -> str | None:

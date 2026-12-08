@@ -42,7 +42,7 @@ make shell             # Interactive bash shell inside container
 
 ## 4. Conflict-Resolution Rules (Single Source of Truth)
 If two documents ever disagree, the higher-authority spec wins:
-1. **Tool Contracts, Pydantic Schemas & Error Codes:** `docs/API_SPEC.md` wins.
+1. **Tool Contracts & Error Codes:** `docs/API_SPEC.md` wins for rules and upstream behaviour; field-level contracts live in `src/fi_geo_mcp/schemas/` (published as the generated `site/tools.html`).
 2. **Licensing, Attribution (`CC BY 4.0`) & Privacy:** `docs/COMPLIANCE_LEGAL.md` wins.
 3. **CRS Codes, Bounds, Axis Order & NLS Slugs:** `docs/DOMAIN_TAXONOMY.md` wins.
 4. **Security, Secret Redaction & Validation Rules:** `docs/SECURITY_AND_THREAT_MODEL.md` wins.
@@ -60,7 +60,7 @@ If two documents ever disagree, the higher-authority spec wins:
 | Attribution (`CC BY 4.0`), NLS API terms, GDPR/logging | `docs/COMPLIANCE_LEGAL.md` |
 | Static docs landing page (`site/`), CSS tokens, SEO, OG, JSON-LD | `docs/DOCS_SITE_AND_SEO.md` |
 | Module boundaries, transport strategy, NLS/Metsäkeskus/SYKE clients | `docs/ARCHITECTURE.md` |
-| MCP tools, resources, Pydantic I/O schemas, error codes | `docs/API_SPEC.md` |
+| MCP tools, resources, error codes, upstream behaviour (I/O models: `src/fi_geo_mcp/schemas/`) | `docs/API_SPEC.md` |
 | Threat model, Basic Auth, secret redaction, `httpx` safety | `docs/SECURITY_AND_THREAT_MODEL.md` |
 | Reference cities, `respx` mocks, integration tests | `docs/TESTING_STRATEGY.md` |
 | Docker, Dev Container, Makefile, Git commits, CI | `docs/DEVOPS_AND_GIT.md` |

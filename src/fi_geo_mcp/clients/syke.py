@@ -11,6 +11,7 @@ from fi_geo_mcp.area import SearchArea
 from fi_geo_mcp.clients.base import BaseSpatialClient, extract_geometry_centroid
 from fi_geo_mcp.clients.wfs import (
     feature_distance,
+    feature_props,
     fetch_wfs_features,
     lower_props,
     prop_float,
@@ -78,7 +79,7 @@ class SykeClient(BaseSpatialClient):
 
 
 def _parse_protected_area_feature(feature: dict[str, Any]) -> ProtectedAreaSummary:
-    props = feature.get("properties") if isinstance(feature.get("properties"), dict) else {}
+    props = feature_props(feature)
     site_id = str(
         props.get("inspireId")
         or props.get("localId")

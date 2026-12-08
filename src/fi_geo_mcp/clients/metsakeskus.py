@@ -150,12 +150,7 @@ def _opt_str(props: dict[str, Any], *keys: str) -> str | None:
 
 
 def _parse_stand_feature(feature: dict[str, Any]) -> ForestStandSummary:
-    raw_props = feature.get("properties")
-    props = (
-        {str(key).lower(): value for key, value in raw_props.items()}
-        if isinstance(raw_props, dict)
-        else {}
-    )
+    props = lower_props(feature)
     stand_id = str(props.get("standid") or props.get("standId") or feature.get("id") or "unknown")
     species = _opt_str(props, "maintreespecies", "mainTreeSpecies")
     fertility = _opt_str(props, "fertilityclass", "fertilityClass")
