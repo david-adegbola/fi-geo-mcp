@@ -31,8 +31,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=8.3.0,<9.0.0",
-    "pytest-asyncio>=0.25.0,<1.0.0",
+    "pytest>=9.0.3,<10.0.0",
+    "pytest-asyncio>=1.2.0,<2.0.0",
     "respx>=0.22.0,<1.0.0",
     "ruff>=0.9.0,<1.0.0",
 ]
@@ -79,6 +79,7 @@ ignore = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 addopts = "-ra -q"
 markers = [
     "integration: marks tests that call live NLS APIs (requires NLS_API_KEY; excluded by default)",

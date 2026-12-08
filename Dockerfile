@@ -6,9 +6,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PYTHONPATH=/app/src
+    PYTHONPATH=/app/src \
+    MCP_HOST=0.0.0.0
 
 WORKDIR /app
+
+# The base image ships an older pip with published advisories
+RUN python -m pip install --no-cache-dir --upgrade "pip>=26.2"
 
 # Create non-root user for container execution
 RUN groupadd --gid 1000 appuser \

@@ -1287,7 +1287,7 @@ def build_cli_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--host",
         default=None,
-        help="Bind host for streamable-http mode (overrides MCP_HOST; default: 0.0.0.0).",
+        help="Bind host for streamable-http mode (overrides MCP_HOST; default: 127.0.0.1).",
     )
     parser.add_argument(
         "--port",
