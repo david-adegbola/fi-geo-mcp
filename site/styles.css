@@ -838,7 +838,7 @@ details.client summary:focus-visible {
 
 .cite {
   padding: var(--space-2);
-  border-inline-start: 4px solid var(--color-spruce);
+  border-radius: var(--radius-sm);
   background: var(--color-spruce-tint);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
@@ -860,7 +860,6 @@ details.client summary:focus-visible {
 .ex-question {
   margin: var(--space-2) 0;
   padding: var(--space-2);
-  border-inline-start: 4px solid var(--color-cobalt);
   background: var(--color-cobalt-tint);
   border-radius: var(--radius-sm);
 }
