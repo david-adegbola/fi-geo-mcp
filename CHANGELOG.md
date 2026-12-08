@@ -4,6 +4,7 @@ All notable changes to `fi-geo-mcp` are documented in this file.
 
 ## [Unreleased]
 ### Added
+- **MCP Registry entry** `io.github.david-adegbola/fi-geo-mcp`: `server.json` (PyPI and GHCR packages, optional keys marked secret), ownership markers in the README and image label, and a release job that publishes it with GitHub OIDC after PyPI and GHCR are live.
 - **Guides page** (`site/guides.html`): opening `export_fi` output in QGIS and geopandas with the right coordinate system (snippet tested on real exports, in `examples/integrations/`), and hosting one server for a team with per-person keys.
 - **`SECURITY.md`** and private vulnerability reporting; the privacy page links to it.
 - DOI: the software is archived on Zenodo; concept DOI [10.5281/zenodo.24969296](https://doi.org/10.5281/zenodo.24969296) in the README badge, `CITATION.cff` and the site footer.

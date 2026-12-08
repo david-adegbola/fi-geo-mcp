@@ -1,0 +1,72 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.david-adegbola/fi-geo-mcp",
+  "title": "Finland open spatial data",
+  "description": "Finnish open spatial data for AI agents: places, parcels, forests, soil, flood, heritage, weather.",
+  "version": "1.3.1",
+  "websiteUrl": "https://david-adegbola.github.io/fi-geo-mcp/",
+  "repository": {
+    "url": "https://github.com/david-adegbola/fi-geo-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://david-adegbola.github.io/fi-geo-mcp/assets/apple-touch-icon.png",
+      "mimeType": "image/png",
+      "sizes": ["180x180"]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "fi-geo-mcp",
+      "version": "1.3.1",
+      "runtimeHint": "uvx",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "NLS_API_KEY",
+          "description": "Your free personal National Land Survey key (omatili.maanmittauslaitos.fi). Optional: only place search, parcels and terrain need it.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "COPERNICUS_CLIENT_ID",
+          "description": "Copernicus Data Space OAuth client ID. Optional: only the vegetation index needs it.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        },
+        {
+          "name": "COPERNICUS_CLIENT_SECRET",
+          "description": "Copernicus Data Space OAuth client secret. Optional: only the vegetation index needs it.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "FI_GEO_TOOLSETS",
+          "description": "Optional comma-separated toolsets to expose (core is always on): forest, environment, property, analysis.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        }
+      ]
+    },
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/david-adegbola/fi-geo-mcp:1.3.1",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "NLS_API_KEY",
+          "description": "Your free personal National Land Survey key. Optional: only place search, parcels and terrain need it.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

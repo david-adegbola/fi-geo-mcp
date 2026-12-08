@@ -48,3 +48,24 @@ def test_citation_file_matches_package_version() -> None:
     cff = (Path(__file__).resolve().parents[1] / "CITATION.cff").read_text(encoding="utf-8")
     assert f"\nversion: {__version__}\n" in cff
     assert "date-released:" in cff and "repository-code:" in cff
+
+
+def test_registry_server_json_matches_package_and_markers() -> None:
+    root = Path(__file__).resolve().parents[1]
+    server = json.loads((root / "server.json").read_text(encoding="utf-8"))
+    name = server["name"]
+    assert name == "io.github.david-adegbola/fi-geo-mcp"
+    assert len(server["description"]) <= 100
+    assert server["version"] == __version__
+    pypi, oci = server["packages"]
+    assert (pypi["registryType"], pypi["identifier"], pypi["version"]) == (
+        "pypi",
+        "fi-geo-mcp",
+        __version__,
+    )
+    assert oci["identifier"] == f"ghcr.io/david-adegbola/fi-geo-mcp:{__version__}"
+    # Ownership markers the registry checks on PyPI (README) and GHCR (image label).
+    assert f"<!-- mcp-name: {name} -->" in (root / "README.md").read_text(encoding="utf-8")
+    assert f'LABEL io.modelcontextprotocol.server.name="{name}"' in (root / "Dockerfile").read_text(
+        encoding="utf-8"
+    )

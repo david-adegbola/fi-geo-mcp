@@ -1,5 +1,7 @@
 # `fi-geo-mcp` — Finland Open-Data Spatial MCP Server
 
+<!-- mcp-name: io.github.david-adegbola/fi-geo-mcp -->
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24969296.svg)](https://doi.org/10.5281/zenodo.24969296)
 
 An open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server in Python that gives AI agents structured, license-compliant access to Finnish open spatial data—covering the **National Land Survey of Finland (NLS)**, **Finnish Forest Centre (Metsäkeskus)**, **Natural Resources Institute Finland (Luke)**, **Finnish Environment Institute (SYKE)**, **Finnish Heritage Agency (Museovirasto)**, **Geological Survey of Finland (GTK)**, **Finnish Meteorological Institute (FMI)**, the national open data catalogue **avoindata.suomi.fi** and **Copernicus Sentinel-2**, plus offline Finnish CRS transformations (`EPSG:3067` <-> `EPSG:4326`), geometry operations, SVG maps and export.
