@@ -3,7 +3,7 @@
   "name": "io.github.david-adegbola/fi-geo-mcp",
   "title": "Finland open spatial data",
   "description": "Finnish open spatial data for AI agents: places, parcels, forests, soil, flood, heritage, weather.",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "websiteUrl": "https://david-adegbola.github.io/fi-geo-mcp/",
   "repository": {
     "url": "https://github.com/david-adegbola/fi-geo-mcp",
@@ -20,7 +20,7 @@
     {
       "registryType": "pypi",
       "identifier": "fi-geo-mcp",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "runtimeHint": "uvx",
       "transport": { "type": "stdio" },
       "environmentVariables": [
@@ -56,7 +56,7 @@
     },
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/david-adegbola/fi-geo-mcp:1.5.0",
+      "identifier": "ghcr.io/david-adegbola/fi-geo-mcp:1.5.1",
       "transport": { "type": "stdio" },
       "environmentVariables": [
         {

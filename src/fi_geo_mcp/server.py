@@ -25,6 +25,7 @@ from starlette.responses import JSONResponse
 
 from fi_geo_mcp import __version__, prompts
 from fi_geo_mcp.auth import Auth0TokenVerifier
+from fi_geo_mcp.branding import ICONS
 from fi_geo_mcp.clients.avoindata import AvoindataClient
 from fi_geo_mcp.clients.base import build_async_http_client
 from fi_geo_mcp.clients.copernicus import CopernicusClient
@@ -514,6 +515,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         name="fi-geo-mcp",
         instructions=SERVER_INSTRUCTIONS,
         website_url="https://david-adegbola.github.io/fi-geo-mcp/",
+        icons=ICONS,
         version=__version__,
         token_verifier=auth0_verifier,
         auth=auth_settings,
