@@ -10,7 +10,9 @@ _LOCATE = (
 )
 _KEY_NOTE = (
     "If a step fails because a key is missing or a source is down, say which step and why, "
-    "then carry on with the others.\n"
+    "then carry on with the others. Read each result's result_status and limitations: "
+    "report not_mapped and partial as unknown and truncated as incomplete, never as "
+    "absence, and pass on the limitations that matter for the answer.\n"
 )
 _ATTRIBUTION = (
     "End with a 'Sources' list that reproduces the attribution string of every tool result "

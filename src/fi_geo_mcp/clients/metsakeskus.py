@@ -6,9 +6,10 @@ from typing import Any
 
 import httpx
 
+from fi_geo_mcp.area import SearchArea
 from fi_geo_mcp.clients.base import BaseSpatialClient, extract_geometry_centroid
 from fi_geo_mcp.clients.wfs import (
-    BBoxTM35FIN,
+    feature_distance,
     fetch_wfs_features,
     lower_props,
     prop_date,
@@ -16,7 +17,6 @@ from fi_geo_mcp.clients.wfs import (
     prop_str,
 )
 from fi_geo_mcp.config import Settings
-from fi_geo_mcp.errors import UpstreamParseError
 from fi_geo_mcp.schemas.forestry import ForestStandSummary, HarvestNotice, KeyHabitat
 
 METSAKESKUS_STAND_WFS_PATH = "/rajapinnat/v1/stand/ows"
@@ -37,42 +37,22 @@ class MetsakeskusClient(BaseSpatialClient):
         )
 
     async def query_forest_stands(
-        self,
-        *,
-        bbox_tm35fin: tuple[float, float, float, float],
-        limit: int = 10,
+        self, *, area: SearchArea, limit: int = 10
     ) -> tuple[list[ForestStandSummary], bool]:
-        min_e, min_n, max_e, max_n = bbox_tm35fin
-        params: dict[str, Any] = {
-            "service": "WFS",
-            "version": "2.0.0",
-            "request": "GetFeature",
-            "typeNames": METSAKESKUS_STAND_LAYER,
-            "outputFormat": "application/json",
-            "srsName": "EPSG:3067",
-            "count": limit,
-            "bbox": f"{min_e:.3f},{min_n:.3f},{max_e:.3f},{max_n:.3f},EPSG:3067",
-        }
-        payload = await self._get_json(
-            METSAKESKUS_STAND_WFS_PATH,
-            params=params,
+        features, truncated = await fetch_wfs_features(
+            self,
+            path=METSAKESKUS_STAND_WFS_PATH,
+            layer=METSAKESKUS_STAND_LAYER,
+            area=area,
+            limit=limit,
             operation="metsakeskus_forest_stands",
         )
-        raw_features = payload.get("features")
-        if not isinstance(raw_features, list):
-            raise UpstreamParseError("Metsakeskus WFS response is missing a valid 'features' list.")
-
-        stands = [_parse_stand_feature(f) for f in raw_features[:limit] if isinstance(f, dict)]
-        number_matched = payload.get("numberMatched")
-        truncated = (isinstance(number_matched, int) and number_matched > len(stands)) or len(
-            raw_features
-        ) > limit
-        return stands, truncated
+        return [_parse_stand_feature(f) for f in features], truncated
 
     async def query_harvest_notices(
         self,
         *,
-        bbox_tm35fin: BBoxTM35FIN,
+        area: SearchArea,
         limit: int = 10,
         current_only: bool = True,
     ) -> tuple[list[HarvestNotice], bool]:
@@ -80,25 +60,23 @@ class MetsakeskusClient(BaseSpatialClient):
             self,
             path=METSAKESKUS_FOREST_USE_WFS_PATH,
             layer=METSAKESKUS_FOREST_USE_LAYER,
-            bbox_tm35fin=bbox_tm35fin,
+            area=area,
             limit=limit,
             operation="metsakeskus_harvest_notices",
             extra_params={"sortBy": "DECLARATIONARRIVALDATE DESC"},
             cql_filter="VALID_NOW=1" if current_only else None,
+            keep_order=True,
         )
         return [_parse_harvest_notice(f) for f in features], truncated
 
     async def query_key_habitats(
-        self,
-        *,
-        bbox_tm35fin: BBoxTM35FIN,
-        limit: int = 10,
+        self, *, area: SearchArea, limit: int = 10
     ) -> tuple[list[KeyHabitat], bool]:
         features, truncated = await fetch_wfs_features(
             self,
             path=METSAKESKUS_HABITAT_WFS_PATH,
             layer=METSAKESKUS_HABITAT_LAYER,
-            bbox_tm35fin=bbox_tm35fin,
+            area=area,
             limit=limit,
             operation="metsakeskus_key_habitats",
         )
@@ -115,6 +93,7 @@ def _parse_key_habitat(feature: dict[str, Any]) -> KeyHabitat:
         area_ha=prop_float(props, "area", ndigits=3),
         main_tree_species=prop_str(props, "maintreespecies"),
         measurement_date=prop_date(props, "measurementdate"),
+        distance_m=feature_distance(feature),
         centroid=extract_geometry_centroid(feature.get("geometry"), crs="EPSG:3067"),
     )
 
@@ -136,6 +115,7 @@ def _parse_harvest_notice(feature: dict[str, Any]) -> HarvestNotice:
         cutting_purpose_code=prop_str(props, "cuttingpurpose"),
         cutting_method_code=prop_str(props, "cuttingrealizationpractice"),
         stand_number=stand,
+        distance_m=feature_distance(feature),
         centroid=extract_geometry_centroid(feature.get("geometry"), crs="EPSG:3067"),
     )
 
@@ -173,5 +153,6 @@ def _parse_stand_feature(feature: dict[str, Any]) -> ForestStandSummary:
         mean_age_years=_opt_float(props, "meanage", "meanAge"),
         mean_height_m=_opt_float(props, "meanheight", "meanHeight"),
         volume_m3_per_ha=_opt_float(props, "volume", "totalVolume"),
+        distance_m=feature_distance(feature),
         centroid=extract_geometry_centroid(feature.get("geometry"), crs="EPSG:3067"),
     )

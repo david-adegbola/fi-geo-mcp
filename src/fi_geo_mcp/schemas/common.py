@@ -49,7 +49,7 @@ class BBoxInput(BaseModel):
 
 
 class AroundPoint(BaseModel):
-    """A point and radius, used instead of a bbox: the search square is centre +/- radius."""
+    """A point and radius, used instead of a bbox."""
 
     x: float = Field(..., description="Longitude (EPSG:4326) or easting in metres (EPSG:3067).")
     y: float = Field(..., description="Latitude (EPSG:4326) or northing in metres (EPSG:3067).")
@@ -58,23 +58,36 @@ class AroundPoint(BaseModel):
         default=500,
         gt=0,
         le=5000,
-        description="Half the side of the search square, in metres (default 500, max 5000).",
+        description=(
+            "Search radius in metres (default 500, max 5000). A feature is included when any "
+            "part of it lies within this distance of the point."
+        ),
+    )
+    shape: Literal["circle", "square"] = Field(
+        default="circle",
+        description=(
+            "circle (default): only features within radius_m of the point, each with its "
+            "distance_m. square: the square centre +/- radius_m, which reaches about 1.41 x "
+            "radius_m at the corners (the behaviour before version 1.5)."
+        ),
     )
 
-    def to_bbox(self) -> BBoxInput:
-        """Return the square bbox (EPSG:3067) centred on the point."""
+    def centre_tm35fin(self) -> tuple[float, float]:
+        """The point in EPSG:3067 (raises ValueError for non-finite or out-of-range input)."""
         if not (math.isfinite(self.x) and math.isfinite(self.y)):
             raise ValueError("around.x and around.y must be finite numbers.")
-        if self.crs == "EPSG:4326":
-            if not (-180 <= self.x <= 180 and -90 <= self.y <= 90):
-                raise ValueError(
-                    "around is outside valid WGS84 ranges; give x=longitude, y=latitude."
-                )
-            from fi_geo_mcp.crs import get_transformer  # local import: crs imports this module
+        if self.crs == "EPSG:3067":
+            return self.x, self.y
+        if not (-180 <= self.x <= 180 and -90 <= self.y <= 90):
+            raise ValueError("around is outside valid WGS84 ranges; give x=longitude, y=latitude.")
+        from fi_geo_mcp.crs import get_transformer  # local import: crs imports this module
 
-            east, north = get_transformer("EPSG:4326", "EPSG:3067").transform(self.x, self.y)
-        else:
-            east, north = self.x, self.y
+        east, north = get_transformer("EPSG:4326", "EPSG:3067").transform(self.x, self.y)
+        return float(east), float(north)
+
+    def to_bbox(self) -> BBoxInput:
+        """Return the square bbox (EPSG:3067) centred on the point: the query envelope."""
+        east, north = self.centre_tm35fin()
         r = self.radius_m
         return BBoxInput(
             min_x=east - r, min_y=north - r, max_x=east + r, max_y=north + r, crs="EPSG:3067"
@@ -141,4 +154,54 @@ class NetworkOutput(BaseModel):
             "How this result was obtained: server version, retrieval time, and the upstream "
             "requests made. Use it to cite or repeat the query."
         ),
+    )
+
+
+ResultStatus = Literal["found", "none_found", "not_mapped", "partial", "truncated"]
+
+RESULT_STATUS_DESCRIPTION = (
+    "What the result establishes. found: matching features are listed. none_found: the "
+    "source covers this area and has nothing matching here. not_mapped: the source does not "
+    "map this area (or part of it), so missing features are unknown, not absent. partial: "
+    "some layers failed (see warnings), so the result is incomplete. truncated: more "
+    "features match than were returned. Read 'limitations' before drawing conclusions."
+)
+
+DISTANCE_DESCRIPTION = (
+    "Distance in metres from the 'around' point to the nearest part of the feature (0 when "
+    "the point lies inside it). Null for bbox searches or when the geometry is unavailable."
+)
+
+
+class SearchAreaInfo(BaseModel):
+    """The area that was actually searched."""
+
+    shape: Literal["circle", "bbox"] = Field(
+        ..., description="circle for around with shape=circle; bbox otherwise."
+    )
+    centre: DualCoordinate | None = Field(default=None, description="Circle centre.")
+    radius_m: float | None = Field(
+        default=None, description="Circle radius in metres, including any buffer."
+    )
+    bbox_tm35fin: list[float] = Field(
+        ...,
+        description=(
+            "Envelope sent to the upstream services, EPSG:3067 [min_e, min_n, max_e, max_n]."
+        ),
+    )
+
+
+class AreaResult(NetworkOutput):
+    """Base for results of area tools: what was searched and what the result establishes."""
+
+    result_status: ResultStatus = Field(..., description=RESULT_STATUS_DESCRIPTION)
+    limitations: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Plain statements of what this result does not establish (coverage gaps, "
+            "truncation, failed layers, how the area was searched)."
+        ),
+    )
+    search_area: SearchAreaInfo | None = Field(
+        default=None, description="The area that was actually searched."
     )

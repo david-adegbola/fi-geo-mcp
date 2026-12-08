@@ -3,6 +3,21 @@
 All notable changes to `fi-geo-mcp` are documented in this file.
 
 ## [Unreleased]
+### Changed
+- **`around` is now a true radius.** Area tools return only features whose geometry comes within `radius_m` of the point, sorted nearest first, each with `distance_m`. Before, they searched the square centre ± radius, which reaches about 1.41 × radius at the corners. `around.shape: "square"` keeps the old behaviour. Layers fetched without geometry (flood, watercourses, current harvest notices) are filtered on the server with `DWITHIN`; the GTK soil map with an ArcGIS distance query.
+- **Heritage results are fairer and de-duplicated.**
+  - A site stored as both a point and an area is listed once, with `geometry_kinds`.
+  - `limit` is shared round-robin across categories, so one busy category no longer crowds out the rest.
+  - New fields `matched_by_category` and `truncated_categories` show where more sites exist.
+- `get_site_constraints_fi`: `flood_zone_1_100a` is now `null` (unknown) instead of `false` when no flood hazard map covers the area.
+- The soil query now uses EPSG:3067 throughout. Polygon centroids are unchanged.
+
+### Added
+- **What a result establishes.** All eight area tools return:
+  - `result_status`: `found`, `none_found`, `not_mapped`, `partial` or `truncated`.
+  - `limitations`: plain statements of what the result does not show, such as unmapped soil, flood maps that do not cover the area, private-forest coverage, failed layers and truncation.
+  - `search_area`: the area that was actually searched.
+- The server instructions, task prompts and the limits page explain how to read these fields.
 
 ## [1.4.0] - 2026-12-08
 ### Added

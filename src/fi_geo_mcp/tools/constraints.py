@@ -14,7 +14,13 @@ from fi_geo_mcp.schemas.constraints import (
     GetSiteConstraintsOutput,
     SiteConstraintFlags,
 )
-from fi_geo_mcp.tools._common import bbox_to_tm35fin, gather_layers, layer_warnings, parse_input
+from fi_geo_mcp.tools._common import (
+    Assessment,
+    gather_layers,
+    layer_warnings,
+    parse_input,
+    search_area,
+)
 
 LIST_LAYERS = (
     "protected_areas",
@@ -37,31 +43,29 @@ async def handle_get_site_constraints_fi(
     if isinstance(req, ToolErrorResponse):
         return req
     try:
-        min_e, min_n, max_e, max_n = bbox_to_tm35fin(req.bbox)
+        area = search_area(req).buffered(req.buffer_m)
     except FiGeoError as exc:
         return exc.to_response()
-    b = req.buffer_m
-    bbox = (min_e - b, min_n - b, max_e + b, max_n + b)
     n = req.limit
     jobs: dict[str, Awaitable[Any]] = {
-        "protected_areas": syke.query_protected_areas(bbox_tm35fin=bbox, limit=n),
-        "key_habitats": metsakeskus.query_key_habitats(bbox_tm35fin=bbox, limit=n),
-        "heritage_sites": museovirasto.query_heritage_sites(bbox_tm35fin=bbox, limit=n),
-        "groundwater_areas": syke.water.groundwater_areas(bbox_tm35fin=bbox, limit=n),
-        "watercourses": syke.water.watercourses(bbox_tm35fin=bbox, limit=n),
+        "protected_areas": syke.query_protected_areas(area=area, limit=n),
+        "key_habitats": metsakeskus.query_key_habitats(area=area, limit=n),
+        "heritage_sites": museovirasto.query_heritage_sites(area=area, limit=n),
+        "groundwater_areas": syke.water.groundwater_areas(area=area, limit=n),
+        "watercourses": syke.water.watercourses(area=area, limit=n),
         "flood_river_1_100a": syke.water.flood_zone(
-            bbox_tm35fin=bbox, flood_type="river", return_period=100
+            area=area, flood_type="river", return_period=100
         ),
-        "flood_sea_1_100a": syke.water.flood_zone(
-            bbox_tm35fin=bbox, flood_type="sea", return_period=100
-        ),
+        "flood_sea_1_100a": syke.water.flood_zone(area=area, flood_type="sea", return_period=100),
+        "flood_mapped_river": syke.water.flood_mapped(area=area, flood_type="river"),
+        "flood_mapped_sea": syke.water.flood_mapped(area=area, flood_type="sea"),
     }
     ok, failed = await gather_layers(jobs)
     warnings = layer_warnings(failed)
     if "heritage_sites" in ok:
-        heritage_items, heritage_truncated, heritage_warnings = ok["heritage_sites"]
-        ok["heritage_sites"] = (heritage_items, heritage_truncated)
-        warnings.extend(heritage_warnings)
+        heritage = ok["heritage_sites"]
+        ok["heritage_sites"] = (heritage.sites, heritage.truncated)
+        warnings.extend(heritage.warnings)
     if not ok:
         first = next(iter(failed.values()))
         return ToolErrorResponse(
@@ -81,22 +85,49 @@ async def handle_get_site_constraints_fi(
 
     flood_names = ("flood_river_1_100a", "flood_sea_1_100a")
     zones = [ok[f] for f in flood_names if f in ok]
-    flood_flag = (
-        True
-        if any(z.intersects for z in zones)
-        else (False if len(zones) == len(flood_names) else None)
+    mapped_checks = [f"flood_mapped_{t}" for t in ("river", "sea")]
+    flood_map_exists = any(ok.get(name) for name in mapped_checks)
+    notes: list[str] = []
+    if any(z.intersects for z in zones):
+        flood_flag: bool | None = True
+    elif len(zones) == len(flood_names) and flood_map_exists:
+        flood_flag = False
+    else:
+        flood_flag = None
+        if all(name in ok for name in mapped_checks) and not flood_map_exists:
+            notes.append(
+                "No flood hazard map covers this area, so flood_zone_1_100a is null: flood "
+                "exposure here is unknown, not ruled out."
+            )
+    if truncated:
+        notes.append(
+            f"Layers with more items than the {n} listed per layer: "
+            + ", ".join(truncated)
+            + ". The flags are still right; the lists are not complete."
+        )
+    flags = SiteConstraintFlags(
+        protected_area=present("protected_areas"),
+        key_habitat=present("key_habitats"),
+        heritage_site=present("heritage_sites"),
+        groundwater_area=present("groundwater_areas"),
+        flood_zone_1_100a=flood_flag,
+        watercourse=present("watercourses"),
+    )
+    assessment = Assessment(
+        area=area,
+        found=sum(1 for value in flags.model_dump().values() if value),
+        truncated=bool(truncated),
+        failed=warnings,
+        notes=notes,
+        none_found_note=(
+            "None of the checked registers has a constraint here. They do not cover "
+            "land-use plans or unregistered features, so this is not a full site survey."
+        ),
     )
     return GetSiteConstraintsOutput(
-        searched_bbox_tm35fin=[round(v, 3) for v in bbox],
-        buffer_m=b,
-        flags=SiteConstraintFlags(
-            protected_area=present("protected_areas"),
-            key_habitat=present("key_habitats"),
-            heritage_site=present("heritage_sites"),
-            groundwater_area=present("groundwater_areas"),
-            flood_zone_1_100a=flood_flag,
-            watercourse=present("watercourses"),
-        ),
+        searched_bbox_tm35fin=[round(v, 3) for v in area.bbox],
+        buffer_m=req.buffer_m,
+        flags=flags,
         protected_areas=lists["protected_areas"],
         key_habitats=lists["key_habitats"],
         heritage_sites=lists["heritage_sites"],
@@ -105,4 +136,5 @@ async def handle_get_site_constraints_fi(
         watercourses=lists["watercourses"],
         truncated=truncated,
         warnings=warnings,
+        **assessment.fields(),
     )

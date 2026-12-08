@@ -83,7 +83,7 @@ async def test_query_forest_stands_wgs84_bbox_converts_to_tm35fin(
     assert params["service"] == "WFS"
     assert params["outputFormat"] == "application/json"
     assert params["srsName"] == "EPSG:3067"
-    assert params["count"] == "5"
+    assert params["count"] == "6"  # limit + 1 detects truncation
     assert params["bbox"].endswith(",EPSG:3067")
 
     assert isinstance(result, QueryForestStandsOutput)

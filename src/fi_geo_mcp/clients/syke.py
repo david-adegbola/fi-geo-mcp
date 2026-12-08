@@ -7,16 +7,16 @@ from typing import Any
 
 import httpx
 
+from fi_geo_mcp.area import SearchArea
 from fi_geo_mcp.clients.base import BaseSpatialClient, extract_geometry_centroid
 from fi_geo_mcp.clients.wfs import (
-    BBoxTM35FIN,
+    feature_distance,
     fetch_wfs_features,
     lower_props,
     prop_float,
     prop_str,
 )
 from fi_geo_mcp.config import Settings
-from fi_geo_mcp.errors import UpstreamParseError
 from fi_geo_mcp.schemas.environment import ProtectedAreaSummary
 from fi_geo_mcp.schemas.hydrology import (
     FloodReturnPeriod,
@@ -49,62 +49,32 @@ class SykeClient(BaseSpatialClient):
         self.water = SykeWaterQueries(self)
 
     async def query_protected_areas(
-        self,
-        *,
-        bbox_tm35fin: tuple[float, float, float, float],
-        limit: int = 10,
+        self, *, area: SearchArea, limit: int = 10
     ) -> tuple[list[ProtectedAreaSummary], bool]:
         layer_results = await asyncio.gather(
             *(
-                self._query_protected_area_layer(
+                fetch_wfs_features(
+                    self,
+                    path=SYKE_PROTECTED_SITES_WFS_PATH,
                     layer=layer,
-                    bbox_tm35fin=bbox_tm35fin,
+                    area=area,
                     limit=limit,
+                    operation="syke_protected_areas",
                 )
                 for layer in SYKE_PROTECTED_SITES_LAYERS
             )
         )
-        areas = [area for layer_areas, _ in layer_results for area in layer_areas]
+        areas = [
+            _parse_protected_area_feature(feature)
+            for features, _ in layer_results
+            for feature in features
+        ]
+        if area.is_circle:
+            areas.sort(key=lambda a: a.distance_m if a.distance_m is not None else 0.0)
         truncated = len(areas) > limit or any(
             layer_truncated for _, layer_truncated in layer_results
         )
         return areas[:limit], truncated
-
-    async def _query_protected_area_layer(
-        self,
-        *,
-        layer: str,
-        bbox_tm35fin: tuple[float, float, float, float],
-        limit: int,
-    ) -> tuple[list[ProtectedAreaSummary], bool]:
-        min_e, min_n, max_e, max_n = bbox_tm35fin
-        params: dict[str, Any] = {
-            "service": "WFS",
-            "version": "2.0.0",
-            "request": "GetFeature",
-            "typeNames": layer,
-            "outputFormat": "application/json",
-            "srsName": "EPSG:3067",
-            "count": limit,
-            "bbox": f"{min_e:.3f},{min_n:.3f},{max_e:.3f},{max_n:.3f},EPSG:3067",
-        }
-        payload = await self._get_json(
-            SYKE_PROTECTED_SITES_WFS_PATH,
-            params=params,
-            operation="syke_protected_areas",
-        )
-        raw_features = payload.get("features")
-        if not isinstance(raw_features, list):
-            raise UpstreamParseError("SYKE WFS response is missing a valid 'features' list.")
-
-        areas = [
-            _parse_protected_area_feature(f) for f in raw_features[:limit] if isinstance(f, dict)
-        ]
-        number_matched = payload.get("numberMatched", payload.get("totalFeatures"))
-        truncated = (isinstance(number_matched, int) and number_matched > len(areas)) or len(
-            raw_features
-        ) > limit
-        return areas, truncated
 
 
 def _parse_protected_area_feature(feature: dict[str, Any]) -> ProtectedAreaSummary:
@@ -153,6 +123,7 @@ def _parse_protected_area_feature(feature: dict[str, Any]) -> ProtectedAreaSumma
         name=name,
         designation=designation,
         area_ha=area_ha,
+        distance_m=feature_distance(feature),
         centroid=extract_geometry_centroid(feature.get("geometry"), crs="EPSG:3067"),
     )
 
@@ -172,6 +143,11 @@ _DEPTH_CLASS_FILTER = "syvsuojluokka_id BETWEEN 1 AND 11"
 _PROTECTED_FILTER = "syvsuojluokka_id = 12"
 
 
+def _server_side_circle(area: SearchArea) -> dict[str, Any]:
+    """For layers fetched without geometry: let GeoServer test the circle (CQL DWITHIN)."""
+    return {"cql_filter": "INCLUDE", "geometry_column": "geom"} if area.is_circle else {}
+
+
 def flood_zone_layer(flood_type: FloodType, return_period: int) -> str:
     name = _FLOOD_TYPE_LAYER_NAME[flood_type]
     return f"inspire_nz:NZ.Tulvavaaravyohykkeet_{name}_1_{return_period}a"
@@ -188,46 +164,47 @@ class SykeWaterQueries:
         self._client = client
 
     async def groundwater_areas(
-        self, *, bbox_tm35fin: BBoxTM35FIN, limit: int
+        self, *, area: SearchArea, limit: int
     ) -> tuple[list[GroundwaterArea], bool]:
         features, truncated = await fetch_wfs_features(
             self._client,
             path=SYKE_GROUNDWATER_WFS_PATH,
             layer=SYKE_GROUNDWATER_LAYER,
-            bbox_tm35fin=bbox_tm35fin,
+            area=area,
             limit=limit,
             operation="syke_groundwater",
         )
         return [_parse_groundwater(f) for f in features], truncated
 
-    async def flood_mapped(self, *, bbox_tm35fin: BBoxTM35FIN, flood_type: FloodType) -> str | None:
+    async def flood_mapped(self, *, area: SearchArea, flood_type: FloodType) -> str | None:
         """Name of the flood hazard map covering the bbox, or None if unmapped."""
         features, _ = await fetch_wfs_features(
             self._client,
             path=SYKE_FLOOD_WFS_PATH,
             layer=flood_mapped_layer(flood_type),
-            bbox_tm35fin=bbox_tm35fin,
+            area=area,
             limit=1,
             operation="syke_flood_mapped",
             extra_params={"propertyName": "nimi"},
+            **_server_side_circle(area),
         )
         if not features:
             return None
         return prop_str(lower_props(features[0]), "nimi") or "unnamed flood hazard map"
 
     async def flood_zone(
-        self, *, bbox_tm35fin: BBoxTM35FIN, flood_type: FloodType, return_period: FloodReturnPeriod
+        self, *, area: SearchArea, flood_type: FloodType, return_period: FloodReturnPeriod
     ) -> FloodZoneExposure:
         layer = flood_zone_layer(flood_type, return_period)
         depth_features, protected_features = await asyncio.gather(
             self._flood_zone_features(
-                bbox_tm35fin=bbox_tm35fin,
+                area=area,
                 layer=layer,
                 class_filter=_DEPTH_CLASS_FILTER,
                 limit=_FLOOD_ZONE_SAMPLE,
             ),
             self._flood_zone_features(
-                bbox_tm35fin=bbox_tm35fin, layer=layer, class_filter=_PROTECTED_FILTER, limit=1
+                area=area, layer=layer, class_filter=_PROTECTED_FILTER, limit=1
             ),
         )
         depths: list[str] = []
@@ -244,13 +221,13 @@ class SykeWaterQueries:
         )
 
     async def _flood_zone_features(
-        self, *, bbox_tm35fin: BBoxTM35FIN, layer: str, class_filter: str, limit: int
+        self, *, area: SearchArea, layer: str, class_filter: str, limit: int
     ) -> list[dict[str, Any]]:
         features, _ = await fetch_wfs_features(
             self._client,
             path=SYKE_FLOOD_WFS_PATH,
             layer=layer,
-            bbox_tm35fin=bbox_tm35fin,
+            area=area,
             limit=limit,
             operation="syke_flood_zone",
             cql_filter=class_filter,
@@ -262,17 +239,16 @@ class SykeWaterQueries:
         )
         return features
 
-    async def watercourses(
-        self, *, bbox_tm35fin: BBoxTM35FIN, limit: int
-    ) -> tuple[list[Watercourse], bool]:
+    async def watercourses(self, *, area: SearchArea, limit: int) -> tuple[list[Watercourse], bool]:
         features, truncated = await fetch_wfs_features(
             self._client,
             path=SYKE_HYDRO_WFS_PATH,
             layer=SYKE_WATERCOURSE_LAYER,
-            bbox_tm35fin=bbox_tm35fin,
+            area=area,
             limit=limit,
             operation="syke_watercourses",
             extra_params={"propertyName": "uomanro,pituus_m,pituusyli5mlev_m,paavesistoaluenro"},
+            **_server_side_circle(area),
         )
         courses = []
         for feature in features:
@@ -288,15 +264,16 @@ class SykeWaterQueries:
             )
         return courses, truncated
 
-    async def flood_risk_areas(self, *, bbox_tm35fin: BBoxTM35FIN) -> list[FloodRiskArea]:
+    async def flood_risk_areas(self, *, area: SearchArea) -> list[FloodRiskArea]:
         features, _ = await fetch_wfs_features(
             self._client,
             path=SYKE_FLOOD_WFS_PATH,
             layer=SYKE_FLOOD_RISK_LAYER,
-            bbox_tm35fin=bbox_tm35fin,
+            area=area,
             limit=10,
             operation="syke_flood_risk_areas",
             extra_params={"propertyName": "nimi,merkittavyys,tulvatyyppi"},
+            **_server_side_circle(area),
         )
         areas = []
         for feature in features:
@@ -332,5 +309,6 @@ def _parse_groundwater(feature: dict[str, Any]) -> GroundwaterArea:
         at_risk=prop_str(props, "kokonaisriski"),
         recharge_m3_per_day=prop_float(props, "muodostumisarvio", ndigits=0),
         area_km2=area if area is not None else prop_float(props, "palapvaluepisara_km2"),
+        distance_m=feature_distance(feature),
         centroid=extract_geometry_centroid(feature.get("geometry"), crs="EPSG:3067"),
     )

@@ -6,12 +6,14 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate, NetworkOutput
+from fi_geo_mcp.schemas.common import DISTANCE_DESCRIPTION, AreaInput, AreaResult, DualCoordinate
 
 MUSEOVIRASTO_ATTRIBUTION = (
     "Contains data from the Finnish Heritage Agency (Museovirasto) cultural environment "
     "register, CC BY 4.0."
 )
+
+GeometryKind = Literal["area", "line", "point"]
 
 HeritageCategory = Literal[
     "ancient_monument",
@@ -36,7 +38,10 @@ class QueryHeritageSitesInput(AreaInput):
         default=10,
         ge=1,
         le=25,
-        description="Maximum number of sites to return across categories (1-25, default 10).",
+        description=(
+            "Maximum number of sites to return (1-25, default 10). The limit is shared "
+            "fairly across categories, so one busy category does not crowd out the others."
+        ),
     )
 
 
@@ -52,18 +57,44 @@ class HeritageSite(BaseModel):
     register_url: str | None = Field(
         default=None, description="Link to the official register entry (kyppi.fi / rky.fi)."
     )
-    geometry_kind: Literal["area", "point", "line"] = Field(
-        ..., description="Whether the register stores the site as an area, point, or line."
+    geometry_kind: GeometryKind = Field(
+        ...,
+        description=(
+            "How the register stores the site: area, line or point. When it stores the same "
+            "site in several forms, the most extensive (area, then line, then point)."
+        ),
     )
+    geometry_kinds: list[GeometryKind] = Field(
+        default_factory=list,
+        description=(
+            "Every form in which the register stores this site; the site is listed once even "
+            "when it has both a point and an area."
+        ),
+    )
+    distance_m: float | None = Field(default=None, description=DISTANCE_DESCRIPTION)
     centroid: DualCoordinate | None = Field(
         default=None, description="Representative centroid in both WGS84 and ETRS-TM35FIN."
     )
 
 
-class QueryHeritageSitesOutput(NetworkOutput):
+class QueryHeritageSitesOutput(AreaResult):
     count: int
     truncated: bool
     sites: list[HeritageSite]
+    matched_by_category: dict[str, int] = Field(
+        default_factory=dict,
+        description=(
+            "Distinct sites found per category before the limit was applied. A category "
+            "listed in truncated_categories may have more than this count."
+        ),
+    )
+    truncated_categories: list[HeritageCategory] = Field(
+        default_factory=list,
+        description=(
+            "Categories with more sites than returned. Query them one at a time with "
+            "'categories' or a smaller area to see them all."
+        ),
+    )
     warnings: list[str] = Field(
         default_factory=list,
         description="Layers that failed upstream and were skipped; results may be incomplete.",
