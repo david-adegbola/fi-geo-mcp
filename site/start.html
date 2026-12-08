@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Start in 5 minutes · fi-geo-mcp</title>
+  <meta name="description" content="Connect fi-geo-mcp to Claude Desktop, Claude Code, Cursor or VS Code in five minutes, ask a first question about a Finnish location, and check the answer.">
+  <meta name="theme-color" content="#0B1F33">
+  <link rel="canonical" href="https://david-adegbola.github.io/fi-geo-mcp/start.html">
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="fi-geo-mcp">
+  <meta property="og:title" content="Start in 5 minutes · fi-geo-mcp">
+  <meta property="og:description" content="Install, connect your AI client and ask your first question about a place in Finland. No API key needed.">
+  <meta property="og:url" content="https://david-adegbola.github.io/fi-geo-mcp/start.html">
+  <meta property="og:image" content="https://david-adegbola.github.io/fi-geo-mcp/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>fi-geo-mcp</span>
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a href="./start.html" aria-current="page">Start</a></li>
+          <li><a href="./#ask">Examples</a></li>
+          <li><a href="./#tools">Tools</a></li>
+          <li><a href="./#glossary">Glossary</a></li>
+          <li><a href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="section" aria-labelledby="start-title">
+      <div class="container">
+        <p class="eyebrow">Quickstart · about 5 minutes · no API key</p>
+        <h1 id="start-title">Start in 5 minutes</h1>
+        <p class="section-intro">
+          You will install a small runner, add fi-geo-mcp to your AI client, and ask one question
+          about Helsinki that you can check against the expected answer below. You do not need to
+          know anything about GIS or coordinate systems.
+        </p>
+
+        <ol class="steps">
+          <li>
+            <h2 id="step-runner">Install uv</h2>
+            <p>
+              <a href="https://docs.astral.sh/uv/" rel="noopener">uv</a> downloads and runs
+              fi-geo-mcp for you; you never install Python yourself. Open a terminal and run one of these.
+            </p>
+            <div class="code-panel">
+              <div class="code-head">
+                <span class="code-label" id="uv-mac-label">macOS or Linux</span>
+                <button class="copy-btn" type="button" data-copy="uv-mac-code" hidden>Copy</button>
+              </div>
+              <pre class="code-block" aria-labelledby="uv-mac-label"><code id="uv-mac-code">curl -LsSf https://astral.sh/uv/install.sh | sh</code></pre>
+            </div>
+            <div class="code-panel">
+              <div class="code-head">
+                <span class="code-label" id="uv-win-label">Windows (PowerShell)</span>
+                <button class="copy-btn" type="button" data-copy="uv-win-code" hidden>Copy</button>
+              </div>
+              <pre class="code-block" aria-labelledby="uv-win-label"><code id="uv-win-code">powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</code></pre>
+            </div>
+            <p class="step-note">
+              Prefer Docker? Use <code>docker run -i --rm ghcr.io/david-adegbola/fi-geo-mcp:latest</code>
+              as the command in step 2 instead of <code>uvx fi-geo-mcp</code>.
+            </p>
+          </li>
+
+          <li>
+            <h2 id="step-client">Add fi-geo-mcp to your client</h2>
+            <p>Open the section for your client, paste the snippet, then restart the client.</p>
+            <p class="oneclick">
+              One-click alternatives:
+              <a href="https://github.com/david-adegbola/fi-geo-mcp/releases/latest/download/fi-geo-mcp.mcpb">Claude Desktop extension (.mcpb)</a> ·
+              <a href="https://insiders.vscode.dev/redirect/mcp/install?name=fi-geo-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22fi-geo-mcp%22%5D%7D">install in VS Code</a> ·
+              <a href="cursor://anysphere.cursor-deeplink/mcp/install?name=fi-geo-mcp&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJmaS1nZW8tbWNwIl19">install in Cursor</a>.
+              The Claude Desktop extension needs no uv; open the downloaded file to install it.
+            </p>
+
+            <details class="client" open>
+              <summary>Claude Desktop</summary>
+              <p>
+                In Claude Desktop open <strong>Settings → Developer → Edit Config</strong>. This opens
+                <code>claude_desktop_config.json</code>. Replace its contents with the snippet (or add the
+                <code>fi-geo-mcp</code> entry to an existing <code>mcpServers</code> block), save, and quit and reopen Claude.
+              </p>
+              <div class="code-panel">
+                <div class="code-head">
+                  <span class="code-label" id="desktop-label">claude_desktop_config.json</span>
+                  <button class="copy-btn" type="button" data-copy="desktop-code" hidden>Copy</button>
+                </div>
+                <pre class="code-block" aria-labelledby="desktop-label"><code id="desktop-code">{
+  "mcpServers": {
+    "fi-geo-mcp": {
+      "command": "uvx",
+      "args": ["fi-geo-mcp"]
+    }
+  }
+}</code></pre>
+              </div>
+            </details>
+
+            <details class="client">
+              <summary>Claude Code</summary>
+              <div class="code-panel">
+                <div class="code-head">
+                  <span class="code-label" id="cc-label">Terminal</span>
+                  <button class="copy-btn" type="button" data-copy="cc-code" hidden>Copy</button>
+                </div>
+                <pre class="code-block" aria-labelledby="cc-label"><code id="cc-code">claude mcp add fi-geo-mcp -- uvx fi-geo-mcp</code></pre>
+              </div>
+            </details>
+
+            <details class="client">
+              <summary>Cursor</summary>
+              <p>Create or edit <code>~/.cursor/mcp.json</code> (all projects) or <code>.cursor/mcp.json</code> (one project).</p>
+              <div class="code-panel">
+                <div class="code-head">
+                  <span class="code-label" id="cursor-label">mcp.json</span>
+                  <button class="copy-btn" type="button" data-copy="cursor-code" hidden>Copy</button>
+                </div>
+                <pre class="code-block" aria-labelledby="cursor-label"><code id="cursor-code">{
+  "mcpServers": {
+    "fi-geo-mcp": {
+      "command": "uvx",
+      "args": ["fi-geo-mcp"]
+    }
+  }
+}</code></pre>
+              </div>
+            </details>
+
+            <details class="client">
+              <summary>VS Code (GitHub Copilot)</summary>
+              <p>Create <code>.vscode/mcp.json</code> in your project, or run <strong>MCP: Add Server</strong> from the command palette.</p>
+              <div class="code-panel">
+                <div class="code-head">
+                  <span class="code-label" id="vscode-label">.vscode/mcp.json</span>
+                  <button class="copy-btn" type="button" data-copy="vscode-code" hidden>Copy</button>
+                </div>
+                <pre class="code-block" aria-labelledby="vscode-label"><code id="vscode-code">{
+  "servers": {
+    "fi-geo-mcp": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["fi-geo-mcp"]
+    }
+  }
+}</code></pre>
+              </div>
+            </details>
+            <p class="step-note">The first start downloads the package and its dependencies, so it can take a minute. Later starts are quick.</p>
+          </li>
+
+          <li>
+            <h2 id="step-ask">Ask a test question</h2>
+            <p>In a new chat, paste this. It uses only tools that need no API key.</p>
+            <div class="code-panel">
+              <div class="code-head">
+                <span class="code-label" id="ask-label">Test question</span>
+                <button class="copy-btn" type="button" data-copy="ask-code" hidden>Copy</button>
+              </div>
+              <pre class="code-block code-wrap" aria-labelledby="ask-label"><code id="ask-code">Use fi-geo-mcp to check what lies within 300 m of Senaatintori in Helsinki (60.1695 N, 24.9525 E): protected areas, heritage sites, flood zones and soil.</code></pre>
+            </div>
+            <p>Your client may ask permission to run <code>get_site_constraints_fi</code> and <code>query_soil_fi</code>; allow it. The wording will differ, but the facts should match:</p>
+            <div class="resource-list expected">
+              <h3>Expected answer</h3>
+              <dl>
+                <div>
+                  <dt>Heritage: yes</dt>
+                  <dd>Senaatintori and its surroundings, Aleksanterinkatu and old Katajanokka are nationally significant built environments (RKY); the old Vironniemi town plan area is an ancient monument.</dd>
+                </div>
+                <div>
+                  <dt>Flood zone: yes</dt>
+                  <dd>The 1-in-100-year sea flood zone reaches into the 300 m circle at the harbour, with 1–2 m depth classes.</dd>
+                </div>
+                <div>
+                  <dt>Protected areas, key habitats, groundwater: none</dt>
+                  <dd>No Natura 2000 or nature conservation area, forest key habitat or classified groundwater area.</dd>
+                </div>
+                <div>
+                  <dt>Soil: unmapped and water</dt>
+                  <dd>The national soil map does not cover the built-up centre ("Kartoittamaton", unmapped); the harbour part of the circle is water.</dd>
+                </div>
+              </dl>
+              <p class="muted">Sources: Finnish Environment Institute (SYKE), Finnish Heritage Agency (Museovirasto), Geological Survey of Finland (GTK), CC BY 4.0. Your answer should list them too.</p>
+            </div>
+          </li>
+
+          <li>
+            <h2 id="step-key">Optional: add a free NLS key</h2>
+            <p>
+              Five tools use the National Land Survey's open API: finding places by name or address,
+              reverse geocoding, official place names, property lookup and terrain. Create a free personal
+              key at <a href="https://omatili.maanmittauslaitos.fi/" rel="noopener">NLS OmaTili</a>, then add it to the same config:
+            </p>
+            <div class="code-panel">
+              <div class="code-head">
+                <span class="code-label" id="key-label">Config with key (Claude Desktop, Cursor)</span>
+                <button class="copy-btn" type="button" data-copy="key-code" hidden>Copy</button>
+              </div>
+              <pre class="code-block" aria-labelledby="key-label"><code id="key-code">{
+  "mcpServers": {
+    "fi-geo-mcp": {
+      "command": "uvx",
+      "args": ["fi-geo-mcp"],
+      "env": { "NLS_API_KEY": "your-nls-key" }
+    }
+  }
+}</code></pre>
+            </div>
+            <p class="step-note">In Claude Code: <code>claude mcp add fi-geo-mcp -e NLS_API_KEY=your-nls-key -- uvx fi-geo-mcp</code>. Keep the key out of files you share or commit.</p>
+          </li>
+
+          <li>
+            <h2 id="step-next">Next</h2>
+            <ul class="next-list">
+              <li>Try the <a href="./#ask">example questions</a>, grouped by task and marked with the key they need.</li>
+              <li>
+                Use the task prompts as slash commands. In Claude Code type <code>/mcp__fi-geo-mcp__plot_screening_fi</code>;
+                in Claude Desktop, use the <strong>+</strong> menu. Also available: <code>forest_check_fi</code>,
+                <code>flood_soil_check_fi</code>, <code>property_map_fi</code> and <code>site_spatial_brief_fi</code>.
+              </li>
+              <li>Unsure about a term like bbox or EPSG:3067? See the <a href="./#glossary">glossary</a>.</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="troubleshooting" class="section section-sheet" aria-labelledby="trouble-title">
+      <div class="container">
+        <h2 id="trouble-title">If something goes wrong</h2>
+        <div class="resource-list">
+          <dl>
+            <div>
+              <dt>The client says the server failed to start, or <code>uvx: command not found</code></dt>
+              <dd>Install uv (step 1) and restart the client. Desktop apps on macOS may not see your shell's PATH: run <code>which uvx</code> in a terminal and use that full path as <code>"command"</code>.</dd>
+            </div>
+            <div>
+              <dt>No fi-geo-mcp tools appear</dt>
+              <dd>Check that the config is valid JSON (no trailing commas), then fully quit and reopen the client. The first start can take a minute while dependencies download.</dd>
+            </div>
+            <div>
+              <dt>An answer mentions <code>MISSING_API_KEY</code></dt>
+              <dd>That tool needs an NLS key (step 4). Every other tool keeps working without one.</dd>
+            </div>
+            <div>
+              <dt>The answer is about the wrong place</dt>
+              <dd>Give coordinates, and say which is latitude and which is longitude. Finland lies between about 59° and 70.5° N and 19° and 32° E.</dd>
+            </div>
+          </dl>
+        </div>
+        <p class="connect-note">Still stuck? <a href="https://github.com/david-adegbola/fi-geo-mcp/issues" rel="noopener">Open an issue on GitHub</a> with your client, operating system and the error message.</p>
+        <p class="sr-only" role="status" id="copy-status"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Data attribution:</strong> Contains open data from the National Land Survey of Finland, the Finnish Forest Centre,
+        Natural Resources Institute Finland (Luke), the Finnish Environment Institute (SYKE), the Finnish Heritage Agency,
+        the Geological Survey of Finland (GTK) and the Finnish Meteorological Institute, licensed under
+        <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, and modified Copernicus Sentinel data.
+      </p>
+      <p class="muted">
+        Developed by <a href="https://dmadegbola.me" rel="noopener">David Adegbola</a>.
+        Open-source software under the MIT License.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      if (!navigator.clipboard) return;
+      const status = document.getElementById("copy-status");
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        const target = document.getElementById(btn.dataset.copy);
+        if (!target) return;
+        const label = btn.closest(".code-panel")?.querySelector(".code-label")?.textContent ?? "code";
+        btn.setAttribute("aria-label", `Copy ${label} snippet`);
+        btn.hidden = false;
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(target.textContent);
+            btn.textContent = "Copied";
+            status.textContent = `${label} snippet copied to clipboard`;
+          } catch {
+            btn.textContent = "Copy failed";
+            status.textContent = "Unable to copy. Select the text and copy it manually.";
+          }
+          setTimeout(() => { btn.textContent = "Copy"; }, 2000);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

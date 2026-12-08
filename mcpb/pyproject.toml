@@ -1,0 +1,10 @@
+# Dependencies for the MCP Bundle (server.type = "uv"): Claude Desktop installs these with uv.
+# The pin must match the package version (checked by tests/test_mcpb_bundle.py).
+[project]
+name = "fi-geo-mcp-bundle"
+version = "1.2.0"
+description = "MCP Bundle wrapper for fi-geo-mcp"
+requires-python = ">=3.12"
+dependencies = [
+    "fi-geo-mcp==1.2.0",
+]

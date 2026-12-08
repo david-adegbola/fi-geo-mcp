@@ -6,13 +6,19 @@ import asyncio
 from typing import Any
 
 import httpx
+from shapely.geometry import box, shape
 
 from fi_geo_mcp.clients.base import BaseSpatialClient, extract_geometry_centroid
 from fi_geo_mcp.clients.wfs import BBoxTM35FIN, fetch_wfs_features, lower_props, prop_str
 from fi_geo_mcp.config import Settings
+from fi_geo_mcp.errors import FiGeoError, UpstreamHttpError
 from fi_geo_mcp.schemas.heritage import HeritageCategory, HeritageSite
 
 MUSEOVIRASTO_WFS_PATH = "/geoserver/rajapinta_suojellut/wfs"
+# The server's bbox filter is unreliable: depending on `count` it returns features well
+# outside the bbox (seen 4-15 km away) and hides others. Ask for this many candidates per
+# layer and keep only features whose geometry really intersects the bbox.
+_CANDIDATES_PER_LAYER = 200
 
 # (category, layer, geometry kind)
 MUSEOVIRASTO_LAYERS: tuple[tuple[HeritageCategory, str, str], ...] = (
@@ -42,29 +48,78 @@ class MuseovirastoClient(BaseSpatialClient):
         bbox_tm35fin: BBoxTM35FIN,
         limit: int = 10,
         categories: list[HeritageCategory] | None = None,
-    ) -> tuple[list[HeritageSite], bool]:
+    ) -> tuple[list[HeritageSite], bool, list[str]]:
+        """Return (sites, truncated, warnings); a failing layer is skipped with a warning."""
         wanted = set(categories) if categories else None
         layers = [entry for entry in MUSEOVIRASTO_LAYERS if wanted is None or entry[0] in wanted]
         results = await asyncio.gather(
-            *(
-                fetch_wfs_features(
-                    self,
-                    path=MUSEOVIRASTO_WFS_PATH,
-                    layer=layer,
-                    bbox_tm35fin=bbox_tm35fin,
-                    limit=limit,
-                    operation="museovirasto_heritage_sites",
-                )
-                for _, layer, _ in layers
-            )
+            *(self._fetch_layer(layer, bbox_tm35fin, limit) for _, layer, _ in layers),
+            return_exceptions=True,
         )
-        sites = [
-            _parse_site(feature, category=category, geometry_kind=kind)
-            for (category, _, kind), (features, _) in zip(layers, results, strict=True)
-            for feature in features
-        ]
-        truncated = len(sites) > limit or any(layer_truncated for _, layer_truncated in results)
-        return sites[:limit], truncated
+        sites: list[HeritageSite] = []
+        warnings: list[str] = []
+        truncated = False
+        errors: list[FiGeoError] = []
+        for (category, layer, kind), result in zip(layers, results, strict=True):
+            if isinstance(result, FiGeoError):
+                errors.append(result)
+                warnings.append(f"Skipped layer {layer} ({category}): {result.message}")
+                continue
+            if isinstance(result, BaseException):
+                raise result
+            features, layer_truncated = result
+            truncated = truncated or layer_truncated
+            sites.extend(
+                _parse_site(feature, category=category, geometry_kind=kind) for feature in features
+            )
+        if errors and len(errors) == len(layers):
+            raise errors[0]
+        return sites[:limit], truncated or len(sites) > limit, warnings
+
+    async def _fetch_layer(
+        self, layer: str, bbox_tm35fin: BBoxTM35FIN, limit: int
+    ) -> tuple[list[dict[str, Any]], bool]:
+        candidates, server_truncated = await self._fetch_candidates(layer, bbox_tm35fin)
+        inside = [f for f in candidates if _intersects_bbox(f, bbox_tm35fin)]
+        return inside[:limit], len(inside) > limit or server_truncated
+
+    async def _fetch_candidates(
+        self, layer: str, bbox_tm35fin: BBoxTM35FIN
+    ) -> tuple[list[dict[str, Any]], bool]:
+        try:
+            return await fetch_wfs_features(
+                self,
+                path=MUSEOVIRASTO_WFS_PATH,
+                layer=layer,
+                bbox_tm35fin=bbox_tm35fin,
+                limit=_CANDIDATES_PER_LAYER,
+                operation="museovirasto_heritage_sites",
+            )
+        except UpstreamHttpError as exc:
+            # The server's SQL backend fails on some invalid polygons when `count` and `bbox`
+            # are combined (HTTP 400, "use MakeValid"); the same query without `count` works.
+            if (exc.details or {}).get("upstream_status") != 400:
+                raise
+            return await fetch_wfs_features(
+                self,
+                path=MUSEOVIRASTO_WFS_PATH,
+                layer=layer,
+                bbox_tm35fin=bbox_tm35fin,
+                limit=_CANDIDATES_PER_LAYER,
+                operation="museovirasto_heritage_sites",
+                send_count=False,
+            )
+
+
+def _intersects_bbox(feature: dict[str, Any], bbox_tm35fin: BBoxTM35FIN) -> bool:
+    """True if the feature's EPSG:3067 geometry intersects the bbox (kept if unreadable)."""
+    geometry = feature.get("geometry")
+    if not geometry:
+        return True
+    try:
+        return bool(shape(geometry).intersects(box(*bbox_tm35fin)))
+    except (ValueError, TypeError, AttributeError, KeyError, IndexError):
+        return True
 
 
 def _parse_site(

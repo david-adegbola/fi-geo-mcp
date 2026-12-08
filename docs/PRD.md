@@ -32,7 +32,7 @@ v1.0 shipped the first six tools. Phases 5 and 6 (see `docs/TASKS.md`) grew the 
 4. **Analyse:** `run_geo_operation_fi` (offline geometry), `get_terrain_fi` (NLS 2 m elevation model), `get_vegetation_index_fi` (Sentinel-2 NDVI via Copernicus Data Space).
 5. **Output:** `render_map_fi` (static SVG), `export_fi` (GeoJSON/CSV), and the resource fallbacks `get_crs_reference_fi` and `get_data_sources_fi`.
 6. **Keys:** callers bring their own credentials. The five NLS tools need an NLS API key; `get_vegetation_index_fi` needs a Copernicus OAuth client; the other 17 tools need no key.
-7. **Read-Only MCP Resources & Prompts:** `fi-geo://crs/reference`, `fi-geo://sources`, and `site_spatial_brief_fi`.
+7. **Read-Only MCP Resources & Prompts:** `fi-geo://crs/reference`, `fi-geo://sources`, and the prompts `site_spatial_brief_fi`, `plot_screening_fi`, `forest_check_fi`, `flood_soil_check_fi` and `property_map_fi`.
 8. **Dual Transport:** `stdio` (default for local MCP clients) and stateless `streamable-http` (`/mcp`, `/health`, per-request credential headers, Auth0 bearer authentication for the hosted deployment).
 9. **Distribution:** PyPI package (`uvx fi-geo-mcp`) and a multi-arch runtime image on GHCR.
 10. **100% Docker-Only Workflow:** Build, lint, test, and run strictly via `Makefile` + Docker Compose.

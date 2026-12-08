@@ -75,8 +75,9 @@ class NLSClient(BaseSpatialClient):
                 "Pass your free personal NLS API key in the 'X-NLS-API-Key' HTTP header "
                 "(or set NLS_API_KEY in .env for local stdio mode)."
                 if not allow_env_fallback
-                else "Set NLS_API_KEY in .env "
-                "(obtain a free personal key at https://omatili.maanmittauslaitos.fi/)."
+                else "Add your free personal key (from https://omatili.maanmittauslaitos.fi/) "
+                "as NLS_API_KEY in the MCP client's server config or extension settings. "
+                "Only the NLS tools need it; the other tools keep working."
             )
             raise MissingApiKeyError(f"NLS_API_KEY is not configured. {hint}")
         return httpx.BasicAuth(username=effective_key, password=""), effective_key

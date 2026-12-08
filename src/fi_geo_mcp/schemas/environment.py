@@ -4,18 +4,14 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import BBoxInput, DualCoordinate
+from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate
 
 SYKE_ATTRIBUTION = (
     "Contains open environmental data from the Finnish Environment Institute (SYKE), CC BY 4.0."
 )
 
 
-class QueryProtectedAreasInput(BaseModel):
-    bbox: BBoxInput = Field(
-        ...,
-        description="Required bounding box within Finland (EPSG:4326 or EPSG:3067).",
-    )
+class QueryProtectedAreasInput(AreaInput):
     limit: int = Field(
         default=10,
         ge=1,

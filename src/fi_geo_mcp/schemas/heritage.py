@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import BBoxInput, DualCoordinate
+from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate
 
 MUSEOVIRASTO_ATTRIBUTION = (
     "Contains data from the Finnish Heritage Agency (Museovirasto) cultural environment "
@@ -22,14 +22,7 @@ HeritageCategory = Literal[
 ]
 
 
-class QueryHeritageSitesInput(BaseModel):
-    bbox: BBoxInput = Field(
-        ...,
-        description=(
-            "Required bounding box within Finland (EPSG:4326 or EPSG:3067). "
-            "Keep it small (e.g. 0.5-5 km) for fast WFS queries."
-        ),
-    )
+class QueryHeritageSitesInput(AreaInput):
     categories: list[HeritageCategory] | None = Field(
         default=None,
         description=(
@@ -71,4 +64,8 @@ class QueryHeritageSitesOutput(BaseModel):
     count: int
     truncated: bool
     sites: list[HeritageSite]
+    warnings: list[str] = Field(
+        default_factory=list,
+        description="Layers that failed upstream and were skipped; results may be incomplete.",
+    )
     attribution: str = Field(default=MUSEOVIRASTO_ATTRIBUTION)

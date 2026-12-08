@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from fi_geo_mcp.schemas.common import BBoxInput, DualCoordinate
+from fi_geo_mcp.schemas.common import AreaInput, DualCoordinate
 
 GTK_ATTRIBUTION = (
     "Contains data from the Geological Survey of Finland (GTK) superficial deposits map "
@@ -15,18 +15,11 @@ GTK_ATTRIBUTION = (
 
 SoilScale = Literal["200k", "20k"]
 SoilClass = Literal[
-    "bedrock", "till", "coarse_grained", "fine_grained", "organic", "water", "other"
+    "bedrock", "till", "coarse_grained", "fine_grained", "organic", "water", "unmapped", "other"
 ]
 
 
-class QuerySoilInput(BaseModel):
-    bbox: BBoxInput = Field(
-        ...,
-        description=(
-            "Required bounding box within Finland (EPSG:4326 or EPSG:3067). "
-            "Keep it small (e.g. 0.5-5 km) for fast WFS queries."
-        ),
-    )
+class QuerySoilInput(AreaInput):
     scale: SoilScale = Field(
         default="200k",
         description=(
@@ -48,7 +41,8 @@ class SoilPolygon(BaseModel):
     surface_soil_class: SoilClass = Field(
         ...,
         description=(
-            "Coarse class of the surface soil: organic means peat or gyttja (turve, soistuma)."
+            "Coarse class of the surface soil: organic means peat or gyttja (turve, "
+            "soistuma); unmapped means GTK has not mapped it, typically built-up land."
         ),
     )
     base_soil: str | None = Field(
@@ -64,7 +58,11 @@ class SoilPolygon(BaseModel):
         description="Area of the whole mapped polygon in hectares (may extend beyond the bbox).",
     )
     centroid: DualCoordinate | None = Field(
-        default=None, description="Representative centroid in both WGS84 and ETRS-TM35FIN."
+        default=None,
+        description=(
+            "Representative centroid in both WGS84 and ETRS-TM35FIN; null for polygons over "
+            "25 km2 (seas, large lakes, wide unmapped areas), where a centroid is meaningless."
+        ),
     )
 
 

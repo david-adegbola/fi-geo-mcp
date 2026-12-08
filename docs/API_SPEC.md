@@ -41,7 +41,21 @@ class BBoxInput(BaseModel):
     max_x: float = Field(..., description="Maximum X (lon for EPSG:4326, easting for EPSG:3067).")
     max_y: float = Field(..., description="Maximum Y (lat for EPSG:4326, northing for EPSG:3067).")
     crs: SupportedCRS = Field(default="EPSG:4326", description="CRS of the bounding box.")
+
+
+class AroundPoint(BaseModel):
+    x: float          # lon (EPSG:4326) or easting (EPSG:3067)
+    y: float          # lat (EPSG:4326) or northing (EPSG:3067)
+    crs: SupportedCRS = "EPSG:4326"
+    radius_m: float = Field(default=500, gt=0, le=5000)
+
+
+class AreaInput(BaseModel):
+    bbox: BBoxInput | None = None
+    around: AroundPoint | None = None
 ```
+
+**Area input (`bbox` or `around`).** The eight area tools (`query_forest_stands_fi`, `query_harvest_notices_fi`, `query_key_habitats_fi`, `query_protected_areas_fi`, `query_heritage_sites_fi`, `query_soil_fi`, `query_groundwater_flood_fi`, `get_site_constraints_fi`) inherit `AreaInput`: give exactly one of `bbox` or `around`, otherwise `INVALID_INPUT`. `around` becomes the EPSG:3067 square `(x ± radius_m, y ± radius_m)` before the request, so a 500 m radius searches a 1 km × 1 km square. A WGS84 point outside valid longitude/latitude ranges (often swapped axes) is rejected; a square outside Finland fails the usual Finland bounds check.
 
 ### 1.3 Structured Error Contract (`errors.py`)
 All MCP tools catch known validation, configuration, and upstream HTTP errors and return a consistent structured JSON error response (with MCP `isError=True` via the SDK's `ToolError` handling or structured error payload) so agents can recover or prompt the user cleanly without stack traces or secret leakage.
@@ -420,7 +434,7 @@ Queries the Metsäkeskus habitat WFS (`v1:habitat`, valuable forest habitats / e
 
 ### Tool 11: `query_heritage_sites_fi`
 
-Queries the Finnish Heritage Agency (Museovirasto) protected-sites WFS (`rajapinta_suojellut`) within a required Finland bbox, transformed locally to `EPSG:3067`. Area, point, and line layers for the requested `categories` (default all: `ancient_monument`, `other_heritage_site`, `built_heritage_rky`, `protected_building`, `world_heritage`) are queried concurrently and merged; `limit` caps the merged result at 25 (default 10). Output: `count`, `truncated`, sites (`site_id`, `name`, `category`, `site_type`, `dating`, `municipality`, `register_url`, `geometry_kind`, dual-CRS `centroid`), and CC BY 4.0 attribution. No API key.
+Queries the Finnish Heritage Agency (Museovirasto) protected-sites WFS (`rajapinta_suojellut`) within a required Finland bbox, transformed locally to `EPSG:3067`. Area, point, and line layers for the requested `categories` (default all: `ancient_monument`, `other_heritage_site`, `built_heritage_rky`, `protected_building`, `world_heritage`) are queried concurrently and merged; `limit` caps the merged result at 25 (default 10). The server's bbox filter is unreliable (it returns features kilometres away, depending on `count`), so each layer fetches up to 200 candidates and keeps only features whose geometry intersects the bbox. A layer that answers HTTP 400 (invalid polygons in the source database when `count` and `bbox` are combined) is retried without `count`; a layer that still fails is skipped and named in `warnings`, and the tool fails only if every layer fails. Accepts `around` instead of `bbox` (§1.2). Output: `count`, `truncated`, sites (`site_id`, `name`, `category`, `site_type`, `dating`, `municipality`, `register_url`, `geometry_kind`, dual-CRS `centroid`), and CC BY 4.0 attribution. No API key.
 
 ### Tool 12: `get_ground_conditions_fi`
 
@@ -432,7 +446,7 @@ Searches dataset metadata in the avoindata.suomi.fi CKAN catalogue (`/data/api/3
 
 ### Tool 14: `query_soil_fi`
 
-Takes a Finland `bbox`, `scale` (`200k` = 1:200 000 nationwide, default; `20k` = 1:20 000 detailed, not nationwide) and `limit` (1-25, default 10). Queries the GTK superficial deposits ArcGIS WFS (`gtkdata.gtk.fi/arcgis/services/Rajapinnat/GTK_Maapera_WFS/MapServer/WFSServer`, layers `maapera_200k_maalajit` / `maapera_20k_maalajit`, `outputFormat=GEOJSON`). The server only filters in EPSG:4326, so the bbox is sent as `lat,lon,lat,lon,urn:ogc:def:crs:EPSG::4326` and geometries come back as WGS84 lon/lat. Each polygon: `polygon_id`, `surface_soil` / `base_soil` (pinta-/pohjamaalaji, trailing ` RT` removed), `surface_soil_class` / `base_soil_class` from the GTK code prefix (1951 bedrock, 1952 till, 1953 coarse-grained, 1954 fine-grained, 1955 organic, 195603 water, else other), `is_peat` (organic), `landform` (20k only), `polygon_area_ha` (whole polygon, may extend beyond the bbox), dual-CRS centroid. Output adds `scale`, `count`, `truncated`, `peat_present`, `class_counts`, and CC BY 4.0 attribution. No API key.
+Takes a Finland `bbox`, `scale` (`200k` = 1:200 000 nationwide, default; `20k` = 1:20 000 detailed, not nationwide) and `limit` (1-25, default 10). Accepts `around` instead of `bbox` (§1.2). Queries the ArcGIS REST endpoint of the GTK superficial deposits service (`gtkdata.gtk.fi/arcgis/rest/services/Rajapinnat/GTK_Maapera_WFS/MapServer`, layer 49 `maapera_200k_maalajit` / layer 44 `maapera_20k_maalajit`) in two steps: (1) attributes only (`returnGeometry=false`) with a true `esriSpatialRelIntersects` test against the WGS84 envelope; (2) simplified GeoJSON geometry (`maxAllowableOffset=0.0001`) by `objectIds`, only for polygons up to 25 km², to compute centroids. The service's WFS facade was dropped because its bbox filter matches on envelopes (returning polygons that do not touch the area) and sent the whole Gulf of Finland water polygon (~10 MB) for central Helsinki. No server-side paging: `resultRecordCount` fails intermittently on the 1:20 000 layer, so rows are cut to `limit` locally. Each polygon: `polygon_id`, `surface_soil` / `base_soil` (pinta-/pohjamaalaji, trailing ` RT` removed), `surface_soil_class` / `base_soil_class` from the GTK code prefix (1951 bedrock, 1952 till, 1953 coarse-grained, 1954 fine-grained, 1955 organic, 195603 water, 195602 unmapped (Kartoittamaton, often built-up land), else other), `is_peat` (organic), `landform` (20k only), `polygon_area_ha` (whole polygon, may extend beyond the bbox), dual-CRS centroid (null for polygons over 25 km²). Output adds `scale`, `count`, `truncated`, `peat_present`, `class_counts`, and CC BY 4.0 attribution. No API key.
 
 ### Tool 15: `query_groundwater_flood_fi`
 
@@ -496,3 +510,19 @@ Requires the caller's NLS API key, as Tool 22. Inputs: a point (`x`, `y`, `crs`)
   - `nls_geographic_names_v1`: `https://avoin-paikkatieto.maanmittauslaitos.fi/geographic-names/features/v1/`, requires `NLS_API_KEY`, license `CC BY 4.0`.
   - `metsakeskus_forest_stands_wfs`: `https://avoin.metsakeskus.fi/rajapinnat/v1/stand/ows`, no API key required, license `CC BY 4.0`.
   - `syke_protected_sites_wfs`: `https://paikkatiedot.ymparisto.fi/geoserver/inspire_ps/wfs`, no API key required, license `CC BY 4.0`.
+
+---
+
+## 4. MCP Prompts
+
+Prompts are plain-text task recipes (`src/fi_geo_mcp/prompts.py`) that clients show as slash commands. Each names only real tools, tells the agent to carry on when a key is missing, and ends with a sources list built from the tools' attribution strings. Radii are clamped to the 1-5000 m range of `around` (§1.2).
+
+| Prompt | Arguments | Tools it chains |
+| --- | --- | --- |
+| `site_spatial_brief_fi` | `location`, `radius_km` (1.0) | geocode/reverse geocode, `get_site_constraints_fi`, `query_soil_fi`, forest stands and inventory, terrain, property, place names |
+| `plot_screening_fi` | `location`, `radius_m` (300) | `get_site_constraints_fi`, `query_soil_fi`, `get_terrain_fi`, `lookup_property_fi` |
+| `forest_check_fi` | `location`, `radius_m` (500) | `query_forest_stands_fi`, `get_forest_inventory_fi`, `query_key_habitats_fi`, `query_harvest_notices_fi`, `query_protected_areas_fi` |
+| `flood_soil_check_fi` | `location`, `radius_m` (300) | `query_groundwater_flood_fi`, `query_soil_fi`, `get_terrain_fi`, `get_ground_conditions_fi` |
+| `property_map_fi` | `property_id` | `lookup_property_fi`, `get_site_constraints_fi`, `query_soil_fi`, `render_map_fi`, `export_fi` |
+
+`location` may be a place name (geocoded with the caller's NLS key) or coordinates; without a key the prompt tells the agent to ask the user for coordinates rather than guess.

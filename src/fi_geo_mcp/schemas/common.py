@@ -46,3 +46,63 @@ class BBoxInput(BaseModel):
         if self.min_y >= self.max_y:
             raise ValueError("min_y must be strictly less than max_y.")
         return self
+
+
+class AroundPoint(BaseModel):
+    """A point and radius, used instead of a bbox: the search square is centre +/- radius."""
+
+    x: float = Field(..., description="Longitude (EPSG:4326) or easting in metres (EPSG:3067).")
+    y: float = Field(..., description="Latitude (EPSG:4326) or northing in metres (EPSG:3067).")
+    crs: SupportedCRS = Field(default="EPSG:4326", description="CRS of the point.")
+    radius_m: float = Field(
+        default=500,
+        gt=0,
+        le=5000,
+        description="Half the side of the search square, in metres (default 500, max 5000).",
+    )
+
+    def to_bbox(self) -> BBoxInput:
+        """Return the square bbox (EPSG:3067) centred on the point."""
+        if not (math.isfinite(self.x) and math.isfinite(self.y)):
+            raise ValueError("around.x and around.y must be finite numbers.")
+        if self.crs == "EPSG:4326":
+            if not (-180 <= self.x <= 180 and -90 <= self.y <= 90):
+                raise ValueError(
+                    "around is outside valid WGS84 ranges; give x=longitude, y=latitude."
+                )
+            from fi_geo_mcp.crs import get_transformer  # local import: crs imports this module
+
+            east, north = get_transformer("EPSG:4326", "EPSG:3067").transform(self.x, self.y)
+        else:
+            east, north = self.x, self.y
+        r = self.radius_m
+        return BBoxInput(
+            min_x=east - r, min_y=north - r, max_x=east + r, max_y=north + r, crs="EPSG:3067"
+        )
+
+
+class AreaInput(BaseModel):
+    """Base for tools that search an area: give a bbox, or a point with a radius."""
+
+    bbox: BBoxInput | None = Field(
+        default=None,
+        description=(
+            "Bounding box within Finland (EPSG:4326 or EPSG:3067). Keep it small (under "
+            "about 5 km a side). Give this or 'around', not both."
+        ),
+    )
+    around: AroundPoint | None = Field(
+        default=None,
+        description=(
+            'A point and radius instead of a bbox, e.g. {"x": 24.95, "y": 60.17, '
+            "\"radius_m\": 500} in WGS84 (lon, lat). Give this or 'bbox', not both."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def resolve_area(self) -> AreaInput:
+        if (self.bbox is None) == (self.around is None):
+            raise ValueError("Provide exactly one of 'bbox' or 'around'.")
+        if self.around is not None:
+            self.bbox = self.around.to_bbox()
+        return self

@@ -4,6 +4,30 @@ An open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 
 
 Supports **both** standard MCP transports (`stdio` and stateless `streamable-http`), typed `outputSchema` / `structuredContent`, `ToolAnnotations`, per-request `X-NLS-API-Key` header passthrough, and a `/health` endpoint for Docker/OCI deployments.
 
+**New here?** Follow [Start in 5 minutes](https://david-adegbola.github.io/fi-geo-mcp/start.html): install uv, paste one config snippet, ask a test question, check the answer. No API key needed.
+
+## What you can ask
+
+Paste these into a connected client. *No key* = works out of the box; *NLS key* = needs a free [NLS key](https://omatili.maanmittauslaitos.fi/). Without a key, give coordinates or a well-known place; area tools accept a point with a radius.
+
+| Task | Example question | Needs |
+| --- | --- | --- |
+| Home and plot | Screen the plot at 61.4981 N, 23.7610 E for building restrictions within 300 m. | No key |
+| Home and plot | Is the ground under 60.2250 N, 25.0200 E peat or clay? | No key |
+| Home and plot | Which property is at Kirkkokatu 1, Helsinki, and how big is it? | NLS key |
+| Forest | Describe the forest within 500 m of 63.10 N, 29.98 E: species, age and volume. | No key |
+| Forest | Have any harvest notices been filed around Koli (63.10 N, 29.98 E)? | No key |
+| Forest | How did the vegetation index of this field change over the summer? | Copernicus account |
+| Nature and heritage | Are there Natura 2000 sites within 2 km of 60.30 N, 24.50 E (Nuuksio)? | No key |
+| Nature and heritage | Which protected buildings and ancient monuments are around Senaatintori? | No key |
+| Water and terrain | Is Kauppatori in Helsinki (60.1675 N, 24.9530 E) inside a 1-in-100-year sea flood zone? | No key |
+| Water and terrain | How much snow is there in Rovaniemi right now? | No key |
+| Water and terrain | How steep is the slope at the top of Koli, and which way does it face? | NLS key |
+| Maps and export | Draw property 49-452-2-1321 on a map with any constraints on it. | NLS key |
+| Maps and export | Export the forest stands around 63.10 N, 29.98 E as CSV. | No key |
+
+Terms such as bbox, EPSG:3067, RKY or MS-NFI are explained in the [glossary](https://david-adegbola.github.io/fi-geo-mcp/#glossary).
+
 ---
 
 ## Tools, Resources & Prompts
@@ -27,7 +51,7 @@ Supports **both** standard MCP transports (`stdio` and stateless `streamable-htt
 **Context**
 - **`query_protected_areas_fi`** *(SYKE WFS, no API key)* — Natura 2000 and nature conservation areas.
 - **`query_heritage_sites_fi`** *(Museovirasto WFS, no API key)* — Ancient monuments, RKY areas, protected buildings and World Heritage sites.
-- **`query_soil_fi`** *(GTK WFS, no API key)* — Soil type polygons (1:200 000 nationwide or 1:20 000), with a peat/mineral class.
+- **`query_soil_fi`** *(GTK soil map, no API key)* — Soil type polygons (1:200 000 nationwide or 1:20 000), with a peat/mineral class; built-up areas show as `unmapped`.
 - **`query_groundwater_flood_fi`** *(SYKE WFS, no API key)* — Groundwater areas and river/sea flood hazard zones (1/20, 1/100, 1/1000 years).
 - **`get_site_constraints_fi`** *(SYKE, Metsäkeskus, Museovirasto; no API key)* — One-call screening of protected areas, key habitats, heritage, groundwater, flood zones and watercourses, with per-layer warnings.
 - **`get_ground_conditions_fi`** *(FMI open data, no API key)* — Nearest-station snow depth and daily weather, plus a 48-hour forecast.
@@ -46,11 +70,25 @@ Supports **both** standard MCP transports (`stdio` and stateless `streamable-htt
 ### MCP Resources & Prompts
 - **`fi-geo://crs/reference`** — Offline Finnish CRS reference (`EPSG:3067`, `EPSG:4326`, bounds, axis order).
 - **`fi-geo://sources`** — Active data sources, endpoints, auth methods, and `CC BY 4.0` licenses.
-- **`site_spatial_brief_fi`** *(Prompt)* — Structured multi-tool spatial brief for any Finnish location.
+- **Prompts (slash commands in Claude Code, Claude Desktop, VS Code and others):**
+  - `site_spatial_brief_fi` (`location`, `radius_km`) — full spatial brief for a Finnish location.
+  - `plot_screening_fi` (`location`, `radius_m`) — desk screening of a plot: constraints, soil, terrain, property.
+  - `forest_check_fi` (`location`, `radius_m`) — stands, satellite estimates, key habitats, harvest notices.
+  - `flood_soil_check_fi` (`location`, `radius_m`) — flood zones, groundwater, soil, elevation, snow and weather.
+  - `property_map_fi` (`property_id`) — property parcels, constraints and an SVG map (NLS key).
 
 ---
 
 ## Connecting Your MCP Client
+
+### One-click install
+
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_fi--geo--mcp-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=fi-geo-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22fi-geo-mcp%22%5D%7D)
+[![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-Install_fi--geo--mcp-24bfa5?style=flat-square&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=fi-geo-mcp&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22fi-geo-mcp%22%5D%7D&quality=insiders)
+[![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=fi-geo-mcp&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJmaS1nZW8tbWNwIl19)
+
+- **VS Code and Cursor:** the buttons add `uvx fi-geo-mcp` to your client; you need [uv](https://docs.astral.sh/uv/) installed.
+- **Claude Desktop:** download [`fi-geo-mcp.mcpb`](https://github.com/david-adegbola/fi-geo-mcp/releases/latest/download/fi-geo-mcp.mcpb) and open it (or drag it onto **Settings → Extensions**). Claude Desktop sets up Python itself; the extension settings have an optional field for your NLS key. The bundle is built from `mcpb/` on every release.
 
 Obtain a free personal NLS API key at [omatili.maanmittauslaitos.fi](https://omatili.maanmittauslaitos.fi/) (needed only for the 5 NLS tools: geocoding, reverse geocoding, geographic names, property lookup and terrain; all other tools except NDVI work without a key).
 
@@ -215,7 +253,7 @@ fi-geo-mcp --transport streamable-http --host 0.0.0.0 --port 8000
 Health check in HTTP mode:
 ```bash
 curl -sf http://localhost:8000/health
-# {"status":"ok","service":"fi-geo-mcp","version":"1.1.0"}
+# {"status":"ok","service":"fi-geo-mcp","version":"1.2.0"}
 ```
 
 ---

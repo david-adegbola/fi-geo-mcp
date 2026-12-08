@@ -18,11 +18,13 @@ async def handle_query_heritage_sites_fi(
     if isinstance(req, ToolErrorResponse):
         return req
     try:
-        sites, truncated = await client.query_heritage_sites(
+        sites, truncated, warnings = await client.query_heritage_sites(
             bbox_tm35fin=bbox_to_tm35fin(req.bbox),
             limit=req.limit,
             categories=req.categories,
         )
-        return QueryHeritageSitesOutput(count=len(sites), truncated=truncated, sites=sites)
+        return QueryHeritageSitesOutput(
+            count=len(sites), truncated=truncated, sites=sites, warnings=warnings
+        )
     except FiGeoError as exc:
         return exc.to_response()

@@ -192,11 +192,11 @@ def get_sources_data() -> dict[str, Any]:
             },
             {
                 "id": "gtk_maapera_wfs",
-                "name": "GTK Superficial Deposits (Maaperä) WFS",
+                "name": "GTK Superficial Deposits (Maaperä) ArcGIS REST",
                 "provider": "Geological Survey of Finland (GTK)",
                 "base_url": (
-                    "https://gtkdata.gtk.fi/arcgis/services/Rajapinnat/GTK_Maapera_WFS/"
-                    "MapServer/WFSServer"
+                    "https://gtkdata.gtk.fi/arcgis/rest/services/Rajapinnat/GTK_Maapera_WFS/"
+                    "MapServer"
                 ),
                 "requires_api_key": False,
                 "license": "CC BY 4.0",
