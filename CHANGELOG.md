@@ -4,6 +4,8 @@ All notable changes to `fi-geo-mcp` are documented in this file.
 
 ## [Unreleased]
 ### Added
+- **Guides page** (`site/guides.html`): opening `export_fi` output in QGIS and geopandas with the right coordinate system (snippet tested on real exports, in `examples/integrations/`), and hosting one server for a team with per-person keys.
+- **`SECURITY.md`** and private vulnerability reporting; the privacy page links to it.
 - DOI: the software is archived on Zenodo; concept DOI [10.5281/zenodo.24969296](https://doi.org/10.5281/zenodo.24969296) in the README badge, `CITATION.cff` and the site footer.
 
 ## [1.3.1] - 2026-12-08

@@ -85,6 +85,7 @@ _NAV = (
     ("examples.html", "Examples"),
     ("tools.html", "Tools"),
     ("datasets.html", "Datasets"),
+    ("guides.html", "Guides"),
     ("limits.html", "Limits & privacy"),
     ("./#glossary", "Glossary"),
 )
@@ -617,9 +618,11 @@ def render_limits_page() -> str:
           contact details are not part of the open data and are never returned.</li>
           <li>Metsäkeskus open data contains no forest owner personal or contact data.</li>
         </ul>
-        <p>Please report a security issue privately to the maintainer through
-        <a href="https://dmadegbola.me" rel="noopener">dmadegbola.me</a>, not in a public
-        issue.</p>
+        <p>Report a security issue privately through
+        <a href="https://github.com/david-adegbola/fi-geo-mcp/security/advisories/new"
+        rel="noopener">GitHub's private vulnerability reporting</a>, not in a public issue.
+        See <a href="https://github.com/david-adegbola/fi-geo-mcp/blob/main/SECURITY.md"
+        rel="noopener">SECURITY.md</a>.</p>
       </div>
     </section>
     <section class="section section-sheet" aria-labelledby="versioning">
@@ -875,12 +878,143 @@ def load_recordings(directory: Path = RECORDINGS_DIR) -> list[dict[str, Any]]:
     return recordings
 
 
+GEOPANDAS_EXAMPLE = RECORDINGS_DIR.parent / "integrations" / "geopandas_import.py"
+
+
+def render_guides_page() -> str:
+    snippet = GEOPANDAS_EXAMPLE.read_text(encoding="utf-8").split('"""', 2)[2].strip()
+    compose = """services:
+  fi-geo-mcp:
+    image: ghcr.io/david-adegbola/fi-geo-mcp:1.3
+    command: ["--transport", "streamable-http"]
+    ports:
+      - "127.0.0.1:8000:8000"      # publish only to the reverse proxy
+    environment:
+      MCP_ALLOWED_HOSTS: '["mcp.example.org"]'   # the host name clients use
+      FI_GEO_TOOLSETS: forest,environment        # optional; core is always on
+    restart: unless-stopped"""
+    client = """{
+  "mcpServers": {
+    "fi-geo-mcp": {
+      "type": "http",
+      "url": "https://mcp.example.org/mcp",
+      "headers": { "X-NLS-API-Key": "each-person's-own-key" }
+    }
+  }
+}"""
+    body = f"""    <section class="section" aria-labelledby="gd-title">
+      <div class="container">
+        <p class="eyebrow">Guides</p>
+        <h1 id="gd-title">Use the results in GIS tools, or host for a team</h1>
+        <p class="section-intro">
+          <code>export_fi</code> turns features from any tool into GeoJSON or CSV. This page
+          shows how to open those files in QGIS and geopandas without losing the coordinate
+          system, and how to run one fi-geo-mcp server for a team.
+        </p>
+        <ul class="next-list">
+          <li><a href="#crs-first">One thing to know first: which coordinate system</a></li>
+          <li><a href="#qgis">QGIS</a></li>
+          <li><a href="#geopandas">geopandas</a></li>
+          <li><a href="#team">Host one server for a team</a></li>
+        </ul>
+      </div>
+    </section>
+    <section class="section section-sheet" aria-labelledby="crs-first">
+      <div class="container">
+        <h2 id="crs-first">One thing to know first: which coordinate system</h2>
+        <p><code>export_fi</code> writes WGS84 (EPSG:4326) by default, which every GIS tool
+        reads correctly. If you ask for <code>output_crs: "EPSG:3067"</code>, the coordinates
+        are in metres (ETRS-TM35FIN), but GeoJSON has no standard way to say so: the file
+        carries no CRS tag and tools will assume WGS84 unless you tell them otherwise. The
+        answer's <code>notes</code> says this too. CSV files hold geometry as WKT text in a
+        <code>geometry_wkt</code> column, in whichever CRS you exported.</p>
+        <p><strong>Simplest:</strong> keep the default WGS84 and let the GIS tool reproject.</p>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="qgis">
+      <div class="container">
+        <h2 id="qgis">QGIS</h2>
+        <ol class="ex-calls">
+          <li>Ask your assistant to export the features, for example "export those stands
+          with <code>export_fi</code> as GeoJSON", and save the <code>content</code> as
+          <code>stands.geojson</code>.</li>
+          <li><strong>GeoJSON:</strong> drag the file onto the map, or use
+          <em>Layer ▸ Add Layer ▸ Add Vector Layer…</em>.</li>
+          <li><strong>GeoJSON exported as EPSG:3067:</strong> after adding it, right-click the
+          layer ▸ <em>Layer CRS ▸ Set Layer CRS…</em> and choose EPSG:3067.</li>
+          <li><strong>CSV:</strong> <em>Layer ▸ Add Layer ▸ Add Delimited Text Layer…</em>;
+          under <em>Geometry Definition</em> choose <em>Well known text (WKT)</em>, field
+          <code>geometry_wkt</code>, and set the geometry CRS to the one you exported
+          (EPSG:4326 by default).</li>
+          <li>For measuring in metres, set the project CRS to EPSG:3067
+          (<em>Project ▸ Properties ▸ CRS</em>); QGIS reprojects layers on the fly.</li>
+        </ol>
+        <p><code>render_map_fi</code> maps are standalone SVG files: open them in a browser
+        or edit them in Inkscape.</p>
+      </div>
+    </section>
+    <section class="section section-sheet" aria-labelledby="geopandas">
+      <div class="container">
+        <h2 id="geopandas">geopandas</h2>
+        <p>Tested on real <code>export_fi</code> output (forest stands near Koli). The
+        EPSG:3067 route and the WGS84 route give the same positions to under a millimetre.
+        The file is <a href="https://github.com/david-adegbola/fi-geo-mcp/blob/main/examples/integrations/geopandas_import.py"
+        rel="noopener"><code>examples/integrations/geopandas_import.py</code></a>.</p>
+        <pre class="ref-code"><code>{escape(snippet)}</code></pre>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="team">
+      <div class="container">
+        <h2 id="team">Host one server for a team</h2>
+        <p>One container can serve a whole team over streamable HTTP. It holds no keys of its
+        own: each person sends their own NLS key (and Copernicus client, if they use the
+        vegetation index) as request headers, so quotas stay personal.</p>
+        <h3>Run it</h3>
+        <pre class="ref-code"><code>{escape(compose)}</code></pre>
+        <ul>
+          <li>Put it behind an HTTPS reverse proxy (Caddy, nginx, Traefik) and forward
+          <code>/mcp</code> and <code>/health</code>.</li>
+          <li><code>MCP_ALLOWED_HOSTS</code> must list the host name in the
+          <code>Host</code> header clients send; other host names get HTTP 421 (DNS-rebinding
+          protection).</li>
+          <li>The server is stateless (no sessions, no database), so you can run several
+          copies behind the proxy.</li>
+          <li><code>/health</code> returns the version; the image has a built-in health
+          check.</li>
+        </ul>
+        <h3>Who can reach it</h3>
+        <p>The server has no user accounts of its own. Keep it on a private network or VPN,
+        or turn on bearer-token authentication (<code>MCP_AUTH_REQUIRED=true</code> with
+        <code>AUTH0_ISSUER_URL</code>, <code>AUTH0_AUDIENCE</code> and
+        <code>MCP_RESOURCE_URL</code>); the deployment notes in
+        <a href="https://github.com/david-adegbola/fi-geo-mcp/blob/main/docs/DEPLOYMENT_HANDOFF.md"
+        rel="noopener">DEPLOYMENT_HANDOFF.md</a> walk through it. Never set
+        <code>--allow-env-key-fallback</code> on a shared server: it would let everyone use
+        the server's own key.</p>
+        <h3>Connect each person's client</h3>
+        <pre class="ref-code"><code>{escape(client)}</code></pre>
+        <p>Members can load fewer tools by adding <code>?toolsets=forest</code> to the URL;
+        see <a href="./limits.html">limits and privacy</a> for what the server logs.</p>
+      </div>
+    </section>"""
+    return _page(
+        filename="guides.html",
+        title="Guides: QGIS, geopandas and team hosting",
+        description=(
+            "Open fi-geo-mcp exports in QGIS and geopandas with the right coordinate system, "
+            "and host one server for a team with per-person keys."
+        ),
+        body=body,
+    )
+
+
 def render_all() -> dict[str, str]:
     tools, answers = asyncio.run(_collect_tools())
     return {
         "tools.html": render_tools_page(tools, answers),
         "datasets.html": render_datasets_page(),
         "limits.html": render_limits_page(),
+        "guides.html": render_guides_page(),
         **render_examples(load_recordings()),
     }
 
