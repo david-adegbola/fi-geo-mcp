@@ -4,7 +4,7 @@ This folder is for people who **change** fi-geo-mcp. If you want to **use** it, 
 user documentation instead:
 
 | User documentation | What it covers |
-|---|---|
+| --- | --- |
 | [Start in 5 minutes](https://david-adegbola.github.io/fi-geo-mcp/start.html) | Install, connect a client, first question |
 | [Worked examples](https://david-adegbola.github.io/fi-geo-mcp/examples.html) | Recorded questions, tool calls, answers and maps |
 | [Tool reference](https://david-adegbola.github.io/fi-geo-mcp/tools.html) | Every tool's parameters, limits and returned fields |
@@ -16,7 +16,7 @@ user documentation instead:
 ## Maintainer documents
 
 | Document | Use it for |
-|---|---|
+| --- | --- |
 | [PRD.md](PRD.md) | Product scope, personas, non-goals |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Module boundaries, transports, clients |
 | [API_SPEC.md](API_SPEC.md) | Shared tool rules, error codes and each tool's upstream behaviour (wins on conflicts); field-level schemas are in `src/fi_geo_mcp/schemas/` |

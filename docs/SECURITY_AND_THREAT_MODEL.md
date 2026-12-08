@@ -20,6 +20,7 @@
 ---
 
 ## 2. Secret & Authentication Rules
+
 1. `NLS_API_KEY` MUST NEVER be committed to Git (`.env` is in `.gitignore` and `.dockerignore`).
 2. `clients/nls.py` constructs `httpx.BasicAuth(username=api_key.get_secret_value(), password="")` per client instance.
 3. `errors.py` sanitizes any string before placing it in `ToolErrorResponse.message` or `details`, redacting:
@@ -30,6 +31,7 @@
 ---
 
 ## 3. Input Validation & Defense-in-Depth
+
 - Every MCP tool validates inputs through a strict Pydantic v2 model (`schemas/`).
 - `crs.py` independently validates finite floats (`math.isfinite`), global WGS84 bounds (`-180 <= lon <= 180`, `-90 <= lat <= 90`), and Finland envelope checks before any transformation or network call.
 - `httpx.AsyncClient` enforces explicit timeouts (`connect=5s`, `read=15s`, `write=5s`, `pool=5s`) and `follow_redirects=False` (preventing redirect-based SSRF or auth-header leakage to third-party hosts).

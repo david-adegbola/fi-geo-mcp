@@ -5,6 +5,7 @@ Lean operational index for AI coding agents (Claude Code, Cursor, Windsurf). Rea
 ---
 
 ## 1. Hard Bans (Non-Negotiable)
+
 - **100% Docker-Only:** NEVER install or run `python`, `pip`, `uv`, `pytest`, `ruff`, or `mypy` directly on the host machine. Always execute via `Makefile` / `docker compose`.
 - **Zero Secret Leakage:** NEVER hardcode, commit, log, or return `NLS_API_KEY`. Always use `pydantic.SecretStr` and HTTP Basic Auth headers (never URL query strings).
 - **Zero `stdout` Pollution:** In `stdio` MCP mode, `stdout` is strictly reserved for JSON-RPC frames. NEVER use `print()` in `src/`; route all logging to `sys.stderr`.
@@ -14,6 +15,7 @@ Lean operational index for AI coding agents (Claude Code, Cursor, Windsurf). Rea
 ---
 
 ## 2. Locked Tech Stack
+
 - **Runtime:** Python `3.12-slim` inside Docker (non-root `appuser`).
 - **MCP SDK:** Official `mcp>=2.3.0,<3.0.0` (`MCPServer`, subclassed as `FiGeoMCPServer` to pin the HTTP policy), protocol `2024-11-05` … `2026-07-28`; transports: `stdio` (default) & stateless `streamable-http`.
 - **HTTP / Validation / Auth / CRS:** `httpx`, `pydantic` v2, `pydantic-settings`, `PyJWT` RS256 validation, `pyproj` (`always_xy=True`), `shapely` 2.x (fixed geometry operations only, never user-supplied code).
@@ -23,6 +25,7 @@ Lean operational index for AI coding agents (Claude Code, Cursor, Windsurf). Rea
 ---
 
 ## 3. Verbatim `Makefile` Commands (Inside Docker)
+
 ```bash
 make build             # Build Docker dev image
 make build-runtime     # Build hardened production runtime image
@@ -41,7 +44,9 @@ make shell             # Interactive bash shell inside container
 ---
 
 ## 4. Conflict-Resolution Rules (Single Source of Truth)
+
 If two documents ever disagree, the higher-authority spec wins:
+
 1. **Tool Contracts & Error Codes:** `docs/API_SPEC.md` wins for rules and upstream behaviour; field-level contracts live in `src/fi_geo_mcp/schemas/` (published as the generated `site/tools.html`).
 2. **Licensing, Attribution (`CC BY 4.0`) & Privacy:** `docs/COMPLIANCE_LEGAL.md` wins.
 3. **CRS Codes, Bounds, Axis Order & NLS Slugs:** `docs/DOMAIN_TAXONOMY.md` wins.

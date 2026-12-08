@@ -1,6 +1,7 @@
 # DevOps, Docker & Git Workflow — `fi-geo-mcp`
 
 ## 1. 100% Docker-Only Execution Mandate
+
 - **Zero Host Dependencies:** The host machine requires **only** Git and Docker Engine / Docker Desktop (Compose v2).
 - **Hard Ban:** Never install or execute `python`, `pip`, `uv`, `pytest`, `ruff`, `mypy`, or virtualenvs directly on the host machine.
 - Every development, lint, format, test, and server-run action MUST run inside the `fi-geo-mcp` Docker container via `Makefile` targets.
@@ -39,6 +40,7 @@
 ---
 
 ## 4. Git Workflow & Commit Standards
+
 - **Branch Naming:** `<type>/task-<id>-<slug>` (e.g., `feat/task-1.1-crs-engine`, `chore/phase-0-init-repo`).
 - **Commit Messages:** Strictly follow **Conventional Commits**:
   - `feat(crs): add ETRS-TM35FIN point and bbox transformations`
@@ -54,7 +56,9 @@
 ---
 
 ## 5. CI/CD Pipeline (`.github/workflows/ci.yml`)
+
 Triggered on every push to `main` and every pull request:
+
 1. `docker compose build fi-geo-mcp`
 2. `docker compose run --rm --no-deps fi-geo-mcp ruff check src tests`
 3. `docker compose run --rm --no-deps fi-geo-mcp ruff format --check src tests`
@@ -78,9 +82,9 @@ Before tagging, bump the version in all of these (tests fail if the bundle and p
 3. `site/index.html` (JSON-LD `softwareVersion` and footer), the `/health` example in `README.md`
 4. `CHANGELOG.md` and `CITATION.cff` (`version`, `date-released`)
    and `server.json` (`version`, the PyPI package `version` and the GHCR image tag)
-6. Run `make eval-live` (every eval reference call against the real providers) and, before a
+5. Run `make eval-live` (every eval reference call against the real providers) and, before a
    minor or major release, `make eval-agent`. Commit `evals/results/<version>-*.json`. See `evals/README.md`.
-5. Run `make docs` if tools, schemas or the catalogue changed (a test fails when `site/tools.html`, `site/datasets.html` or `site/limits.html` is stale)
+6. Run `make docs` if tools, schemas or the catalogue changed (a test fails when `site/tools.html`, `site/datasets.html` or `site/limits.html` is stale)
 
 **DOI per release (Zenodo):** enabled since v1.3.1. Each published GitHub Release is archived
 on Zenodo with its own version DOI, using `CITATION.cff` for its metadata. The concept DOI
@@ -101,7 +105,7 @@ The public promise is on the [limits page](https://david-adegbola.github.io/fi-g
 (Semantic Versioning). Before merging, classify the change:
 
 | Change | Release type |
-|---|---|
+| --- | --- |
 | Bug fix, doc fix, upstream workaround with the same fields | patch |
 | New tool, new optional parameter, new returned field, new toolset | minor |
 | Removing or renaming a tool, parameter, field, resource or prompt; making a parameter required; changing a field's meaning or units; tightening a limit | major |

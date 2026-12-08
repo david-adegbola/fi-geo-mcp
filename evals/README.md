@@ -7,7 +7,7 @@ use the right tools.
 `questions.json` holds the questions. Each one has:
 
 | Field | Meaning |
-|---|---|
+| --- | --- |
 | `question` | What the person types (three are in Finnish or Swedish) |
 | `persona` | Who asks it |
 | `steps[].tool` | A tool the agent must call |
@@ -20,7 +20,7 @@ use the right tools.
 ## Running it
 
 | Command | What it does | When |
-|---|---|---|
+| --- | --- | --- |
 | `make check` | Validates every reference call and checks that every tool is covered (`tests/test_evals.py`) | Every change |
 | `make eval-live` | Runs every reference call against the real providers and reports errors and empty answers | Before each release |
 | `make eval-meaning` | Runs the meaning checks in `meaning.json` against the real providers (offline cases also run in `make check`) | Before each release, and after changing how results are reported |
@@ -44,7 +44,7 @@ source has no map, or a "1 km" search that returns sites 1.4 km away. `meaning.j
 a server without keys, and `offline: true` when it needs no network.
 
 | Check in `expect` | Passes when |
-|---|---|
+| --- | --- |
 | `status` | `result_status` is one of the listed values |
 | `limitation` | some entry in `limitations` contains the text |
 | `error` | the call fails with this error code |

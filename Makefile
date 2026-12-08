@@ -1,4 +1,4 @@
-.PHONY: help build build-runtime docs eval-live eval-meaning eval-agent test test-integration lint format typecheck check run run-stdio run-http run-prod stop-prod shell clean
+.PHONY: help build build-runtime docs eval-live eval-meaning eval-agent test test-integration lint lint-docs format typecheck check run run-stdio run-http run-prod stop-prod shell clean
 
 COMPOSE := docker compose
 SERVICE := fi-geo-mcp
@@ -32,10 +32,13 @@ format: ## Auto-format code with ruff inside Docker
 	$(COMPOSE) run --rm --no-deps $(SERVICE) ruff check --fix src tests examples evals
 	$(COMPOSE) run --rm --no-deps $(SERVICE) ruff format src tests examples evals
 
+lint-docs: ## Lint Markdown (README, docs/, CHANGELOG) with markdownlint inside Docker
+	docker run --rm -v "$(CURDIR):/w:ro" -w /w -e npm_config_cache=/tmp/npm node:22-slim npx -y markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"
+
 typecheck: ## Run mypy on src inside Docker
 	$(COMPOSE) run --rm --no-deps $(SERVICE) mypy src
 
-check: lint typecheck test ## Run lint, type check and tests inside Docker
+check: lint lint-docs typecheck test ## Run lint, type check and tests inside Docker
 
 eval-live: ## Run the 30 eval questions' reference calls against the live providers (uses keys from .env/.env.local)
 	$(COMPOSE) run --rm --no-deps -T $(SERVICE) python evals/run.py live

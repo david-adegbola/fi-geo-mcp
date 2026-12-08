@@ -43,6 +43,7 @@ Exact slugs accepted by `GET /geocoding/v2/pelias/search` and `/reverse`:
   - `f=json` — GeoJSON output
 
 ### Common NLS Language Codes (`names[].language`)
+
 | Code | Language | Native Name |
 | :--- | :--- | :--- |
 | `fin` | Finnish | Suomi |
@@ -52,6 +53,7 @@ Exact slugs accepted by `GET /geocoding/v2/pelias/search` and `/reverse`:
 | `sms` | Skolt Saami | Nuõrttsääʹmǩiõll |
 
 ### Common Finnish Spatial & Administrative Glossary
+
 | Finnish | Swedish | English | Meaning in NLS Responses |
 | :--- | :--- | :--- | :--- |
 | `Kunta` | `Kommun` | Municipality | Local administrative unit (e.g., Helsinki, Joensuu, Rovaniemi). |
@@ -63,5 +65,6 @@ Exact slugs accepted by `GET /geocoding/v2/pelias/search` and `/reverse`:
 ---
 
 ## 4. Forestry & Environmental Open WFS Providers (Active in v1)
+
 - **Metsäkeskus (Finnish Forest Centre):** The implemented `query_forest_stands_fi` tool queries the `stand` layer for forest stand polygons and summaries. Other available layers such as `gridcell` and `specialfeature` are not currently exposed.
 - **SYKE (Finnish Environment Institute):** The implemented `query_protected_areas_fi` tool queries Natura 2000 and protected nature-area layers from the INSPIRE Protected Sites WFS. Other environmental datasets, including catchments and surface-water monitoring, are not currently exposed.

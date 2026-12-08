@@ -15,6 +15,7 @@ All tests run strictly inside Docker via `make test`, `make test-integration`, a
 ## 2. CRS Unit Tests (`tests/test_crs.py`)
 
 ### 2.1 Reference Finnish Cities (WGS84 `EPSG:4326` <-> ETRS-TM35FIN `EPSG:3067`)
+
 Verify forward (`EPSG:4326 -> EPSG:3067`), inverse (`EPSG:3067 -> EPSG:4326`), and round-trip accuracy across Finland (south, west, east, north):
 
 | City | WGS84 `(lon, lat)` | Expected ETRS-TM35FIN `(easting, northing)` | Tolerance |
@@ -28,6 +29,7 @@ Verify forward (`EPSG:4326 -> EPSG:3067`), inverse (`EPSG:3067 -> EPSG:4326`), a
 *Note:* These 3-decimal `EPSG:3067` reference values are computed with `pyproj` inside Docker using `always_xy=True` and asserted to ±0.01 m. The tests also check inverse/forward round trips using the output precision of each CRS.
 
 ### 2.2 Bounding-Box & Validation Edge Cases
+
 - **BBox Densification:** Transforming a Finland-wide WGS84 bbox `(19.5, 59.5, 31.5, 70.1)` to `EPSG:3067` and back must strictly enclose the original corners (`densify_pts=21`).
 - **Same-CRS Identity:** `EPSG:3067 -> EPSG:3067` returns identical coordinates and adds a non-fatal warning.
 - **Outside Finland Envelope:** Valid global point (e.g., Stockholm `(18.0686, 59.3293)` or London `(-0.1276, 51.5072)`) transforms in `transform_coordinates` with `within_finland_bounds=False` and a clear warning.
@@ -42,6 +44,7 @@ Verify forward (`EPSG:4326 -> EPSG:3067`), inverse (`EPSG:3067 -> EPSG:4326`), a
 All HTTP tests use `respx.mock(assert_all_called=True)` so no real network calls ever leave the container during `make test`.
 
 ### 3.1 `tests/test_nls_client.py` (Client, Auth & Resilience)
+
 - **Auth Header Verification:** Assert `Authorization: Basic <base64(key:)>` is sent and `api-key` is **not** in the request URL query string.
 - **Missing API Key:** Calling any NLS client method when `NLS_API_KEY` is unset raises `MissingApiKeyError` without attempting a network call.
 - **HTTP Error Mapping:**
@@ -55,6 +58,7 @@ All HTTP tests use `respx.mock(assert_all_called=True)` so no real network calls
 - **Secret Redaction Test:** Force an `httpx` exception containing a fake key (`super-secret-nls-key-123`) in headers or URL; assert the secret string NEVER appears in the returned `ToolErrorResponse` or captured log records (`caplog`).
 
 ### 3.2 `tests/test_tools_geocoding.py`
+
 - **`geocode_place_fi`:**
   - Happy path (`"Joensuu"`): mocks NLS Pelias `/search` GeoJSON fixture; verifies normalized `DualCoordinate` (both `wgs84` and `etrs_tm35fin`), `municipality`, `source`, `confidence`, and CC BY 4.0 `attribution`.
   - Same-name candidates across locations set `ambiguous=True`, including when the output `limit` is one; `region`, `bbox`, and `near` context are forwarded to NLS, and spatial context outside Finland is rejected locally.
@@ -69,6 +73,7 @@ All HTTP tests use `respx.mock(assert_all_called=True)` so no real network calls
   - Empty results & upstream `401`/`500` handling.
 
 ### 3.3 `tests/test_tools_geographic_names.py`
+
 - **Query by `name`:** Mocks `/collections/places/items` with multi-language `names` (`fin`, `swe`, `sme`), `placeType`, `elevation`, and `Point` geometry; verifies concise summary schema and `DualCoordinate`.
 - **Query by `bbox` in `EPSG:3067`:** Verifies local transform to WGS84 `bbox` param sent to NLS OGC API Features.
 - **Query by `place_type`:** Verifies `placeType` query parameter forwarding.
@@ -77,14 +82,17 @@ All HTTP tests use `respx.mock(assert_all_called=True)` so no real network calls
 - **Missing Filter Guard:** Calling with `name=None, bbox=None, place_type=None` returns `INVALID_INPUT` without making an HTTP request.
 
 ### 3.4 `tests/test_resources.py`
+
 - Verify `fi-geo://crs/reference` returns valid JSON containing `EPSG:3067` and `EPSG:4326` entries and works with `NLS_API_KEY` unset.
 - Verify `fi-geo://sources` returns valid JSON listing NLS Geocoding v2, NLS Geographic Names v1, and `CC BY 4.0` license metadata.
 
 ### 3.5 `tests/test_tools_forestry.py` and `tests/test_tools_environment.py`
+
 - Verify Metsäkeskus WFS property names are normalized when upstream sends uppercase fields and that useful stand summaries are returned.
 - Verify SYKE protected-site layers are queried separately, live-style attributes are normalized, and combined results respect the output limit and `truncated` flag.
 
 ### 3.6 `tests/test_geometry.py`, `tests/test_transports.py`, and `tests/test_docs_site.py`
+
 - Verify polygon and multipolygon centroids account for area and holes, plus malformed geometries are rejected.
 - Verify supported MCP transports, allowed and rejected HTTP hosts/origins, and required static documentation-site contracts.
 - `tests/test_tool_schemas.py`: every tool's published `inputSchema` must equal its Pydantic input model's JSON schema (types, bounds such as `limit` caps, defaults, descriptions, required fields).
@@ -94,12 +102,14 @@ All HTTP tests use `respx.mock(assert_all_called=True)` so no real network calls
 ## 4. Live Integration Tests (`tests/test_integration_nls.py`)
 
 Marked with `@pytest.mark.integration` and skipped automatically if `NLS_API_KEY` is unset:
+
 1. `geocode_place_fi(query="Kirkkokatu 1 Helsinki", sources=["interpolated-road-addresses"], limit=3)` -> returns a match in Helsinki.
 2. `geocode_place_fi(query="Joensuu", region="Pohjois-Karjala", bbox=..., near=...)` -> resolves the candidate within the Joensuu area rather than same-name places elsewhere.
 3. `reverse_geocode_fi(x=386394.843, y=6672051.648, crs="EPSG:3067")` -> returns a Helsinki match.
 4. `query_geographic_names_fi(name="Pielinen", limit=5)` -> returns at least 1 feature with `Pielinen` in `names`.
 
 Run manually via:
+
 ```bash
 make test-integration
 ```
@@ -109,6 +119,7 @@ make test-integration
 ## 5. Quality Gates & CI Verification
 
 Every PR and push runs inside Docker via `.github/workflows/ci.yml`:
+
 1. `docker compose build`
 2. `ruff check src tests` (linting & import sorting)
 3. `ruff format --check src tests` (formatting)
