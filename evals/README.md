@@ -26,11 +26,16 @@ use the right tools.
 | `make eval-meaning` | Runs the meaning checks in `meaning.json` against the real providers (offline cases also run in `make check`) | Before each release, and after changing how results are reported |
 | `make eval-agent` | Gives each question to Claude with the server's tools and scores the calls | Before each minor or major release |
 
-For `make eval-agent`, sign in with `ant auth login` or set `ANTHROPIC_API_KEY`. A full
-run costs API credits (30 questions, up to 8 turns each). Pass options through
+For `make eval-agent`, sign in with `ant auth login` or set `ANTHROPIC_API_KEY`. Or use
+OpenRouter: set `OPENROUTER_API_KEY` in your shell or in `.env.local` (and leave
+`ANTHROPIC_API_KEY` unset). The run then goes through OpenRouter's Anthropic-compatible
+endpoint, and `--model claude-opus-5-5` is sent as `anthropic/claude-opus-5.5`; a model id
+with a `/` is passed as is. A full run costs API credits (30 questions, up to 8 turns
+each). Pass options through
 `evals/run.py agent --model … --effort … --only q01,q09 --max-turns …`.
-The run turns on server-side refusal fallbacks. `served_by` in the results shows which
-model answered each question.
+On the Anthropic API the run turns on server-side refusal fallbacks; OpenRouter does not
+offer them. `provider` and `served_by` in the results show where and by which model each
+question was answered.
 
 A question passes when the agent calls every expected tool, or an allowed alternative,
 near the expected place. The answer text is saved for review but not graded.

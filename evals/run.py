@@ -53,7 +53,8 @@ class StdioServer:
     """Minimal MCP client: newline-delimited JSON-RPC over the server's stdin/stdout."""
 
     def __init__(self, *, keep_keys: bool) -> None:
-        env = dict(os.environ)
+        # The MCP server never needs the model provider's key.
+        env = {k: v for k, v in os.environ.items() if k not in LLM_KEY_ENV}
         if not keep_keys:
             for name in KEY_ENV.values():
                 env.pop(name, None)
@@ -381,6 +382,35 @@ def score(q: dict[str, Any], calls: list[dict[str, Any]]) -> dict[str, Any]:
     return {"passed": not missing and not far, "missing_tools": missing, "wrong_place": far}
 
 
+LLM_KEY_ENV = ("ANTHROPIC_API_KEY", "OPENROUTER_API_KEY")
+OPENROUTER_BASE_URL = "https://openrouter.ai/api"
+
+
+def _model_client(model: str) -> tuple[Any, str, dict[str, Any]]:
+    """The Anthropic SDK client, the model id and provider-only request options.
+
+    Uses the Anthropic API when ANTHROPIC_API_KEY is set (or after `ant auth login`).
+    Otherwise, with OPENROUTER_API_KEY, OpenRouter's Anthropic-compatible endpoint: the key
+    goes as a Bearer token, `claude-opus-5-5` becomes `anthropic/claude-opus-5.5`, and the
+    Anthropic-only server-side fallback is not requested.
+    """
+    import re
+
+    import anthropic
+
+    if not os.environ.get("ANTHROPIC_API_KEY") and os.environ.get("OPENROUTER_API_KEY"):
+        client = anthropic.Anthropic(
+            api_key=None,
+            auth_token=os.environ["OPENROUTER_API_KEY"],
+            base_url=OPENROUTER_BASE_URL,
+        )
+        if "/" not in model:
+            model = "anthropic/" + re.sub(r"-(\d+)-(\d+)$", r"-\1.\2", model)
+        return client, model, {}
+    extra = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
+    return anthropic.Anthropic(), model, extra
+
+
 def agent(
     questions: list[dict[str, Any]],
     server: StdioServer,
@@ -391,7 +421,7 @@ def agent(
 ) -> dict[str, Any]:
     import anthropic
 
-    client = anthropic.Anthropic()
+    client, model, provider_options = _model_client(model)
     tools = server.tools()
     tool_defs = [
         {
@@ -417,8 +447,7 @@ def agent(
                     tools=tool_defs,
                     messages=messages,
                     output_config={"effort": effort},
-                    betas=["server-side-fallback-2026-07-01"],
-                    fallbacks="default",
+                    **provider_options,
                 )
                 served_by.add(response.model)
                 stop_reason = response.stop_reason or ""
@@ -475,6 +504,9 @@ def agent(
     passed = sum(r["passed"] for r in scored)
     return {
         "model": model,
+        "provider": "openrouter"
+        if str(client.base_url).startswith(OPENROUTER_BASE_URL)
+        else "anthropic",
         "effort": effort,
         "passed": passed,
         "scored": len(scored),

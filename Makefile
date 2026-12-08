@@ -46,8 +46,8 @@ eval-live: ## Run the 30 eval questions' reference calls against the live provid
 eval-meaning: ## Check that live answers mean the right thing (status, limitations, distances, labels)
 	$(COMPOSE) run --rm --no-deps -T $(SERVICE) python evals/run.py meaning
 
-eval-agent: ## Ask Claude the 30 eval questions and score its tool calls (needs ANTHROPIC_API_KEY; costs credits)
-	$(COMPOSE) run --rm --no-deps -T -e ANTHROPIC_API_KEY $(SERVICE) sh -c "pip install -q --root-user-action=ignore 'anthropic>=1,<2' && python evals/run.py agent"
+eval-agent: ## Ask Claude the 30 eval questions and score its tool calls (needs ANTHROPIC_API_KEY or OPENROUTER_API_KEY; costs credits)
+	$(COMPOSE) run --rm --no-deps -T -e ANTHROPIC_API_KEY -e OPENROUTER_API_KEY $(SERVICE) sh -c "pip install -q --root-user-action=ignore 'anthropic>=1,<2' && python evals/run.py agent"
 
 docs: ## Regenerate site/tools.html and site/datasets.html from the live schemas and catalogue
 	$(COMPOSE) run --rm --no-deps $(SERVICE) python -m fi_geo_mcp.docs_gen site
