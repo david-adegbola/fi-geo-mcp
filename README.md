@@ -278,7 +278,7 @@ Cite the software with its DOI, [10.5281/zenodo.24969296](https://doi.org/10.528
 
 ## Author, Contributing & Licensing
 
-- **Author:** Developed by [David Adegbola](https://dmadegbola.me)
+- **Author:** Developed and maintained by [David Adegbola](https://dmadegbola.me)
 - **Contributing:** See [CONTRIBUTING.md](./CONTRIBUTING.md) for Docker-only setup, adding new Finnish spatial datasets, and PR guidelines.
 - **Software:** [MIT License](./LICENSE)
 - **Data Attribution:**
