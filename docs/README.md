@@ -28,5 +28,6 @@ user documentation instead:
 | [DOCS_SITE_AND_SEO.md](DOCS_SITE_AND_SEO.md) | The `site/` pages and which are generated |
 | [DEPLOYMENT_HANDOFF.md](DEPLOYMENT_HANDOFF.md) | Hosted endpoint deployment notes |
 | [TASKS.md](TASKS.md) | Phase checklist |
+| [../evals/README.md](../evals/README.md) | The 30-question agent evaluation set, run per release |
 
 Rules for AI coding agents are in [AGENTS.md](../AGENTS.md).

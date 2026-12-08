@@ -78,6 +78,8 @@ Before tagging, bump the version in all of these (tests fail if the bundle and p
 3. `site/index.html` (JSON-LD `softwareVersion` and footer), the `/health` example in `README.md`
 4. `CHANGELOG.md` and `CITATION.cff` (`version`, `date-released`)
    and `server.json` (`version`, the PyPI package `version` and the GHCR image tag)
+6. Run `make eval-live` (every eval reference call against the real providers) and, before a
+   minor or major release, `make eval-agent`. Commit `evals/results/<version>-*.json`. See `evals/README.md`.
 5. Run `make docs` if tools, schemas or the catalogue changed (a test fails when `site/tools.html`, `site/datasets.html` or `site/limits.html` is stale)
 
 **DOI per release (Zenodo):** enabled since v1.3.1. Each published GitHub Release is archived
