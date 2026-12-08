@@ -1345,3 +1345,38 @@ details > summary {
     flex-shrink: 0;
   }
 }
+
+.data-from {
+  margin: var(--space-3) 0 0;
+  color: var(--color-slate);
+  font-size: 0.88rem;
+  text-wrap: pretty;
+}
+
+.data-from span {
+  font-weight: 600;
+  color: var(--color-fjord);
+  margin-inline-end: 0.35rem;
+}
+
+.cta-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-cobalt) 25%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--color-cobalt-tint);
+}
+
+.cta-band p {
+  margin: 0;
+  max-width: 52ch;
+}
+
+.cta-band .hero-actions {
+  margin: 0;
+}
