@@ -39,3 +39,22 @@ def test_every_source_has_reference_facts() -> None:
 def test_every_networked_tool_names_its_sources() -> None:
     used = {tool for s in get_sources_data()["sources"] for tool in s["tools"]}
     assert used == set(TOOL_INPUT_MODELS) - OFFLINE_TOOLS
+
+
+def test_replay_scenarios_match_recordings() -> None:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "replay", Path(__file__).resolve().parents[1] / "examples" / "replay.py"
+    )
+    assert spec and spec.loader
+    replay = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(replay)
+    from fi_geo_mcp.docs_gen import load_recordings
+
+    recorded = load_recordings()
+    assert [r["id"] for r in recorded] == [s["id"] for s in replay.SCENARIOS]
+    for scenario, rec in zip(replay.SCENARIOS, recorded, strict=True):
+        assert [c[0] for c in scenario["calls"]] == [st["tool"] for st in rec["steps"]]
+        for st in rec["steps"]:
+            assert "provenance" in st["result"], st["tool"]

@@ -25,12 +25,12 @@ test-integration: ## Run live NLS API integration tests inside Docker (requires 
 	$(COMPOSE) run --rm --no-deps $(SERVICE) pytest -m integration -v
 
 lint: ## Run ruff linter and format check inside Docker
-	$(COMPOSE) run --rm --no-deps $(SERVICE) ruff check src tests
-	$(COMPOSE) run --rm --no-deps $(SERVICE) ruff format --check src tests
+	$(COMPOSE) run --rm --no-deps $(SERVICE) ruff check src tests examples
+	$(COMPOSE) run --rm --no-deps $(SERVICE) ruff format --check src tests examples
 
 format: ## Auto-format code with ruff inside Docker
-	$(COMPOSE) run --rm --no-deps $(SERVICE) ruff check --fix src tests
-	$(COMPOSE) run --rm --no-deps $(SERVICE) ruff format src tests
+	$(COMPOSE) run --rm --no-deps $(SERVICE) ruff check --fix src tests examples
+	$(COMPOSE) run --rm --no-deps $(SERVICE) ruff format src tests examples
 
 check: lint test ## Run full lint + test verification inside Docker
 

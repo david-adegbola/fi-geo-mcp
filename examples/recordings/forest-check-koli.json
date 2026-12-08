@@ -1,0 +1,851 @@
+{
+  "id": "forest-check-koli",
+  "title": "Forest check near Koli",
+  "question": "What do the open forest data say about the forest within 500 m of this point near Koli (63.10 N, 29.98 E)? Any key habitats or planned harvests?",
+  "steps": [
+    {
+      "tool": "query_forest_stands_fi",
+      "arguments": {
+        "around": {
+          "x": 29.98,
+          "y": 63.1,
+          "radius_m": 500
+        },
+        "limit": 25
+      },
+      "result": {
+        "provenance": {
+          "server_version": "1.2.0",
+          "retrieved_at": "2026-12-08T08:50:24Z",
+          "sources": [
+            "metsakeskus_forest_stands_wfs"
+          ],
+          "request_count": 1,
+          "requests": null
+        },
+        "count": 23,
+        "truncated": false,
+        "stands": [
+          {
+            "stand_id": "stand.41956478",
+            "area_ha": 0.65,
+            "main_tree_species": "29",
+            "fertility_class": "3",
+            "development_class": "03",
+            "mean_age_years": 44.0,
+            "mean_height_m": 19.5,
+            "volume_m3_per_ha": 211.44,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.970174,
+                "lat": 63.102805
+              },
+              "etrs_tm35fin": {
+                "easting": 649877.954,
+                "northing": 7000509.11
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956474",
+            "area_ha": 1.45,
+            "main_tree_species": "1",
+            "fertility_class": "3",
+            "development_class": "03",
+            "mean_age_years": 48.0,
+            "mean_height_m": 16.91,
+            "volume_m3_per_ha": 240.12,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.972054,
+                "lat": 63.10165
+              },
+              "etrs_tm35fin": {
+                "easting": 649978.681,
+                "northing": 7000384.958
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956480",
+            "area_ha": 2.06,
+            "main_tree_species": "1",
+            "fertility_class": "4",
+            "development_class": "03",
+            "mean_age_years": 54.0,
+            "mean_height_m": 16.72,
+            "volume_m3_per_ha": 180.08,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.96973,
+                "lat": 63.105244
+              },
+              "etrs_tm35fin": {
+                "easting": 649842.975,
+                "northing": 7000779.63
+              }
+            }
+          },
+          {
+            "stand_id": "stand.73243296",
+            "area_ha": 0.77,
+            "main_tree_species": "29",
+            "fertility_class": "4",
+            "development_class": "03",
+            "mean_age_years": 34.0,
+            "mean_height_m": 13.69,
+            "volume_m3_per_ha": 106.75,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.970044,
+                "lat": 63.103426
+              },
+              "etrs_tm35fin": {
+                "easting": 649868.161,
+                "northing": 7000577.934
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956479",
+            "area_ha": 1.21,
+            "main_tree_species": "1",
+            "fertility_class": "3",
+            "development_class": "03",
+            "mean_age_years": 48.0,
+            "mean_height_m": 17.15,
+            "volume_m3_per_ha": 246.93,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.972524,
+                "lat": 63.103063
+              },
+              "etrs_tm35fin": {
+                "easting": 649995.126,
+                "northing": 7000543.371
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956561",
+            "area_ha": 2.83,
+            "main_tree_species": "1",
+            "fertility_class": "4",
+            "development_class": "03",
+            "mean_age_years": 65.0,
+            "mean_height_m": 21.36,
+            "volume_m3_per_ha": 173.2,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.968729,
+                "lat": 63.094517
+              },
+              "etrs_tm35fin": {
+                "easting": 649847.744,
+                "northing": 6999583.039
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956558",
+            "area_ha": 12.86,
+            "main_tree_species": "1",
+            "fertility_class": "4",
+            "development_class": "03",
+            "mean_age_years": 57.0,
+            "mean_height_m": 20.44,
+            "volume_m3_per_ha": 226.99,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.969871,
+                "lat": 63.096974
+              },
+              "etrs_tm35fin": {
+                "easting": 649892.684,
+                "northing": 6999859.265
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956552",
+            "area_ha": 3.44,
+            "main_tree_species": "29",
+            "fertility_class": "2",
+            "development_class": "03",
+            "mean_age_years": 42.0,
+            "mean_height_m": 18.4,
+            "volume_m3_per_ha": 200.61,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.968913,
+                "lat": 63.099207
+              },
+              "etrs_tm35fin": {
+                "easting": 649832.851,
+                "northing": 7000105.615
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956544",
+            "area_ha": 0.45,
+            "main_tree_species": "1",
+            "fertility_class": "4",
+            "development_class": "03",
+            "mean_age_years": 15.0,
+            "mean_height_m": 6.0,
+            "volume_m3_per_ha": 9.2,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.973297,
+                "lat": 63.095707
+              },
+              "etrs_tm35fin": {
+                "easting": 650072.034,
+                "northing": 6999726.196
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956486",
+            "area_ha": 0.73,
+            "main_tree_species": "29",
+            "fertility_class": "3",
+            "development_class": "03",
+            "mean_age_years": 50.0,
+            "mean_height_m": 18.15,
+            "volume_m3_per_ha": 153.97,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.973954,
+                "lat": 63.098381
+              },
+              "etrs_tm35fin": {
+                "easting": 650091.382,
+                "northing": 7000025.459
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956488",
+            "area_ha": 0.54,
+            "main_tree_species": "29",
+            "fertility_class": "4",
+            "development_class": "03",
+            "mean_age_years": 39.0,
+            "mean_height_m": 14.82,
+            "volume_m3_per_ha": 142.86,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.973933,
+                "lat": 63.100205
+              },
+              "etrs_tm35fin": {
+                "easting": 650080.934,
+                "northing": 7000228.459
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956546",
+            "area_ha": 0.32,
+            "main_tree_species": "1",
+            "fertility_class": "3",
+            "development_class": "02",
+            "mean_age_years": 37.0,
+            "mean_height_m": 13.3,
+            "volume_m3_per_ha": 115.85,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.973419,
+                "lat": 63.096131
+              },
+              "etrs_tm35fin": {
+                "easting": 650076.011,
+                "northing": 6999773.73
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956490",
+            "area_ha": 1.03,
+            "main_tree_species": "1",
+            "fertility_class": "4",
+            "development_class": "02",
+            "mean_age_years": 27.0,
+            "mean_height_m": 10.7,
+            "volume_m3_per_ha": 102.1,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.972667,
+                "lat": 63.100739
+              },
+              "etrs_tm35fin": {
+                "easting": 650014.331,
+                "northing": 7000284.915
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956489",
+            "area_ha": 0.65,
+            "main_tree_species": "29",
+            "fertility_class": "3",
+            "development_class": "T2",
+            "mean_age_years": 15.0,
+            "mean_height_m": 6.66,
+            "volume_m3_per_ha": 35.48,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.969175,
+                "lat": 63.100458
+              },
+              "etrs_tm35fin": {
+                "easting": 649839.639,
+                "northing": 7000245.572
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956472",
+            "area_ha": 1.6,
+            "main_tree_species": "1",
+            "fertility_class": "4",
+            "development_class": "03",
+            "mean_age_years": 60.0,
+            "mean_height_m": 19.21,
+            "volume_m3_per_ha": 179.06,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.970268,
+                "lat": 63.101568
+              },
+              "etrs_tm35fin": {
+                "easting": 649889.05,
+                "northing": 7000371.676
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956473",
+            "area_ha": 2.41,
+            "main_tree_species": "1",
+            "fertility_class": "3",
+            "development_class": "03",
+            "mean_age_years": 64.0,
+            "mean_height_m": 20.04,
+            "volume_m3_per_ha": 177.73,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.973638,
+                "lat": 63.10196
+              },
+              "etrs_tm35fin": {
+                "easting": 650056.98,
+                "northing": 7000423.136
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956487",
+            "area_ha": 0.59,
+            "main_tree_species": "1",
+            "fertility_class": "4",
+            "development_class": "03",
+            "mean_age_years": 63.0,
+            "mean_height_m": 19.17,
+            "volume_m3_per_ha": 199.93,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.974268,
+                "lat": 63.099148
+              },
+              "etrs_tm35fin": {
+                "easting": 650103.292,
+                "northing": 7000111.608
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956137",
+            "area_ha": 3.6,
+            "main_tree_species": "1",
+            "fertility_class": "4",
+            "development_class": "04",
+            "mean_age_years": 83.0,
+            "mean_height_m": 20.87,
+            "volume_m3_per_ha": 293.61,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.990808,
+                "lat": 63.101462
+              },
+              "etrs_tm35fin": {
+                "easting": 650925.574,
+                "northing": 7000408.007
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956543",
+            "area_ha": 1.45,
+            "main_tree_species": "1",
+            "fertility_class": "4",
+            "development_class": "02",
+            "mean_age_years": 42.0,
+            "mean_height_m": 12.52,
+            "volume_m3_per_ha": 122.09,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.969257,
+                "lat": 63.096265
+              },
+              "etrs_tm35fin": {
+                "easting": 649865.353,
+                "northing": 6999778.904
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956563",
+            "area_ha": 3.25,
+            "main_tree_species": "1",
+            "fertility_class": "4",
+            "development_class": "03",
+            "mean_age_years": 55.0,
+            "mean_height_m": 16.59,
+            "volume_m3_per_ha": 196.59,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.972113,
+                "lat": 63.0943
+              },
+              "etrs_tm35fin": {
+                "easting": 650019.555,
+                "northing": 6999566.873
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956542",
+            "area_ha": 0.94,
+            "main_tree_species": "1",
+            "fertility_class": "4",
+            "development_class": "03",
+            "mean_age_years": 40.0,
+            "mean_height_m": 11.59,
+            "volume_m3_per_ha": 120.65,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.968816,
+                "lat": 63.095503
+              },
+              "etrs_tm35fin": {
+                "easting": 649847.068,
+                "northing": 6999693.005
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956547",
+            "area_ha": 1.09,
+            "main_tree_species": "1",
+            "fertility_class": "4",
+            "development_class": "03",
+            "mean_age_years": 55.0,
+            "mean_height_m": 17.29,
+            "volume_m3_per_ha": 151.1,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.970908,
+                "lat": 63.096973
+              },
+              "etrs_tm35fin": {
+                "easting": 649945.005,
+                "northing": 6999861.575
+              }
+            }
+          },
+          {
+            "stand_id": "stand.41956549",
+            "area_ha": 0.3,
+            "main_tree_species": "2",
+            "fertility_class": "3",
+            "development_class": "03",
+            "mean_age_years": 36.0,
+            "mean_height_m": 14.47,
+            "volume_m3_per_ha": 134.95,
+            "centroid": {
+              "wgs84": {
+                "lon": 29.973211,
+                "lat": 63.096485
+              },
+              "etrs_tm35fin": {
+                "easting": 650063.695,
+                "northing": 6999812.615
+              }
+            }
+          }
+        ],
+        "attribution": "Contains open forest resource data from the Finnish Forest Centre (Suomen metsakeskus), CC BY 4.0."
+      }
+    },
+    {
+      "tool": "get_forest_inventory_fi",
+      "arguments": {
+        "x": 29.9663,
+        "y": 63.0969
+      },
+      "result": {
+        "provenance": {
+          "server_version": "1.2.0",
+          "retrieved_at": "2026-12-08T08:50:25Z",
+          "sources": [
+            "luke_mvmi_2023_geotiff"
+          ],
+          "request_count": 28,
+          "requests": null
+        },
+        "query_coordinates": {
+          "wgs84": {
+            "lon": 29.9663,
+            "lat": 63.0969
+          },
+          "etrs_tm35fin": {
+            "easting": 649712.929,
+            "northing": 6999842.713
+          }
+        },
+        "reference_year": 2023,
+        "pixel_size_m": 16,
+        "window_pixels": 3,
+        "window_size_m": 48,
+        "status": "forestry_land",
+        "valid_pixels": 9,
+        "land_class": {
+          "code": 1,
+          "label": "forest land",
+          "share": 1.0
+        },
+        "fra_class": {
+          "code": 1,
+          "label": "forest",
+          "share": 1.0
+        },
+        "site_main_class": {
+          "code": 1,
+          "label": "mineral soil",
+          "share": 1.0
+        },
+        "site_fertility_class": {
+          "code": 3,
+          "label": "mesic",
+          "share": 0.89
+        },
+        "stand": {
+          "age_years": 55.1,
+          "mean_height_m": 19.2,
+          "mean_diameter_cm": 20.8,
+          "basal_area_m2_ha": 22.9,
+          "canopy_cover_pct": 68.4
+        },
+        "volume_m3_ha": {
+          "total": 215.6,
+          "pine": 161.1,
+          "spruce": 26.6,
+          "birch": 23.1,
+          "other_broadleaved": 4.2
+        },
+        "dominant_species": "pine",
+        "notes": [
+          "Satellite-based MS-NFI estimates for 2023, averaged over valid pixels in the window. Per-pixel errors are large (e.g. about 50-90 m3/ha for total volume); use them as indicative values and check against stand data (query_forest_stands_fi) or field measurement before decisions."
+        ],
+        "attribution": "©Natural Resources Institute Finland, 2023. The Multi-source National Forest Inventory Raster Maps of 2023 (MS-NFI), CC BY 4.0."
+      }
+    },
+    {
+      "tool": "query_key_habitats_fi",
+      "arguments": {
+        "around": {
+          "x": 29.98,
+          "y": 63.1,
+          "radius_m": 1000
+        }
+      },
+      "result": {
+        "provenance": {
+          "server_version": "1.2.0",
+          "retrieved_at": "2026-12-08T08:50:26Z",
+          "sources": [
+            "metsakeskus_habitats_wfs"
+          ],
+          "request_count": 1,
+          "requests": null
+        },
+        "count": 2,
+        "truncated": false,
+        "habitats": [
+          {
+            "habitat_id": "habitat.41956141",
+            "habitat_type_code": "572",
+            "habitat_subtype_code": "43",
+            "cutting_restriction_code": "9",
+            "area_ha": 1.922,
+            "main_tree_species": "1",
+            "measurement_date": "1999-11-17",
+            "centroid": {
+              "wgs84": {
+                "lon": 29.993297,
+                "lat": 63.102015
+              },
+              "etrs_tm35fin": {
+                "easting": 651048.222,
+                "northing": 7000475.417
+              }
+            }
+          },
+          {
+            "habitat_id": "habitat.41956460",
+            "habitat_type_code": "623",
+            "habitat_subtype_code": "43",
+            "cutting_restriction_code": "9",
+            "area_ha": 1.071,
+            "main_tree_species": "1",
+            "measurement_date": "2002-09-13",
+            "centroid": {
+              "wgs84": {
+                "lon": 29.999257,
+                "lat": 63.100512
+              },
+              "etrs_tm35fin": {
+                "easting": 651356.63,
+                "northing": 7000322.046
+              }
+            }
+          }
+        ],
+        "attribution": "Contains open forest resource data from the Finnish Forest Centre (Suomen metsakeskus), CC BY 4.0."
+      }
+    },
+    {
+      "tool": "query_harvest_notices_fi",
+      "arguments": {
+        "around": {
+          "x": 29.98,
+          "y": 63.1,
+          "radius_m": 1000
+        }
+      },
+      "result": {
+        "provenance": {
+          "server_version": "1.2.0",
+          "retrieved_at": "2026-12-08T08:50:26Z",
+          "sources": [
+            "metsakeskus_forest_use_declarations_wfs"
+          ],
+          "request_count": 1,
+          "requests": null
+        },
+        "count": 10,
+        "truncated": true,
+        "notices": [
+          {
+            "notice_id": "1-2026-39082",
+            "arrival_date": "2026-03-30",
+            "in_force": true,
+            "area_ha": 0.34,
+            "cutting_purpose_code": "1",
+            "cutting_method_code": "3",
+            "stand_number": "6",
+            "centroid": {
+              "wgs84": {
+                "lon": 29.96635,
+                "lat": 63.107224
+              },
+              "etrs_tm35fin": {
+                "easting": 649662.313,
+                "northing": 7000992.155
+              }
+            }
+          },
+          {
+            "notice_id": "1-2026-39082",
+            "arrival_date": "2026-03-30",
+            "in_force": true,
+            "area_ha": 0.41,
+            "cutting_purpose_code": "1",
+            "cutting_method_code": "3",
+            "stand_number": "4",
+            "centroid": {
+              "wgs84": {
+                "lon": 29.965987,
+                "lat": 63.10777
+              },
+              "etrs_tm35fin": {
+                "easting": 649641.2,
+                "northing": 7001052.16
+              }
+            }
+          },
+          {
+            "notice_id": "1-2026-39082",
+            "arrival_date": "2026-03-30",
+            "in_force": true,
+            "area_ha": 1.17,
+            "cutting_purpose_code": "1",
+            "cutting_method_code": "2",
+            "stand_number": "13",
+            "centroid": {
+              "wgs84": {
+                "lon": 29.972169,
+                "lat": 63.103105
+              },
+              "etrs_tm35fin": {
+                "easting": 649977.01,
+                "northing": 7000547.237
+              }
+            }
+          },
+          {
+            "notice_id": "1-2026-39082",
+            "arrival_date": "2026-03-30",
+            "in_force": true,
+            "area_ha": 0.99,
+            "cutting_purpose_code": "1",
+            "cutting_method_code": "2",
+            "stand_number": "5",
+            "centroid": {
+              "wgs84": {
+                "lon": 29.967758,
+                "lat": 63.107534
+              },
+              "etrs_tm35fin": {
+                "easting": 649731.731,
+                "northing": 7001030.007
+              }
+            }
+          },
+          {
+            "notice_id": "1-2026-39082",
+            "arrival_date": "2026-03-30",
+            "in_force": true,
+            "area_ha": 2.0,
+            "cutting_purpose_code": "1",
+            "cutting_method_code": "3",
+            "stand_number": "11",
+            "centroid": {
+              "wgs84": {
+                "lon": 29.965791,
+                "lat": 63.103881
+              },
+              "etrs_tm35fin": {
+                "easting": 649651.335,
+                "northing": 7000618.682
+              }
+            }
+          },
+          {
+            "notice_id": "1-2026-39082",
+            "arrival_date": "2026-03-30",
+            "in_force": true,
+            "area_ha": 0.25,
+            "cutting_purpose_code": "1",
+            "cutting_method_code": "3",
+            "stand_number": "15",
+            "centroid": {
+              "wgs84": {
+                "lon": 29.969303,
+                "lat": 63.102889
+              },
+              "etrs_tm35fin": {
+                "easting": 649833.589,
+                "northing": 7000516.449
+              }
+            }
+          },
+          {
+            "notice_id": "1-2026-39082",
+            "arrival_date": "2026-03-30",
+            "in_force": true,
+            "area_ha": 0.17,
+            "cutting_purpose_code": "1",
+            "cutting_method_code": "2",
+            "stand_number": "16",
+            "centroid": {
+              "wgs84": {
+                "lon": 29.967206,
+                "lat": 63.1027
+              },
+              "etrs_tm35fin": {
+                "easting": 649728.784,
+                "northing": 7000490.5
+              }
+            }
+          },
+          {
+            "notice_id": "1-2026-39082",
+            "arrival_date": "2026-03-30",
+            "in_force": true,
+            "area_ha": 0.82,
+            "cutting_purpose_code": "1",
+            "cutting_method_code": "2",
+            "stand_number": "10",
+            "centroid": {
+              "wgs84": {
+                "lon": 29.97015,
+                "lat": 63.105266
+              },
+              "etrs_tm35fin": {
+                "easting": 649864.022,
+                "northing": 7000783.127
+              }
+            }
+          },
+          {
+            "notice_id": "1-2026-23256",
+            "arrival_date": "2026-02-17",
+            "in_force": true,
+            "area_ha": 0.23,
+            "cutting_purpose_code": "1",
+            "cutting_method_code": "3",
+            "stand_number": "15",
+            "centroid": {
+              "wgs84": {
+                "lon": 29.969219,
+                "lat": 63.103002
+              },
+              "etrs_tm35fin": {
+                "easting": 649828.768,
+                "northing": 7000528.813
+              }
+            }
+          },
+          {
+            "notice_id": "1-2026-23256",
+            "arrival_date": "2026-02-17",
+            "in_force": true,
+            "area_ha": 2.05,
+            "cutting_purpose_code": "1",
+            "cutting_method_code": "3",
+            "stand_number": "11",
+            "centroid": {
+              "wgs84": {
+                "lon": 29.965796,
+                "lat": 63.103895
+              },
+              "etrs_tm35fin": {
+                "easting": 649651.544,
+                "northing": 7000620.333
+              }
+            }
+          }
+        ],
+        "attribution": "Contains open forest resource data from the Finnish Forest Centre (Suomen metsakeskus), CC BY 4.0."
+      }
+    }
+  ],
+  "map": {
+    "tool": "render_map_fi",
+    "feature_count": 24
+  }
+}

@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worked examples · fi-geo-mcp</title>
+  <meta name="description" content="Recorded questions, tool calls, answers and maps from fi-geo-mcp, with a replay script to reproduce them.">
+  <meta name="theme-color" content="#0B1F33">
+  <link rel="canonical" href="https://david-adegbola.github.io/fi-geo-mcp/examples.html">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="fi-geo-mcp">
+  <meta property="og:title" content="Worked examples · fi-geo-mcp">
+  <meta property="og:description" content="Recorded questions, tool calls, answers and maps from fi-geo-mcp, with a replay script to reproduce them.">
+  <meta property="og:url" content="https://david-adegbola.github.io/fi-geo-mcp/examples.html">
+  <meta property="og:image" content="https://david-adegbola.github.io/fi-geo-mcp/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>fi-geo-mcp</span>
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a href="./start.html">Start</a></li>
+          <li><a href="./examples.html" aria-current="page">Examples</a></li>
+          <li><a href="./tools.html">Tools</a></li>
+          <li><a href="./datasets.html">Datasets</a></li>
+          <li><a href="./limits.html">Limits & privacy</a></li>
+          <li><a href="./#glossary">Glossary</a></li>
+          <li><a href="https://github.com/david-adegbola/fi-geo-mcp" rel="noopener">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="section" aria-labelledby="ex-title">
+      <div class="container">
+        <p class="eyebrow">Worked examples · recorded from the live server</p>
+        <h1 id="ex-title">Worked examples</h1>
+        <p class="section-intro">
+          Real questions, the tool calls an assistant makes, and the answers the providers
+          returned, recorded without an API key. Re-run them yourself with
+          <code>docker compose run -T --rm --no-deps fi-geo-mcp python examples/replay.py</code>
+          (or <code>python examples/replay.py</code> in a checkout with fi-geo-mcp installed);
+          answers change as the providers update their data.
+        </p>
+        <ul class="next-list">
+          <li><a href="#plot-screening-senaatintori">Desk screening of a plot in central Helsinki</a></li>
+          <li><a href="#forest-check-koli">Forest check near Koli</a></li>
+          <li><a href="#flood-soil-senaatintori">Flood and groundwater check in central Helsinki</a></li>
+        </ul>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="plot-screening-senaatintori">
+      <div class="container">
+        <h2 id="plot-screening-senaatintori">Desk screening of a plot in central Helsinki</h2>
+        <blockquote class="ex-question"><p><strong>You ask:</strong>
+        I&#x27;m looking at a plot at Senaatintori in Helsinki. Within 300 m, are there heritage sites, protected areas, flood zones or groundwater areas, and what is the ground like?</p></blockquote>
+        <h3>The assistant calls</h3>
+        <ol class="ex-calls">
+          <li><a href="./tools.html#get_site_constraints_fi"><code>get_site_constraints_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 24.9526, &quot;y&quot;: 60.1694, &quot;radius_m&quot;: 300}, &quot;limit&quot;: 10}</code></li>
+          <li><a href="./tools.html#query_soil_fi"><code>query_soil_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 24.9526, &quot;y&quot;: 60.1694, &quot;radius_m&quot;: 300}}</code></li>
+        </ol>
+        <h3>What the data says</h3>
+        <ul>
+          <li>Heritage sites: yes — Vironniemen Helsingin vanha asemakaava-alue, Senaatintori ympäristöineen, Helsingin Aleksanterinkatu, Katajanokan vanha osa, Helsingin Kauppatori rajaavine rakennuksineen, Suomen Pankki, Kansallisarkisto ja Säätytalo, Helsingin yliopiston rakennukset, Esplanadi-Bulevardi, Virastotalo Kirkkokatu 14 - Snellmaninkatu 7 (more exist: raise <code>limit</code>).</li>
+          <li>1/100-year sea flood zone: yes, depth 1 - 2 m.</li>
+          <li>Protected areas: none in the area.</li>
+          <li>Key habitats: none in the area.</li>
+          <li>Groundwater areas: none in the area.</li>
+          <li>Watercourses: none in the area.</li>
+          <li>Soil map (200k): 2 polygons — water (1), unmapped (1); peat: no.</li>
+        </ul>
+        <figure class="ex-map"><img src="./examples/plot-screening-senaatintori.svg" alt="Map drawn by render_map_fi for: Desk screening of a plot in central Helsinki" loading="lazy"><figcaption>Drawn by <code>render_map_fi</code> from the answers above.</figcaption></figure>
+        <p class="muted">Recorded 2026-12-08T08:47:43Z with fi-geo-mcp 1.2.0, no API
+        key. Sources: <a href="./datasets.html#gtk_maapera_wfs">gtk_maapera_wfs</a>, <a href="./datasets.html#metsakeskus_habitats_wfs">metsakeskus_habitats_wfs</a>, <a href="./datasets.html#museovirasto_protected_sites_wfs">museovirasto_protected_sites_wfs</a>, <a href="./datasets.html#syke_groundwater_flood_wfs">syke_groundwater_flood_wfs</a>, <a href="./datasets.html#syke_protected_sites_wfs">syke_protected_sites_wfs</a>.</p>
+        <details><summary>Full answer from <code>get_site_constraints_fi</code></summary>
+        <pre class="ref-code"><code>{
+  &quot;provenance&quot;: {
+    &quot;server_version&quot;: &quot;1.2.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T08:47:43Z&quot;,
+    &quot;sources&quot;: [
+      &quot;metsakeskus_habitats_wfs&quot;,
+      &quot;museovirasto_protected_sites_wfs&quot;,
+      &quot;syke_groundwater_flood_wfs&quot;,
+      &quot;syke_protected_sites_wfs&quot;
+    ],
+    &quot;request_count&quot;: 24,
+    &quot;requests&quot;: null
+  },
+  &quot;searched_bbox_tm35fin&quot;: [
+    386097.313,
+    6671738.199,
+    386697.313,
+    6672338.199
+  ],
+  &quot;buffer_m&quot;: 0,
+  &quot;flags&quot;: {
+    &quot;protected_area&quot;: false,
+    &quot;key_habitat&quot;: false,
+    &quot;heritage_site&quot;: true,
+    &quot;groundwater_area&quot;: false,
+    &quot;flood_zone_1_100a&quot;: true,
+    &quot;watercourse&quot;: false
+  },
+  &quot;protected_areas&quot;: [],
+  &quot;key_habitats&quot;: [],
+  &quot;heritage_sites&quot;: [
+    {
+      &quot;site_id&quot;: &quot;1000006099&quot;,
+      &quot;name&quot;: &quot;Vironniemen Helsingin vanha asemakaava-alue&quot;,
+      &quot;category&quot;: &quot;ancient_monument&quot;,
+      &quot;site_type&quot;: &quot;asuinpaikat: kaupungit&quot;,
+      &quot;dating&quot;: &quot;historiallinen&quot;,
+      &quot;municipality&quot;: &quot;Helsinki&quot;,
+      &quot;register_url&quot;: &quot;https://www.kyppi.fi/to.aspx?id=112.1000006099&quot;,
+      &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 24.954478,
+          &quot;lat&quot;: 60.169676
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 386502.461,
+          &quot;northing&quot;: 6672065.735
+        }
+      }
+    },
+    {
+      &quot;site_id&quot;: &quot;1000006099&quot;,
+      &quot;name&quot;: &quot;Vironniemen Helsingin vanha asemakaava-alue&quot;,
+      &quot;category&quot;: &quot;ancient_monument&quot;,
+      &quot;site_type&quot;: &quot;asuinpaikat: kaupungit&quot;,
+      &quot;dating&quot;: &quot;historiallinen&quot;,
+      &quot;municipality&quot;: &quot;Helsinki&quot;,
+      &quot;register_url&quot;: &quot;https://www.kyppi.fi/to.aspx?id=112.1000006099&quot;,
+      &quot;geometry_kind&quot;: &quot;point&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 24.952051,
+          &quot;lat&quot;: 60.169498
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 386367.195,
+          &quot;northing&quot;: 6672050.026
+        }
+      }
+    },
+    {
+      &quot;site_id&quot;: &quot;4628&quot;,
+      &quot;name&quot;: &quot;Senaatintori ympäristöineen&quot;,
+      &quot;category&quot;: &quot;built_heritage_rky&quot;,
+      &quot;site_type&quot;: null,
+      &quot;dating&quot;: null,
+      &quot;municipality&quot;: null,
+      &quot;register_url&quot;: &quot;http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4628&quot;,
+      &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 24.952321,
+          &quot;lat&quot;: 60.169942
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 386383.711,
+          &quot;northing&quot;: 6672099.0
+        }
+      }
+    },
+    {
+      &quot;site_id&quot;: &quot;4654&quot;,
+      &quot;name&quot;: &quot;Helsingin Aleksanterinkatu&quot;,
+      &quot;category&quot;: &quot;built_heritage_rky&quot;,
+      &quot;site_type&quot;: null,
+      &quot;dating&quot;: null,
+      &quot;municipality&quot;: null,
+      &quot;register_url&quot;: &quot;http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4654&quot;,
+      &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 24.949148,
+          &quot;lat&quot;: 60.169003
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 386204.458,
+          &quot;northing&quot;: 6671999.912
+        }
+      }
+    },
+    {
+      &quot;site_id&quot;: &quot;1549&quot;,
+      &quot;name&quot;: &quot;Katajanokan vanha osa&quot;,
+      &quot;category&quot;: &quot;built_heritage_rky&quot;,
+      &quot;site_type&quot;: null,
+      &quot;dating&quot;: null,
+      &quot;municipality&quot;: null,
+      &quot;register_url&quot;: &quot;http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=1549&quot;,
+      &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 24.965717,
+          &quot;lat&quot;: 60.167149
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 387117.24,
+          &quot;northing&quot;: 6671765.047
+        }
+      }
+    },
+    {
+      &quot;site_id&quot;: &quot;4631&quot;,
+      &quot;name&quot;: &quot;Helsingin Kauppatori rajaavine rakennuksineen&quot;,
+      &quot;category&quot;: &quot;built_heritage_rky&quot;,
+      &quot;site_type&quot;: null,
+      &quot;dating&quot;: null,
+      &quot;municipality&quot;: null,
+      &quot;register_url&quot;: &quot;http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4631&quot;,
+      &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 24.954091,
+          &quot;lat&quot;: 60.167329
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 386472.855,
+          &quot;northing&quot;: 6671805.104
+        }
+      }
+    },
+    {
+      &quot;site_id&quot;: &quot;4634&quot;,
+      &quot;name&quot;: &quot;Suomen Pankki, Kansallisarkisto ja Säätytalo&quot;,
+      &quot;category&quot;: &quot;built_heritage_rky&quot;,
+      &quot;site_type&quot;: null,
+      &quot;dating&quot;: null,
+      &quot;municipality&quot;: null,
+      &quot;register_url&quot;: &quot;http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4634&quot;,
+      &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 24.953049,
+          &quot;lat&quot;: 60.171573
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 386429.743,
+          &quot;northing&quot;: 6672279.343
+        }
+      }
+    },
+    {
+      &quot;site_id&quot;: &quot;4633&quot;,
+      &quot;name&quot;: &quot;Helsingin yliopiston rakennukset&quot;,
+      &quot;category&quot;: &quot;built_heritage_rky&quot;,
+      &quot;site_type&quot;: null,
+      &quot;dating&quot;: null,
+      &quot;municipality&quot;: null,
+      &quot;register_url&quot;: &quot;http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4633&quot;,
+      &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 24.950506,
+          &quot;lat&quot;: 60.171776
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 386289.341,
+          &quot;northing&quot;: 6672306.309
+        }
+      }
+    },
+    {
+      &quot;site_id&quot;: &quot;4630&quot;,
+      &quot;name&quot;: &quot;Esplanadi-Bulevardi&quot;,
+      &quot;category&quot;: &quot;built_heritage_rky&quot;,
+      &quot;site_type&quot;: null,
+      &quot;dating&quot;: null,
+      &quot;municipality&quot;: null,
+      &quot;register_url&quot;: &quot;http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4630&quot;,
+      &quot;geometry_kind&quot;: &quot;area&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 24.941031,
+          &quot;lat&quot;: 60.165896
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 385743.386,
+          &quot;northing&quot;: 6671668.034
+        }
+      }
+    },
+    {
+      &quot;site_id&quot;: &quot;200190&quot;,
+      &quot;name&quot;: &quot;Virastotalo Kirkkokatu 14 - Snellmaninkatu 7&quot;,
+      &quot;category&quot;: &quot;protected_building&quot;,
+      &quot;site_type&quot;: &quot;Asetus 480/85,  ,  ,&quot;,
+      &quot;dating&quot;: null,
+      &quot;municipality&quot;: &quot;Helsinki&quot;,
+      &quot;register_url&quot;: &quot;https://www.kyppi.fi/to.aspx?id=130.200190&quot;,
+      &quot;geometry_kind&quot;: &quot;point&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 24.953847,
+          &quot;lat&quot;: 60.170756
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 386471.158,
+          &quot;northing&quot;: 6672186.972
+        }
+      }
+    }
+  ],
+  &quot;groundwater_areas&quot;: [],
+  &quot;flood_zones_1_100a&quot;: [
+    {
+      &quot;flood_type&quot;: &quot;river&quot;,
+      &quot;return_period_years&quot;: 100,
+      &quot;intersects&quot;: false,
+      &quot;depth_classes&quot;: [],
+      &quot;protected_by_structures&quot;: false
+    },
+    {
+      &quot;flood_type&quot;: &quot;sea&quot;,
+      &quot;return_period_years&quot;: 100,
+      &quot;intersects&quot;: true,
+      &quot;depth_classes&quot;: [
+        &quot;1 - 2 m&quot;
+      ],
+      &quot;protected_by_structures&quot;: false
+    }
+  ],
+  &quot;watercourses&quot;: [],
+  &quot;truncated&quot;: {
+    &quot;heritage_sites&quot;: true
+  },
+  &quot;warnings&quot;: [],
+  &quot;attributions&quot;: [
+    &quot;Contains open environmental data from the Finnish Environment Institute (SYKE), CC BY 4.0.&quot;,
+    &quot;Contains open forest resource data from the Finnish Forest Centre (Suomen metsakeskus), CC BY 4.0.&quot;,
+    &quot;Contains data from the Finnish Heritage Agency (Museovirasto) cultural environment register, CC BY 4.0.&quot;
+  ]
+}</code></pre>
+        </details>
+        <details><summary>Full answer from <code>query_soil_fi</code></summary>
+        <pre class="ref-code"><code>{
+  &quot;provenance&quot;: {
+    &quot;server_version&quot;: &quot;1.2.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T08:47:45Z&quot;,
+    &quot;sources&quot;: [
+      &quot;gtk_maapera_wfs&quot;
+    ],
+    &quot;request_count&quot;: 1,
+    &quot;requests&quot;: null
+  },
+  &quot;scale&quot;: &quot;200k&quot;,
+  &quot;count&quot;: 2,
+  &quot;truncated&quot;: false,
+  &quot;peat_present&quot;: false,
+  &quot;class_counts&quot;: {
+    &quot;water&quot;: 1,
+    &quot;unmapped&quot;: 1
+  },
+  &quot;polygons&quot;: [
+    {
+      &quot;polygon_id&quot;: &quot;maapera_200k_maalajit.158456&quot;,
+      &quot;surface_soil&quot;: &quot;Vesi (Ve)&quot;,
+      &quot;surface_soil_class&quot;: &quot;water&quot;,
+      &quot;base_soil&quot;: &quot;Vesi (Ve)&quot;,
+      &quot;base_soil_class&quot;: &quot;water&quot;,
+      &quot;is_peat&quot;: false,
+      &quot;landform&quot;: null,
+      &quot;polygon_area_ha&quot;: 2915198.24,
+      &quot;centroid&quot;: null
+    },
+    {
+      &quot;polygon_id&quot;: &quot;maapera_200k_maalajit.112795&quot;,
+      &quot;surface_soil&quot;: &quot;Kartoittamaton (0)&quot;,
+      &quot;surface_soil_class&quot;: &quot;unmapped&quot;,
+      &quot;base_soil&quot;: &quot;Kartoittamaton (0)&quot;,
+      &quot;base_soil_class&quot;: &quot;unmapped&quot;,
+      &quot;is_peat&quot;: false,
+      &quot;landform&quot;: null,
+      &quot;polygon_area_ha&quot;: 2929.45,
+      &quot;centroid&quot;: null
+    }
+  ],
+  &quot;attribution&quot;: &quot;Contains data from the Geological Survey of Finland (GTK) superficial deposits map (Maaperä), CC BY 4.0.&quot;
+}</code></pre>
+        </details>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="forest-check-koli">
+      <div class="container">
+        <h2 id="forest-check-koli">Forest check near Koli</h2>
+        <blockquote class="ex-question"><p><strong>You ask:</strong>
+        What do the open forest data say about the forest within 500 m of this point near Koli (63.10 N, 29.98 E)? Any key habitats or planned harvests?</p></blockquote>
+        <h3>The assistant calls</h3>
+        <ol class="ex-calls">
+          <li><a href="./tools.html#query_forest_stands_fi"><code>query_forest_stands_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 29.98, &quot;y&quot;: 63.1, &quot;radius_m&quot;: 500}, &quot;limit&quot;: 25}</code></li>
+          <li><a href="./tools.html#get_forest_inventory_fi"><code>get_forest_inventory_fi</code></a> <code class="args">{&quot;x&quot;: 29.9663, &quot;y&quot;: 63.0969}</code></li>
+          <li><a href="./tools.html#query_key_habitats_fi"><code>query_key_habitats_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 29.98, &quot;y&quot;: 63.1, &quot;radius_m&quot;: 1000}}</code></li>
+          <li><a href="./tools.html#query_harvest_notices_fi"><code>query_harvest_notices_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 29.98, &quot;y&quot;: 63.1, &quot;radius_m&quot;: 1000}}</code></li>
+        </ol>
+        <h3>What the data says</h3>
+        <ul>
+          <li>23 forest stands, 44.2 ha in total; main species: pine 16, code 29: 6, spruce 1. Volume 9–294 m³/ha (median 173).</li>
+          <li>MS-NFI 2023 estimate (48 m window): 216 m³/ha, mostly pine; age 55 years, height 19 m; site mesic.</li>
+          <li>Satellite estimates carry large per-pixel errors; compare with the stand data.</li>
+          <li>Key habitats: 2 recorded (3.0 ha).</li>
+          <li>Forest use declarations: 10+ found, 10 of the listed in force.</li>
+        </ul>
+        <figure class="ex-map"><img src="./examples/forest-check-koli.svg" alt="Map drawn by render_map_fi for: Forest check near Koli" loading="lazy"><figcaption>Drawn by <code>render_map_fi</code> from the answers above.</figcaption></figure>
+        <p class="muted">Recorded 2026-12-08T08:50:24Z with fi-geo-mcp 1.2.0, no API
+        key. Sources: <a href="./datasets.html#luke_mvmi_2023_geotiff">luke_mvmi_2023_geotiff</a>, <a href="./datasets.html#metsakeskus_forest_stands_wfs">metsakeskus_forest_stands_wfs</a>, <a href="./datasets.html#metsakeskus_forest_use_declarations_wfs">metsakeskus_forest_use_declarations_wfs</a>, <a href="./datasets.html#metsakeskus_habitats_wfs">metsakeskus_habitats_wfs</a>.</p>
+        <details><summary>Full answer from <code>query_forest_stands_fi</code></summary>
+        <pre class="ref-code"><code>{
+  &quot;provenance&quot;: {
+    &quot;server_version&quot;: &quot;1.2.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T08:50:24Z&quot;,
+    &quot;sources&quot;: [
+      &quot;metsakeskus_forest_stands_wfs&quot;
+    ],
+    &quot;request_count&quot;: 1,
+    &quot;requests&quot;: null
+  },
+  &quot;count&quot;: 23,
+  &quot;truncated&quot;: false,
+  &quot;stands&quot;: [
+    {
+      &quot;stand_id&quot;: &quot;stand.41956478&quot;,
+      &quot;area_ha&quot;: 0.65,
+      &quot;main_tree_species&quot;: &quot;29&quot;,
+      &quot;fertility_class&quot;: &quot;3&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 44.0,
+      &quot;mean_height_m&quot;: 19.5,
+      &quot;volume_m3_per_ha&quot;: 211.44,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.970174,
+          &quot;lat&quot;: 63.102805
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649877.954,
+          &quot;northing&quot;: 7000509.11
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956474&quot;,
+      &quot;area_ha&quot;: 1.45,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;3&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 48.0,
+      &quot;mean_height_m&quot;: 16.91,
+      &quot;volume_m3_per_ha&quot;: 240.12,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.972054,
+          &quot;lat&quot;: 63.10165
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649978.681,
+          &quot;northing&quot;: 7000384.958
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956480&quot;,
+      &quot;area_ha&quot;: 2.06,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 54.0,
+      &quot;mean_height_m&quot;: 16.72,
+      &quot;volume_m3_per_ha&quot;: 180.08,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.96973,
+          &quot;lat&quot;: 63.105244
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649842.975,
+          &quot;northing&quot;: 7000779.63
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.73243296&quot;,
+      &quot;area_ha&quot;: 0.77,
+      &quot;main_tree_species&quot;: &quot;29&quot;,
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 34.0,
+      &quot;mean_height_m&quot;: 13.69,
+      &quot;volume_m3_per_ha&quot;: 106.75,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.970044,
+          &quot;lat&quot;: 63.103426
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649868.161,
+          &quot;northing&quot;: 7000577.934
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956479&quot;,
+      &quot;area_ha&quot;: 1.21,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;3&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 48.0,
+      &quot;mean_height_m&quot;: 17.15,
+      &quot;volume_m3_per_ha&quot;: 246.93,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.972524,
+          &quot;lat&quot;: 63.103063
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649995.126,
+          &quot;northing&quot;: 7000543.371
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956561&quot;,
+      &quot;area_ha&quot;: 2.83,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 65.0,
+      &quot;mean_height_m&quot;: 21.36,
+      &quot;volume_m3_per_ha&quot;: 173.2,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.968729,
+          &quot;lat&quot;: 63.094517
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649847.744,
+          &quot;northing&quot;: 6999583.039
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956558&quot;,
+      &quot;area_ha&quot;: 12.86,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 57.0,
+      &quot;mean_height_m&quot;: 20.44,
+      &quot;volume_m3_per_ha&quot;: 226.99,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.969871,
+          &quot;lat&quot;: 63.096974
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649892.684,
+          &quot;northing&quot;: 6999859.265
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956552&quot;,
+      &quot;area_ha&quot;: 3.44,
+      &quot;main_tree_species&quot;: &quot;29&quot;,
+      &quot;fertility_class&quot;: &quot;2&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 42.0,
+      &quot;mean_height_m&quot;: 18.4,
+      &quot;volume_m3_per_ha&quot;: 200.61,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.968913,
+          &quot;lat&quot;: 63.099207
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649832.851,
+          &quot;northing&quot;: 7000105.615
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956544&quot;,
+      &quot;area_ha&quot;: 0.45,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 15.0,
+      &quot;mean_height_m&quot;: 6.0,
+      &quot;volume_m3_per_ha&quot;: 9.2,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.973297,
+          &quot;lat&quot;: 63.095707
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 650072.034,
+          &quot;northing&quot;: 6999726.196
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956486&quot;,
+      &quot;area_ha&quot;: 0.73,
+      &quot;main_tree_species&quot;: &quot;29&quot;,
+      &quot;fertility_class&quot;: &quot;3&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 50.0,
+      &quot;mean_height_m&quot;: 18.15,
+      &quot;volume_m3_per_ha&quot;: 153.97,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.973954,
+          &quot;lat&quot;: 63.098381
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 650091.382,
+          &quot;northing&quot;: 7000025.459
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956488&quot;,
+      &quot;area_ha&quot;: 0.54,
+      &quot;main_tree_species&quot;: &quot;29&quot;,
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 39.0,
+      &quot;mean_height_m&quot;: 14.82,
+      &quot;volume_m3_per_ha&quot;: 142.86,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.973933,
+          &quot;lat&quot;: 63.100205
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 650080.934,
+          &quot;northing&quot;: 7000228.459
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956546&quot;,
+      &quot;area_ha&quot;: 0.32,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;3&quot;,
+      &quot;development_class&quot;: &quot;02&quot;,
+      &quot;mean_age_years&quot;: 37.0,
+      &quot;mean_height_m&quot;: 13.3,
+      &quot;volume_m3_per_ha&quot;: 115.85,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.973419,
+          &quot;lat&quot;: 63.096131
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 650076.011,
+          &quot;northing&quot;: 6999773.73
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956490&quot;,
+      &quot;area_ha&quot;: 1.03,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;development_class&quot;: &quot;02&quot;,
+      &quot;mean_age_years&quot;: 27.0,
+      &quot;mean_height_m&quot;: 10.7,
+      &quot;volume_m3_per_ha&quot;: 102.1,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.972667,
+          &quot;lat&quot;: 63.100739
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 650014.331,
+          &quot;northing&quot;: 7000284.915
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956489&quot;,
+      &quot;area_ha&quot;: 0.65,
+      &quot;main_tree_species&quot;: &quot;29&quot;,
+      &quot;fertility_class&quot;: &quot;3&quot;,
+      &quot;development_class&quot;: &quot;T2&quot;,
+      &quot;mean_age_years&quot;: 15.0,
+      &quot;mean_height_m&quot;: 6.66,
+      &quot;volume_m3_per_ha&quot;: 35.48,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.969175,
+          &quot;lat&quot;: 63.100458
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649839.639,
+          &quot;northing&quot;: 7000245.572
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956472&quot;,
+      &quot;area_ha&quot;: 1.6,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 60.0,
+      &quot;mean_height_m&quot;: 19.21,
+      &quot;volume_m3_per_ha&quot;: 179.06,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.970268,
+          &quot;lat&quot;: 63.101568
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649889.05,
+          &quot;northing&quot;: 7000371.676
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956473&quot;,
+      &quot;area_ha&quot;: 2.41,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;3&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 64.0,
+      &quot;mean_height_m&quot;: 20.04,
+      &quot;volume_m3_per_ha&quot;: 177.73,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.973638,
+          &quot;lat&quot;: 63.10196
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 650056.98,
+          &quot;northing&quot;: 7000423.136
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956487&quot;,
+      &quot;area_ha&quot;: 0.59,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 63.0,
+      &quot;mean_height_m&quot;: 19.17,
+      &quot;volume_m3_per_ha&quot;: 199.93,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.974268,
+          &quot;lat&quot;: 63.099148
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 650103.292,
+          &quot;northing&quot;: 7000111.608
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956137&quot;,
+      &quot;area_ha&quot;: 3.6,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;development_class&quot;: &quot;04&quot;,
+      &quot;mean_age_years&quot;: 83.0,
+      &quot;mean_height_m&quot;: 20.87,
+      &quot;volume_m3_per_ha&quot;: 293.61,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.990808,
+          &quot;lat&quot;: 63.101462
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 650925.574,
+          &quot;northing&quot;: 7000408.007
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956543&quot;,
+      &quot;area_ha&quot;: 1.45,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;development_class&quot;: &quot;02&quot;,
+      &quot;mean_age_years&quot;: 42.0,
+      &quot;mean_height_m&quot;: 12.52,
+      &quot;volume_m3_per_ha&quot;: 122.09,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.969257,
+          &quot;lat&quot;: 63.096265
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649865.353,
+          &quot;northing&quot;: 6999778.904
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956563&quot;,
+      &quot;area_ha&quot;: 3.25,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 55.0,
+      &quot;mean_height_m&quot;: 16.59,
+      &quot;volume_m3_per_ha&quot;: 196.59,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.972113,
+          &quot;lat&quot;: 63.0943
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 650019.555,
+          &quot;northing&quot;: 6999566.873
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956542&quot;,
+      &quot;area_ha&quot;: 0.94,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 40.0,
+      &quot;mean_height_m&quot;: 11.59,
+      &quot;volume_m3_per_ha&quot;: 120.65,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.968816,
+          &quot;lat&quot;: 63.095503
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649847.068,
+          &quot;northing&quot;: 6999693.005
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956547&quot;,
+      &quot;area_ha&quot;: 1.09,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;fertility_class&quot;: &quot;4&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 55.0,
+      &quot;mean_height_m&quot;: 17.29,
+      &quot;volume_m3_per_ha&quot;: 151.1,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.970908,
+          &quot;lat&quot;: 63.096973
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649945.005,
+          &quot;northing&quot;: 6999861.575
+        }
+      }
+    },
+    {
+      &quot;stand_id&quot;: &quot;stand.41956549&quot;,
+      &quot;area_ha&quot;: 0.3,
+      &quot;main_tree_species&quot;: &quot;2&quot;,
+      &quot;fertility_class&quot;: &quot;3&quot;,
+      &quot;development_class&quot;: &quot;03&quot;,
+      &quot;mean_age_years&quot;: 36.0,
+      &quot;mean_height_m&quot;: 14.47,
+      &quot;volume_m3_per_ha&quot;: 134.95,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.973211,
+          &quot;lat&quot;: 63.096485
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 650063.695,
+          &quot;northing&quot;: 6999812.615
+        }
+      }
+    }
+  ],
+  &quot;attribution&quot;: &quot;Contains open forest resource data from the Finnish Forest Centre (Suomen metsakeskus), CC BY 4.0.&quot;
+}</code></pre>
+        </details>
+        <details><summary>Full answer from <code>get_forest_inventory_fi</code></summary>
+        <pre class="ref-code"><code>{
+  &quot;provenance&quot;: {
+    &quot;server_version&quot;: &quot;1.2.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T08:50:25Z&quot;,
+    &quot;sources&quot;: [
+      &quot;luke_mvmi_2023_geotiff&quot;
+    ],
+    &quot;request_count&quot;: 28,
+    &quot;requests&quot;: null
+  },
+  &quot;query_coordinates&quot;: {
+    &quot;wgs84&quot;: {
+      &quot;lon&quot;: 29.9663,
+      &quot;lat&quot;: 63.0969
+    },
+    &quot;etrs_tm35fin&quot;: {
+      &quot;easting&quot;: 649712.929,
+      &quot;northing&quot;: 6999842.713
+    }
+  },
+  &quot;reference_year&quot;: 2023,
+  &quot;pixel_size_m&quot;: 16,
+  &quot;window_pixels&quot;: 3,
+  &quot;window_size_m&quot;: 48,
+  &quot;status&quot;: &quot;forestry_land&quot;,
+  &quot;valid_pixels&quot;: 9,
+  &quot;land_class&quot;: {
+    &quot;code&quot;: 1,
+    &quot;label&quot;: &quot;forest land&quot;,
+    &quot;share&quot;: 1.0
+  },
+  &quot;fra_class&quot;: {
+    &quot;code&quot;: 1,
+    &quot;label&quot;: &quot;forest&quot;,
+    &quot;share&quot;: 1.0
+  },
+  &quot;site_main_class&quot;: {
+    &quot;code&quot;: 1,
+    &quot;label&quot;: &quot;mineral soil&quot;,
+    &quot;share&quot;: 1.0
+  },
+  &quot;site_fertility_class&quot;: {
+    &quot;code&quot;: 3,
+    &quot;label&quot;: &quot;mesic&quot;,
+    &quot;share&quot;: 0.89
+  },
+  &quot;stand&quot;: {
+    &quot;age_years&quot;: 55.1,
+    &quot;mean_height_m&quot;: 19.2,
+    &quot;mean_diameter_cm&quot;: 20.8,
+    &quot;basal_area_m2_ha&quot;: 22.9,
+    &quot;canopy_cover_pct&quot;: 68.4
+  },
+  &quot;volume_m3_ha&quot;: {
+    &quot;total&quot;: 215.6,
+    &quot;pine&quot;: 161.1,
+    &quot;spruce&quot;: 26.6,
+    &quot;birch&quot;: 23.1,
+    &quot;other_broadleaved&quot;: 4.2
+  },
+  &quot;dominant_species&quot;: &quot;pine&quot;,
+  &quot;notes&quot;: [
+    &quot;Satellite-based MS-NFI estimates for 2023, averaged over valid pixels in the window. Per-pixel errors are large (e.g. about 50-90 m3/ha for total volume); use them as indicative values and check against stand data (query_forest_stands_fi) or field measurement before decisions.&quot;
+  ],
+  &quot;attribution&quot;: &quot;©Natural Resources Institute Finland, 2023. The Multi-source National Forest Inventory Raster Maps of 2023 (MS-NFI), CC BY 4.0.&quot;
+}</code></pre>
+        </details>
+        <details><summary>Full answer from <code>query_key_habitats_fi</code></summary>
+        <pre class="ref-code"><code>{
+  &quot;provenance&quot;: {
+    &quot;server_version&quot;: &quot;1.2.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T08:50:26Z&quot;,
+    &quot;sources&quot;: [
+      &quot;metsakeskus_habitats_wfs&quot;
+    ],
+    &quot;request_count&quot;: 1,
+    &quot;requests&quot;: null
+  },
+  &quot;count&quot;: 2,
+  &quot;truncated&quot;: false,
+  &quot;habitats&quot;: [
+    {
+      &quot;habitat_id&quot;: &quot;habitat.41956141&quot;,
+      &quot;habitat_type_code&quot;: &quot;572&quot;,
+      &quot;habitat_subtype_code&quot;: &quot;43&quot;,
+      &quot;cutting_restriction_code&quot;: &quot;9&quot;,
+      &quot;area_ha&quot;: 1.922,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;measurement_date&quot;: &quot;1999-11-17&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.993297,
+          &quot;lat&quot;: 63.102015
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 651048.222,
+          &quot;northing&quot;: 7000475.417
+        }
+      }
+    },
+    {
+      &quot;habitat_id&quot;: &quot;habitat.41956460&quot;,
+      &quot;habitat_type_code&quot;: &quot;623&quot;,
+      &quot;habitat_subtype_code&quot;: &quot;43&quot;,
+      &quot;cutting_restriction_code&quot;: &quot;9&quot;,
+      &quot;area_ha&quot;: 1.071,
+      &quot;main_tree_species&quot;: &quot;1&quot;,
+      &quot;measurement_date&quot;: &quot;2002-09-13&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.999257,
+          &quot;lat&quot;: 63.100512
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 651356.63,
+          &quot;northing&quot;: 7000322.046
+        }
+      }
+    }
+  ],
+  &quot;attribution&quot;: &quot;Contains open forest resource data from the Finnish Forest Centre (Suomen metsakeskus), CC BY 4.0.&quot;
+}</code></pre>
+        </details>
+        <details><summary>Full answer from <code>query_harvest_notices_fi</code></summary>
+        <pre class="ref-code"><code>{
+  &quot;provenance&quot;: {
+    &quot;server_version&quot;: &quot;1.2.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T08:50:26Z&quot;,
+    &quot;sources&quot;: [
+      &quot;metsakeskus_forest_use_declarations_wfs&quot;
+    ],
+    &quot;request_count&quot;: 1,
+    &quot;requests&quot;: null
+  },
+  &quot;count&quot;: 10,
+  &quot;truncated&quot;: true,
+  &quot;notices&quot;: [
+    {
+      &quot;notice_id&quot;: &quot;1-2026-39082&quot;,
+      &quot;arrival_date&quot;: &quot;2026-03-30&quot;,
+      &quot;in_force&quot;: true,
+      &quot;area_ha&quot;: 0.34,
+      &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_method_code&quot;: &quot;3&quot;,
+      &quot;stand_number&quot;: &quot;6&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.96635,
+          &quot;lat&quot;: 63.107224
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649662.313,
+          &quot;northing&quot;: 7000992.155
+        }
+      }
+    },
+    {
+      &quot;notice_id&quot;: &quot;1-2026-39082&quot;,
+      &quot;arrival_date&quot;: &quot;2026-03-30&quot;,
+      &quot;in_force&quot;: true,
+      &quot;area_ha&quot;: 0.41,
+      &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_method_code&quot;: &quot;3&quot;,
+      &quot;stand_number&quot;: &quot;4&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.965987,
+          &quot;lat&quot;: 63.10777
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649641.2,
+          &quot;northing&quot;: 7001052.16
+        }
+      }
+    },
+    {
+      &quot;notice_id&quot;: &quot;1-2026-39082&quot;,
+      &quot;arrival_date&quot;: &quot;2026-03-30&quot;,
+      &quot;in_force&quot;: true,
+      &quot;area_ha&quot;: 1.17,
+      &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_method_code&quot;: &quot;2&quot;,
+      &quot;stand_number&quot;: &quot;13&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.972169,
+          &quot;lat&quot;: 63.103105
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649977.01,
+          &quot;northing&quot;: 7000547.237
+        }
+      }
+    },
+    {
+      &quot;notice_id&quot;: &quot;1-2026-39082&quot;,
+      &quot;arrival_date&quot;: &quot;2026-03-30&quot;,
+      &quot;in_force&quot;: true,
+      &quot;area_ha&quot;: 0.99,
+      &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_method_code&quot;: &quot;2&quot;,
+      &quot;stand_number&quot;: &quot;5&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.967758,
+          &quot;lat&quot;: 63.107534
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649731.731,
+          &quot;northing&quot;: 7001030.007
+        }
+      }
+    },
+    {
+      &quot;notice_id&quot;: &quot;1-2026-39082&quot;,
+      &quot;arrival_date&quot;: &quot;2026-03-30&quot;,
+      &quot;in_force&quot;: true,
+      &quot;area_ha&quot;: 2.0,
+      &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_method_code&quot;: &quot;3&quot;,
+      &quot;stand_number&quot;: &quot;11&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.965791,
+          &quot;lat&quot;: 63.103881
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649651.335,
+          &quot;northing&quot;: 7000618.682
+        }
+      }
+    },
+    {
+      &quot;notice_id&quot;: &quot;1-2026-39082&quot;,
+      &quot;arrival_date&quot;: &quot;2026-03-30&quot;,
+      &quot;in_force&quot;: true,
+      &quot;area_ha&quot;: 0.25,
+      &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_method_code&quot;: &quot;3&quot;,
+      &quot;stand_number&quot;: &quot;15&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.969303,
+          &quot;lat&quot;: 63.102889
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649833.589,
+          &quot;northing&quot;: 7000516.449
+        }
+      }
+    },
+    {
+      &quot;notice_id&quot;: &quot;1-2026-39082&quot;,
+      &quot;arrival_date&quot;: &quot;2026-03-30&quot;,
+      &quot;in_force&quot;: true,
+      &quot;area_ha&quot;: 0.17,
+      &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_method_code&quot;: &quot;2&quot;,
+      &quot;stand_number&quot;: &quot;16&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.967206,
+          &quot;lat&quot;: 63.1027
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649728.784,
+          &quot;northing&quot;: 7000490.5
+        }
+      }
+    },
+    {
+      &quot;notice_id&quot;: &quot;1-2026-39082&quot;,
+      &quot;arrival_date&quot;: &quot;2026-03-30&quot;,
+      &quot;in_force&quot;: true,
+      &quot;area_ha&quot;: 0.82,
+      &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_method_code&quot;: &quot;2&quot;,
+      &quot;stand_number&quot;: &quot;10&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.97015,
+          &quot;lat&quot;: 63.105266
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649864.022,
+          &quot;northing&quot;: 7000783.127
+        }
+      }
+    },
+    {
+      &quot;notice_id&quot;: &quot;1-2026-23256&quot;,
+      &quot;arrival_date&quot;: &quot;2026-02-17&quot;,
+      &quot;in_force&quot;: true,
+      &quot;area_ha&quot;: 0.23,
+      &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_method_code&quot;: &quot;3&quot;,
+      &quot;stand_number&quot;: &quot;15&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.969219,
+          &quot;lat&quot;: 63.103002
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649828.768,
+          &quot;northing&quot;: 7000528.813
+        }
+      }
+    },
+    {
+      &quot;notice_id&quot;: &quot;1-2026-23256&quot;,
+      &quot;arrival_date&quot;: &quot;2026-02-17&quot;,
+      &quot;in_force&quot;: true,
+      &quot;area_ha&quot;: 2.05,
+      &quot;cutting_purpose_code&quot;: &quot;1&quot;,
+      &quot;cutting_method_code&quot;: &quot;3&quot;,
+      &quot;stand_number&quot;: &quot;11&quot;,
+      &quot;centroid&quot;: {
+        &quot;wgs84&quot;: {
+          &quot;lon&quot;: 29.965796,
+          &quot;lat&quot;: 63.103895
+        },
+        &quot;etrs_tm35fin&quot;: {
+          &quot;easting&quot;: 649651.544,
+          &quot;northing&quot;: 7000620.333
+        }
+      }
+    }
+  ],
+  &quot;attribution&quot;: &quot;Contains open forest resource data from the Finnish Forest Centre (Suomen metsakeskus), CC BY 4.0.&quot;
+}</code></pre>
+        </details>
+      </div>
+    </section>
+    <section class="section ref-dataset" aria-labelledby="flood-soil-senaatintori">
+      <div class="container">
+        <h2 id="flood-soil-senaatintori">Flood and groundwater check in central Helsinki</h2>
+        <blockquote class="ex-question"><p><strong>You ask:</strong>
+        Is Senaatintori in Helsinki inside a mapped flood zone or a groundwater area, and what were the recent weather and snow conditions nearby?</p></blockquote>
+        <h3>The assistant calls</h3>
+        <ol class="ex-calls">
+          <li><a href="./tools.html#query_groundwater_flood_fi"><code>query_groundwater_flood_fi</code></a> <code class="args">{&quot;around&quot;: {&quot;x&quot;: 24.9526, &quot;y&quot;: 60.1694, &quot;radius_m&quot;: 300}}</code></li>
+          <li><a href="./tools.html#get_ground_conditions_fi"><code>get_ground_conditions_fi</code></a> <code class="args">{&quot;x&quot;: 24.9526, &quot;y&quot;: 60.1694, &quot;days&quot;: 7}</code></li>
+        </ol>
+        <h3>What the data says</h3>
+        <ul>
+          <li>Groundwater areas: none.</li>
+          <li>Flood mapping covering the area — sea: Helsingin ja Espoon meritulvakartta.</li>
+          <li>1/20-year sea flood: depth 1 - 2 m.</li>
+          <li>1/100-year sea flood: depth 1 - 2 m.</li>
+          <li>1/1000-year sea flood: depth 2 - 3 m.</li>
+          <li>Significant flood risk area: Helsingin ja Espoon rannikkoalue.</li>
+          <li>Nearest FMI station 0.8 km away: snow depth 0 cm; daily mean 3–6.8 °C and 13.2 mm precipitation over 7 days.</li>
+        </ul>
+
+        <p class="muted">Recorded 2026-12-08T08:47:18Z with fi-geo-mcp 1.2.0, no API
+        key. Sources: <a href="./datasets.html#fmi_open_data_wfs">fmi_open_data_wfs</a>, <a href="./datasets.html#syke_groundwater_flood_wfs">syke_groundwater_flood_wfs</a>.</p>
+        <details><summary>Full answer from <code>query_groundwater_flood_fi</code></summary>
+        <pre class="ref-code"><code>{
+  &quot;provenance&quot;: {
+    &quot;server_version&quot;: &quot;1.2.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T08:47:18Z&quot;,
+    &quot;sources&quot;: [
+      &quot;syke_groundwater_flood_wfs&quot;
+    ],
+    &quot;request_count&quot;: 16,
+    &quot;requests&quot;: null
+  },
+  &quot;groundwater_areas&quot;: [],
+  &quot;groundwater_truncated&quot;: false,
+  &quot;flood_mapped&quot;: {
+    &quot;sea&quot;: &quot;Helsingin ja Espoon meritulvakartta&quot;
+  },
+  &quot;flood_zones&quot;: [
+    {
+      &quot;flood_type&quot;: &quot;river&quot;,
+      &quot;return_period_years&quot;: 20,
+      &quot;intersects&quot;: false,
+      &quot;depth_classes&quot;: [],
+      &quot;protected_by_structures&quot;: false
+    },
+    {
+      &quot;flood_type&quot;: &quot;river&quot;,
+      &quot;return_period_years&quot;: 100,
+      &quot;intersects&quot;: false,
+      &quot;depth_classes&quot;: [],
+      &quot;protected_by_structures&quot;: false
+    },
+    {
+      &quot;flood_type&quot;: &quot;river&quot;,
+      &quot;return_period_years&quot;: 1000,
+      &quot;intersects&quot;: false,
+      &quot;depth_classes&quot;: [],
+      &quot;protected_by_structures&quot;: false
+    },
+    {
+      &quot;flood_type&quot;: &quot;sea&quot;,
+      &quot;return_period_years&quot;: 20,
+      &quot;intersects&quot;: true,
+      &quot;depth_classes&quot;: [
+        &quot;1 - 2 m&quot;
+      ],
+      &quot;protected_by_structures&quot;: false
+    },
+    {
+      &quot;flood_type&quot;: &quot;sea&quot;,
+      &quot;return_period_years&quot;: 100,
+      &quot;intersects&quot;: true,
+      &quot;depth_classes&quot;: [
+        &quot;1 - 2 m&quot;
+      ],
+      &quot;protected_by_structures&quot;: false
+    },
+    {
+      &quot;flood_type&quot;: &quot;sea&quot;,
+      &quot;return_period_years&quot;: 1000,
+      &quot;intersects&quot;: true,
+      &quot;depth_classes&quot;: [
+        &quot;2 - 3 m&quot;
+      ],
+      &quot;protected_by_structures&quot;: false
+    }
+  ],
+  &quot;flood_risk_areas&quot;: [
+    {
+      &quot;name&quot;: &quot;Helsingin ja Espoon rannikkoalue&quot;,
+      &quot;significance&quot;: &quot;Merkittävä tulvariskialue&quot;,
+      &quot;flood_types&quot;: &quot;meritulva&quot;
+    }
+  ],
+  &quot;warnings&quot;: [],
+  &quot;attribution&quot;: &quot;Contains open environmental data from the Finnish Environment Institute (SYKE), CC BY 4.0.&quot;
+}</code></pre>
+        </details>
+        <details><summary>Full answer from <code>get_ground_conditions_fi</code></summary>
+        <pre class="ref-code"><code>{
+  &quot;provenance&quot;: {
+    &quot;server_version&quot;: &quot;1.2.0&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-08T08:47:19Z&quot;,
+    &quot;sources&quot;: [
+      &quot;fmi_open_data_wfs&quot;
+    ],
+    &quot;request_count&quot;: 2,
+    &quot;requests&quot;: null
+  },
+  &quot;query_coordinates&quot;: {
+    &quot;wgs84&quot;: {
+      &quot;lon&quot;: 24.9526,
+      &quot;lat&quot;: 60.1694
+    },
+    &quot;etrs_tm35fin&quot;: {
+      &quot;easting&quot;: 386397.313,
+      &quot;northing&quot;: 6672038.199
+    }
+  },
+  &quot;station&quot;: {
+    &quot;location&quot;: {
+      &quot;wgs84&quot;: {
+        &quot;lon&quot;: 24.94459,
+        &quot;lat&quot;: 60.17523
+      },
+      &quot;etrs_tm35fin&quot;: {
+        &quot;easting&quot;: 385973.172,
+        &quot;northing&quot;: 6672701.086
+      }
+    },
+    &quot;distance_km&quot;: 0.8
+  },
+  &quot;latest_snow_depth_cm&quot;: 0.0,
+  &quot;daily_observations&quot;: [
+    {
+      &quot;date&quot;: &quot;2026-12-01&quot;,
+      &quot;snow_depth_cm&quot;: 0.0,
+      &quot;mean_temp_c&quot;: 5.6,
+      &quot;min_temp_c&quot;: 3.3,
+      &quot;max_temp_c&quot;: 6.3,
+      &quot;precipitation_mm&quot;: 2.5
+    },
+    {
+      &quot;date&quot;: &quot;2026-12-02&quot;,
+      &quot;snow_depth_cm&quot;: 0.0,
+      &quot;mean_temp_c&quot;: 6.8,
+      &quot;min_temp_c&quot;: 6.2,
+      &quot;max_temp_c&quot;: 7.1,
+      &quot;precipitation_mm&quot;: 10.6
+    },
+    {
+      &quot;date&quot;: &quot;2026-12-03&quot;,
+      &quot;snow_depth_cm&quot;: 0.0,
+      &quot;mean_temp_c&quot;: 4.8,
+      &quot;min_temp_c&quot;: 2.6,
+      &quot;max_temp_c&quot;: 7.1,
+      &quot;precipitation_mm&quot;: 0.0
+    },
+    {
+      &quot;date&quot;: &quot;2026-12-04&quot;,
+      &quot;snow_depth_cm&quot;: 0.0,
+      &quot;mean_temp_c&quot;: 3.0,
+      &quot;min_temp_c&quot;: 0.4,
+      &quot;max_temp_c&quot;: 4.3,
+      &quot;precipitation_mm&quot;: 0.0
+    },
+    {
+      &quot;date&quot;: &quot;2026-12-05&quot;,
+      &quot;snow_depth_cm&quot;: 0.0,
+      &quot;mean_temp_c&quot;: 3.5,
+      &quot;min_temp_c&quot;: 0.4,
+      &quot;max_temp_c&quot;: 6.2,
+      &quot;precipitation_mm&quot;: 0.1
+    },
+    {
+      &quot;date&quot;: &quot;2026-12-06&quot;,
+      &quot;snow_depth_cm&quot;: 0.0,
+      &quot;mean_temp_c&quot;: 4.5,
+      &quot;min_temp_c&quot;: 3.0,
+      &quot;max_temp_c&quot;: 5.9,
+      &quot;precipitation_mm&quot;: 0.0
+    },
+    {
+      &quot;date&quot;: &quot;2026-12-07&quot;,
+      &quot;snow_depth_cm&quot;: 0.0,
+      &quot;mean_temp_c&quot;: 3.7,
+      &quot;min_temp_c&quot;: 2.7,
+      &quot;max_temp_c&quot;: 5.6,
+      &quot;precipitation_mm&quot;: 0.0
+    },
+    {
+      &quot;date&quot;: &quot;2026-12-08&quot;,
+      &quot;snow_depth_cm&quot;: 0.0,
+      &quot;mean_temp_c&quot;: null,
+      &quot;min_temp_c&quot;: null,
+      &quot;max_temp_c&quot;: null,
+      &quot;precipitation_mm&quot;: null
+    }
+  ],
+  &quot;forecast&quot;: [
+    {
+      &quot;time&quot;: &quot;2026-12-08T12:00:00Z&quot;,
+      &quot;temperature_c&quot;: 1.4,
+      &quot;precipitation_mm_per_h&quot;: 0.0,
+      &quot;wind_speed_ms&quot;: 6.05
+    },
+    {
+      &quot;time&quot;: &quot;2026-12-08T18:00:00Z&quot;,
+      &quot;temperature_c&quot;: 1.8,
+      &quot;precipitation_mm_per_h&quot;: 0.0,
+      &quot;wind_speed_ms&quot;: 7.86
+    },
+    {
+      &quot;time&quot;: &quot;2026-12-09T00:00:00Z&quot;,
+      &quot;temperature_c&quot;: 0.8,
+      &quot;precipitation_mm_per_h&quot;: 0.0,
+      &quot;wind_speed_ms&quot;: 6.61
+    },
+    {
+      &quot;time&quot;: &quot;2026-12-09T06:00:00Z&quot;,
+      &quot;temperature_c&quot;: -1.1,
+      &quot;precipitation_mm_per_h&quot;: 0.0,
+      &quot;wind_speed_ms&quot;: 4.47
+    },
+    {
+      &quot;time&quot;: &quot;2026-12-09T12:00:00Z&quot;,
+      &quot;temperature_c&quot;: -1.4,
+      &quot;precipitation_mm_per_h&quot;: 0.0,
+      &quot;wind_speed_ms&quot;: 3.47
+    },
+    {
+      &quot;time&quot;: &quot;2026-12-09T18:00:00Z&quot;,
+      &quot;temperature_c&quot;: -2.1,
+      &quot;precipitation_mm_per_h&quot;: 0.0,
+      &quot;wind_speed_ms&quot;: 2.44
+    },
+    {
+      &quot;time&quot;: &quot;2026-12-10T00:00:00Z&quot;,
+      &quot;temperature_c&quot;: -0.8,
+      &quot;precipitation_mm_per_h&quot;: 0.0,
+      &quot;wind_speed_ms&quot;: 2.56
+    },
+    {
+      &quot;time&quot;: &quot;2026-12-10T06:00:00Z&quot;,
+      &quot;temperature_c&quot;: 0.6,
+      &quot;precipitation_mm_per_h&quot;: 0.0,
+      &quot;wind_speed_ms&quot;: 8.09
+    }
+  ],
+  &quot;notes&quot;: [
+    &quot;Soil frost is not available in FMI open data; infer ground bearing capacity from snow depth and temperature history.&quot;
+  ],
+  &quot;attribution&quot;: &quot;Contains open data from the Finnish Meteorological Institute (Ilmatieteen laitos), CC BY 4.0.&quot;
+}</code></pre>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Data attribution:</strong> Contains open data from the National Land Survey of Finland, the Finnish Forest Centre, Natural Resources Institute Finland (Luke), the Finnish Environment Institute (SYKE), the Finnish Heritage Agency, the Geological Survey of Finland (GTK) and the Finnish Meteorological Institute, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, and modified Copernicus Sentinel data.
+      </p>
+      <p class="muted">
+        Generated from the server's live schemas by <code>python -m fi_geo_mcp.docs_gen</code>.
+        Open-source software under the MIT License.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

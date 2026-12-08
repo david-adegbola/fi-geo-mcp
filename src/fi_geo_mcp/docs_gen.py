@@ -21,6 +21,7 @@ from fi_geo_mcp.resources import get_sources_data
 from fi_geo_mcp.toolsets import TOOLSET_DESCRIPTIONS, TOOLSETS
 
 SITE_URL = "https://david-adegbola.github.io/fi-geo-mcp"
+RECORDINGS_DIR = Path(__file__).resolve().parents[2] / "examples" / "recordings"
 
 SENATE_SQUARE = {"x": 24.9526, "y": 60.1694}
 KOLI = {"x": 29.98, "y": 63.10}
@@ -81,7 +82,7 @@ EXAMPLE_ANSWER_TOOLS = ("transform_coordinates", "run_geo_operation_fi")
 
 _NAV = (
     ("start.html", "Start"),
-    ("./#ask", "Examples"),
+    ("examples.html", "Examples"),
     ("tools.html", "Tools"),
     ("datasets.html", "Datasets"),
     ("limits.html", "Limits & privacy"),
@@ -653,19 +654,243 @@ def render_limits_page() -> str:
     )
 
 
+# --- Worked examples (from examples/recordings, written by examples/replay.py) -----------
+
+_SPECIES = {"1": "pine", "2": "spruce", "3": "silver birch", "4": "downy birch"}
+
+
+def _yes(flag: bool) -> str:
+    return "yes" if flag else "no"
+
+
+def _summ_constraints(r: dict[str, Any]) -> list[str]:
+    flags = r["flags"]
+    names = list(dict.fromkeys(site["name"] for site in r["heritage_sites"]))
+    more = " (more exist: raise `limit`)" if r["truncated"].get("heritage_sites") else ""
+    lines = [f"Heritage sites: {_yes(flags['heritage_site'])} — {', '.join(names)}{more}."]
+    for zone in r["flood_zones_1_100a"]:
+        if zone["intersects"]:
+            lines.append(
+                f"1/100-year {zone['flood_type']} flood zone: yes, depth "
+                f"{', '.join(zone['depth_classes'])}."
+            )
+    for key, label in (
+        ("protected_area", "Protected areas"),
+        ("key_habitat", "Key habitats"),
+        ("groundwater_area", "Groundwater areas"),
+        ("watercourse", "Watercourses"),
+    ):
+        if not flags[key]:
+            lines.append(f"{label}: none in the area.")
+    return lines
+
+
+def _summ_soil(r: dict[str, Any]) -> list[str]:
+    kinds = ", ".join(f"{k} ({v})" for k, v in r["class_counts"].items())
+    return [
+        f"Soil map ({r['scale']}): {r['count']} polygons — {kinds}; "
+        f"peat: {_yes(r['peat_present'])}."
+    ]
+
+
+def _summ_stands(r: dict[str, Any]) -> list[str]:
+    stands = r["stands"]
+    area = sum(st.get("area_ha") or 0 for st in stands)
+    vols = [st["volume_m3_per_ha"] for st in stands if st.get("volume_m3_per_ha") is not None]
+    species: dict[str, int] = {}
+    for st in stands:
+        name = _SPECIES.get(str(st.get("main_tree_species")), f"code {st.get('main_tree_species')}")
+        species[name] = species.get(name, 0) + 1
+    ranked = sorted(species.items(), key=lambda kv: -kv[1])
+    mix = ", ".join(f"{k}: {v}" if k.startswith("code") else f"{k} {v}" for k, v in ranked)
+    line = f"{r['count']} forest stands, {area:.1f} ha in total; main species: {mix}."
+    if vols:
+        median = sorted(vols)[len(vols) // 2]
+        line += f" Volume {min(vols):.0f}–{max(vols):.0f} m³/ha (median {median:.0f})."
+    return [line]
+
+
+def _summ_inventory(r: dict[str, Any]) -> list[str]:
+    if r["status"] != "forestry_land":
+        return [f"MS-NFI 2023: {r['status'].replace('_', ' ')} at this point."]
+    st, vol = r["stand"], r["volume_m3_ha"]
+    return [
+        f"MS-NFI 2023 estimate ({r['window_size_m']} m window): {vol['total']:.0f} m³/ha, "
+        f"mostly {r['dominant_species']}; age {st['age_years']:.0f} years, height "
+        f"{st['mean_height_m']:.0f} m; site {r['site_fertility_class']['label']}.",
+        "Satellite estimates carry large per-pixel errors; compare with the stand data.",
+    ]
+
+
+def _summ_habitats(r: dict[str, Any]) -> list[str]:
+    area = sum(h.get("area_ha") or 0 for h in r["habitats"])
+    return [
+        f"Key habitats: {r['count']} recorded ({area:.1f} ha)."
+        if r["count"]
+        else "Key habitats: none recorded."
+    ]
+
+
+def _summ_notices(r: dict[str, Any]) -> list[str]:
+    live = sum(1 for n in r["notices"] if n.get("in_force"))
+    more = "+" if r["truncated"] else ""
+    return [f"Forest use declarations: {r['count']}{more} found, {live} of the listed in force."]
+
+
+def _summ_flood(r: dict[str, Any]) -> list[str]:
+    lines = [f"Groundwater areas: {len(r['groundwater_areas']) or 'none'}."]
+    mapped = ", ".join(f"{k}: {v}" for k, v in r["flood_mapped"].items()) or "none"
+    lines.append(f"Flood mapping covering the area — {mapped}.")
+    hits = [z for z in r["flood_zones"] if z["intersects"]]
+    lines += [
+        f"1/{z['return_period_years']}-year {z['flood_type']} flood: "
+        f"depth {', '.join(z['depth_classes'])}."
+        for z in hits
+    ]
+    lines += [f"Significant flood risk area: {a['name']}." for a in r["flood_risk_areas"]]
+    return lines
+
+
+def _summ_weather(r: dict[str, Any]) -> list[str]:
+    obs = [o for o in r["daily_observations"] if o.get("mean_temp_c") is not None]
+    rain = sum(o.get("precipitation_mm") or 0 for o in obs)
+    temps = [o["mean_temp_c"] for o in obs]
+    return [
+        f"Nearest FMI station {r['station']['distance_km']} km away: snow depth "
+        f"{r['latest_snow_depth_cm']:g} cm; daily mean {min(temps):g}–{max(temps):g} °C and "
+        f"{rain:.1f} mm precipitation over {len(obs)} days."
+    ]
+
+
+_SUMMARIES = {
+    "get_site_constraints_fi": _summ_constraints,
+    "query_soil_fi": _summ_soil,
+    "query_forest_stands_fi": _summ_stands,
+    "get_forest_inventory_fi": _summ_inventory,
+    "query_key_habitats_fi": _summ_habitats,
+    "query_harvest_notices_fi": _summ_notices,
+    "query_groundwater_flood_fi": _summ_flood,
+    "get_ground_conditions_fi": _summ_weather,
+}
+
+
+def render_examples(recordings: list[dict[str, Any]]) -> dict[str, str]:
+    files: dict[str, str] = {}
+    sections = []
+    toc = []
+    for rec in recordings:
+        rid = rec["id"]
+        toc.append(f'          <li><a href="#{rid}">{escape(rec["title"])}</a></li>')
+        calls = "\n".join(
+            f'          <li><a href="./tools.html#{st["tool"]}"><code>{st["tool"]}</code></a> '
+            f'<code class="args">{escape(json.dumps(st["arguments"], ensure_ascii=False))}'
+            "</code></li>"
+            for st in rec["steps"]
+        )
+        findings = "\n".join(
+            f"          <li>{_inline(line)}</li>"
+            for st in rec["steps"]
+            for line in _SUMMARIES[st["tool"]](st["result"])
+        )
+        provs = [st["result"].get("provenance") or {} for st in rec["steps"]]
+        sources = sorted({src for pv in provs for src in pv.get("sources", [])})
+        retrieved = min((pv["retrieved_at"] for pv in provs if pv.get("retrieved_at")), default="")
+        version = next((pv["server_version"] for pv in provs if pv.get("server_version")), "")
+        source_links = ", ".join(f'<a href="./datasets.html#{src}">{src}</a>' for src in sources)
+        map_html = ""
+        if rec.get("svg"):
+            files[f"examples/{rid}.svg"] = rec["svg"]
+            map_html = (
+                f'        <figure class="ex-map"><img src="./examples/{rid}.svg" '
+                f'alt="Map drawn by render_map_fi for: {escape(rec["title"])}" loading="lazy">'
+                f"<figcaption>Drawn by <code>render_map_fi</code> from the answers above."
+                f"</figcaption></figure>"
+            )
+        raw = "\n".join(
+            f"        <details><summary>Full answer from <code>{st['tool']}</code></summary>\n"
+            f'        <pre class="ref-code"><code>'
+            f"{escape(json.dumps(st['result'], indent=2, ensure_ascii=False))}</code></pre>\n"
+            f"        </details>"
+            for st in rec["steps"]
+        )
+        sections.append(
+            f"""    <section class="section ref-dataset" aria-labelledby="{rid}">
+      <div class="container">
+        <h2 id="{rid}">{escape(rec["title"])}</h2>
+        <blockquote class="ex-question"><p><strong>You ask:</strong>
+        {escape(rec["question"])}</p></blockquote>
+        <h3>The assistant calls</h3>
+        <ol class="ex-calls">
+{calls}
+        </ol>
+        <h3>What the data says</h3>
+        <ul>
+{findings}
+        </ul>
+{map_html}
+        <p class="muted">Recorded {escape(retrieved)} with fi-geo-mcp {escape(version)}, no API
+        key. Sources: {source_links}.</p>
+{raw}
+      </div>
+    </section>"""
+        )
+    body = f"""    <section class="section" aria-labelledby="ex-title">
+      <div class="container">
+        <p class="eyebrow">Worked examples · recorded from the live server</p>
+        <h1 id="ex-title">Worked examples</h1>
+        <p class="section-intro">
+          Real questions, the tool calls an assistant makes, and the answers the providers
+          returned, recorded without an API key. Re-run them yourself with
+          <code>docker compose run -T --rm --no-deps fi-geo-mcp python examples/replay.py</code>
+          (or <code>python examples/replay.py</code> in a checkout with fi-geo-mcp installed);
+          answers change as the providers update their data.
+        </p>
+        <ul class="next-list">
+{chr(10).join(toc)}
+        </ul>
+      </div>
+    </section>
+{chr(10).join(sections)}"""
+    files["examples.html"] = _page(
+        filename="examples.html",
+        title="Worked examples",
+        description=(
+            "Recorded questions, tool calls, answers and maps from fi-geo-mcp, with a replay "
+            "script to reproduce them."
+        ),
+        body=body,
+    )
+    return files
+
+
+def load_recordings(directory: Path = RECORDINGS_DIR) -> list[dict[str, Any]]:
+    order = ["plot-screening-senaatintori", "forest-check-koli", "flood-soil-senaatintori"]
+    recordings = []
+    for rid in order:
+        rec = json.loads((directory / f"{rid}.json").read_text(encoding="utf-8"))
+        svg = directory / f"{rid}.svg"
+        if svg.exists():
+            rec["svg"] = svg.read_text(encoding="utf-8")
+        recordings.append(rec)
+    return recordings
+
+
 def render_all() -> dict[str, str]:
     tools, answers = asyncio.run(_collect_tools())
     return {
         "tools.html": render_tools_page(tools, answers),
         "datasets.html": render_datasets_page(),
         "limits.html": render_limits_page(),
+        **render_examples(load_recordings()),
     }
 
 
 def main(argv: list[str] | None = None) -> None:
     out_dir = Path((argv or sys.argv[1:] or ["site"])[0])
     for filename, content in render_all().items():
-        (out_dir / filename).write_text(content, encoding="utf-8")
+        target = out_dir / filename
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
         print(f"wrote {out_dir / filename}", file=sys.stderr)
 
 

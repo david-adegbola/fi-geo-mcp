@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="417" viewBox="0 0 720 417" font-family="sans-serif">
+<rect width="720" height="417" fill="#ffffff"/>
+<rect y="30" width="720" height="351" fill="#f4f1ea"/>
+<text x="10" y="21" font-size="16" font-weight="bold">Heritage sites within 300 m of Senaatintori</text>
+<path d="M201.3,331.8 L487.2,331.8 L487.2,46.0 L201.3,46.0 L201.3,331.8 Z" fill="#1b7837" fill-opacity="0.3" stroke="#1b7837" stroke-width="1.5" fill-rule="evenodd"/>
+<circle cx="394.4" cy="175.8" r="4.5" fill="#2166ac" stroke="#fff" stroke-width="1"/>
+<circle cx="329.9" cy="183.2" r="4.5" fill="#b2182b" stroke="#fff" stroke-width="1"/>
+<circle cx="337.8" cy="159.9" r="4.5" fill="#e08214" stroke="#fff" stroke-width="1"/>
+<circle cx="252.4" cy="207.1" r="4.5" fill="#762a83" stroke="#fff" stroke-width="1"/>
+<circle cx="687.3" cy="319.0" r="4.5" fill="#35978f" stroke="#fff" stroke-width="1"/>
+<circle cx="380.3" cy="299.9" r="4.5" fill="#1b7837" stroke="#fff" stroke-width="1"/>
+<circle cx="359.7" cy="74.0" r="4.5" fill="#2166ac" stroke="#fff" stroke-width="1"/>
+<circle cx="292.9" cy="61.1" r="4.5" fill="#b2182b" stroke="#fff" stroke-width="1"/>
+<circle cx="32.7" cy="365.2" r="4.5" fill="#e08214" stroke="#fff" stroke-width="1"/>
+<circle cx="379.5" cy="118.0" r="4.5" fill="#762a83" stroke="#fff" stroke-width="1"/>
+<text x="344.3" y="181.9" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">Search area (300 m)</text>
+<text x="394.4" y="168.8" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">Vironniemen Helsingin vanha asemakaava-alue</text>
+<text x="329.9" y="176.2" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">Vironniemen Helsingin vanha asemakaava-alue</text>
+<text x="337.8" y="152.9" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">Senaatintori ympäristöineen</text>
+<text x="252.4" y="200.1" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">Helsingin Aleksanterinkatu</text>
+<text x="687.3" y="312.0" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">Katajanokan vanha osa</text>
+<text x="380.3" y="292.9" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">Helsingin Kauppatori rajaavine rakennuksineen</text>
+<text x="359.7" y="67.0" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">Suomen Pankki, Kansallisarkisto ja Säätytalo</text>
+<text x="292.9" y="54.1" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">Helsingin yliopiston rakennukset</text>
+<text x="32.7" y="358.2" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">Esplanadi-Bulevardi</text>
+<text x="379.5" y="111.0" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">Virastotalo Kirkkokatu 14 - Snellmaninkatu 7</text>
+<path d="M700,40 L694,56 L700,52 L706,56 Z" fill="#222"/>
+<text x="700" y="70" font-size="11" text-anchor="middle">N</text>
+<rect x="10" y="389.0" width="95.3" height="5" fill="#222"/>
+<text x="109.3" y="395.0" font-size="11">200 m</text>
+<text x="10" y="411" font-size="10" fill="#444">Projection ETRS-TM35FIN (EPSG:3067). Rendered by fi-geo-mcp.</text>
+</svg>

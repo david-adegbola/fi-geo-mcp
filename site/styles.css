@@ -835,3 +835,52 @@ details.client summary:focus-visible {
     margin-block-end: 0.6rem;
   }
 }
+
+/* Worked examples (examples.html) */
+.ex-question {
+  margin: var(--space-2) 0;
+  padding: var(--space-2);
+  border-inline-start: 4px solid var(--color-cobalt);
+  background: var(--color-cobalt-tint);
+  border-radius: var(--radius-sm);
+}
+
+.ex-question p {
+  margin: 0;
+}
+
+.ex-calls li {
+  margin-block-end: 0.4rem;
+  overflow-wrap: anywhere;
+}
+
+.ex-calls .args {
+  display: block;
+  margin-block-start: 0.2rem;
+  font-size: 0.82rem;
+  color: var(--color-slate);
+}
+
+.ex-map {
+  margin: var(--space-2) 0;
+}
+
+.ex-map img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.ex-map figcaption {
+  margin-block-start: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--color-slate);
+}
+
+details > summary {
+  cursor: pointer;
+  margin-block-start: 0.5rem;
+}

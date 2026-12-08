@@ -1,0 +1,338 @@
+{
+  "id": "plot-screening-senaatintori",
+  "title": "Desk screening of a plot in central Helsinki",
+  "question": "I'm looking at a plot at Senaatintori in Helsinki. Within 300 m, are there heritage sites, protected areas, flood zones or groundwater areas, and what is the ground like?",
+  "steps": [
+    {
+      "tool": "get_site_constraints_fi",
+      "arguments": {
+        "around": {
+          "x": 24.9526,
+          "y": 60.1694,
+          "radius_m": 300
+        },
+        "limit": 10
+      },
+      "result": {
+        "provenance": {
+          "server_version": "1.2.0",
+          "retrieved_at": "2026-12-08T08:47:43Z",
+          "sources": [
+            "metsakeskus_habitats_wfs",
+            "museovirasto_protected_sites_wfs",
+            "syke_groundwater_flood_wfs",
+            "syke_protected_sites_wfs"
+          ],
+          "request_count": 24,
+          "requests": null
+        },
+        "searched_bbox_tm35fin": [
+          386097.313,
+          6671738.199,
+          386697.313,
+          6672338.199
+        ],
+        "buffer_m": 0,
+        "flags": {
+          "protected_area": false,
+          "key_habitat": false,
+          "heritage_site": true,
+          "groundwater_area": false,
+          "flood_zone_1_100a": true,
+          "watercourse": false
+        },
+        "protected_areas": [],
+        "key_habitats": [],
+        "heritage_sites": [
+          {
+            "site_id": "1000006099",
+            "name": "Vironniemen Helsingin vanha asemakaava-alue",
+            "category": "ancient_monument",
+            "site_type": "asuinpaikat: kaupungit",
+            "dating": "historiallinen",
+            "municipality": "Helsinki",
+            "register_url": "https://www.kyppi.fi/to.aspx?id=112.1000006099",
+            "geometry_kind": "area",
+            "centroid": {
+              "wgs84": {
+                "lon": 24.954478,
+                "lat": 60.169676
+              },
+              "etrs_tm35fin": {
+                "easting": 386502.461,
+                "northing": 6672065.735
+              }
+            }
+          },
+          {
+            "site_id": "1000006099",
+            "name": "Vironniemen Helsingin vanha asemakaava-alue",
+            "category": "ancient_monument",
+            "site_type": "asuinpaikat: kaupungit",
+            "dating": "historiallinen",
+            "municipality": "Helsinki",
+            "register_url": "https://www.kyppi.fi/to.aspx?id=112.1000006099",
+            "geometry_kind": "point",
+            "centroid": {
+              "wgs84": {
+                "lon": 24.952051,
+                "lat": 60.169498
+              },
+              "etrs_tm35fin": {
+                "easting": 386367.195,
+                "northing": 6672050.026
+              }
+            }
+          },
+          {
+            "site_id": "4628",
+            "name": "Senaatintori ympäristöineen",
+            "category": "built_heritage_rky",
+            "site_type": null,
+            "dating": null,
+            "municipality": null,
+            "register_url": "http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4628",
+            "geometry_kind": "area",
+            "centroid": {
+              "wgs84": {
+                "lon": 24.952321,
+                "lat": 60.169942
+              },
+              "etrs_tm35fin": {
+                "easting": 386383.711,
+                "northing": 6672099.0
+              }
+            }
+          },
+          {
+            "site_id": "4654",
+            "name": "Helsingin Aleksanterinkatu",
+            "category": "built_heritage_rky",
+            "site_type": null,
+            "dating": null,
+            "municipality": null,
+            "register_url": "http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4654",
+            "geometry_kind": "area",
+            "centroid": {
+              "wgs84": {
+                "lon": 24.949148,
+                "lat": 60.169003
+              },
+              "etrs_tm35fin": {
+                "easting": 386204.458,
+                "northing": 6671999.912
+              }
+            }
+          },
+          {
+            "site_id": "1549",
+            "name": "Katajanokan vanha osa",
+            "category": "built_heritage_rky",
+            "site_type": null,
+            "dating": null,
+            "municipality": null,
+            "register_url": "http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=1549",
+            "geometry_kind": "area",
+            "centroid": {
+              "wgs84": {
+                "lon": 24.965717,
+                "lat": 60.167149
+              },
+              "etrs_tm35fin": {
+                "easting": 387117.24,
+                "northing": 6671765.047
+              }
+            }
+          },
+          {
+            "site_id": "4631",
+            "name": "Helsingin Kauppatori rajaavine rakennuksineen",
+            "category": "built_heritage_rky",
+            "site_type": null,
+            "dating": null,
+            "municipality": null,
+            "register_url": "http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4631",
+            "geometry_kind": "area",
+            "centroid": {
+              "wgs84": {
+                "lon": 24.954091,
+                "lat": 60.167329
+              },
+              "etrs_tm35fin": {
+                "easting": 386472.855,
+                "northing": 6671805.104
+              }
+            }
+          },
+          {
+            "site_id": "4634",
+            "name": "Suomen Pankki, Kansallisarkisto ja Säätytalo",
+            "category": "built_heritage_rky",
+            "site_type": null,
+            "dating": null,
+            "municipality": null,
+            "register_url": "http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4634",
+            "geometry_kind": "area",
+            "centroid": {
+              "wgs84": {
+                "lon": 24.953049,
+                "lat": 60.171573
+              },
+              "etrs_tm35fin": {
+                "easting": 386429.743,
+                "northing": 6672279.343
+              }
+            }
+          },
+          {
+            "site_id": "4633",
+            "name": "Helsingin yliopiston rakennukset",
+            "category": "built_heritage_rky",
+            "site_type": null,
+            "dating": null,
+            "municipality": null,
+            "register_url": "http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4633",
+            "geometry_kind": "area",
+            "centroid": {
+              "wgs84": {
+                "lon": 24.950506,
+                "lat": 60.171776
+              },
+              "etrs_tm35fin": {
+                "easting": 386289.341,
+                "northing": 6672306.309
+              }
+            }
+          },
+          {
+            "site_id": "4630",
+            "name": "Esplanadi-Bulevardi",
+            "category": "built_heritage_rky",
+            "site_type": null,
+            "dating": null,
+            "municipality": null,
+            "register_url": "http://www.rky.fi/read/asp/r_kohde_det.aspx?KOHDE_ID=4630",
+            "geometry_kind": "area",
+            "centroid": {
+              "wgs84": {
+                "lon": 24.941031,
+                "lat": 60.165896
+              },
+              "etrs_tm35fin": {
+                "easting": 385743.386,
+                "northing": 6671668.034
+              }
+            }
+          },
+          {
+            "site_id": "200190",
+            "name": "Virastotalo Kirkkokatu 14 - Snellmaninkatu 7",
+            "category": "protected_building",
+            "site_type": "Asetus 480/85,  ,  ,",
+            "dating": null,
+            "municipality": "Helsinki",
+            "register_url": "https://www.kyppi.fi/to.aspx?id=130.200190",
+            "geometry_kind": "point",
+            "centroid": {
+              "wgs84": {
+                "lon": 24.953847,
+                "lat": 60.170756
+              },
+              "etrs_tm35fin": {
+                "easting": 386471.158,
+                "northing": 6672186.972
+              }
+            }
+          }
+        ],
+        "groundwater_areas": [],
+        "flood_zones_1_100a": [
+          {
+            "flood_type": "river",
+            "return_period_years": 100,
+            "intersects": false,
+            "depth_classes": [],
+            "protected_by_structures": false
+          },
+          {
+            "flood_type": "sea",
+            "return_period_years": 100,
+            "intersects": true,
+            "depth_classes": [
+              "1 - 2 m"
+            ],
+            "protected_by_structures": false
+          }
+        ],
+        "watercourses": [],
+        "truncated": {
+          "heritage_sites": true
+        },
+        "warnings": [],
+        "attributions": [
+          "Contains open environmental data from the Finnish Environment Institute (SYKE), CC BY 4.0.",
+          "Contains open forest resource data from the Finnish Forest Centre (Suomen metsakeskus), CC BY 4.0.",
+          "Contains data from the Finnish Heritage Agency (Museovirasto) cultural environment register, CC BY 4.0."
+        ]
+      }
+    },
+    {
+      "tool": "query_soil_fi",
+      "arguments": {
+        "around": {
+          "x": 24.9526,
+          "y": 60.1694,
+          "radius_m": 300
+        }
+      },
+      "result": {
+        "provenance": {
+          "server_version": "1.2.0",
+          "retrieved_at": "2026-12-08T08:47:45Z",
+          "sources": [
+            "gtk_maapera_wfs"
+          ],
+          "request_count": 1,
+          "requests": null
+        },
+        "scale": "200k",
+        "count": 2,
+        "truncated": false,
+        "peat_present": false,
+        "class_counts": {
+          "water": 1,
+          "unmapped": 1
+        },
+        "polygons": [
+          {
+            "polygon_id": "maapera_200k_maalajit.158456",
+            "surface_soil": "Vesi (Ve)",
+            "surface_soil_class": "water",
+            "base_soil": "Vesi (Ve)",
+            "base_soil_class": "water",
+            "is_peat": false,
+            "landform": null,
+            "polygon_area_ha": 2915198.24,
+            "centroid": null
+          },
+          {
+            "polygon_id": "maapera_200k_maalajit.112795",
+            "surface_soil": "Kartoittamaton (0)",
+            "surface_soil_class": "unmapped",
+            "base_soil": "Kartoittamaton (0)",
+            "base_soil_class": "unmapped",
+            "is_peat": false,
+            "landform": null,
+            "polygon_area_ha": 2929.45,
+            "centroid": null
+          }
+        ],
+        "attribution": "Contains data from the Geological Survey of Finland (GTK) superficial deposits map (Maaperä), CC BY 4.0."
+      }
+    }
+  ],
+  "map": {
+    "tool": "render_map_fi",
+    "feature_count": 11
+  }
+}

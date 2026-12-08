@@ -11,6 +11,7 @@ All notable changes to `fi-geo-mcp` are documented in this file.
 - **Dataset reference** (`site/datasets.html` and `reference` in `fi-geo://sources`): provider, update cadence, vintage, resolution, CRS and height system, accuracy, known limits and citation text per source, taken from provider documentation; unstated facts are marked as such.
 - **Limits, privacy and versioning page** (`site/limits.html`): per-call caps read from the code, upstream quotas, what is logged and sent, key handling, and the Semantic Versioning promise.
 - **`CITATION.cff`** for software citation; release notes describe enabling a Zenodo DOI per release.
+- **Worked examples** (`site/examples.html`): three recorded key-free runs (plot screening, forest check, flood and weather) with tool calls, summarised and full answers, and SVG maps; `examples/replay.py` re-records them from the live server.
 
 ### Fixed
 - `fi-geo://sources` now lists `get_site_constraints_fi` under the heritage and key-habitat sources it queries.
