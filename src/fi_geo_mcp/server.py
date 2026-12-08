@@ -10,7 +10,7 @@ import sys
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 
 import httpx
 from mcp.server.auth.settings import AuthSettings
@@ -263,6 +263,11 @@ def _connection_toolsets(request: Any) -> frozenset[str] | None:
     if query is None:
         return None
     return parse_toolsets(query.get("toolsets"), strict=False)
+
+
+def _app_context(ctx: Context) -> AppContext:
+    """The lifespan context of the current request (the SDK types it as a plain dict)."""
+    return cast(AppContext, ctx.request_context.lifespan_context)
 
 
 def _unwrap_or_raise[T](result: T | ToolErrorResponse) -> T:
@@ -545,7 +550,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         names, use region as search context, bbox to restrict the area, or near to prioritize
         nearby candidates.
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         header_key, allow_fallback = _resolve_nls_credentials(ctx, app_ctx)
         result = await handle_geocode_place_fi(
             {
@@ -584,7 +589,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         using the NLS Geocoding API v2. Accepts either WGS84 (EPSG:4326, x=lon, y=lat)
         or ETRS-TM35FIN (EPSG:3067, x=easting, y=northing) coordinates within Finland.
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         header_key, allow_fallback = _resolve_nls_credentials(ctx, app_ctx)
         result = await handle_reverse_geocode_fi(
             {
@@ -622,7 +627,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         exact spelling, bounding box (WGS84 or ETRS-TM35FIN), and/or NLS placeType code.
         Returns concise, agent-friendly summaries capped to prevent context-window bloat.
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         header_key, allow_fallback = _resolve_nls_credentials(ctx, app_ctx)
         result = await handle_query_geographic_names_fi(
             {
@@ -656,7 +661,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         require an API key. Returns concise stand summaries (area, species, fertility,
         development class, age, height, timber volume, and dual-CRS centroid).
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         result = await handle_query_forest_stands_fi(
             {"bbox": _dump(bbox), "around": _dump(around), "limit": limit},
             client=app_ctx.metsakeskus_client,
@@ -681,7 +686,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         first. Returns notice number, arrival date, whether it is in force, area, cutting
         purpose/method codes, and dual-CRS centroid. No API key required.
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         result = await handle_query_harvest_notices_fi(
             {
                 "bbox": _dump(bbox),
@@ -710,7 +715,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         a Finland bounding box. These constrain harvesting. Returns habitat type and cutting
         restriction codes, area, survey date, and dual-CRS centroid. No API key required.
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         result = await handle_query_key_habitats_fi(
             {"bbox": _dump(bbox), "around": _dump(around), "limit": limit},
             client=app_ctx.metsakeskus_client,
@@ -736,7 +741,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         protected buildings, and World Heritage sites. Returns name, category, type, dating,
         municipality, official register link, and dual-CRS centroid. No API key required.
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         result = await handle_query_heritage_sites_fi(
             {
                 "bbox": _dump(bbox),
@@ -767,7 +772,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         precipitation at the nearest station, plus a 48-hour point forecast. Useful for judging
         whether forest ground can carry machinery. No API key required.
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         result = await handle_get_ground_conditions_fi(
             {"x": x, "y": y, "crs": crs, "days": days, "include_forecast": include_forecast},
             client=app_ctx.fmi_client,
@@ -794,7 +799,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         bearing capacity and drainage questions. Scale 200k covers all of Finland; 20k is
         detailed but not nationwide. Results capped at 25. No API key required.
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         result = await handle_query_soil_fi(
             {"bbox": bbox, "around": around, "scale": scale, "limit": limit},
             client=app_ctx.gtk_client,
@@ -914,7 +919,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         warning and a null flag instead of failing the call. Screening only, not a legal
         determination. No API key required.
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         result = await handle_get_site_constraints_fi(
             {"bbox": bbox, "around": around, "buffer_m": buffer_m, "limit": limit},
             syke=app_ctx.syke_client,
@@ -944,7 +949,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         classes), and significant flood risk areas. Unmapped is not the same as no flood
         risk. A failed layer is reported in warnings. No API key required.
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         result = await handle_query_groundwater_flood_fi(
             {"bbox": bbox, "around": around, "include": include, "limit": limit},
             client=app_ctx.syke_client,
@@ -972,7 +977,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         (palstat) with area in hectares and centroid, total area, and optional boundaries.
         No owner data. Requires your own free NLS API key (X-NLS-API-Key header over HTTP).
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         header_key, allow_fallback = _resolve_nls_credentials(ctx, app_ctx)
         result = await handle_lookup_property_fi(
             {
@@ -1010,7 +1015,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         harvesting terrain and frost hollows. No raw raster is returned. Requires your own
         free NLS API key (X-NLS-API-Key header over HTTP).
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         header_key, allow_fallback = _resolve_nls_credentials(ctx, app_ctx)
         result = await handle_get_terrain_fi(
             {
@@ -1047,7 +1052,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         Covers all forestry land, including private forests without stand data. Estimates
         are satellite-based with large per-pixel errors. No API key required.
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         result = await handle_get_forest_inventory_fi(
             {"x": x, "y": y, "crs": crs, "window_pixels": window_pixels},
             client=app_ctx.luke_client,
@@ -1076,7 +1081,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         Space OAuth client in the X-Copernicus-Client-Id and X-Copernicus-Client-Secret
         headers; it is used only for this call. Each call uses your Copernicus quota.
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         client_id, client_secret = _resolve_copernicus_credentials(ctx, app_ctx)
         result = await handle_get_vegetation_index_fi(
             {
@@ -1111,7 +1116,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         page, and publisher resource/API URLs. Metadata only: never downloads dataset
         contents. No API key required.
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         result = await handle_search_datasets_fi(
             {"query": query, "lang": lang, "limit": limit},
             client=app_ctx.avoindata_client,
@@ -1134,7 +1139,7 @@ def create_server(settings: Settings | None = None) -> FiGeoMCPServer:
         Finnish Environment Institute (SYKE) INSPIRE WFS 2.0.0 API within a Finland
         bounding box (EPSG:4326 or EPSG:3067). Does not require an API key.
         """
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = _app_context(ctx)
         result = await handle_query_protected_areas_fi(
             {"bbox": _dump(bbox), "around": _dump(around), "limit": limit},
             client=app_ctx.syke_client,
