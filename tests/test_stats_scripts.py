@@ -1,0 +1,200 @@
+"""Offline tests for the private usage-stats scripts (scripts/stats/)."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+import urllib.error
+from datetime import UTC, datetime
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+STATS_DIR = Path(__file__).resolve().parents[1] / "scripts" / "stats"
+
+
+def _load(name: str) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(f"stats_{name}", STATS_DIR / f"{name}.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+snapshot = _load("snapshot")
+dashboard = _load("dashboard")
+
+NOW = datetime(2026, 12, 9, 5, 17, tzinfo=UTC)
+
+
+def _ch(rows: list[list[object]]) -> bytes:
+    return json.dumps({"data": [[d, k, str(n)] for d, k, n in rows]}).encode()
+
+
+def fake_fetch(url: str, *, headers: dict[str, str] | None = None, data: bytes | None = None):
+    if url.startswith(snapshot.CLICKHOUSE_URL):
+        query = (data or b"").decode()
+        assert "{project:String}" in query  # the project name travels as a parameter
+        assert "param_project=fi-geo-mcp" in url
+        if "by_country" in query:
+            return _ch([["2026-12-07", "FI", 5], ["2026-12-08", "DE", 2], ["2026-12-09", "FI", 1]])
+        if "installer" in query:
+            return _ch([["2026-12-07", "uv", 4], ["2026-12-07", "", 1], ["2026-12-08", "pip", 2]])
+        return _ch([["2026-12-07", "1.5.1", 5]])
+    if url.endswith("/traffic/views?per=day"):
+        assert headers and headers["Authorization"] == "Bearer tok"
+        return json.dumps(
+            {"views": [{"timestamp": "2026-12-08T00:00:00Z", "count": 9, "uniques": 3}]}
+        ).encode()
+    if url.endswith("/traffic/clones?per=day"):
+        return json.dumps({"clones": []}).encode()
+    if url.endswith("/traffic/popular/referrers"):
+        return b'[{"referrer": "github.com", "count": 4, "uniques": 2}]'
+    if url.endswith("/traffic/popular/paths"):
+        return b'[{"path": "/o/r", "title": "t", "count": 4, "uniques": 2}]'
+    if url.endswith("/releases?per_page=100"):
+        return json.dumps(
+            [
+                {
+                    "tag_name": "v1.5.1",
+                    "assets": [{"name": "fi-geo-mcp.mcpb", "download_count": 7}],
+                }
+            ]
+        ).encode()
+    if url.startswith("https://api.github.com/repos/"):
+        return json.dumps(
+            {
+                "stargazers_count": 12,
+                "forks_count": 1,
+                "subscribers_count": 2,
+                "open_issues_count": 0,
+            }
+        ).encode()
+    if "/pkgs/container/" in url:
+        return b"<span>Total downloads</span>\n <h3 title='1234'>1.2K</h3>"
+    if url.startswith("https://zenodo.org/"):
+        return json.dumps(
+            {
+                "id": 1,
+                "stats": {"downloads": 3, "unique_downloads": 3, "views": 8, "unique_views": 5},
+            }
+        ).encode()
+    raise AssertionError(f"unexpected URL {url}")
+
+
+ENV = {"STATS_REPOSITORY": "o/r", "STATS_TOKEN": "tok"}
+
+
+@pytest.mark.parametrize(
+    ("html", "expected"),
+    [
+        ("<div>Total downloads</div><h3>57</h3>", 57),
+        ("Total downloads <b>1.2K</b>", 1200),
+        ("Total downloads\n\n 232M", 232_000_000),
+        ("Total downloads 1,024", 1024),
+    ],
+)
+def test_parse_ghcr_downloads(html: str, expected: int) -> None:
+    assert snapshot.parse_ghcr_downloads(html) == expected
+
+
+def test_parse_ghcr_downloads_missing() -> None:
+    with pytest.raises(ValueError):
+        snapshot.parse_ghcr_downloads("<html>nothing</html>")
+
+
+def test_collect_all_sources() -> None:
+    snap = snapshot.collect(fake_fetch, ENV, 35, NOW)
+    assert snap["errors"] == {}
+    assert snap["date"] == "2026-12-09"
+    assert snap["pypi"]["by_installer"][0] == ["2026-12-07", "uv", 4]
+    assert snap["github"]["release_assets"] == [
+        {"release": "v1.5.1", "name": "fi-geo-mcp.mcpb", "downloads": 7}
+    ]
+    assert snap["traffic"]["views"] == [["2026-12-08", 9, 3]]
+    assert snap["ghcr"]["total_downloads"] == 1200
+    assert snap["zenodo"]["downloads"] == 3
+
+
+def test_collect_keeps_going_when_a_source_fails() -> None:
+    def flaky(url: str, **kwargs):
+        if url.startswith("https://zenodo.org/"):
+            raise urllib.error.URLError("down")
+        return fake_fetch(url, **kwargs)
+
+    snap = snapshot.collect(flaky, {"STATS_REPOSITORY": "o/r"}, 35, NOW)
+    assert set(snap["errors"]) == {"zenodo", "traffic"}  # traffic: no token
+    assert "tok" not in json.dumps(snap)
+    assert snap["pypi"] and snap["github"] and snap["ghcr"]
+
+
+def test_http_get_refuses_plain_http() -> None:
+    with pytest.raises(ValueError):
+        snapshot.http_get("http://example.com")
+
+
+def _snap(date: str, installs: list[list[object]], stars: int) -> dict[str, object]:
+    return {
+        "schema": 1,
+        "date": date,
+        "collected_at": f"{date}T05:17:00+00:00",
+        "repository": "o/r",
+        "errors": {},
+        "pypi": {"by_country": [], "by_installer": installs, "by_version": [], "by_system": []},
+        "github": {
+            "stars": stars,
+            "forks": 0,
+            "release_assets": [{"name": "fi-geo-mcp.mcpb", "downloads": 2}],
+        },
+        "traffic": {"views": [], "clones": [], "referrers": [], "paths": []},
+    }
+
+
+def test_build_payload_newest_snapshot_wins_and_partial_days_drop() -> None:
+    older = _snap("2026-12-08", [["2026-12-07", "uv", 1], ["2026-12-08", "uv", 99]], 10)
+    newer = _snap(
+        "2026-12-09",
+        [["2026-12-07", "uv", 3], ["2026-12-07", "bandersnatch", 2], ["2026-12-08", "pip", 4]],
+        12,
+    )
+    payload = dashboard.build_payload([newer, older])
+    # 2026-12-08 from the older snapshot was its own (partial) day and is replaced by the newer.
+    assert payload["installs"] == [["2026-12-07", 3, 2], ["2026-12-08", 4, 0]]
+    assert [h["stars"] for h in payload["history"]] == [10, 12]
+    assert payload["history"][-1]["mcpb"] == 2
+    assert payload["history"][-1]["docker"] is None
+
+
+def test_build_payload_tolerates_missing_sources() -> None:
+    snap = _snap("2026-12-09", [], 1)
+    del snap["traffic"], snap["github"]
+    snap["errors"] = {"traffic": "RuntimeError: no token"}
+    payload = dashboard.build_payload([snap])
+    assert payload["views"] == [] and payload["referrers"] == []
+    assert payload["errors"] == {"traffic": "RuntimeError: no token"}
+
+
+def test_render_inlines_data_safely() -> None:
+    snap = _snap("2026-12-09", [], 1)
+    snap["traffic"]["referrers"] = [{"referrer": "</script><script>x()", "count": 1, "uniques": 1}]
+    html = dashboard.render(dashboard.build_payload([snap]))
+    assert "/*__DATA__*/" not in html
+    assert "</script><script>x()" not in html
+    assert html.count("</script>") == 2
+
+
+def test_main_end_to_end(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(snapshot, "http_get", fake_fetch)
+    for key, value in ENV.items():
+        monkeypatch.setenv(key, value)
+    assert snapshot.main(["--out", str(tmp_path)]) == 0
+    assert len(list((tmp_path / "snapshots").glob("*.json"))) == 1
+    assert dashboard.main([str(tmp_path)]) == 0
+    assert "fi-geo-mcp usage" in (tmp_path / "dashboard.html").read_text(encoding="utf-8")
+
+
+def test_dashboard_without_snapshots(tmp_path: Path) -> None:
+    assert dashboard.main([str(tmp_path)]) == 1

@@ -23,10 +23,10 @@ jobs:
         run: echo "CI_USER=$(id -u):$(id -g)" >> "$GITHUB_ENV"
 
       - name: Run ruff lint
-        run: docker compose run --rm --no-deps --user "$CI_USER" fi-geo-mcp ruff check src tests examples evals
+        run: docker compose run --rm --no-deps --user "$CI_USER" fi-geo-mcp ruff check src tests examples evals scripts/stats
 
       - name: Run ruff format check
-        run: docker compose run --rm --no-deps --user "$CI_USER" fi-geo-mcp ruff format --check src tests examples evals
+        run: docker compose run --rm --no-deps --user "$CI_USER" fi-geo-mcp ruff format --check src tests examples evals scripts/stats
 
       - name: Lint Markdown
         run: docker run --rm -v "$PWD:/w:ro" -w /w -e npm_config_cache=/tmp/npm node:22-slim npx -y markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"

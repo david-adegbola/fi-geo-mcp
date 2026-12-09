@@ -36,6 +36,8 @@
 | `make run-http` | Run MCP server over `streamable-http` on `http://localhost:8000/mcp`. |
 | `make shell` | Open an interactive `/bin/bash` shell inside the container. |
 | `make clean` | Stop/remove containers and local `.pytest_cache` / `.ruff_cache`. |
+| `make stats-snapshot` | Collect today's usage snapshot into `STATS_DIR` (default `../fi-geo-mcp-stats`); see §8. |
+| `make stats-dashboard` | Rebuild `STATS_DIR/dashboard.html` from the snapshots; see §8. |
 
 ---
 
@@ -114,3 +116,37 @@ The public promise is on the [limits page](https://david-adegbola.github.io/fi-g
   changelog, at least one minor release before the major release that removes it.
 - `tests/test_tool_schemas.py` pins the published input schemas to the Pydantic models;
   a diff in `site/tools.html` after `make docs` is the quickest way to see an interface change.
+
+## 8. Private usage stats
+
+A maintainer-only view of how many people install and look at fi-geo-mcp. It reads numbers
+that services already publish or count; the MCP server sends nothing, so the privacy
+promise on the limits page is unchanged.
+
+| Source | Numbers | Needs |
+| --- | --- | --- |
+| PyPI (ClickHouse's public mirror of the PyPI BigQuery dataset) | Installs per day by country, installer, version and OS | nothing |
+| GitHub API | Stars, forks, `.mcpb` release-asset downloads | nothing |
+| GitHub traffic API | Views, unique visitors, clones, referrers, popular pages (GitHub keeps 14 days) | `STATS_TOKEN` |
+| GHCR package page | Total Docker pulls (rounded above 1,000) | nothing |
+| Zenodo | Downloads and views over all versions | nothing |
+
+`.github/workflows/stats.yml` runs daily at 05:17 UTC. It writes
+`snapshots/YYYY-MM-DD.json` and a rebuilt `dashboard.html` to a **separate private
+repository**, because this repository is public. Without `STATS_REPO` and `STATS_TOKEN` it
+skips with a notice and writes nothing.
+
+Setup (once):
+
+1. Create a private repository, for example `fi-geo-mcp-stats`, **with a README** (checkout
+   fails on an empty repository).
+2. Create a fine-grained token with access to both repositories: **Administration: read** on
+   `fi-geo-mcp` (traffic) and **Contents: read and write** on the stats repository.
+3. In `fi-geo-mcp` settings, add the variable `STATS_REPO` (`owner/fi-geo-mcp-stats`) and the
+   secret `STATS_TOKEN`.
+4. Run the workflow once by hand with `pypi_days` = `3650` to backfill PyPI history.
+
+To view: pull the stats repository and open `dashboard.html`, or rebuild it locally with
+`make stats-dashboard STATS_DIR=../fi-geo-mcp-stats`. Read downloads as trends, not people:
+CI runs, mirrors and repeat installs all count, and the dashboard shows package installers
+(pip, uv, poetry and similar) apart from mirrors and unknown clients.
