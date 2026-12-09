@@ -116,7 +116,22 @@ Embed a single valid `<script type="application/ld+json">` block in `site/index.
 
 ---
 
-## 6. Verification & Post-Deploy Checklist
+## 6. Page-View Counting (GoatCounter)
+
+- Cookieless counting with [GoatCounter](https://www.goatcounter.com/): no cookies and no
+  cookie banner; GoatCounter does not store IP addresses or user-agent strings.
+- **Added at deploy only.** `pages.yml` inserts the script before `</head>` in every
+  `site/**/*.html` when the repository variable `GOATCOUNTER_CODE` is set (the `<code>` in
+  `<code>.goatcounter.com`). Committed pages never contain it, so forks, previews and local
+  copies do not count; a test enforces this.
+- The code is checked against `^[a-z0-9-]{2,50}$` before it reaches the HTML. The script is the
+  versioned `count.v5.js` with GoatCounter's published SRI hash; to move to a new version,
+  take the URL and hash from their
+  [count.js versions page](https://www.goatcounter.com/help/countjs-versions).
+- The limits page ("This documentation site") says what is counted. Change that text in
+  `docs_gen.py` and run `make docs` if the setup changes.
+
+## 7. Verification & Post-Deploy Checklist
 
 Before publishing `site/`:
 
