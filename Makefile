@@ -75,7 +75,7 @@ linkedin-screenshots: ## Capture the three LinkedIn PNGs inside the Playwright D
 
 stats-snapshot: ## Collect today's usage snapshot into STATS_DIR (default ../fi-geo-mcp-stats; STATS_TOKEN enables traffic)
 	mkdir -p "$(STATS_DIR)"
-	$(STATS_RUN) -e STATS_TOKEN python:3.12-slim python /scripts/snapshot.py --out /data
+	$(STATS_RUN) -e STATS_TOKEN -e GOATCOUNTER_CODE -e GOATCOUNTER_TOKEN python:3.12-slim python /scripts/snapshot.py --out /data
 
 stats-dashboard: ## Rebuild STATS_DIR/dashboard.html from the snapshots (private; open it in a browser)
 	$(STATS_RUN) python:3.12-slim python /scripts/dashboard.py /data

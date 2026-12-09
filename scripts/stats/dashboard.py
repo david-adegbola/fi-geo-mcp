@@ -25,6 +25,8 @@ from typing import Any
 # or unknown, shown separately so it never inflates the headline.
 PACKAGE_INSTALLERS = {"pip", "uv", "poetry", "pdm", "pipenv", "hatch", "pipx"}
 BREAKDOWNS = ("by_country", "by_installer", "by_version", "by_system")
+# GoatCounter (docs site): visitors per day, then [date, name, visitors] rows.
+DOCS_SERIES = ("visitors", "pages", "toprefs", "locations", "browsers", "systems", "sizes")
 TEMPLATE = Path(__file__).with_name("dashboard_template.html")
 
 
@@ -93,8 +95,17 @@ def build_payload(snapshots: list[dict[str, Any]]) -> dict[str, Any]:
             }
         )
 
+    docs = {
+        name: _flatten(
+            _merge_daily(snapshots, lambda s, n=name: (s.get("goatcounter") or {}).get(n))
+        )
+        for name in DOCS_SERIES
+    }
+    docs["configured"] = any("goatcounter" in s.get("sources", []) for s in snapshots)
+
     latest_traffic = latest.get("traffic") or {}
     return {
+        "docs": docs,
         "repository": latest.get("repository"),
         "collected_at": latest["collected_at"],
         "snapshot_count": len(snapshots),

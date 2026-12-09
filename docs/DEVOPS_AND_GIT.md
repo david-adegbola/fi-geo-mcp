@@ -130,6 +130,7 @@ promise on the limits page is unchanged.
 | GitHub traffic API | Views, unique visitors, clones, referrers, popular pages (GitHub keeps 14 days) | `STATS_TOKEN` |
 | GHCR package page | Total Docker pulls (rounded above 1,000) | nothing |
 | Zenodo | Downloads and views over all versions | nothing |
+| GoatCounter (docs site, optional) | Visitors per day and per page; referrers, locations, browsers, OS and screen sizes per day (last 14 days of each run) | `GOATCOUNTER_CODE` + `GOATCOUNTER_TOKEN` |
 
 `.github/workflows/stats.yml` runs daily at 05:17 UTC. It writes
 `snapshots/YYYY-MM-DD.json` and a rebuilt `dashboard.html` to a **separate private
@@ -145,6 +146,10 @@ Setup (once):
 3. In `fi-geo-mcp` settings, add the variable `STATS_REPO` (`owner/fi-geo-mcp-stats`) and the
    secret `STATS_TOKEN`.
 4. Run the workflow once by hand with `pypi_days` = `3650` to backfill PyPI history.
+5. Optional, for docs-site visitors: in GoatCounter create an API key with only **Read
+   statistics**, and add it as the secret `GOATCOUNTER_TOKEN`. The variable `GOATCOUNTER_CODE`
+   is the same one the Pages deploy uses for the counter. Without both, this source is skipped
+   quietly. Calls stay under GoatCounter's 4 requests/second limit (about 70 per run).
 
 To view: pull the stats repository and open `dashboard.html`, or rebuild it locally with
 `make stats-dashboard STATS_DIR=../fi-geo-mcp-stats`. Read downloads as trends, not people:

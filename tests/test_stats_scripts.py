@@ -198,3 +198,96 @@ def test_main_end_to_end(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
 
 def test_dashboard_without_snapshots(tmp_path: Path) -> None:
     assert dashboard.main([str(tmp_path)]) == 1
+
+
+GC_ENV = {**ENV, "GOATCOUNTER_CODE": "fi-geo-docs", "GOATCOUNTER_TOKEN": "gc-secret"}
+
+
+def gc_fetch(url: str, *, headers: dict[str, str] | None = None, data: bytes | None = None):
+    if not url.startswith("https://fi-geo-docs.goatcounter.com/api/v0/"):
+        return fake_fetch(url, headers=headers, data=data)
+    assert headers and headers["Authorization"] == "Bearer gc-secret"
+    if "/stats/total?" in url:
+        return json.dumps(
+            {
+                "total": 9,
+                "stats": [{"day": "2026-12-07", "daily": 4}, {"day": "2026-12-08", "daily": 5}],
+            }
+        ).encode()
+    if "/stats/hits?" in url:
+        return json.dumps(
+            {
+                "hits": [
+                    {
+                        "path": "/start.html",
+                        "event": False,
+                        "stats": [
+                            {"day": "2026-12-08", "daily": 3},
+                            {"day": "2026-12-07", "daily": 0},
+                        ],
+                    },
+                    {
+                        "path": "copy-config",
+                        "event": True,
+                        "stats": [{"day": "2026-12-08", "daily": 7}],
+                    },
+                ]
+            }
+        ).encode()
+    if "/stats/locations?" in url:
+        return b'{"stats": [{"id": "FI", "name": "Finland", "count": 2}], "more": false}'
+    return b'{"stats": [], "more": false}'
+
+
+def test_goatcounter_collected_per_day_without_leaking_the_key() -> None:
+    sleeps: list[float] = []
+    snap = snapshot.collect(gc_fetch, GC_ENV, 35, NOW, sleep=sleeps.append)
+    assert snap["errors"] == {}
+    gc = snap["goatcounter"]
+    assert gc["visitors"] == [["2026-12-07", 4], ["2026-12-08", 5]]
+    assert gc["pages"] == [["2026-12-08", "/start.html", 3]]  # events and zero days dropped
+    # One request per day for each breakdown, for the 14 days before the snapshot date.
+    assert [r[0] for r in gc["locations"]][0] == "2026-11-25"
+    assert [r[0] for r in gc["locations"]][-1] == "2026-12-08"
+    assert len(gc["locations"]) == 14 and gc["locations"][-1][1:] == ["Finland", 2]
+    assert len(sleeps) == 2 + 14 * 5  # paced under the 4 requests/second limit
+    assert "gc-secret" not in json.dumps(snap)
+
+
+def test_goatcounter_is_optional() -> None:
+    snap = snapshot.collect(fake_fetch, ENV, 35, NOW, sleep=lambda _: None)
+    assert "goatcounter" not in snap and "goatcounter" not in snap["errors"]
+    assert "goatcounter" not in snap["sources"]
+
+
+def test_goatcounter_rejects_a_bad_code() -> None:
+    env = {**GC_ENV, "GOATCOUNTER_CODE": "evil.example.com/x"}
+    snap = snapshot.collect(fake_fetch, env, 35, NOW, sleep=lambda _: None)
+    assert snap["errors"]["goatcounter"].startswith("ValueError")
+
+
+def test_goatcounter_waits_and_retries_on_429() -> None:
+    calls = {"n": 0}
+    waits: list[float] = []
+
+    def limited(url: str, **kwargs):
+        if "/stats/total?" in url and calls["n"] == 0:
+            calls["n"] += 1
+            raise urllib.error.HTTPError(
+                url, 429, "Too Many Requests", {"X-Rate-Limit-Reset": "2"}, None
+            )
+        return gc_fetch(url, **kwargs)
+
+    gc = snapshot.collect_goatcounter(limited, "fi-geo-docs", "gc-secret", 3, NOW, waits.append)
+    assert waits[0] == 2.0 and gc["visitors"]
+
+
+def test_dashboard_payload_includes_docs_visitors() -> None:
+    snap = snapshot.collect(gc_fetch, GC_ENV, 35, NOW, sleep=lambda _: None)
+    payload = dashboard.build_payload([snap])
+    assert payload["docs"]["configured"] is True
+    assert payload["docs"]["visitors"] == [["2026-12-07", 4], ["2026-12-08", 5]]
+    assert ["2026-12-08", "Finland", 2] in payload["docs"]["locations"]
+
+    plain = dashboard.build_payload([snapshot.collect(fake_fetch, ENV, 35, NOW)])
+    assert plain["docs"]["configured"] is False and plain["docs"]["visitors"] == []

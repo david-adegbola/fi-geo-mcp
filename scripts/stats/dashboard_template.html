@@ -168,6 +168,25 @@
       <table id="tb-paths"></table></div>
   </section>
 
+  <section class="card" aria-labelledby="h-docs">
+    <h2 id="h-docs">Docs site visitors</h2>
+    <p class="sub">Visitors to the documentation site, counted by GoatCounter without cookies.
+      <span id="docs-total"></span></p>
+    <div id="docs-body">
+      <div class="chart" id="c-docs"></div>
+      <details><summary>Table view</summary><div class="scroll"><table id="tb-docs"></table></div></details>
+      <div class="grid three" style="margin: 16px 0 0">
+        <div><h2>Pages</h2><div class="bars" id="b-docs-pages"></div></div>
+        <div><h2>Referring sites</h2><div class="bars" id="b-docs-refs"></div></div>
+        <div><h2>Locations</h2><div class="bars" id="b-docs-loc"></div></div>
+        <div><h2>Browsers</h2><div class="bars" id="b-docs-browsers"></div></div>
+        <div><h2>Operating systems</h2><div class="bars" id="b-docs-systems"></div></div>
+      </div>
+      <p class="note">Referrers, locations, browsers and systems cover the last 14 days of each
+        snapshot; earlier days come from older snapshots.</p>
+    </div>
+  </section>
+
   <footer>
     <ul>
       <li>Downloads are not people: CI pipelines, rebuilt containers and repeat installs each count.
@@ -291,39 +310,72 @@ function colPath(x, y, w, hgt, round) {
 }
 
 // ---- charts ---------------------------------------------------------------
-function dailyChart(dates) {
-  const box = el("c-daily"); box.replaceChildren();
-  const map = new Map(D.installs.map((r) => [r[0], r]));
-  const rows = dates.map((d) => { const r = map.get(d); return [d, r ? r[1] : 0, r ? r[2] : 0]; });
+// Stacked columns per day. source: [[date, v1, v2, ...]]; series: [[color, label], ...].
+function columnChart(boxId, tableId, dates, source, series, ariaLabel) {
+  const box = el(boxId); box.replaceChildren();
+  const map = new Map(source.map((r) => [r[0], r]));
+  const rows = dates.map((d) => { const r = map.get(d);
+    return [d, ...series.map((_, k) => (r ? r[k + 1] || 0 : 0))]; });
+  const sum = (r) => r.slice(1).reduce((t, v) => t + v, 0);
   const f = frame(box, 220);
-  const max = niceMax(Math.max(0, ...rows.map((r) => r[1] + r[2])));
+  const max = niceMax(Math.max(0, ...rows.map(sum)));
   drawGrid(f, max);
   const band = f.w / rows.length, bw = Math.max(1, Math.min(24, band * 0.7));
   const gap = band >= 6 ? 2 : 0, round = bw >= 6;
   const yOf = (v) => (v / max) * f.hh, base = f.m.top + f.hh;
-  rows.forEach(([d, a, b], i) => {
+  rows.forEach((r, i) => {
     const x = f.m.left + i * band + (band - bw) / 2;
-    const ha = yOf(a), hb = yOf(b);
-    if (a > 0) f.svg.append(s("path", { d: colPath(x, base - ha, bw, ha, round && b === 0),
-      fill: "var(--series-1)" }));
-    if (b > 0) {
-      const top = base - ha - (a > 0 ? gap : 0) - hb;
-      f.svg.append(s("path", { d: colPath(x, top, bw, hb, round), fill: "var(--series-2)" }));
-    }
+    const vals = r.slice(1), topK = vals.map((v) => v > 0).lastIndexOf(true);
+    let y = base;
+    vals.forEach((v, k) => {
+      if (v <= 0) return;
+      const hgt = yOf(v);
+      if (y < base) y -= gap;
+      y -= hgt;
+      f.svg.append(s("path", { d: colPath(x, y, bw, hgt, round && k === topK),
+        fill: series[k][0] }));
+    });
     const hit = s("rect", { x: f.m.left + i * band, y: f.m.top, width: band, height: f.hh,
       fill: "transparent" });
-    hit.addEventListener("mousemove", (e) => showTip(e, tipLines(fmtDate(d), [
-      ["var(--series-1)", "Package installers", nf.format(a)],
-      ["var(--series-2)", "Mirrors and other", nf.format(b)],
-      [null, "Total", nf.format(a + b)]])));
+    const lines = series.map(([color, label], k) => [color, label, nf.format(vals[k])]);
+    if (series.length > 1) lines.push([null, "Total", nf.format(sum(r))]);
+    hit.addEventListener("mousemove", (e) => showTip(e, tipLines(fmtDate(r[0]), lines)));
     hit.addEventListener("mouseleave", hideTip);
     f.svg.append(hit);
   });
   drawXLabels(f, dates, (i) => f.m.left + i * band + band / 2);
-  f.svg.setAttribute("aria-label", "PyPI installs per day; see the table view for values");
+  f.svg.setAttribute("aria-label", `${ariaLabel}; see the table view for values`);
   box.append(f.svg);
-  table("tb-daily", ["Date", "Package installers", "Mirrors and other", "Total"],
-    rows.slice().reverse().map(([d, a, b]) => [d, a, b, a + b]));
+  const head = ["Date", ...series.map((x) => x[1]), ...(series.length > 1 ? ["Total"] : [])];
+  table(tableId, head, rows.slice().reverse().map((r) =>
+    series.length > 1 ? [...r, sum(r)] : r));
+}
+
+function dailyChart(dates) {
+  columnChart("c-daily", "tb-daily", dates, D.installs,
+    [["var(--series-1)", "Package installers"], ["var(--series-2)", "Mirrors and other"]],
+    "PyPI installs per day");
+}
+
+function docsSection(dates) {
+  const box = el("docs-body");
+  if (!D.docs.configured) {
+    box.replaceChildren(h("p", { class: "empty" }, "Not set up yet. Add GOATCOUNTER_CODE " +
+      "(variable) and GOATCOUNTER_TOKEN (secret, an API key with “read statistics”) to " +
+      "the fi-geo-mcp repository settings."));
+    el("docs-total").textContent = "";
+    return;
+  }
+  const v = inRange(D.docs.visitors, dates);
+  el("docs-total").textContent =
+    `${nf.format(v.reduce((t, r) => t + r[1], 0))} visitors in the ${days ? `last ${days} days` : "collected days"}`;
+  columnChart("c-docs", "tb-docs", dates, D.docs.visitors,
+    [["var(--series-1)", "Visitors"]], "Docs site visitors per day");
+  barList("b-docs-pages", inRange(D.docs.pages, dates), (k) => k, 10, "Visitors");
+  barList("b-docs-refs", inRange(D.docs.toprefs, dates), (k) => k || "Direct or unknown", 10, "Visitors");
+  barList("b-docs-loc", inRange(D.docs.locations, dates), (k) => k || "Unknown", 10, "Visitors");
+  barList("b-docs-browsers", inRange(D.docs.browsers, dates), (k) => k || "Unknown", 6, "Visitors");
+  barList("b-docs-systems", inRange(D.docs.systems, dates), (k) => k || "Unknown", 6, "Visitors");
 }
 
 function trafficChart(dates) {
@@ -377,12 +429,12 @@ function trafficChart(dates) {
     rows.filter((r) => r[1] != null).reverse());
 }
 
-function barList(id, rows, label, limit) {
+function barList(id, rows, label, limit, unit = "Installs") {
   const box = el(id); box.replaceChildren();
   const totals = new Map();
   for (const [, key, n] of rows) totals.set(key, (totals.get(key) || 0) + n);
   let list = [...totals.entries()].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
-  if (!list.length) { box.append(h("p", { class: "empty" }, "No installs in this range.")); return 0; }
+  if (!list.length) { box.append(h("p", { class: "empty" }, `No ${unit.toLowerCase()} in this range.`)); return 0; }
   const sum = list.reduce((t, [, n]) => t + n, 0);
   if (list.length > limit) {
     const rest = list.slice(limit - 1).reduce((t, [, n]) => t + n, 0);
@@ -398,7 +450,7 @@ function barList(id, rows, label, limit) {
     track.append(bar, h("span", { class: "bar-val" }, fmtBig(n)));
     row.append(track);
     row.addEventListener("mousemove", (e) => showTip(e, tipLines(name, [
-      [null, "Installs", nf.format(n)], [null, "Share", `${((n / sum) * 100).toFixed(1)}%`]])));
+      [null, unit, nf.format(n)], [null, "Share", `${((n / sum) * 100).toFixed(1)}%`]])));
     row.addEventListener("mouseleave", hideTip);
     box.append(row);
   }
@@ -460,6 +512,7 @@ function render() {
   barList("b-version", inRange(D.version, dates), (k) => k || "Unknown", 8);
   barList("b-system", inRange(D.system, dates), (k) => k || "Unknown", 6);
   trafficChart(dates);
+  docsSection(dates);
 }
 
 el("meta").textContent = `${D.repository || ""} · data to ${fmtDate(lastDate)} · ` +

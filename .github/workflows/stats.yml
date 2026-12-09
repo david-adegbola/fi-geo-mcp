@@ -7,6 +7,8 @@ name: Usage Stats Snapshot (private)
 #   vars.STATS_REPO     owner/name of the private stats repository
 #   secrets.STATS_TOKEN fine-grained token: Administration read on this repository (traffic),
 #                       Contents read/write on STATS_REPO
+#   vars.GOATCOUNTER_CODE / secrets.GOATCOUNTER_TOKEN  optional: docs-site GoatCounter code and
+#                       an API key with "read statistics" (skipped when either is unset)
 
 on:
   schedule:
@@ -60,13 +62,15 @@ jobs:
         if: steps.config.outputs.enabled == 'true'
         env:
           STATS_REPOSITORY: ${{ github.repository }}
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
           STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
           PYPI_DAYS: ${{ inputs.pypi_days || '35' }}
         run: |
           case "$PYPI_DAYS" in ''|*[!0-9]*) echo "pypi_days must be a number"; exit 1;; esac
           docker run --rm --user "$(id -u):$(id -g)" \
             -v "$PWD/scripts/stats:/scripts:ro" -v "$PWD/stats-data:/data" \
-            -e STATS_REPOSITORY -e STATS_TOKEN \
+            -e STATS_REPOSITORY -e STATS_TOKEN -e GOATCOUNTER_CODE -e GOATCOUNTER_TOKEN \
             python:3.12-slim \
             sh -c "python /scripts/snapshot.py --out /data --pypi-days $PYPI_DAYS && python /scripts/dashboard.py /data"
 

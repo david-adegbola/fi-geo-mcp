@@ -2,8 +2,8 @@
 
 Nothing here touches the MCP server or its users: every number comes from a service that
 already counts downloads or page views (PyPI via ClickHouse's public dataset, GitHub, GHCR,
-Zenodo). Each source is collected on its own; a failing source is recorded as an error and
-the others are still written.
+Zenodo, and GoatCounter for the docs site when configured). Each source is collected on its
+own; a failing source is recorded as an error and the others are still written.
 
 Usage (stdlib only, Python 3.12):
 
@@ -15,6 +15,8 @@ Environment:
     PYPI_PROJECT      PyPI project name (default fi-geo-mcp)
     GHCR_PACKAGE      container package name (default fi-geo-mcp)
     ZENODO_CONCEPT_ID Zenodo concept record id (default 24969296)
+    GOATCOUNTER_CODE  docs-site GoatCounter code (optional, with GOATCOUNTER_TOKEN)
+    GOATCOUNTER_TOKEN GoatCounter API key with "read statistics" (optional)
 """
 
 from __future__ import annotations
@@ -24,11 +26,12 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -169,7 +172,75 @@ def collect_zenodo(fetch: Fetch, concept_id: str) -> dict[str, Any]:
     }
 
 
-def collect(fetch: Fetch, env: dict[str, str], pypi_days: int, now: datetime) -> dict[str, Any]:
+GOATCOUNTER_CODE_RE = re.compile(r"^[a-z0-9-]{2,50}$")
+# /stats/{page} only reports totals for a range, so these are fetched one day at a time.
+GOATCOUNTER_BREAKDOWNS = ("toprefs", "locations", "browsers", "systems", "sizes")
+GOATCOUNTER_BREAKDOWN_DAYS = 14  # GoatCounter has data only from sign-up; no long backfill
+GOATCOUNTER_MAX_WINDOW_DAYS = 400
+_HOUR = "%Y-%m-%dT%H:00:00Z"
+
+
+def _goatcounter(
+    fetch: Fetch, code: str, token: str, path: str, params: dict[str, Any], sleep
+) -> Any:
+    url = f"https://{code}.goatcounter.com/api/v0/{path}?{urllib.parse.urlencode(params)}"
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+    for attempt in range(3):
+        try:
+            body = fetch(url, headers=headers)
+        except urllib.error.HTTPError as exc:
+            # 4 requests/second; on 429 wait for the reset GoatCounter reports, then retry.
+            if exc.code != 429 or attempt == 2:
+                raise
+            reset = exc.headers.get("X-Rate-Limit-Reset") if exc.headers else None
+            sleep(min(float(reset or 1), 10))
+            continue
+        sleep(0.3)
+        return json.loads(body)
+    raise RuntimeError("unreachable")
+
+
+def collect_goatcounter(
+    fetch: Fetch, code: str, token: str, days: int, now: datetime, sleep=time.sleep
+) -> dict[str, Any]:
+    if not GOATCOUNTER_CODE_RE.match(code):
+        raise ValueError("GOATCOUNTER_CODE must be the site code (letters, digits, hyphens)")
+    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    window = {
+        "start": (today - timedelta(days=min(days, GOATCOUNTER_MAX_WINDOW_DAYS))).strftime(_HOUR),
+        "end": now.strftime(_HOUR),
+    }
+
+    def get(path: str, params: dict[str, Any]) -> Any:
+        return _goatcounter(fetch, code, token, path, params, sleep)
+
+    total = get("stats/total", window)
+    hits = get("stats/hits", {**window, "limit": 100})
+    out: dict[str, Any] = {
+        "visitors": [[s["day"][:10], s["daily"]] for s in total.get("stats") or []],
+        "pages": [
+            [s["day"][:10], hit["path"], s["daily"]]
+            for hit in hits.get("hits") or []
+            if not hit.get("event")
+            for s in hit.get("stats") or []
+            if s["daily"]
+        ],
+    }
+    for page in GOATCOUNTER_BREAKDOWNS:
+        out[page] = []
+    for back in range(min(days, GOATCOUNTER_BREAKDOWN_DAYS), 0, -1):
+        day = today - timedelta(days=back)
+        # Hour-rounded bounds; the 23:00 bucket is the day's last hour.
+        params = {"start": day.strftime(_HOUR), "end": day.replace(hour=23).strftime(_HOUR)}
+        for page in GOATCOUNTER_BREAKDOWNS:
+            stats = get(f"stats/{page}", {**params, "limit": 20}).get("stats") or []
+            out[page] += [[day.date().isoformat(), s["name"], s["count"]] for s in stats]
+    return out
+
+
+def collect(
+    fetch: Fetch, env: dict[str, str], pypi_days: int, now: datetime, sleep=time.sleep
+) -> dict[str, Any]:
     repo = env.get("STATS_REPOSITORY") or "david-adegbola/fi-geo-mcp"
     token = env.get("STATS_TOKEN") or None
     sources: dict[str, Callable[[], dict[str, Any]]] = {
@@ -179,11 +250,17 @@ def collect(fetch: Fetch, env: dict[str, str], pypi_days: int, now: datetime) ->
         "ghcr": lambda: collect_ghcr(fetch, repo, env.get("GHCR_PACKAGE") or "fi-geo-mcp"),
         "zenodo": lambda: collect_zenodo(fetch, env.get("ZENODO_CONCEPT_ID") or "24969296"),
     }
+    gc_code, gc_token = env.get("GOATCOUNTER_CODE"), env.get("GOATCOUNTER_TOKEN")
+    if gc_code and gc_token:  # optional: skipped quietly until the docs counter is set up
+        sources["goatcounter"] = lambda: collect_goatcounter(
+            fetch, gc_code, gc_token, pypi_days, now, sleep
+        )
     snapshot: dict[str, Any] = {
         "schema": SCHEMA_VERSION,
         "date": now.date().isoformat(),
         "collected_at": now.isoformat(timespec="seconds"),
         "repository": repo,
+        "sources": list(sources),
         "errors": {},
     }
     for name, run in sources.items():
@@ -215,7 +292,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"warning: {name}: {error}", file=sys.stderr)
     print(f"wrote {target}", file=sys.stderr)
     # Fail only when nothing at all could be collected.
-    return 1 if len(snapshot["errors"]) == 5 else 0
+    return 1 if len(snapshot["errors"]) == len(snapshot["sources"]) else 0
 
 
 if __name__ == "__main__":
