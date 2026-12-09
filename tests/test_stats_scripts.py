@@ -247,7 +247,7 @@ def test_main_end_to_end(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     assert snapshot.main(["--out", str(tmp_path)]) == 0
     assert len(list((tmp_path / "snapshots").glob("*.json"))) == 1
     assert dashboard.main([str(tmp_path)]) == 0
-    assert "fi-geo-mcp: people" in (tmp_path / "dashboard.html").read_text(encoding="utf-8")
+    assert "<h1>fi-geo-mcp: stats</h1>" in (tmp_path / "dashboard.html").read_text(encoding="utf-8")
 
 
 def test_dashboard_without_snapshots(tmp_path: Path) -> None:
