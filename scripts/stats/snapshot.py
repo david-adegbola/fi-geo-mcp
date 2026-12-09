@@ -177,7 +177,6 @@ GOATCOUNTER_CODE_RE = re.compile(r"^[a-z0-9-]{2,50}$")
 GOATCOUNTER_BREAKDOWNS = ("toprefs", "locations", "browsers", "systems", "sizes")
 GOATCOUNTER_BREAKDOWN_DAYS = 14  # GoatCounter has data only from sign-up; no long backfill
 GOATCOUNTER_MAX_WINDOW_DAYS = 400
-_HOUR = "%Y-%m-%dT%H:00:00Z"
 
 
 def _goatcounter(
@@ -190,11 +189,16 @@ def _goatcounter(
             body = fetch(url, headers=headers)
         except urllib.error.HTTPError as exc:
             # 4 requests/second; on 429 wait for the reset GoatCounter reports, then retry.
-            if exc.code != 429 or attempt == 2:
-                raise
-            reset = exc.headers.get("X-Rate-Limit-Reset") if exc.headers else None
-            sleep(min(float(reset or 1), 10))
-            continue
+            if exc.code == 429 and attempt < 2:
+                reset = exc.headers.get("X-Rate-Limit-Reset") if exc.headers else None
+                sleep(min(float(reset or 1), 10))
+                continue
+            # Name the endpoint and keep GoatCounter's explanation; neither contains the key.
+            try:
+                detail = exc.read().decode("utf-8", "replace").strip()[:200]
+            except (OSError, AttributeError):
+                detail = ""
+            raise RuntimeError(f"{path}: HTTP {exc.code} {detail or exc.reason}") from None
         sleep(0.3)
         return json.loads(body)
     raise RuntimeError("unreachable")
@@ -205,10 +209,14 @@ def collect_goatcounter(
 ) -> dict[str, Any]:
     if not GOATCOUNTER_CODE_RE.match(code):
         raise ValueError("GOATCOUNTER_CODE must be the site code (letters, digits, hyphens)")
-    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    # Plain dates: GoatCounter treats them as whole, inclusive days in the account's timezone.
+    # With hour timestamps, /stats/{page} widens the range to every day it touches, so a
+    # 00:00-23:00 UTC "day" also pulled in the next Helsinki day. Today stays partial here;
+    # the dashboard drops each snapshot's own date.
+    today = now.date()
     window = {
-        "start": (today - timedelta(days=min(days, GOATCOUNTER_MAX_WINDOW_DAYS))).strftime(_HOUR),
-        "end": now.strftime(_HOUR),
+        "start": (today - timedelta(days=min(days, GOATCOUNTER_MAX_WINDOW_DAYS))).isoformat(),
+        "end": today.isoformat(),
     }
 
     def get(path: str, params: dict[str, Any]) -> Any:
@@ -229,12 +237,15 @@ def collect_goatcounter(
     for page in GOATCOUNTER_BREAKDOWNS:
         out[page] = []
     for back in range(min(days, GOATCOUNTER_BREAKDOWN_DAYS), 0, -1):
-        day = today - timedelta(days=back)
-        # Hour-rounded bounds; the 23:00 bucket is the day's last hour.
-        params = {"start": day.strftime(_HOUR), "end": day.replace(hour=23).strftime(_HOUR)}
+        day = (today - timedelta(days=back)).isoformat()
         for page in GOATCOUNTER_BREAKDOWNS:
-            stats = get(f"stats/{page}", {**params, "limit": 20}).get("stats") or []
-            out[page] += [[day.date().isoformat(), s["name"], s["count"]] for s in stats]
+            stats = get(f"stats/{page}", {"start": day, "end": day, "limit": 20}).get("stats")
+            # Sizes come with an empty name ("phone", "desktop" are in id) and zero rows.
+            out[page] += [
+                [day, s.get("name") or s.get("id") or "", s["count"]]
+                for s in stats or []
+                if s.get("count")
+            ]
     return out
 
 

@@ -150,6 +150,10 @@ Setup (once):
    statistics**, and add it as the secret `GOATCOUNTER_TOKEN`. The variable `GOATCOUNTER_CODE`
    is the same one the Pages deploy uses for the counter. Without both, this source is skipped
    quietly. Calls stay under GoatCounter's 4 requests/second limit (about 70 per run).
+   GoatCounter days follow the timezone set in the GoatCounter account (Europe/Helsinki), so
+   its dates can differ from the UTC dates of the other sources around midnight. Requests use
+   plain dates (`start=2026-12-08&end=2026-12-08`), which GoatCounter treats as whole,
+   inclusive days; hour timestamps make it widen the range to every day they touch.
 
 To view: pull the stats repository and open `dashboard.html`, or rebuild it locally with
 `make stats-dashboard STATS_DIR=../fi-geo-mcp-stats`. Read downloads as trends, not people:

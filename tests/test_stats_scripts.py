@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
+import re
 import sys
 import urllib.error
+import urllib.parse
 from datetime import UTC, datetime
 from pathlib import Path
 from types import ModuleType
@@ -207,6 +210,21 @@ def gc_fetch(url: str, *, headers: dict[str, str] | None = None, data: bytes | N
     if not url.startswith("https://fi-geo-docs.goatcounter.com/api/v0/"):
         return fake_fetch(url, headers=headers, data=data)
     assert headers and headers["Authorization"] == "Bearer gc-secret"
+    query = dict(urllib.parse.parse_qsl(url.partition("?")[2]))
+    # Plain dates only: with hour timestamps GoatCounter widens /stats/{page} to whole
+    # account-timezone days, pulling in the next day (seen against the live API).
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", query["start"]), query
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", query["end"]), query
+    if "/stats/sizes?" in url:
+        assert query["start"] == query["end"]  # one whole day per breakdown request
+        return json.dumps(
+            {
+                "stats": [
+                    {"id": "phone", "name": "", "count": 0},
+                    {"id": "desktop", "name": "", "count": 2},
+                ]
+            }
+        ).encode()
     if "/stats/total?" in url:
         return json.dumps(
             {
@@ -280,6 +298,24 @@ def test_goatcounter_waits_and_retries_on_429() -> None:
 
     gc = snapshot.collect_goatcounter(limited, "fi-geo-docs", "gc-secret", 3, NOW, waits.append)
     assert waits[0] == 2.0 and gc["visitors"]
+
+
+def test_goatcounter_sizes_use_id_and_skip_zero_rows() -> None:
+    gc = snapshot.collect_goatcounter(gc_fetch, "fi-geo-docs", "gc-secret", 1, NOW, lambda _: None)
+    assert gc["sizes"] == [["2026-12-08", "desktop", 2]]
+
+
+def test_goatcounter_error_names_the_endpoint_and_reason() -> None:
+    def failing(url: str, **kwargs):
+        if "/stats/toprefs?" in url:
+            body = io.BytesIO(b'{"error":"not found"}')
+            raise urllib.error.HTTPError(url, 404, "Not Found", {}, body)
+        return gc_fetch(url, **kwargs)
+
+    snap = snapshot.collect(failing, GC_ENV, 35, NOW, sleep=lambda _: None)
+    error = snap["errors"]["goatcounter"]
+    assert error == 'RuntimeError: stats/toprefs: HTTP 404 {"error":"not found"}'
+    assert "gc-secret" not in error
 
 
 def test_dashboard_payload_includes_docs_visitors() -> None:
