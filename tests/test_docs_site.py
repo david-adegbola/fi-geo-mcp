@@ -125,3 +125,17 @@ def test_translated_pages_declare_language_and_link_back() -> None:
                     in other
                 )
                 assert 'hreflang="x-default"' in other
+
+
+def test_goatcounter_is_added_at_deploy_only_and_pinned() -> None:
+    # Committed pages carry no counter; pages.yml adds it when vars.GOATCOUNTER_CODE is set,
+    # so a fork or a preview never counts into this site's account by accident.
+    for name, html in _pages().items():
+        assert "goatcounter" not in html.replace("www.goatcounter.com/", ""), name
+    workflow = (SITE_DIR.parent / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+    assert "if: vars.GOATCOUNTER_CODE != ''" in workflow
+    assert "^[a-z0-9-]{2,50}$" in workflow  # the code is validated before it reaches HTML
+    assert re.search(r'src=\\"https://gc\.zgo\.at/count\.v\d+\.js\\"', workflow)
+    assert 'integrity=\\"sha384-' in workflow
+    limits = _pages()["limits.html"]
+    assert "GoatCounter" in limits and re.search(r"sets no\s+cookies", limits)

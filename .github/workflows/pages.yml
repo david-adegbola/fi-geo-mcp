@@ -43,6 +43,24 @@ jobs:
             sed -i "s|https://david-adegbola.github.io/fi-geo-mcp|${BASE_URL}|g" "$file"
           done
 
+      # Cookieless page-view counting (GoatCounter), only when vars.GOATCOUNTER_CODE is set.
+      # count.v5.js is pinned with its published SRI hash, so a changed script does not run.
+      - name: Add GoatCounter page-view counter
+        if: vars.GOATCOUNTER_CODE != ''
+        env:
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
+        run: |
+          if ! printf '%s' "$GOATCOUNTER_CODE" | grep -Eq '^[a-z0-9-]{2,50}$'; then
+            echo "::error::GOATCOUNTER_CODE must be the GoatCounter site code (letters, digits, hyphens)"
+            exit 1
+          fi
+          TAG="<script data-goatcounter=\"https://${GOATCOUNTER_CODE}.goatcounter.com/count\" async src=\"https://gc.zgo.at/count.v5.js\" crossorigin=\"anonymous\" integrity=\"sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ\"></script>"
+          find site -name '*.html' -print0 | while IFS= read -r -d '' file; do
+            grep -q '</head>' "$file" || { echo "::error::no </head> in $file"; exit 1; }
+            sed -i "s|</head>|  ${TAG}\n</head>|" "$file"
+          done
+          echo "GoatCounter added to $(grep -rl 'data-goatcounter' site | wc -l) pages"
+
       - name: Upload static site artifact
         uses: actions/upload-pages-artifact@v5
         with:
