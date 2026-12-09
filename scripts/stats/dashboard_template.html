@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>fi-geo-mcp usage (private)</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+    --series-1: #257de0; --series-2: #f47230; --wash: rgba(37,125,224,0.10);
+    --warn-bg: #fff4dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+      --series-1: #338ced; --series-2: #e76624; --wash: rgba(51,140,237,0.10);
+      --warn-bg: #3a2c0c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }
+  header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between;
+    gap: 12px; margin-bottom: 20px; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 15px; margin: 0 0 2px; }
+  .sub { color: var(--ink-2); margin: 2px 0 0; font-size: 13px; }
+  .range { display: inline-flex; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); padding: 2px; }
+  .range button { border: 0; background: none; color: var(--ink-2); font: inherit;
+    padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+  .range button[aria-pressed="true"] { background: var(--page); color: var(--ink); font-weight: 600; }
+  .range button:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; }
+  .grid { display: grid; gap: 16px; margin-bottom: 16px; }
+  .tiles { grid-template-columns: 2fr repeat(3, 1fr); }
+  .tiles2 { grid-template-columns: repeat(4, 1fr); }
+  .three { grid-template-columns: repeat(3, 1fr); }
+  .two { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 820px) { .tiles, .tiles2, .three, .two { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .tiles, .tiles2, .three, .two { grid-template-columns: 1fr; } }
+  .label { color: var(--ink-2); font-size: 13px; }
+  .value { font-size: 28px; font-weight: 600; margin-top: 4px; }
+  .hero .value { font-size: 52px; line-height: 1.05; }
+  .note { color: var(--ink-2); font-size: 12px; margin-top: 4px; }
+  .legend { display: flex; gap: 16px; color: var(--ink-2); font-size: 12px; margin: 8px 0 4px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px;
+    margin-right: 6px; vertical-align: -1px; }
+  .legend i.line { height: 2px; width: 14px; border-radius: 1px; vertical-align: 3px; }
+  .chart { position: relative; width: 100%; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .bars { margin-top: 10px; display: grid; gap: 6px; }
+  .bar-row { display: grid; grid-template-columns: minmax(80px, 38%) 1fr; align-items: center;
+    gap: 8px; font-size: 13px; }
+  .bar-row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .bar { height: 14px; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .bar-val { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .empty { color: var(--ink-2); font-size: 13px; padding: 12px 0; }
+  details { margin-top: 10px; font-size: 12px; }
+  summary { color: var(--ink-2); cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: 12px; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--grid); }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { max-height: 260px; overflow: auto; }
+  .warn { background: var(--warn-bg); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px;
+    font-size: 13px; }
+  .tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12); display: none; z-index: 10; white-space: nowrap; }
+  .tip b { font-weight: 600; }
+  .tip .k { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+  footer { color: var(--ink-2); font-size: 12px; margin-top: 24px; }
+  footer li { margin: 2px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>fi-geo-mcp usage</h1>
+      <p class="sub" id="meta"></p>
+    </div>
+    <div class="range" role="group" aria-label="Date range">
+      <button type="button" data-days="7">7 days</button>
+      <button type="button" data-days="30" aria-pressed="true">30 days</button>
+      <button type="button" data-days="90">90 days</button>
+      <button type="button" data-days="0">All</button>
+    </div>
+  </header>
+
+  <div id="errors"></div>
+
+  <section class="grid tiles" aria-label="Headline numbers">
+    <div class="card hero">
+      <div class="label">PyPI installs</div>
+      <div class="value" id="t-installs"></div>
+      <div class="note" id="t-installs-note"></div>
+    </div>
+    <div class="card"><div class="label">Countries</div><div class="value" id="t-countries"></div>
+      <div class="note">with at least one install</div></div>
+    <div class="card"><div class="label">Repo page views</div><div class="value" id="t-views"></div>
+      <div class="note" id="t-views-note"></div></div>
+    <div class="card"><div class="label">Repo clones</div><div class="value" id="t-clones"></div>
+      <div class="note" id="t-clones-note"></div></div>
+  </section>
+
+  <section class="grid tiles2" aria-label="Totals to date">
+    <div class="card"><div class="label">GitHub stars</div><div class="value" id="t-stars"></div>
+      <div class="note" id="t-stars-note"></div></div>
+    <div class="card"><div class="label">Docker pulls (all time)</div><div class="value" id="t-docker"></div>
+      <div class="note" id="t-docker-note"></div></div>
+    <div class="card"><div class="label">.mcpb downloads (all time)</div><div class="value" id="t-mcpb"></div>
+      <div class="note" id="t-mcpb-note"></div></div>
+    <div class="card"><div class="label">Zenodo downloads (all versions)</div><div class="value" id="t-zenodo"></div>
+      <div class="note" id="t-zenodo-note"></div></div>
+  </section>
+
+  <section class="card grid" aria-labelledby="h-daily">
+    <div>
+      <h2 id="h-daily">PyPI installs per day</h2>
+      <p class="sub">Package installers (pip, uv, poetry and similar) versus mirrors, caches and
+        unknown clients. Both include CI runs.</p>
+      <div class="legend">
+        <span><i style="background:var(--series-1)"></i>Package installers</span>
+        <span><i style="background:var(--series-2)"></i>Mirrors, caches and other</span>
+      </div>
+      <div class="chart" id="c-daily"></div>
+      <details><summary>Table view</summary><div class="scroll"><table id="tb-daily"></table></div></details>
+    </div>
+  </section>
+
+  <section class="grid three">
+    <div class="card"><h2>Countries</h2><p class="sub">Installs by country of the downloading IP</p>
+      <div class="bars" id="b-country"></div></div>
+    <div class="card"><h2>Versions</h2><p class="sub">Installs by package version</p>
+      <div class="bars" id="b-version"></div></div>
+    <div class="card"><h2>Operating systems</h2><p class="sub">Installs by reported OS</p>
+      <div class="bars" id="b-system"></div></div>
+  </section>
+
+  <section class="card grid" aria-labelledby="h-traffic">
+    <div>
+      <h2 id="h-traffic">GitHub repository traffic</h2>
+      <p class="sub">Page views and unique visitors per day on github.com. History starts with the
+        first snapshot, plus the 14 days GitHub keeps.</p>
+      <div class="legend">
+        <span><i class="line" style="background:var(--series-1)"></i>Views</span>
+        <span><i class="line" style="background:var(--series-2)"></i>Unique visitors</span>
+      </div>
+      <div class="chart" id="c-traffic"></div>
+      <details><summary>Table view</summary><div class="scroll"><table id="tb-traffic"></table></div></details>
+    </div>
+  </section>
+
+  <section class="grid two">
+    <div class="card"><h2>Referring sites</h2><p class="sub">Last 14 days, from the newest snapshot</p>
+      <table id="tb-referrers"></table></div>
+    <div class="card"><h2>Popular repository pages</h2><p class="sub">Last 14 days, from the newest snapshot</p>
+      <table id="tb-paths"></table></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-docs">
+    <h2 id="h-docs">Docs site visitors</h2>
+    <p class="sub">Visitors to the documentation site, counted by GoatCounter without cookies.
+      <span id="docs-total"></span></p>
+    <div id="docs-body">
+      <div class="chart" id="c-docs"></div>
+      <details><summary>Table view</summary><div class="scroll"><table id="tb-docs"></table></div></details>
+      <div class="grid three" style="margin: 16px 0 0">
+        <div><h2>Pages</h2><div class="bars" id="b-docs-pages"></div></div>
+        <div><h2>Referring sites</h2><div class="bars" id="b-docs-refs"></div></div>
+        <div><h2>Locations</h2><div class="bars" id="b-docs-loc"></div></div>
+        <div><h2>Browsers</h2><div class="bars" id="b-docs-browsers"></div></div>
+        <div><h2>Operating systems</h2><div class="bars" id="b-docs-systems"></div></div>
+      </div>
+      <p class="note">Referrers, locations, browsers and systems cover the last 14 days of each
+        snapshot; earlier days come from older snapshots.</p>
+    </div>
+  </section>
+
+  <footer>
+    <ul>
+      <li>Downloads are not people: CI pipelines, rebuilt containers and repeat installs each count.
+        Read the numbers as trends.</li>
+      <li>Country comes from the downloading IP (PyPI's public BigQuery dataset, mirrored by
+        ClickHouse), so VPNs and cloud CI pull towards the US and Western Europe.</li>
+      <li>The MCP server itself sends nothing; nothing here comes from people's tool calls.</li>
+      <li>Docker pulls and Zenodo are running totals read once a day; GHCR rounds large figures.</li>
+    </ul>
+  </footer>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script id="data" type="application/json">/*__DATA__*/null</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const nf = new Intl.NumberFormat("en");
+const cf = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+const regionName = (() => {
+  try { const dn = new Intl.DisplayNames(["en"], { type: "region" });
+    return (c) => { if (!c) return "Unknown"; try { return dn.of(c) || c; } catch { return c; } }; }
+  catch { return (c) => c || "Unknown"; }
+})();
+const fmtBig = (n) => (n == null ? "–" : n >= 10000 ? cf.format(n) : nf.format(n));
+const fmtDate = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB",
+  { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const el = (id) => document.getElementById(id);
+function h(tag, attrs = {}, text) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text != null) n.textContent = text;
+  return n;
+}
+const SVG = "http://www.w3.org/2000/svg";
+function s(tag, attrs = {}) {
+  const n = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  return n;
+}
+
+// ---- dates and range -------------------------------------------------------
+const allDates = [...new Set([...D.installs.map((r) => r[0]), ...D.views.map((r) => r[0])])].sort();
+const lastDate = allDates[allDates.length - 1] || D.collected_at.slice(0, 10);
+function addDays(d, n) {
+  const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+}
+function rangeDates(days) {
+  const first = days ? addDays(lastDate, -(days - 1)) : (allDates[0] || lastDate);
+  const out = []; for (let d = first; d <= lastDate; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+let days = 30;
+
+// ---- tooltip --------------------------------------------------------------
+const tip = el("tip");
+function showTip(evt, nodes) {
+  tip.replaceChildren(...nodes); tip.style.display = "block";
+  const pad = 14, r = tip.getBoundingClientRect();
+  let x = evt.clientX + pad, y = evt.clientY + pad;
+  if (x + r.width > innerWidth - 8) x = evt.clientX - r.width - pad;
+  if (y + r.height > innerHeight - 8) y = evt.clientY - r.height - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+function tipLines(title, rows) {
+  const out = [h("div", {}, title)];
+  out[0].style.fontWeight = "600";
+  for (const [color, label, value] of rows) {
+    const line = h("div");
+    if (color) { const k = h("span", { class: "k" }); k.style.background = color; line.append(k); }
+    line.append(label + " ", h("b", {}, value));
+    out.push(line);
+  }
+  return out;
+}
+
+// ---- axes helpers ---------------------------------------------------------
+// Four gridline steps, each a whole number (counts never show 12.5).
+function niceMax(v) {
+  const raw = Math.max(1, v / 4), mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) {
+    const tick = m * mag;
+    if (tick >= raw && Number.isInteger(tick)) return tick * 4;
+  }
+  return 40 * mag;
+}
+function axisLabel(v, max) { return max >= 10000 ? cf.format(v) : nf.format(v); }
+function frame(container, height) {
+  const width = Math.max(320, container.clientWidth);
+  const m = { top: 8, right: 12, bottom: 22, left: 44 };
+  const svg = s("svg", { viewBox: `0 0 ${width} ${height}`, height, role: "img" });
+  return { svg, width, height, m, w: width - m.left - m.right, hh: height - m.top - m.bottom };
+}
+function drawGrid(f, max) {
+  for (let i = 0; i <= 4; i++) {
+    const v = (max / 4) * i, y = f.m.top + f.hh - (v / max) * f.hh;
+    f.svg.append(s("line", { x1: f.m.left, x2: f.m.left + f.w, y1: y, y2: y,
+      stroke: i === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }));
+    const t = s("text", { x: f.m.left - 6, y: y + 4, "text-anchor": "end" });
+    t.textContent = axisLabel(v, max); f.svg.append(t);
+  }
+}
+function drawXLabels(f, dates, xOf) {
+  const n = Math.min(6, dates.length), seen = new Set();
+  for (let i = 0; i < n; i++) {
+    const idx = n === 1 ? 0 : Math.round((i * (dates.length - 1)) / (n - 1));
+    if (seen.has(idx)) continue; seen.add(idx);
+    const anchor = i === 0 ? "start" : i === n - 1 ? "end" : "middle";
+    const t = s("text", { x: xOf(idx), y: f.height - 6, "text-anchor": anchor });
+    t.textContent = new Date(dates[idx] + "T00:00:00Z").toLocaleDateString("en-GB",
+      { day: "numeric", month: "short", timeZone: "UTC" });
+    f.svg.append(t);
+  }
+}
+// Column path: square at the baseline, 4px rounded top when there is room.
+function colPath(x, y, w, hgt, round) {
+  const r = round ? Math.min(4, w / 2, hgt) : 0;
+  return `M${x},${y + hgt}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + hgt}Z`;
+}
+
+// ---- charts ---------------------------------------------------------------
+// Stacked columns per day. source: [[date, v1, v2, ...]]; series: [[color, label], ...].
+function columnChart(boxId, tableId, dates, source, series, ariaLabel) {
+  const box = el(boxId); box.replaceChildren();
+  const map = new Map(source.map((r) => [r[0], r]));
+  const rows = dates.map((d) => { const r = map.get(d);
+    return [d, ...series.map((_, k) => (r ? r[k + 1] || 0 : 0))]; });
+  const sum = (r) => r.slice(1).reduce((t, v) => t + v, 0);
+  const f = frame(box, 220);
+  const max = niceMax(Math.max(0, ...rows.map(sum)));
+  drawGrid(f, max);
+  const band = f.w / rows.length, bw = Math.max(1, Math.min(24, band * 0.7));
+  const gap = band >= 6 ? 2 : 0, round = bw >= 6;
+  const yOf = (v) => (v / max) * f.hh, base = f.m.top + f.hh;
+  rows.forEach((r, i) => {
+    const x = f.m.left + i * band + (band - bw) / 2;
+    const vals = r.slice(1), topK = vals.map((v) => v > 0).lastIndexOf(true);
+    let y = base;
+    vals.forEach((v, k) => {
+      if (v <= 0) return;
+      const hgt = yOf(v);
+      if (y < base) y -= gap;
+      y -= hgt;
+      f.svg.append(s("path", { d: colPath(x, y, bw, hgt, round && k === topK),
+        fill: series[k][0] }));
+    });
+    const hit = s("rect", { x: f.m.left + i * band, y: f.m.top, width: band, height: f.hh,
+      fill: "transparent" });
+    const lines = series.map(([color, label], k) => [color, label, nf.format(vals[k])]);
+    if (series.length > 1) lines.push([null, "Total", nf.format(sum(r))]);
+    hit.addEventListener("mousemove", (e) => showTip(e, tipLines(fmtDate(r[0]), lines)));
+    hit.addEventListener("mouseleave", hideTip);
+    f.svg.append(hit);
+  });
+  drawXLabels(f, dates, (i) => f.m.left + i * band + band / 2);
+  f.svg.setAttribute("aria-label", `${ariaLabel}; see the table view for values`);
+  box.append(f.svg);
+  const head = ["Date", ...series.map((x) => x[1]), ...(series.length > 1 ? ["Total"] : [])];
+  table(tableId, head, rows.slice().reverse().map((r) =>
+    series.length > 1 ? [...r, sum(r)] : r));
+}
+
+function dailyChart(dates) {
+  columnChart("c-daily", "tb-daily", dates, D.installs,
+    [["var(--series-1)", "Package installers"], ["var(--series-2)", "Mirrors and other"]],
+    "PyPI installs per day");
+}
+
+function docsSection(dates) {
+  const box = el("docs-body");
+  if (!D.docs.configured) {
+    box.replaceChildren(h("p", { class: "empty" }, "Not set up yet. Add GOATCOUNTER_CODE " +
+      "(variable) and GOATCOUNTER_TOKEN (secret, an API key with “read statistics”) to " +
+      "the fi-geo-mcp repository settings."));
+    el("docs-total").textContent = "";
+    return;
+  }
+  const v = inRange(D.docs.visitors, dates);
+  el("docs-total").textContent =
+    `${nf.format(v.reduce((t, r) => t + r[1], 0))} visitors in the ${days ? `last ${days} days` : "collected days"}`;
+  columnChart("c-docs", "tb-docs", dates, D.docs.visitors,
+    [["var(--series-1)", "Visitors"]], "Docs site visitors per day");
+  barList("b-docs-pages", inRange(D.docs.pages, dates), (k) => k, 10, "Visitors");
+  barList("b-docs-refs", inRange(D.docs.toprefs, dates), (k) => k || "Direct or unknown", 10, "Visitors");
+  barList("b-docs-loc", inRange(D.docs.locations, dates), (k) => k || "Unknown", 10, "Visitors");
+  barList("b-docs-browsers", inRange(D.docs.browsers, dates), (k) => k || "Unknown", 6, "Visitors");
+  barList("b-docs-systems", inRange(D.docs.systems, dates), (k) => k || "Unknown", 6, "Visitors");
+}
+
+function trafficChart(dates) {
+  const box = el("c-traffic"); box.replaceChildren();
+  const map = new Map(D.views.map((r) => [r[0], r]));
+  const known = dates.filter((d) => map.has(d));
+  if (!known.length) { box.append(h("p", { class: "empty" },
+    "No traffic data in this range yet. It needs STATS_TOKEN with Administration: read."));
+    table("tb-traffic", [], []); return; }
+  const rows = dates.map((d) => { const r = map.get(d); return [d, r ? r[1] : null, r ? r[2] : null]; });
+  const f = frame(box, 200);
+  const max = niceMax(Math.max(0, ...known.map((d) => map.get(d)[1])));
+  drawGrid(f, max);
+  const xOf = (i) => f.m.left + (rows.length === 1 ? f.w / 2 : (i * f.w) / (rows.length - 1));
+  const yOf = (v) => f.m.top + f.hh - (v / max) * f.hh;
+  const series = [[1, "var(--series-1)", "Views"], [2, "var(--series-2)", "Unique visitors"]];
+  for (const [col, color] of series) {
+    let dpath = "", pen = false;
+    rows.forEach((r, i) => {
+      if (r[col] == null) { pen = false; return; }
+      dpath += `${pen ? "L" : "M"}${xOf(i)},${yOf(r[col])}`; pen = true;
+    });
+    f.svg.append(s("path", { d: dpath, fill: "none", stroke: color, "stroke-width": 2,
+      "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    const lastIdx = rows.map((r) => r[col] != null).lastIndexOf(true);
+    f.svg.append(s("circle", { cx: xOf(lastIdx), cy: yOf(rows[lastIdx][col]), r: 4, fill: color,
+      stroke: "var(--surface)", "stroke-width": 2 }));
+  }
+  const cross = s("line", { y1: f.m.top, y2: f.m.top + f.hh, stroke: "var(--axis)",
+    "stroke-width": 1, visibility: "hidden" });
+  f.svg.append(cross);
+  const hit = s("rect", { x: f.m.left, y: f.m.top, width: f.w, height: f.hh, fill: "transparent" });
+  hit.addEventListener("mousemove", (e) => {
+    const bb = f.svg.getBoundingClientRect(), scale = f.width / bb.width;
+    const px = (e.clientX - bb.left) * scale;
+    const i = Math.max(0, Math.min(rows.length - 1,
+      Math.round(((px - f.m.left) / f.w) * (rows.length - 1))));
+    const r = rows[i];
+    cross.setAttribute("x1", xOf(i)); cross.setAttribute("x2", xOf(i));
+    cross.setAttribute("visibility", "visible");
+    showTip(e, tipLines(fmtDate(r[0]), r[1] == null ? [[null, "No data", ""]] : [
+      ["var(--series-1)", "Views", nf.format(r[1])],
+      ["var(--series-2)", "Unique visitors", nf.format(r[2])]]));
+  });
+  hit.addEventListener("mouseleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); });
+  f.svg.append(hit);
+  drawXLabels(f, dates, xOf);
+  f.svg.setAttribute("aria-label", "GitHub views and unique visitors per day; see the table view");
+  box.append(f.svg);
+  table("tb-traffic", ["Date", "Views", "Unique visitors"],
+    rows.filter((r) => r[1] != null).reverse());
+}
+
+function barList(id, rows, label, limit, unit = "Installs") {
+  const box = el(id); box.replaceChildren();
+  const totals = new Map();
+  for (const [, key, n] of rows) totals.set(key, (totals.get(key) || 0) + n);
+  let list = [...totals.entries()].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  if (!list.length) { box.append(h("p", { class: "empty" }, `No ${unit.toLowerCase()} in this range.`)); return 0; }
+  const sum = list.reduce((t, [, n]) => t + n, 0);
+  if (list.length > limit) {
+    const rest = list.slice(limit - 1).reduce((t, [, n]) => t + n, 0);
+    list = [...list.slice(0, limit - 1), [null, rest, `Other (${list.length - limit + 1})`]];
+  }
+  const max = list[0][1];
+  for (const [key, n, other] of list) {
+    const name = other || label(key);
+    const row = h("div", { class: "bar-row" });
+    row.append(h("span", { class: "name", title: name }, name));
+    const track = h("div", { class: "bar-track" });
+    const bar = h("div", { class: "bar" }); bar.style.width = `calc((100% - 56px) * ${n / max})`;
+    track.append(bar, h("span", { class: "bar-val" }, fmtBig(n)));
+    row.append(track);
+    row.addEventListener("mousemove", (e) => showTip(e, tipLines(name, [
+      [null, unit, nf.format(n)], [null, "Share", `${((n / sum) * 100).toFixed(1)}%`]])));
+    row.addEventListener("mouseleave", hideTip);
+    box.append(row);
+  }
+  return totals.size;
+}
+
+function table(id, head, rows) {
+  const t = el(id); t.replaceChildren();
+  if (!head.length) return;
+  const tr = h("tr");
+  head.forEach((c, i) => tr.append(h("th", i ? { class: "n" } : {}, c)));
+  const thead = h("thead"); thead.append(tr); t.append(thead);
+  const body = h("tbody");
+  for (const r of rows) {
+    const row = h("tr");
+    r.forEach((c, i) => row.append(h("td", typeof c === "number" && i ? { class: "n" } : {},
+      typeof c === "number" ? nf.format(c) : String(c))));
+    body.append(row);
+  }
+  if (!rows.length) { const row = h("tr"); row.append(h("td", { colspan: head.length }, "No data")); body.append(row); }
+  t.append(body);
+}
+
+// ---- tiles ----------------------------------------------------------------
+function inRange(rows, dates) { const set = new Set(dates); return rows.filter((r) => set.has(r[0])); }
+function historyTile(key, valueId, noteId, dates) {
+  const pts = D.history.filter((p) => p[key] != null);
+  const latest = pts[pts.length - 1];
+  el(valueId).textContent = latest ? fmtBig(latest[key]) : "–";
+  const before = pts.filter((p) => p.date < dates[0]).pop() || pts[0];
+  if (!latest) { el(noteId).textContent = "not collected yet"; return; }
+  if (!before || before === latest) { el(noteId).textContent = "change shows after two snapshots"; return; }
+  const d = latest[key] - before[key];
+  el(noteId).textContent = `${d >= 0 ? "+" : "−"}${nf.format(Math.abs(d))} since ${fmtDate(before.date)}`;
+}
+
+function render() {
+  const dates = rangeDates(days);
+  const span = days ? `last ${days} days` : "all collected days";
+  const inst = inRange(D.installs, dates);
+  const a = inst.reduce((t, r) => t + r[1], 0), b = inst.reduce((t, r) => t + r[2], 0);
+  el("t-installs").textContent = fmtBig(a + b);
+  el("t-installs-note").textContent =
+    `${span} · ${nf.format(a)} from package installers, ${nf.format(b)} from mirrors and other`;
+  const countries = new Set(inRange(D.country, dates).filter((r) => r[1] && r[2] > 0).map((r) => r[1]));
+  el("t-countries").textContent = nf.format(countries.size);
+  const v = inRange(D.views, dates), c = inRange(D.clones, dates);
+  el("t-views").textContent = v.length ? fmtBig(v.reduce((t, r) => t + r[1], 0)) : "–";
+  el("t-views-note").textContent = v.length ? `${v.length} days with data` : "needs STATS_TOKEN";
+  el("t-clones").textContent = c.length ? fmtBig(c.reduce((t, r) => t + r[1], 0)) : "–";
+  el("t-clones-note").textContent = c.length ? "includes CI checkouts" : "needs STATS_TOKEN";
+  historyTile("stars", "t-stars", "t-stars-note", dates);
+  historyTile("docker", "t-docker", "t-docker-note", dates);
+  historyTile("mcpb", "t-mcpb", "t-mcpb-note", dates);
+  historyTile("zenodo_downloads", "t-zenodo", "t-zenodo-note", dates);
+
+  dailyChart(dates);
+  barList("b-country", inRange(D.country, dates), regionName, 12);
+  barList("b-version", inRange(D.version, dates), (k) => k || "Unknown", 8);
+  barList("b-system", inRange(D.system, dates), (k) => k || "Unknown", 6);
+  trafficChart(dates);
+  docsSection(dates);
+}
+
+el("meta").textContent = `${D.repository || ""} · data to ${fmtDate(lastDate)} · ` +
+  `${D.snapshot_count} snapshot${D.snapshot_count === 1 ? "" : "s"}, newest ${D.collected_at.replace("T", " ")}`;
+const errs = Object.entries(D.errors || {});
+if (errs.length) {
+  const box = h("div", { class: "warn" });
+  box.append(h("b", {}, "Some sources failed in the newest snapshot: "));
+  box.append(errs.map(([k, e]) => `${k} (${e})`).join("; "));
+  el("errors").append(box);
+}
+table("tb-referrers", ["Site", "Views", "Unique"], D.referrers.map((r) => [r.referrer, r.count, r.uniques]));
+table("tb-paths", ["Page", "Views", "Unique"], D.paths.map((r) => [r.path, r.count, r.uniques]));
+
+document.querySelectorAll(".range button").forEach((btn) => btn.addEventListener("click", () => {
+  days = Number(btn.dataset.days);
+  document.querySelectorAll(".range button").forEach((x) =>
+    x.setAttribute("aria-pressed", String(x === btn)));
+  render();
+}));
+let raf = 0;
+new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); })
+  .observe(document.querySelector("main"));
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+name: Usage Stats Snapshot (private)
+
+# Once a day, collect download and traffic numbers (PyPI, GitHub, GHCR, Zenodo) and push a
+# JSON snapshot plus a rebuilt dashboard.html to a PRIVATE repository. This repository is
+# public, so nothing is written here. Setup: docs/DEVOPS_AND_GIT.md, "Private usage stats".
+#
+#   vars.STATS_REPO     owner/name of the private stats repository
+#   secrets.STATS_TOKEN fine-grained token: Administration read on this repository (traffic),
+#                       Contents read/write on STATS_REPO
+#   vars.GOATCOUNTER_CODE / secrets.GOATCOUNTER_TOKEN  optional: docs-site GoatCounter code and
+#                       an API key with "read statistics" (skipped when either is unset)
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      pypi_days:
+        description: "Days of PyPI history to fetch (use 3650 once to backfill)"
+        required: false
+        default: "35"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "stats"
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check configuration
+        id: config
+        env:
+          STATS_REPO: ${{ vars.STATS_REPO }}
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+        run: |
+          if [ -z "$STATS_REPO" ] || [ -z "$STATS_TOKEN" ]; then
+            echo "::notice::STATS_REPO or STATS_TOKEN is not set; skipping the usage snapshot."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout scripts
+        if: steps.config.outputs.enabled == 'true'
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/stats
+
+      - name: Checkout private stats repository
+        if: steps.config.outputs.enabled == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.STATS_REPO }}
+          token: ${{ secrets.STATS_TOKEN }}
+          path: stats-data
+
+      - name: Collect snapshot and rebuild dashboard (Docker)
+        if: steps.config.outputs.enabled == 'true'
+        env:
+          STATS_REPOSITORY: ${{ github.repository }}
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+          PYPI_DAYS: ${{ inputs.pypi_days || '35' }}
+        run: |
+          case "$PYPI_DAYS" in ''|*[!0-9]*) echo "pypi_days must be a number"; exit 1;; esac
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "$PWD/scripts/stats:/scripts:ro" -v "$PWD/stats-data:/data" \
+            -e STATS_REPOSITORY -e STATS_TOKEN -e GOATCOUNTER_CODE -e GOATCOUNTER_TOKEN \
+            python:3.12-slim \
+            sh -c "python /scripts/snapshot.py --out /data --pypi-days $PYPI_DAYS && python /scripts/dashboard.py /data"
+
+      - name: Commit and push to the stats repository
+        if: steps.config.outputs.enabled == 'true'
+        working-directory: stats-data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snapshots dashboard.html
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git commit -m "stats: snapshot $(date -u +%F)"
+          git push
