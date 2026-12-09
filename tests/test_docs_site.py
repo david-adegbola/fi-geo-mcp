@@ -103,11 +103,44 @@ def test_internal_links_point_to_existing_anchors() -> None:
                 assert anchor in ids[target], f"{name}: broken link {href}"
 
 
+NOT_INDEXED = {"404.html"}
+SITE_URL = "https://david-adegbola.github.io/fi-geo-mcp/"
+
+
 def test_every_page_is_in_the_sitemap() -> None:
     sitemap = (SITE_DIR / "sitemap.xml").read_text(encoding="utf-8")
     for name in _pages():
         loc = name.removesuffix("index.html")
+        if name in NOT_INDEXED:
+            assert f"/fi-geo-mcp/{loc}</loc>" not in sitemap, name
+            continue
         assert f"/fi-geo-mcp/{loc}</loc>" in sitemap, name
+
+
+def test_404_page_works_at_any_depth_and_stays_out_of_search() -> None:
+    pages = _pages()
+    html = pages["404.html"]
+    assert '<meta name="robots" content="noindex">' in html
+    assert 'rel="canonical"' not in html
+    assert "CC BY 4.0" in html
+    # GitHub Pages serves 404.html at the missing path (e.g. /fi-geo-mcp/fi/a/b), so a
+    # relative URL would resolve against that path and break: every href/src is absolute.
+    urls = re.findall(r'(?:href|src)="([^"]+)"', html)
+    for url in urls:
+        assert url.startswith(("https://", "#")), f"relative URL in 404.html: {url}"
+    # Absolute links into the site must still point at real pages and anchors.
+    ids = {name: set(re.findall(r'\bid="([^"]+)"', page)) for name, page in pages.items()}
+    for url in urls:
+        if not url.startswith(SITE_URL):
+            continue
+        path, _, anchor = url.removeprefix(SITE_URL).partition("#")
+        if path.endswith(("styles.css", ".svg", ".png")):
+            assert (SITE_DIR / path).is_file(), url
+            continue
+        target = path + "index.html" if path == "" or path.endswith("/") else path
+        assert target in pages, f"404.html: missing page {url}"
+        if anchor:
+            assert anchor in ids[target], f"404.html: broken anchor {url}"
 
 
 def test_translated_pages_declare_language_and_link_back() -> None:

@@ -20,6 +20,7 @@ site/
 ├── examples/*.svg                # Maps for the examples     ┘
 ├── fi/, sv/                      # Finnish and Swedish landing page + examples: GENERATED
 │                                 # from fi_geo_mcp/docs_l10n.py (hreflang links both ways)
+├── 404.html                      # "Page not found" (hand-written; noindex, not in sitemap)
 ├── styles.css                    # Semantic CSS custom properties (:root tokens) + responsive layout
 ├── robots.txt                    # Production crawl rules + Sitemap declaration
 ├── sitemap.xml                   # Absolute HTTPS URLs for every page (a test checks it)
@@ -87,6 +88,21 @@ Every indexable page in `site/` MUST include:
 - **`site/sitemap.xml`:**
   - Contains only public, indexable absolute HTTPS URLs (`<DOCS_SITE_URL>/`, plus any future documentation subpages).
   - Excludes drafts, noindex routes, redirects, and empty placeholder sections.
+
+### `404.html`
+
+GitHub Pages serves `site/404.html` for any missing path, at that path (for example
+`/fi-geo-mcp/fi/old/page`). So it:
+
+- Uses **absolute URLs only** (`<DOCS_SITE_URL>/…`) for links, the stylesheet and icons; a
+  relative URL would resolve against the missing path. The Pages workflow rewrites the base URL
+  like every other page.
+- Carries `<meta name="robots" content="noindex">`, no canonical, no Open Graph tags, and is
+  left out of `sitemap.xml`.
+- Links to the home page, the quickstart and the reference pages, plus one line each in Finnish
+  and Swedish to the translated home pages.
+
+`tests/test_docs_site.py` enforces all of this and checks that every absolute link resolves.
 
 ---
 
