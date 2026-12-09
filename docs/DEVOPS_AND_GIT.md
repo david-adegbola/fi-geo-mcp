@@ -156,6 +156,13 @@ Setup (once):
    inclusive days; hour timestamps make it widen the range to every day they touch.
 
 To view: pull the stats repository and open `dashboard.html`, or rebuild it locally with
-`make stats-dashboard STATS_DIR=../fi-geo-mcp-stats`. Read downloads as trends, not people:
-CI runs, mirrors and repeat installs all count, and the dashboard shows package installers
-(pip, uv, poetry and similar) apart from mirrors and unknown clients.
+`make stats-dashboard STATS_DIR=../fi-geo-mcp-stats`.
+
+The dashboard shows people only: estimated PyPI installers, docs-site visitors, GitHub unique
+visitors and referrers, and stars. PyPI keeps no user ID, so the snapshot groups downloads by
+day, country, OS, installer and Python version (`pypi.clients`). A group counts as one person
+when it used pip, uv, poetry, pdm, pipenv, hatch or pipx, did not run in CI, and fetched at
+most two versions that day (`PERSON_MAX_VERSIONS` in `dashboard.py`). Mirrors, caches and
+crawlers that fetch every release drop out. Two people with the same setup on the same day
+count as one, so the number is a floor. Raw downloads, clones, Docker pulls, `.mcpb` and
+Zenodo counts stay in the snapshots but are not shown.

@@ -68,6 +68,20 @@ PYPI_QUERIES = {
     ),
 }
 
+# Downloads grouped into likely clients (same day, country, OS, installer and Python), from
+# the raw table, which has the CI flag: real installers only, CI excluded. The dashboard
+# counts a client as a person when it fetched at most two versions that day; crawlers and
+# scanners fetch every version.
+PYPI_CLIENTS_QUERY = (
+    "SELECT toString(date), country_code, system, installer, python_minor, "
+    "uniqExact(version), count() "
+    "FROM pypi.pypi "
+    "WHERE project = {project:String} AND date >= today() - {days:UInt32} "
+    "AND installer IN ('pip', 'uv', 'poetry', 'pdm', 'pipenv', 'hatch', 'pipx') "
+    "AND ci != 'true' "
+    "GROUP BY 1, 2, 3, 4, 5 ORDER BY 1"
+)
+
 Fetch = Callable[..., bytes]
 
 
@@ -96,6 +110,13 @@ def collect_pypi(fetch: Fetch, project: str, days: int) -> dict[str, Any]:
     for name, query in PYPI_QUERIES.items():
         raw = fetch(f"{CLICKHOUSE_URL}&{params}", data=f"{query} FORMAT JSONCompact".encode())
         out[name] = _rows(raw)
+    raw = fetch(
+        f"{CLICKHOUSE_URL}&{params}", data=f"{PYPI_CLIENTS_QUERY} FORMAT JSONCompact".encode()
+    )
+    out["clients"] = [
+        [date, country, system, installer, python, int(versions), int(downloads)]
+        for date, country, system, installer, python, versions, downloads in json.loads(raw)["data"]
+    ]
     return out
 
 
@@ -132,6 +153,9 @@ def collect_traffic(fetch: Fetch, repo: str, token: str | None) -> dict[str, Any
     views = _github(fetch, f"/repos/{repo}/traffic/views?per=day", token)
     clones = _github(fetch, f"/repos/{repo}/traffic/clones?per=day", token)
     return {
+        # GitHub's own unique-visitor count for its 14-day window (summing daily uniques
+        # would count a returning visitor once per day).
+        "uniques_14d": views["uniques"],
         "views": [[v["timestamp"][:10], v["count"], v["uniques"]] for v in views["views"]],
         "clones": [[c["timestamp"][:10], c["count"], c["uniques"]] for c in clones["clones"]],
         "referrers": _github(fetch, f"/repos/{repo}/traffic/popular/referrers", token),

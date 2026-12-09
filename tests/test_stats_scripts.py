@@ -42,6 +42,13 @@ def fake_fetch(url: str, *, headers: dict[str, str] | None = None, data: bytes |
         query = (data or b"").decode()
         assert "{project:String}" in query  # the project name travels as a parameter
         assert "param_project=fi-geo-mcp" in url
+        if "uniqExact(version)" in query:  # likely clients: real installers, no CI
+            assert "ci != 'true'" in query and "FROM pypi.pypi " in query
+            rows = [
+                ["2026-12-08", "SE", "Linux", "pip", "3.12", "2", "2"],
+                ["2026-12-08", "US", "Linux", "pip", "3.12", "7", "41"],
+            ]
+            return json.dumps({"data": rows}).encode()
         if "by_country" in query:
             return _ch([["2026-12-07", "FI", 5], ["2026-12-08", "DE", 2], ["2026-12-09", "FI", 1]])
         if "installer" in query:
@@ -50,7 +57,11 @@ def fake_fetch(url: str, *, headers: dict[str, str] | None = None, data: bytes |
     if url.endswith("/traffic/views?per=day"):
         assert headers and headers["Authorization"] == "Bearer tok"
         return json.dumps(
-            {"views": [{"timestamp": "2026-12-08T00:00:00Z", "count": 9, "uniques": 3}]}
+            {
+                "count": 9,
+                "uniques": 3,
+                "views": [{"timestamp": "2026-12-08T00:00:00Z", "count": 9, "uniques": 3}],
+            }
         ).encode()
     if url.endswith("/traffic/clones?per=day"):
         return json.dumps({"clones": []}).encode()
@@ -118,6 +129,8 @@ def test_collect_all_sources() -> None:
         {"release": "v1.5.1", "name": "fi-geo-mcp.mcpb", "downloads": 7}
     ]
     assert snap["traffic"]["views"] == [["2026-12-08", 9, 3]]
+    assert snap["traffic"]["uniques_14d"] == 3
+    assert snap["pypi"]["clients"][0] == ["2026-12-08", "SE", "Linux", "pip", "3.12", 2, 2]
     assert snap["ghcr"]["total_downloads"] == 1200
     assert snap["zenodo"]["downloads"] == 3
 
@@ -139,44 +152,82 @@ def test_http_get_refuses_plain_http() -> None:
         snapshot.http_get("http://example.com")
 
 
-def _snap(date: str, installs: list[list[object]], stars: int) -> dict[str, object]:
+def _client(date: str, country: str, versions: int, installer: str = "uv") -> list[object]:
+    return [date, country, "Linux", installer, "3.12", versions, versions]
+
+
+def _snap(date: str, clients: list[list[object]], stars: int) -> dict[str, object]:
     return {
         "schema": 1,
         "date": date,
         "collected_at": f"{date}T05:17:00+00:00",
         "repository": "o/r",
         "errors": {},
-        "pypi": {"by_country": [], "by_installer": installs, "by_version": [], "by_system": []},
-        "github": {
-            "stars": stars,
-            "forks": 0,
-            "release_assets": [{"name": "fi-geo-mcp.mcpb", "downloads": 2}],
-        },
-        "traffic": {"views": [], "clones": [], "referrers": [], "paths": []},
+        "pypi": {"clients": clients},
+        "github": {"stars": stars, "forks": 0, "release_assets": []},
+        "traffic": {"uniques_14d": 9, "views": [], "clones": [], "referrers": [], "paths": []},
     }
 
 
+def test_people_are_clients_with_at_most_two_versions_a_day() -> None:
+    clients = [
+        _client("2026-12-08", "SE", 2),  # current + previous release: a person
+        _client("2026-12-08", "HK", 1),
+        ["2026-12-08", "HK", "Darwin", "pip", "3.11", 1, 1],  # different setup: another person
+        _client("2026-12-08", "US", 7),  # every release: a crawler
+        _client("2026-12-08", "FI", 3),  # release checks
+    ]
+    assert dashboard.people_rows(clients) == [["2026-12-08", "HK", 2], ["2026-12-08", "SE", 1]]
+
+
 def test_build_payload_newest_snapshot_wins_and_partial_days_drop() -> None:
-    older = _snap("2026-12-08", [["2026-12-07", "uv", 1], ["2026-12-08", "uv", 99]], 10)
+    older = _snap(
+        "2026-12-08", [_client("2026-12-07", "FI", 1), _client("2026-12-08", "FI", 1)], 10
+    )
     newer = _snap(
         "2026-12-09",
-        [["2026-12-07", "uv", 3], ["2026-12-07", "bandersnatch", 2], ["2026-12-08", "pip", 4]],
+        [
+            _client("2026-12-07", "SE", 1),
+            _client("2026-12-07", "US", 7),
+            _client("2026-12-08", "JP", 2),
+        ],
         12,
     )
     payload = dashboard.build_payload([newer, older])
-    # 2026-12-08 from the older snapshot was its own (partial) day and is replaced by the newer.
-    assert payload["installs"] == [["2026-12-07", 3, 2], ["2026-12-08", 4, 0]]
-    assert [h["stars"] for h in payload["history"]] == [10, 12]
-    assert payload["history"][-1]["mcpb"] == 2
-    assert payload["history"][-1]["docker"] is None
+    # 2026-12-07 comes from the newer snapshot; 2026-12-08 was the older one's own (partial) day.
+    assert payload["people"] == [["2026-12-07", "SE", 1], ["2026-12-08", "JP", 1]]
+    assert payload["people_days"] == ["2026-12-07", "2026-12-08"]
+    assert payload["stars"] == [["2026-12-08", 10], ["2026-12-09", 12]]
+    assert payload["github_uniques_14d"] == 9
+
+
+def test_build_payload_shows_no_machine_numbers() -> None:
+    snap = _snap("2026-12-09", [_client("2026-12-08", "SE", 1)], 1)
+    snap["pypi"]["by_installer"] = [["2026-12-08", "", 2400]]
+    snap["ghcr"] = {"total_downloads": 164}
+    payload = dashboard.build_payload([snap])
+    assert set(payload) == {
+        "repository",
+        "collected_at",
+        "snapshot_count",
+        "errors",
+        "people_days",
+        "people",
+        "docs",
+        "github_uniques_14d",
+        "github_referrers",
+        "stars",
+    }
+    assert "2400" not in json.dumps(payload) and "164" not in json.dumps(payload)
 
 
 def test_build_payload_tolerates_missing_sources() -> None:
     snap = _snap("2026-12-09", [], 1)
-    del snap["traffic"], snap["github"]
+    del snap["traffic"], snap["github"], snap["pypi"]
     snap["errors"] = {"traffic": "RuntimeError: no token"}
     payload = dashboard.build_payload([snap])
-    assert payload["views"] == [] and payload["referrers"] == []
+    assert payload["people"] == [] and payload["github_referrers"] == []
+    assert payload["github_uniques_14d"] is None and payload["stars"] == []
     assert payload["errors"] == {"traffic": "RuntimeError: no token"}
 
 
@@ -196,7 +247,7 @@ def test_main_end_to_end(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     assert snapshot.main(["--out", str(tmp_path)]) == 0
     assert len(list((tmp_path / "snapshots").glob("*.json"))) == 1
     assert dashboard.main([str(tmp_path)]) == 0
-    assert "fi-geo-mcp usage" in (tmp_path / "dashboard.html").read_text(encoding="utf-8")
+    assert "fi-geo-mcp: people" in (tmp_path / "dashboard.html").read_text(encoding="utf-8")
 
 
 def test_dashboard_without_snapshots(tmp_path: Path) -> None:
