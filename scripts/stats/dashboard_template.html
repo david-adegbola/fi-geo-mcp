@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>fi-geo-mcp usage (private)</title>
+<title>fi-geo-mcp: people (private)</title>
 <style>
   :root {
     color-scheme: light;
@@ -81,12 +81,11 @@
   footer { color: var(--ink-2); font-size: 12px; margin-top: 24px; }
   footer li { margin: 2px 0; }
 </style>
-</head>
 <body>
 <main>
   <header>
     <div>
-      <h1>fi-geo-mcp usage</h1>
+      <h1>fi-geo-mcp: people</h1>
       <p class="sub" id="meta"></p>
     </div>
     <div class="range" role="group" aria-label="Date range">
@@ -101,100 +100,59 @@
 
   <section class="grid tiles" aria-label="Headline numbers">
     <div class="card hero">
-      <div class="label">PyPI installs</div>
-      <div class="value" id="t-installs"></div>
-      <div class="note" id="t-installs-note"></div>
+      <div class="label">People who installed it</div>
+      <div class="value" id="t-people"></div>
+      <div class="note" id="t-people-note"></div>
     </div>
-    <div class="card"><div class="label">Countries</div><div class="value" id="t-countries"></div>
-      <div class="note">with at least one install</div></div>
-    <div class="card"><div class="label">Repo page views</div><div class="value" id="t-views"></div>
-      <div class="note" id="t-views-note"></div></div>
-    <div class="card"><div class="label">Repo clones</div><div class="value" id="t-clones"></div>
-      <div class="note" id="t-clones-note"></div></div>
-  </section>
-
-  <section class="grid tiles2" aria-label="Totals to date">
+    <div class="card"><div class="label">Docs site visitors</div><div class="value" id="t-docs"></div>
+      <div class="note" id="t-docs-note"></div></div>
+    <div class="card"><div class="label">GitHub visitors</div><div class="value" id="t-gh"></div>
+      <div class="note">unique, last 14 days (GitHub's window)</div></div>
     <div class="card"><div class="label">GitHub stars</div><div class="value" id="t-stars"></div>
       <div class="note" id="t-stars-note"></div></div>
-    <div class="card"><div class="label">Docker pulls (all time)</div><div class="value" id="t-docker"></div>
-      <div class="note" id="t-docker-note"></div></div>
-    <div class="card"><div class="label">.mcpb downloads (all time)</div><div class="value" id="t-mcpb"></div>
-      <div class="note" id="t-mcpb-note"></div></div>
-    <div class="card"><div class="label">Zenodo downloads (all versions)</div><div class="value" id="t-zenodo"></div>
-      <div class="note" id="t-zenodo-note"></div></div>
-  </section>
-
-  <section class="card grid" aria-labelledby="h-daily">
-    <div>
-      <h2 id="h-daily">PyPI installs per day</h2>
-      <p class="sub">Package installers (pip, uv, poetry and similar) versus mirrors, caches and
-        unknown clients. Both include CI runs.</p>
-      <div class="legend">
-        <span><i style="background:var(--series-1)"></i>Package installers</span>
-        <span><i style="background:var(--series-2)"></i>Mirrors, caches and other</span>
-      </div>
-      <div class="chart" id="c-daily"></div>
-      <details><summary>Table view</summary><div class="scroll"><table id="tb-daily"></table></div></details>
-    </div>
-  </section>
-
-  <section class="grid three">
-    <div class="card"><h2>Countries</h2><p class="sub">Installs by country of the downloading IP</p>
-      <div class="bars" id="b-country"></div></div>
-    <div class="card"><h2>Versions</h2><p class="sub">Installs by package version</p>
-      <div class="bars" id="b-version"></div></div>
-    <div class="card"><h2>Operating systems</h2><p class="sub">Installs by reported OS</p>
-      <div class="bars" id="b-system"></div></div>
-  </section>
-
-  <section class="card grid" aria-labelledby="h-traffic">
-    <div>
-      <h2 id="h-traffic">GitHub repository traffic</h2>
-      <p class="sub">Page views and unique visitors per day on github.com. History starts with the
-        first snapshot, plus the 14 days GitHub keeps.</p>
-      <div class="legend">
-        <span><i class="line" style="background:var(--series-1)"></i>Views</span>
-        <span><i class="line" style="background:var(--series-2)"></i>Unique visitors</span>
-      </div>
-      <div class="chart" id="c-traffic"></div>
-      <details><summary>Table view</summary><div class="scroll"><table id="tb-traffic"></table></div></details>
-    </div>
   </section>
 
   <section class="grid two">
-    <div class="card"><h2>Referring sites</h2><p class="sub">Last 14 days, from the newest snapshot</p>
-      <table id="tb-referrers"></table></div>
-    <div class="card"><h2>Popular repository pages</h2><p class="sub">Last 14 days, from the newest snapshot</p>
-      <table id="tb-paths"></table></div>
+    <div class="card"><h2>People installing, per day</h2>
+      <p class="sub">Estimated from PyPI; see the note at the bottom</p>
+      <div class="chart" id="c-people"></div>
+      <details><summary>Table view</summary><div class="scroll"><table id="tb-people"></table></div></details></div>
+    <div class="card"><h2>Docs site visitors, per day</h2>
+      <p class="sub">Unique visitors, counted by GoatCounter without cookies</p>
+      <div class="chart" id="c-docs"></div>
+      <details><summary>Table view</summary><div class="scroll"><table id="tb-docs"></table></div></details></div>
   </section>
 
-  <section class="card" aria-labelledby="h-docs">
-    <h2 id="h-docs">Docs site visitors</h2>
-    <p class="sub">Visitors to the documentation site, counted by GoatCounter without cookies.
-      <span id="docs-total"></span></p>
-    <div id="docs-body">
-      <div class="chart" id="c-docs"></div>
-      <details><summary>Table view</summary><div class="scroll"><table id="tb-docs"></table></div></details>
-      <div class="grid three" style="margin: 16px 0 0">
-        <div><h2>Pages</h2><div class="bars" id="b-docs-pages"></div></div>
-        <div><h2>Referring sites</h2><div class="bars" id="b-docs-refs"></div></div>
-        <div><h2>Locations</h2><div class="bars" id="b-docs-loc"></div></div>
-        <div><h2>Browsers</h2><div class="bars" id="b-docs-browsers"></div></div>
-        <div><h2>Operating systems</h2><div class="bars" id="b-docs-systems"></div></div>
-      </div>
-      <p class="note">Referrers, locations, browsers and systems cover the last 14 days of each
-        snapshot; earlier days come from older snapshots.</p>
-    </div>
+  <section class="grid three">
+    <div class="card"><h2>Where installers are</h2><p class="sub">Country of the download</p>
+      <div class="bars" id="b-people-country"></div></div>
+    <div class="card"><h2>Where docs readers are</h2><p class="sub">From GoatCounter</p>
+      <div class="bars" id="b-docs-loc"></div></div>
+    <div class="card"><h2>Docs pages read</h2><p class="sub">Visitors per page</p>
+      <div class="bars" id="b-docs-pages"></div></div>
+  </section>
+
+  <section class="grid two">
+    <div class="card"><h2>How people find the docs</h2><p class="sub">Referring sites, from GoatCounter</p>
+      <div class="bars" id="b-docs-refs"></div></div>
+    <div class="card"><h2>How people find the repository</h2><p class="sub">Referring sites, last 14 days, from GitHub</p>
+      <table id="tb-gh-refs"></table></div>
   </section>
 
   <footer>
     <ul>
-      <li>Downloads are not people: CI pipelines, rebuilt containers and repeat installs each count.
-        Read the numbers as trends.</li>
-      <li>Country comes from the downloading IP (PyPI's public BigQuery dataset, mirrored by
-        ClickHouse), so VPNs and cloud CI pull towards the US and Western Europe.</li>
-      <li>The MCP server itself sends nothing; nothing here comes from people's tool calls.</li>
-      <li>Docker pulls and Zenodo are running totals read once a day; GHCR rounds large figures.</li>
+      <li><b>People who installed it</b> is an estimate. PyPI keeps no user ID, so downloads are
+        grouped by day, country, OS, installer and Python version. A group counts as one person
+        when it used pip, uv, poetry or similar, did not run in CI, and fetched at most two
+        versions that day. Mirrors, caches, CI and crawlers that fetch every release are left
+        out. Two people with the same setup on the same day count as one; someone trying three
+        versions in a day is left out.</li>
+      <li>Your own release checks count too if they look like a person (they usually fetch
+        several versions, so they are left out).</li>
+      <li>Docs visitors and GitHub visitors are separate counts and overlap: one person can be in
+        both.</li>
+      <li>Raw downloads, clones, Docker pulls and other machine-heavy numbers are still collected
+        in the snapshots; they are just not shown here.</li>
     </ul>
   </footer>
 </main>
@@ -229,7 +187,8 @@ function s(tag, attrs = {}) {
 }
 
 // ---- dates and range -------------------------------------------------------
-const allDates = [...new Set([...D.installs.map((r) => r[0]), ...D.views.map((r) => r[0])])].sort();
+// The last complete day any source covers; "today" is never shown (still being counted).
+const allDates = [...new Set([...D.people_days, ...D.docs.visitors.map((r) => r[0])])].sort();
 const lastDate = allDates[allDates.length - 1] || D.collected_at.slice(0, 10);
 function addDays(d, n) {
   const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + n);
@@ -309,7 +268,6 @@ function colPath(x, y, w, hgt, round) {
   return `M${x},${y + hgt}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + hgt}Z`;
 }
 
-// ---- charts ---------------------------------------------------------------
 // Stacked columns per day. source: [[date, v1, v2, ...]]; series: [[color, label], ...].
 function columnChart(boxId, tableId, dates, source, series, ariaLabel) {
   const box = el(boxId); box.replaceChildren();
@@ -351,84 +309,6 @@ function columnChart(boxId, tableId, dates, source, series, ariaLabel) {
     series.length > 1 ? [...r, sum(r)] : r));
 }
 
-function dailyChart(dates) {
-  columnChart("c-daily", "tb-daily", dates, D.installs,
-    [["var(--series-1)", "Package installers"], ["var(--series-2)", "Mirrors and other"]],
-    "PyPI installs per day");
-}
-
-function docsSection(dates) {
-  const box = el("docs-body");
-  if (!D.docs.configured) {
-    box.replaceChildren(h("p", { class: "empty" }, "Not set up yet. Add GOATCOUNTER_CODE " +
-      "(variable) and GOATCOUNTER_TOKEN (secret, an API key with “read statistics”) to " +
-      "the fi-geo-mcp repository settings."));
-    el("docs-total").textContent = "";
-    return;
-  }
-  const v = inRange(D.docs.visitors, dates);
-  el("docs-total").textContent =
-    `${nf.format(v.reduce((t, r) => t + r[1], 0))} visitors in the ${days ? `last ${days} days` : "collected days"}`;
-  columnChart("c-docs", "tb-docs", dates, D.docs.visitors,
-    [["var(--series-1)", "Visitors"]], "Docs site visitors per day");
-  barList("b-docs-pages", inRange(D.docs.pages, dates), (k) => k, 10, "Visitors");
-  barList("b-docs-refs", inRange(D.docs.toprefs, dates), (k) => k || "Direct or unknown", 10, "Visitors");
-  barList("b-docs-loc", inRange(D.docs.locations, dates), (k) => k || "Unknown", 10, "Visitors");
-  barList("b-docs-browsers", inRange(D.docs.browsers, dates), (k) => k || "Unknown", 6, "Visitors");
-  barList("b-docs-systems", inRange(D.docs.systems, dates), (k) => k || "Unknown", 6, "Visitors");
-}
-
-function trafficChart(dates) {
-  const box = el("c-traffic"); box.replaceChildren();
-  const map = new Map(D.views.map((r) => [r[0], r]));
-  const known = dates.filter((d) => map.has(d));
-  if (!known.length) { box.append(h("p", { class: "empty" },
-    "No traffic data in this range yet. It needs STATS_TOKEN with Administration: read."));
-    table("tb-traffic", [], []); return; }
-  const rows = dates.map((d) => { const r = map.get(d); return [d, r ? r[1] : null, r ? r[2] : null]; });
-  const f = frame(box, 200);
-  const max = niceMax(Math.max(0, ...known.map((d) => map.get(d)[1])));
-  drawGrid(f, max);
-  const xOf = (i) => f.m.left + (rows.length === 1 ? f.w / 2 : (i * f.w) / (rows.length - 1));
-  const yOf = (v) => f.m.top + f.hh - (v / max) * f.hh;
-  const series = [[1, "var(--series-1)", "Views"], [2, "var(--series-2)", "Unique visitors"]];
-  for (const [col, color] of series) {
-    let dpath = "", pen = false;
-    rows.forEach((r, i) => {
-      if (r[col] == null) { pen = false; return; }
-      dpath += `${pen ? "L" : "M"}${xOf(i)},${yOf(r[col])}`; pen = true;
-    });
-    f.svg.append(s("path", { d: dpath, fill: "none", stroke: color, "stroke-width": 2,
-      "stroke-linejoin": "round", "stroke-linecap": "round" }));
-    const lastIdx = rows.map((r) => r[col] != null).lastIndexOf(true);
-    f.svg.append(s("circle", { cx: xOf(lastIdx), cy: yOf(rows[lastIdx][col]), r: 4, fill: color,
-      stroke: "var(--surface)", "stroke-width": 2 }));
-  }
-  const cross = s("line", { y1: f.m.top, y2: f.m.top + f.hh, stroke: "var(--axis)",
-    "stroke-width": 1, visibility: "hidden" });
-  f.svg.append(cross);
-  const hit = s("rect", { x: f.m.left, y: f.m.top, width: f.w, height: f.hh, fill: "transparent" });
-  hit.addEventListener("mousemove", (e) => {
-    const bb = f.svg.getBoundingClientRect(), scale = f.width / bb.width;
-    const px = (e.clientX - bb.left) * scale;
-    const i = Math.max(0, Math.min(rows.length - 1,
-      Math.round(((px - f.m.left) / f.w) * (rows.length - 1))));
-    const r = rows[i];
-    cross.setAttribute("x1", xOf(i)); cross.setAttribute("x2", xOf(i));
-    cross.setAttribute("visibility", "visible");
-    showTip(e, tipLines(fmtDate(r[0]), r[1] == null ? [[null, "No data", ""]] : [
-      ["var(--series-1)", "Views", nf.format(r[1])],
-      ["var(--series-2)", "Unique visitors", nf.format(r[2])]]));
-  });
-  hit.addEventListener("mouseleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); });
-  f.svg.append(hit);
-  drawXLabels(f, dates, xOf);
-  f.svg.setAttribute("aria-label", "GitHub views and unique visitors per day; see the table view");
-  box.append(f.svg);
-  table("tb-traffic", ["Date", "Views", "Unique visitors"],
-    rows.filter((r) => r[1] != null).reverse());
-}
-
 function barList(id, rows, label, limit, unit = "Installs") {
   const box = el(id); box.replaceChildren();
   const totals = new Map();
@@ -456,7 +336,6 @@ function barList(id, rows, label, limit, unit = "Installs") {
   }
   return totals.size;
 }
-
 function table(id, head, rows) {
   const t = el(id); t.replaceChildren();
   if (!head.length) return;
@@ -474,49 +353,61 @@ function table(id, head, rows) {
   t.append(body);
 }
 
-// ---- tiles ----------------------------------------------------------------
 function inRange(rows, dates) { const set = new Set(dates); return rows.filter((r) => set.has(r[0])); }
-function historyTile(key, valueId, noteId, dates) {
-  const pts = D.history.filter((p) => p[key] != null);
-  const latest = pts[pts.length - 1];
-  el(valueId).textContent = latest ? fmtBig(latest[key]) : "–";
-  const before = pts.filter((p) => p.date < dates[0]).pop() || pts[0];
-  if (!latest) { el(noteId).textContent = "not collected yet"; return; }
-  if (!before || before === latest) { el(noteId).textContent = "change shows after two snapshots"; return; }
-  const d = latest[key] - before[key];
-  el(noteId).textContent = `${d >= 0 ? "+" : "−"}${nf.format(Math.abs(d))} since ${fmtDate(before.date)}`;
+const sumCol = (rows, i) => rows.reduce((t, r) => t + r[i], 0);
+const spanText = () => (days ? `last ${days} days` : "all collected days");
+
+function peopleSection(dates) {
+  const rows = inRange(D.people, dates);
+  el("t-people").textContent = nf.format(sumCol(rows, 2));
+  const covered = dates.filter((d) => D.people_days.includes(d)).length;
+  el("t-people-note").textContent = `${spanText()} · estimated from PyPI · ` +
+    `${covered} day${covered === 1 ? "" : "s"} of PyPI data in this range`;
+  const perDay = new Map();
+  for (const [d, , n] of rows) perDay.set(d, (perDay.get(d) || 0) + n);
+  columnChart("c-people", "tb-people", dates, [...perDay].map(([d, n]) => [d, n]),
+    [["var(--series-1)", "People"]], "Estimated people installing per day");
+  barList("b-people-country", rows, regionName, 10, "People");
+}
+
+function docsSection(dates) {
+  const ids = ["c-docs", "b-docs-loc", "b-docs-pages", "b-docs-refs"];
+  if (!D.docs.configured) {
+    el("t-docs").textContent = "–";
+    el("t-docs-note").textContent = "GoatCounter not set up";
+    for (const id of ids) el(id).replaceChildren(h("p", { class: "empty" }, "GoatCounter not set up."));
+    return;
+  }
+  const v = inRange(D.docs.visitors, dates);
+  el("t-docs").textContent = nf.format(sumCol(v, 1));
+  el("t-docs-note").textContent = `${spanText()} · daily unique visitors, summed`;
+  columnChart("c-docs", "tb-docs", dates, D.docs.visitors,
+    [["var(--series-1)", "Visitors"]], "Docs site visitors per day");
+  barList("b-docs-loc", inRange(D.docs.locations, dates), (k) => k || "Unknown", 10, "Visitors");
+  barList("b-docs-pages", inRange(D.docs.pages, dates), (k) => k, 10, "Visitors");
+  barList("b-docs-refs", inRange(D.docs.toprefs, dates), (k) => k || "Direct or unknown", 10, "Visitors");
+}
+
+function starsTile(dates) {
+  const latest = D.stars[D.stars.length - 1];
+  el("t-stars").textContent = latest ? nf.format(latest[1]) : "–";
+  const before = D.stars.filter((p) => p[0] < dates[0]).pop() || D.stars[0];
+  if (!latest) { el("t-stars-note").textContent = "not collected yet"; return; }
+  if (!before || before === latest) { el("t-stars-note").textContent = "change shows after two snapshots"; return; }
+  const d = latest[1] - before[1];
+  el("t-stars-note").textContent = `${d >= 0 ? "+" : "−"}${nf.format(Math.abs(d))} since ${fmtDate(before[0])}`;
 }
 
 function render() {
   const dates = rangeDates(days);
-  const span = days ? `last ${days} days` : "all collected days";
-  const inst = inRange(D.installs, dates);
-  const a = inst.reduce((t, r) => t + r[1], 0), b = inst.reduce((t, r) => t + r[2], 0);
-  el("t-installs").textContent = fmtBig(a + b);
-  el("t-installs-note").textContent =
-    `${span} · ${nf.format(a)} from package installers, ${nf.format(b)} from mirrors and other`;
-  const countries = new Set(inRange(D.country, dates).filter((r) => r[1] && r[2] > 0).map((r) => r[1]));
-  el("t-countries").textContent = nf.format(countries.size);
-  const v = inRange(D.views, dates), c = inRange(D.clones, dates);
-  el("t-views").textContent = v.length ? fmtBig(v.reduce((t, r) => t + r[1], 0)) : "–";
-  el("t-views-note").textContent = v.length ? `${v.length} days with data` : "needs STATS_TOKEN";
-  el("t-clones").textContent = c.length ? fmtBig(c.reduce((t, r) => t + r[1], 0)) : "–";
-  el("t-clones-note").textContent = c.length ? "includes CI checkouts" : "needs STATS_TOKEN";
-  historyTile("stars", "t-stars", "t-stars-note", dates);
-  historyTile("docker", "t-docker", "t-docker-note", dates);
-  historyTile("mcpb", "t-mcpb", "t-mcpb-note", dates);
-  historyTile("zenodo_downloads", "t-zenodo", "t-zenodo-note", dates);
-
-  dailyChart(dates);
-  barList("b-country", inRange(D.country, dates), regionName, 12);
-  barList("b-version", inRange(D.version, dates), (k) => k || "Unknown", 8);
-  barList("b-system", inRange(D.system, dates), (k) => k || "Unknown", 6);
-  trafficChart(dates);
+  peopleSection(dates);
   docsSection(dates);
+  starsTile(dates);
 }
 
-el("meta").textContent = `${D.repository || ""} · data to ${fmtDate(lastDate)} · ` +
+el("meta").textContent = `${D.repository || ""} · complete days to ${fmtDate(lastDate)} · ` +
   `${D.snapshot_count} snapshot${D.snapshot_count === 1 ? "" : "s"}, newest ${D.collected_at.replace("T", " ")}`;
+el("t-gh").textContent = D.github_uniques_14d == null ? "–" : nf.format(D.github_uniques_14d);
 const errs = Object.entries(D.errors || {});
 if (errs.length) {
   const box = h("div", { class: "warn" });
@@ -524,8 +415,8 @@ if (errs.length) {
   box.append(errs.map(([k, e]) => `${k} (${e})`).join("; "));
   el("errors").append(box);
 }
-table("tb-referrers", ["Site", "Views", "Unique"], D.referrers.map((r) => [r.referrer, r.count, r.uniques]));
-table("tb-paths", ["Page", "Views", "Unique"], D.paths.map((r) => [r.path, r.count, r.uniques]));
+table("tb-gh-refs", ["Site", "Visitors", "Views"],
+  D.github_referrers.map((r) => [r.referrer, r.uniques, r.count]));
 
 document.querySelectorAll(".range button").forEach((btn) => btn.addEventListener("click", () => {
   days = Number(btn.dataset.days);

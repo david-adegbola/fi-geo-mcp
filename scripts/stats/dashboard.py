@@ -1,16 +1,19 @@
-"""Build a private, self-contained usage dashboard from the daily snapshots.
+"""Build a private, self-contained "people" dashboard from the daily snapshots.
 
     python scripts/stats/dashboard.py <stats-dir>
 
 Reads <stats-dir>/snapshots/*.json (written by snapshot.py) and writes
 <stats-dir>/dashboard.html: one file, no external requests, open it in a browser.
 
+The page shows only signals that come from people: likely installers (see PERSON_MAX_VERSIONS),
+docs-site visitors (GoatCounter), GitHub's unique visitors and stars. Raw downloads, mirrors,
+clones, Docker pulls and the like stay in the snapshots but are not shown, because they cannot
+be told apart from machines.
+
 Merging rules:
-- Daily series (PyPI breakdowns, GitHub views and clones): for each date the newest
-  snapshot that covers it wins, and a snapshot's own date and later are dropped
-  because that day was still being counted when it was taken.
-- Point-in-time totals (stars, Docker pulls, Zenodo, .mcpb downloads): one value per snapshot.
-- Referrers and popular pages: the newest snapshot only (GitHub reports them for 14 days).
+- Daily series: for each date the newest snapshot that covers it wins, and a snapshot's own
+  date and later are dropped because that day was still being counted when it was taken.
+- Stars: one value per snapshot. Referrers and GitHub's 14-day uniques: the newest snapshot.
 """
 
 from __future__ import annotations
@@ -20,13 +23,13 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# Installers that mean a person or a project resolving the package. Everything else
-# (blank user agent, bandersnatch, Nexus, Artifactory, Bazel, ...) is a mirror, a cache
-# or unknown, shown separately so it never inflates the headline.
-PACKAGE_INSTALLERS = {"pip", "uv", "poetry", "pdm", "pipenv", "hatch", "pipx"}
-BREAKDOWNS = ("by_country", "by_installer", "by_version", "by_system")
+# A likely client (same day, country, OS, installer and Python; real installers only, CI
+# excluded; see snapshot.PYPI_CLIENTS_QUERY) counts as one person when it fetched at most this
+# many versions that day. Scanners and dependency crawlers fetch every release; people install
+# the current one, occasionally the one before.
+PERSON_MAX_VERSIONS = 2
 # GoatCounter (docs site): visitors per day, then [date, name, visitors] rows.
-DOCS_SERIES = ("visitors", "pages", "toprefs", "locations", "browsers", "systems", "sizes")
+DOCS_SERIES = ("visitors", "pages", "toprefs", "locations")
 TEMPLATE = Path(__file__).with_name("dashboard_template.html")
 
 
@@ -35,8 +38,8 @@ def load_snapshots(stats_dir: Path) -> list[dict[str, Any]]:
     return [json.loads(f.read_text(encoding="utf-8")) for f in files]
 
 
-def _merge_daily(snapshots: list[dict[str, Any]], pick) -> dict[str, list[Any]]:
-    """date -> rows for that date, newest covering snapshot wins; partial days dropped."""
+def _merge_daily(snapshots: list[dict[str, Any]], pick) -> list[Any]:
+    """Rows from every snapshot, newest covering snapshot winning per date; partial days dropped."""
     merged: dict[str, list[Any]] = {}
     for snap in sorted(snapshots, key=lambda s: s["date"]):
         rows = pick(snap)
@@ -47,11 +50,16 @@ def _merge_daily(snapshots: list[dict[str, Any]], pick) -> dict[str, list[Any]]:
             if row[0] < snap["date"]:
                 by_date.setdefault(row[0], []).append(row)
         merged.update(by_date)
-    return dict(sorted(merged.items()))
+    return [row for _, rows in sorted(merged.items()) for row in rows]
 
 
-def _flatten(merged: dict[str, list[Any]]) -> list[Any]:
-    return [row for rows in merged.values() for row in rows]
+def people_rows(clients: list[list[Any]]) -> list[list[Any]]:
+    """[date, country, people] from client rows [date, country, os, installer, py, versions, n]."""
+    people: dict[tuple[str, str], int] = {}
+    for date, country, _os, _installer, _python, versions, _downloads in clients:
+        if versions <= PERSON_MAX_VERSIONS:
+            people[(date, country)] = people.get((date, country), 0) + 1
+    return [[date, country, n] for (date, country), n in sorted(people.items())]
 
 
 def build_payload(snapshots: list[dict[str, Any]]) -> dict[str, Any]:
@@ -59,66 +67,27 @@ def build_payload(snapshots: list[dict[str, Any]]) -> dict[str, Any]:
         raise ValueError("no snapshots found")
     snapshots = sorted(snapshots, key=lambda s: s["date"])
     latest = snapshots[-1]
+    clients = _merge_daily(snapshots, lambda s: (s.get("pypi") or {}).get("clients"))
 
-    pypi = {
-        name: _flatten(_merge_daily(snapshots, lambda s, n=name: (s.get("pypi") or {}).get(n)))
-        for name in BREAKDOWNS
-    }
-    installs: dict[str, list[int]] = {}
-    for date, installer, count in pypi["by_installer"]:
-        day = installs.setdefault(date, [0, 0])
-        day[0 if installer in PACKAGE_INSTALLERS else 1] += count
-
-    views = _flatten(_merge_daily(snapshots, lambda s: (s.get("traffic") or {}).get("views")))
-    clones = _flatten(_merge_daily(snapshots, lambda s: (s.get("traffic") or {}).get("clones")))
-
-    history = []
-    for snap in snapshots:
-        github, ghcr, zenodo = snap.get("github"), snap.get("ghcr"), snap.get("zenodo")
-        history.append(
-            {
-                "date": snap["date"],
-                "stars": github["stars"] if github else None,
-                "forks": github["forks"] if github else None,
-                "mcpb": (
-                    sum(
-                        a["downloads"]
-                        for a in github["release_assets"]
-                        if a["name"].endswith(".mcpb")
-                    )
-                    if github
-                    else None
-                ),
-                "docker": ghcr["total_downloads"] if ghcr else None,
-                "zenodo_downloads": zenodo["downloads"] if zenodo else None,
-                "zenodo_views": zenodo["views"] if zenodo else None,
-            }
-        )
-
-    docs = {
-        name: _flatten(
-            _merge_daily(snapshots, lambda s, n=name: (s.get("goatcounter") or {}).get(n))
-        )
+    docs: dict[str, Any] = {
+        name: _merge_daily(snapshots, lambda s, n=name: (s.get("goatcounter") or {}).get(n))
         for name in DOCS_SERIES
     }
     docs["configured"] = any("goatcounter" in s.get("sources", []) for s in snapshots)
 
-    latest_traffic = latest.get("traffic") or {}
+    traffic = latest.get("traffic") or {}
     return {
-        "docs": docs,
         "repository": latest.get("repository"),
         "collected_at": latest["collected_at"],
         "snapshot_count": len(snapshots),
         "errors": latest.get("errors", {}),
-        "installs": [[d, *v] for d, v in sorted(installs.items())],
-        "country": pypi["by_country"],
-        "version": pypi["by_version"],
-        "system": pypi["by_system"],
-        "views": views,
-        "clones": clones,
-        "referrers": latest_traffic.get("referrers", []),
-        "paths": latest_traffic.get("paths", []),
-        "history": history,
+        # The days the PyPI data covers, so "0 people" on a day is distinguishable from no data.
+        "people_days": sorted({row[0] for row in clients}),
+        "people": people_rows(clients),
+        "docs": docs,
+        "github_uniques_14d": traffic.get("uniques_14d"),
+        "github_referrers": traffic.get("referrers", []),
+        "stars": [[s["date"], s["github"]["stars"]] for s in snapshots if s.get("github")],
     }
 
 
